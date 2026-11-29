@@ -75,6 +75,14 @@ async function get(url, headers = {}) {
     console.log('::warning::Fontovi nisu preuzeti lokalno (koristiće se rezervni fontovi bez interneta). ' + e.message);
   }
 
+  // 3) jsQR lokalno: QR skener radi i bez interneta (src/js/fuel-qr.js prvo traži ./vendor/jsQR.js)
+  try {
+    fs.writeFileSync(path.join(out, 'vendor', 'jsQR.js'), await get('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'));
+    console.log('jsQR preuzet.');
+  } catch (e) {
+    console.log('::warning::jsQR nije preuzet lokalno; QR skener će pri prvom očitavanju zahtevati internet. ' + e.message);
+  }
+
   if (desktop) {
     // Desktop files are bundled; service worker is not needed.
     const appPath = path.join(out, 'src/js/app.js');

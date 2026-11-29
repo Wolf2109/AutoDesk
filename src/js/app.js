@@ -726,7 +726,10 @@ function modal(title, body) {
     const overlay = $('#modal');
     overlay.getAnimations?.().forEach(a => a.cancel());
     overlay.querySelector('.dialog')?.getAnimations?.().forEach(a => a.cancel());
+    const wasOpen = !overlay.classList.contains('hidden');
     overlay.classList.remove('ad-modal-out', 'hidden');
+    if (wasOpen && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        overlay.querySelector('.dialog')?.animate?.([{ opacity: 0, transform: 'translateY(14px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
     document.body.classList.add('modalOpen');
     if (!ui.modal) {
         history.pushState({ ...(history.state || {}), modal: true }, '');

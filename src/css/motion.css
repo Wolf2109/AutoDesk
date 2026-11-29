@@ -320,3 +320,148 @@ html[data-theme] .vs-host .vs-card:is(.vs-engine-card,.ecu-result-card){padding:
 #modal.fuQrModal .fuQrStatus{background:var(--card);color:var(--text);border:1px solid var(--line-strong);border-left:3px solid var(--accent);border-radius:8px;font-size:14px;box-shadow:0 4px 16px #0003}
 #modal.fuQrModal .fuQrStatus.is-live::before{background:var(--accent);animation:none;box-shadow:none;flex:none}
 .fuQrImport label{font-weight:600;color:var(--text);font-size:13px}.fuQrImport .formActions{margin-top:6px}.fuQrImport input[type=file]{padding:12px;border:1px dashed var(--line-strong);border-radius:8px;background:var(--card-hi)}
+
+
+/* =====================================================================
+ * Animacije v2 — iste na svim uređajima, prilagođene mogućnostima.
+ * Pravila: samo transform/opacity (rade na grafičkoj kartici), kratko, bez kašnjenja koje usporava rad.
+ * Nivoi: desktop (pun), telefon/tablet (kraće, manje elemenata), slab uređaj html.ad-lite (samo blagi prelazi),
+ * smanjeno kretanje (bez animacija). Ne menja raspored, logiku ni izgled u mirovanju.
+ * ===================================================================== */
+html { -webkit-tap-highlight-color: transparent; }
+button, summary, .vs-option, .vs-module-summary, nav button { touch-action: manipulation; }
+
+/* Traka sa naslovom: senka tek kada se sadržaj skroluje ispod nje. */
+header { transition: box-shadow .25s ease; }
+header.ad-stuck { box-shadow: 0 10px 26px -18px rgba(0, 0, 0, .7); }
+
+/* Talas pri dodiru dugmeta (dodaje ga src/js/motion.js, i samo na uređajima koji to podnose). */
+.ad-ripple { position: absolute; border-radius: 50%; background: currentColor; pointer-events: none; opacity: 0; transform: scale(0); z-index: 0; }
+
+/* Mobilni meni: senka ne sme da „curi“ na ekran dok je meni zatvoren. */
+@media (max-width: 760px) {
+    #sidebar { transition: transform .32s var(--ease-out), box-shadow .32s ease; will-change: transform; }
+    #sidebar:not(.open) { box-shadow: none; }
+}
+
+/* Povratna informacija na dodir: na uređajima bez miša (nema „zalepljenog“ hovera). */
+@media (hover: none) {
+    nav button, .vs-option, .vs-module-summary, .pvTabs button, .chips button { transition: background-color .16s var(--ease-out), color .16s var(--ease-out), border-color .16s var(--ease-out), transform .16s var(--ease-out); }
+    nav button:active, .vs-option:active, .vs-module-summary:active { background: var(--accent-soft); }
+    .pvTabs button:active, .chips button:active { transform: scale(.97); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    /* ---------- Promena stranice (svi uređaji) ---------- */
+    html #content.page-enter > :not(.loader) { animation: adPageV2 .3s var(--ease-out) backwards; }
+    html #content.page-enter > :nth-child(2) { animation-delay: 40ms; }
+    html #content.page-enter > :nth-child(3) { animation-delay: 70ms; }
+    html #content.page-enter > :nth-child(n+4) { animation-delay: 90ms; }
+    /* Kontejner kartica ne bledi dvaput: kartice se pojavljuju same, jedna za drugom. */
+    html #content.page-enter > :is(.statsGrid, .tlGrid, .kpis) { animation: none; }
+
+    html #content.page-enter :is(.statsGrid, .tlGrid, .kpis, .ordersTbl tbody) > :nth-child(-n+8) { animation: adCardV2 .36s var(--ease-out) backwards; }
+    html #content.page-enter :is(.statsGrid, .tlGrid, .kpis, .ordersTbl tbody) > :nth-child(1) { animation-delay: 0ms; }
+    html #content.page-enter :is(.statsGrid, .tlGrid, .kpis, .ordersTbl tbody) > :nth-child(2) { animation-delay: 32ms; }
+    html #content.page-enter :is(.statsGrid, .tlGrid, .kpis, .ordersTbl tbody) > :nth-child(3) { animation-delay: 64ms; }
+    html #content.page-enter :is(.statsGrid, .tlGrid, .kpis, .ordersTbl tbody) > :nth-child(4) { animation-delay: 96ms; }
+    html #content.page-enter :is(.statsGrid, .tlGrid, .kpis, .ordersTbl tbody) > :nth-child(5) { animation-delay: 128ms; }
+    html #content.page-enter :is(.statsGrid, .tlGrid, .kpis, .ordersTbl tbody) > :nth-child(6) { animation-delay: 160ms; }
+    html #content.page-enter :is(.statsGrid, .tlGrid, .kpis, .ordersTbl tbody) > :nth-child(7) { animation-delay: 192ms; }
+    html #content.page-enter :is(.statsGrid, .tlGrid, .kpis, .ordersTbl tbody) > :nth-child(8) { animation-delay: 224ms; }
+
+    /* Grafikon i trake: iscrtavanje radi i na telefonu (kratko), osim na slabim uređajima. */
+    html:not(.ad-lite) #content.page-enter .chart { animation: adWipe .65s var(--ease-in-out) .1s backwards; }
+    html:not(.ad-lite) #content.page-enter :is(.cv, .cx, .cy) { animation: adFade .35s ease .42s backwards; }
+    html:not(.ad-lite) #content.page-enter .barrow .bar { animation: adGrow .5s var(--ease-out) backwards; }
+
+    /* ---------- Prozori: na računaru uvećanje, na telefonu klizanje odozdo; zatvaranje je takođe animirano ---------- */
+    html .modal:not(.hidden) .dialog { animation: adDialogV2 .34s var(--ease-out) backwards; }
+    .dialog { transition: transform .2s var(--ease-in-out), opacity .18s ease; }
+    #modal.hidden .dialog { opacity: 0; transform: translate3d(0, 10px, 0) scale(.99); }
+    @supports (transition-behavior: allow-discrete) {
+        #modal { transition: opacity .2s ease, display .2s allow-discrete; }
+    }
+    html .ad-confirm[open] { animation: adDialogV2 .26s var(--ease-out); }
+
+    /* ---------- Padajuće liste: otvaranje iz pravca sidra (pomeraj preko posebnih svojstava, da ne smeta položaju) ---------- */
+    html .shared-select-portal .vs-options:not([hidden]) { animation: adMenuIn .18s var(--ease-out) both !important; transform-origin: top center; }
+    html .shared-select-portal.above .vs-options:not([hidden]) { animation-name: adMenuInUp !important; transform-origin: bottom center; }
+    .vs-option { transition: background-color .12s ease, color .12s ease; }
+
+    /* ---------- Meni na telefonu: stavke ulaze jedna za drugom ---------- */
+    @media (max-width: 760px) {
+        #sidebar.open nav button { animation: adNavIn .36s var(--ease-out) backwards; }
+        #sidebar.open nav button:nth-child(1) { animation-delay: 30ms; }
+        #sidebar.open nav button:nth-child(2) { animation-delay: 56ms; }
+        #sidebar.open nav button:nth-child(3) { animation-delay: 82ms; }
+        #sidebar.open nav button:nth-child(4) { animation-delay: 108ms; }
+        #sidebar.open nav button:nth-child(5) { animation-delay: 134ms; }
+        #sidebar.open nav button:nth-child(6) { animation-delay: 160ms; }
+        #sidebar.open nav button:nth-child(7) { animation-delay: 186ms; }
+        #sidebar.open nav button:nth-child(8) { animation-delay: 212ms; }
+        #sidebar.open nav button:nth-child(9) { animation-delay: 238ms; }
+        #sidebar.open nav button:nth-child(10) { animation-delay: 264ms; }
+        #sidebar.open nav button:nth-child(11) { animation-delay: 290ms; }
+        #sidebar.open nav button:nth-child(12) { animation-delay: 316ms; }
+        #sidebar.open nav button:nth-child(n+13) { animation-delay: 330ms; }
+        /* Na telefonu je prozor „list“ koji izlazi odozdo. */
+        html .modal:not(.hidden) .dialog { animation: adSheetV2 .36s var(--ease-out) backwards; }
+        #modal.hidden .dialog { transform: translate3d(0, 22px, 0); }
+        /* Manje elemenata odjednom: samo prvih 5 kartica/redova. */
+        html #content.page-enter :is(.statsGrid, .tlGrid, .kpis, .ordersTbl tbody) > :nth-child(n+6) { animation: none; }
+    }
+
+    /* Pauziraj beskonačne animacije kada je aplikacija u pozadini (štedi bateriju). */
+    html.ad-hidden #boot .bootProgress::after, html.ad-hidden body.busy::after, html.ad-hidden .spinner,
+    html.ad-hidden .adSkeleton i::after, html.ad-hidden .ad-saving::after { animation-play-state: paused !important; }
+
+    @keyframes adPageV2 { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+    @keyframes adCardV2 { from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.992); } }
+    @keyframes adDialogV2 { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.985); } }
+    @keyframes adSheetV2 { from { opacity: 0; transform: translate3d(0, 34px, 0); } }
+    @keyframes adMenuIn { from { opacity: 0; translate: 0 -6px; scale: 1 .97; } }
+    @keyframes adMenuInUp { from { opacity: 0; translate: 0 6px; scale: 1 .97; } }
+    @keyframes adNavIn { from { opacity: 0; transform: translate3d(-12px, 0, 0); } }
+}
+
+/* ---------- Slab uređaj (štedi bateriju / malo memorije / uključena ušteda podataka) ---------- */
+html.ad-lite header, html.ad-lite .modal, html.ad-lite .ad-confirm::backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.ad-lite header { background: var(--bg); }
+html.ad-lite .adSkeleton i::after, html.ad-lite #boot .bootProgress::after { animation-duration: 2.4s; }
+html.ad-lite #content.page-enter * { animation: none !important; }
+html.ad-lite #content.page-enter > :not(.loader) { animation: adFade .16s ease backwards !important; }
+html.ad-lite #sidebar.open nav button { animation: none !important; }
+
+
+/* Posle uspešnog očitavanja QR koda: kartica uspeha uleće mekano, a slika kamere se priguši. */
+@media (prefers-reduced-motion: no-preference) {
+    .fuQrSuccess { transition: opacity .22s ease, transform .4s cubic-bezier(.18, .9, .28, 1.25); }
+    #modal.fuQrModal #fuQrVideo { transition: filter .35s ease; }
+    #modal.fuQrModal .fuQrFullscreen.is-success #fuQrVideo { filter: brightness(.45) saturate(.8); }
+}
+
+/* QR: kartica uspešnog očitavanja u stilu aplikacije (tamna kartica, crveni gornji rub, zlatna potvrda, kondenzovan natpis). */
+#modal.fuQrModal .fuQrSuccess {
+    width: min(84vw, 320px); padding: 26px 22px 22px; gap: 6px;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--line-strong); border-top: 3px solid var(--accent); border-radius: var(--ui-radius, 8px);
+    box-shadow: 0 24px 60px -16px rgba(0, 0, 0, .75);
+}
+#modal.fuQrModal .fuQrSuccessIcon {
+    width: 64px; height: 64px; margin-bottom: 8px; border-radius: 50%;
+    background: var(--gold-soft); color: var(--gold); border: 2px solid var(--gold);
+    font: 800 30px/1 var(--f-display);
+    box-shadow: 0 0 0 8px rgba(255, 186, 8, .08);
+}
+#modal.fuQrModal .fuQrSuccess strong {
+    font: italic 800 24px/1.05 var(--f-display); text-transform: uppercase; letter-spacing: .03em; color: var(--text);
+}
+#modal.fuQrModal .fuQrSuccess small { color: var(--muted); font-size: 13px; }
+#modal.fuQrModal .fuQrStatus.is-success { border-left-color: var(--gold); }
+@media (prefers-reduced-motion: no-preference) {
+    #modal.fuQrModal .fuQrSuccessIcon { animation: adQrCheck .5s var(--ease-out) backwards, adQrRing .9s ease-out .2s 1 backwards; }
+    @keyframes adQrCheck { from { transform: scale(.6); opacity: 0; } }
+    @keyframes adQrRing { 0% { box-shadow: 0 0 0 0 rgba(255, 186, 8, .45); } 100% { box-shadow: 0 0 0 22px rgba(255, 186, 8, 0); } }
+}

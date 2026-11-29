@@ -3,6 +3,11 @@
     const key = 'autodesk-theme';
     const root = document.documentElement;
     const media = window.matchMedia('(prefers-color-scheme: light)');
+    // Slab uređaj (malo memorije/jezgara, ušteda podataka): ostaju samo blagi prelazi. Postavlja se pre prvog prikaza.
+    try {
+        const n = navigator, c = n.connection || {};
+        if (c.saveData || (n.deviceMemory && n.deviceMemory <= 2) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2) || matchMedia('(update: slow)').matches) root.classList.add('ad-lite');
+    } catch (_) {}
     let preference = 'dark';
     try { const saved = localStorage.getItem(key); if (['dark','light','system'].includes(saved)) preference = saved; } catch (_) {}
     function apply() {
