@@ -313,3 +313,10 @@ html[data-theme] .vs-host .vs-card:is(.vs-engine-card,.ecu-result-card){padding:
 #modal.fuQrModal .fuQrBottom {gap:8px; flex-wrap:wrap;}
 #modal.fuQrModal #fuQrSettings:not([hidden]) {position:absolute; z-index:3; bottom:100px; left:50%; transform:translateX(-50%); width:max-content; max-width:90%;}
 #modal.fuQrModal [hidden] {display:none!important;}
+
+/* Platform-specific receipt import and unobstructed Android preview. */
+#modal.fuQrModal .fuQrHud{padding:calc(16px + env(safe-area-inset-top)) 16px 0;gap:8px}
+#modal.fuQrModal .fuQrEyebrow{color:#fff;text-shadow:0 1px 4px #000;font-family:var(--f-display);font-size:14px;letter-spacing:.08em}
+#modal.fuQrModal .fuQrStatus{background:var(--card);color:var(--text);border:1px solid var(--line-strong);border-left:3px solid var(--accent);border-radius:8px;font-size:14px;box-shadow:0 4px 16px #0003}
+#modal.fuQrModal .fuQrStatus.is-live::before{background:var(--accent);animation:none;box-shadow:none;flex:none}
+.fuQrImport label{font-weight:600;color:var(--text);font-size:13px}.fuQrImport .formActions{margin-top:6px}.fuQrImport input[type=file]{padding:12px;border:1px dashed var(--line-strong);border-radius:8px;background:var(--card-hi)}
