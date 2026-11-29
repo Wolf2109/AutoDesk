@@ -4,10 +4,15 @@ set -euo pipefail
 
 JAVA_DIR="$(dirname "$(find android -name MainActivity.java | head -n 1)")"
 echo "Java paket: $JAVA_DIR"
-cp android-plugin/MainActivity.java android-plugin/HtmlPrintPlugin.java android-plugin/AutoDeskUpdatePlugin.java "$JAVA_DIR/"
+cp android-plugin/MainActivity.java android-plugin/HtmlPrintPlugin.java android-plugin/AutoDeskUpdatePlugin.java android-plugin/AutoDeskCameraPermissionPlugin.java "$JAVA_DIR/"
 
 RUN="${GITHUB_RUN_NUMBER:-1}"
 sed -i -E "s/versionCode [0-9]+/versionCode ${RUN}/; s/versionName \"[^\"]*\"/versionName \"1.1.${RUN}\"/" android/app/build.gradle
+
+# Runtime camera access for QR scanner.
+if ! grep -q 'android.permission.CAMERA' android/app/src/main/AndroidManifest.xml; then
+  sed -i '/<application/i\    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />' android/app/src/main/AndroidManifest.xml
+fi
 
 # Allow user-confirmed APK installation through the system installer.
 sed -i '/<application/i\    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />' android/app/src/main/AndroidManifest.xml

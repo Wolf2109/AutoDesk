@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(HtmlPrintPlugin.class);
         registerPlugin(AutoDeskUpdatePlugin.class);
+        registerPlugin(AutoDeskCameraPermissionPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
