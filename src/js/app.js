@@ -1149,12 +1149,11 @@ async function settingsPage() {
         `<p class="subtle">Promena između RSD i EUR preračunava sve radne naloge i cene usluga po fiksnom kursu 1 EUR = 120 RSD. Iznosi se zaokružuju na dve decimale. Ostale valute nisu dostupne za konverziju bez definisanog kursa.</p>` +
         `<form id="settingsForm"><div class="formGrid">` +
         field('Naziv radionice', 'workshop_name', s.workshop_name || 'Auto Dijagnostika Lazarević') +
-        field('Sledeći broj radnog naloga (' + esc(s.order_year) + ')', 'next_order_number', s.next_order_number, 'number', true) +
-        `<input type="hidden" name="order_year" value="${esc(s.order_year)}"><p class="subtle">Format RN-broj/godina. Brojač se vodi posebno za svaku godinu. Promena broja zahteva internet.</p>` +
         `<div class="field"><label for="f_currency">Valuta</label><select id="f_currency" name="currency">${['RSD', 'EUR'].map(c => `<option value="${c}" ${c === (s.currency || 'RSD') ? 'selected' : ''}>${c}</option>`).join('')}</select></div>` +
         `<div class="field"><label for="f_date_format">Format datuma</label><select id="f_date_format" name="date_format">${[['DD.MM.YYYY', '13.11.2026'], ['YYYY-MM-DD', '2026-11-13']].map(([v, l]) => `<option value="${v}" ${v === (s.date_format || 'DD.MM.YYYY') ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
         `<div class="field"><label for="f_backup_days">Automatska rezervna kopija na svakih</label><select id="f_backup_days" name="backup_days">${[[1, '1 dan'], [7, '7 dana'], [15, '15 dana'], [30, '30 dana']].map(([v, l]) => `<option value="${v}" ${v === (Number(s.backup_days) || 30) ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
         textArea('Podaci radionice (adresa, telefon, PIB… – svaki u novom redu, štampa se u zaglavlju PDF-a)', 'workshop_info', s.workshop_info) +
+        `<div class="field full orderNumberSettings"><h4>Numeracija radnih naloga</h4><div class="orderNumberGrid"><div class="field"><label for="f_next_order_number">Sledeći broj radnog naloga (${esc(s.order_year)})</label><input id="f_next_order_number" name="next_order_number" type="number" min="1" step="1" required value="${esc(s.next_order_number)}"><input type="hidden" name="order_year" value="${esc(s.order_year)}"></div><div class="field"><label>Primer broja naloga</label><output class="orderNumberPreview" id="orderNumberPreview" for="f_next_order_number">RN-${esc(s.next_order_number)}/${esc(String(s.order_year).slice(-2))}</output></div></div><p class="subtle">Brojač se vodi posebno za svaku godinu. Promena broja zahteva internet.</p></div>` +
         `</div><div class="formActions"><button class="primary">Sačuvaj podešavanja</button></div></form></section>` +
         `<section class="panel"><h3>Prenos podataka</h3><p class="subtle">Preuzmite kompletnu evidenciju ili uvezite prethodno izvezenu JSON kopiju. Uvoz zamenjuje podatke na svim uređajima.</p><button class="secondary" id="exportAll" type="button">Izvezi JSON</button> <label class="secondary" style="display:inline-block;padding:10px;cursor:pointer">Uvezi JSON<input type="file" id="importAll" accept=".json,application/json" hidden></label></section>` +
         `<section class="panel"><h3>Promena lozinke</h3><form id="pwForm"><div class="formGrid">` +
@@ -1173,6 +1172,10 @@ async function settingsPage() {
         
     window.AutoDeskCatalogs?.mount(document.getElementById('content'));
     window.AutoDeskUpdates?.mount(document.getElementById('content'));
+    $('#f_next_order_number').addEventListener('input', e => {
+        const n = e.target.valueAsNumber;
+        $('#orderNumberPreview').textContent = Number.isSafeInteger(n) && n > 0 ? `RN-${n}/${String(s.order_year).slice(-2)}` : '—';
+    });
     $('#settingsForm').onsubmit = async e => {
         e.preventDefault();
         try {

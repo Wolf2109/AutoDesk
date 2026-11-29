@@ -1288,3 +1288,11 @@ body::after { background: linear-gradient(90deg, transparent, var(--accent), tra
     .tableWrap.cards tbody tr { content-visibility: auto; contain-intrinsic-size: auto 180px; }
     .vs-results > .vs-card { content-visibility: auto; contain-intrinsic-size: auto 180px; }
 }
+
+/* Work order numbering settings */
+.orderNumberSettings { border-top: 1px solid var(--line-strong); padding-top: 18px; gap: 12px; }
+.orderNumberSettings h4 { margin: 0; font-size: 15px; font-weight: 700; }
+.orderNumberGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.orderNumberPreview { display: flex; align-items: center; min-height: 48px; padding: 0 14px; border: 1px dashed var(--line-strong); border-radius: 8px; font-weight: 600; color: var(--muted); }
+.orderNumberSettings .subtle { margin: 0; }
+@media (max-width: 600px) { .orderNumberGrid { grid-template-columns: 1fr; gap: 12px; } }
