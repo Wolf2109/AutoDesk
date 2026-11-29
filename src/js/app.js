@@ -1037,7 +1037,7 @@ async function viewOrder(id) {
             }
         };
 
-        $('#orderPdf').onclick = () => download('/orders/' + id + '/pdf', o.order_number + '.pdf');
+        $('#orderPdf').onclick = () => download('/orders/' + id + '/pdf', o.order_number.replace(/\//g, '-') + '.pdf');
 
         $('#uploadPhotos').onclick = async () => {
             let files = $('#photoInput').files;
@@ -1149,6 +1149,8 @@ async function settingsPage() {
         `<p class="subtle">Promena između RSD i EUR preračunava sve radne naloge i cene usluga po fiksnom kursu 1 EUR = 120 RSD. Iznosi se zaokružuju na dve decimale. Ostale valute nisu dostupne za konverziju bez definisanog kursa.</p>` +
         `<form id="settingsForm"><div class="formGrid">` +
         field('Naziv radionice', 'workshop_name', s.workshop_name || 'Auto Dijagnostika Lazarević') +
+        field('Sledeći broj radnog naloga (' + esc(s.order_year) + ')', 'next_order_number', s.next_order_number, 'number', true) +
+        `<input type="hidden" name="order_year" value="${esc(s.order_year)}"><p class="subtle">Format RN-broj/godina. Brojač se vodi posebno za svaku godinu. Promena broja zahteva internet.</p>` +
         `<div class="field"><label for="f_currency">Valuta</label><select id="f_currency" name="currency">${['RSD', 'EUR'].map(c => `<option value="${c}" ${c === (s.currency || 'RSD') ? 'selected' : ''}>${c}</option>`).join('')}</select></div>` +
         `<div class="field"><label for="f_date_format">Format datuma</label><select id="f_date_format" name="date_format">${[['DD.MM.YYYY', '13.11.2026'], ['YYYY-MM-DD', '2026-11-13']].map(([v, l]) => `<option value="${v}" ${v === (s.date_format || 'DD.MM.YYYY') ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
         `<div class="field"><label for="f_backup_days">Automatska rezervna kopija na svakih</label><select id="f_backup_days" name="backup_days">${[[1, '1 dan'], [7, '7 dana'], [15, '15 dana'], [30, '30 dana']].map(([v, l]) => `<option value="${v}" ${v === (Number(s.backup_days) || 30) ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
@@ -1175,6 +1177,7 @@ async function settingsPage() {
         e.preventDefault();
         try {
             const payload = Object.fromEntries(new FormData(e.target).entries());
+            if (Number(payload.next_order_number) === s.next_order_number) { delete payload.next_order_number; delete payload.order_year; }
             if (payload.currency !== s.currency) {
                 if (!confirm('Svi postojeći iznosi u radnim nalozima i cenovniku biće trajno preračunati po kursu 1 EUR = 120 RSD. Zaokruživanje može uticati na iznose pri ponovnoj konverziji. Preporučuje se rezervna kopija. Nastaviti?')) return;
                 await api('/backups', { method: 'POST' });

@@ -76,6 +76,21 @@ const LocalAPI = (() => {
     r.readAsDataURL(blob);
   });
 
+  // Brojač po punoj godini; stari brojevi se računaju prema datumu naloga.
+  const orderYear = o => String(o.date || o.created_at || '').slice(0, 4);
+  function orderSerial(o) {
+    const m = /^RN-(\d+)(?:\/\d{2})?(?:-[A-Z0-9]+)?$/i.exec(o.order_number || '');
+    return m ? Number(m[1]) : 0;
+  }
+  const yearKey = year => 'order_seq_' + year;
+  const maxOrder = (s, year) => s.orders.reduce((max, o) => orderYear(o) === year ? Math.max(max, orderSerial(o)) : max, 0);
+  const nextOrderNumber = (s, year) => Math.max(maxOrder(s, year), Number(s.ids[yearKey(year)]) || 0) + 1;
+  function displayOrderNumber(o) {
+    const m = /^RN-0*(\d+)(-[A-Z0-9]+)?$/i.exec(o.order_number || '');
+    const year = orderYear(o);
+    return m && /^\d{4}$/.test(year) ? 'RN-' + Number(m[1]) + '/' + year.slice(-2) + (m[2] || '') : o.order_number;
+  }
+
   function normalize(s) {
     const out = { ...emptyState(), ...s };
     for (const k of ['clients', 'vehicles', 'services', 'orders', 'photos']) if (!Array.isArray(out[k])) out[k] = [];
@@ -167,7 +182,10 @@ const LocalAPI = (() => {
     result.settings = choose(base.settings,local.settings,remote.settings,'podešavanja');
     result.seq = Math.max(local.seq,remote.seq);
     result.ids = {...remote.ids};
-    for (const k of Object.keys(local.ids)) result.ids[k] = Math.max(local.ids[k] || 0,remote.ids[k] || 0);
+    for (const k of Object.keys(local.ids)) {
+      if (k.startsWith('order_seq_') && same(remote.ids[k], base.ids[k])) result.ids[k] = local.ids[k];
+      else result.ids[k] = Math.max(local.ids[k] || 0,remote.ids[k] || 0);
+    }
     if (result.vehicles.some(v => !result.clients.some(c => c.id === v.client_id)) || result.orders.some(o => !result.vehicles.some(v => v.id === o.vehicle_id && v.client_id === o.client_id) || !result.clients.some(c => c.id === o.client_id)) || result.photos.some(p => !result.orders.some(o => o.id === p.work_order_id))) throw Error('Sukob povezanih zapisa. Lokalna izmena je zadržana.');
     if (new Set(result.orders.map(o => o.order_number)).size !== result.orders.length) throw Error('Sukob brojeva naloga. Lokalna izmena je zadržana.');
     return result;
@@ -281,7 +299,7 @@ const LocalAPI = (() => {
   function rich(s, o) {
     const c = s.clients.find(x => x.id === o.client_id), v = s.vehicles.find(x => x.id === o.vehicle_id);
     return {
-      ...o, status: o.status || 'done', client_name: c?.name || '', client_phone: c?.phone || '', client_email: c?.email || '',
+      ...o, order_number: displayOrderNumber(o), status: o.status || 'done', client_name: c?.name || '', client_phone: c?.phone || '', client_email: c?.email || '',
       vehicle_name: vehicleLabel(v), vehicle_make: v?.make || '', vehicle_model: v?.model || '', vehicle_registration: v?.registration || '', vehicle_vin: v?.vin || '',
       vehicle_year: v?.year ?? null, vehicle_engine: v?.engine || '', vehicle_power: v?.power || '', vehicle_fuel: v?.fuel || '', vehicle_mileage: v?.mileage ?? null,
       difference: num(o.charged_amount) - num(o.spent_amount)
@@ -391,7 +409,14 @@ const LocalAPI = (() => {
     if (method !== 'GET' && (offline || pendingBase) && (table === 'photos' || table === 'backups' || parts[2] === 'photos' || (table === 'orders' && method === 'DELETE' && s.photos.some(p => p.work_order_id === key)))) err('Za ovu operaciju je potrebna veza i sinhronizovana evidencija.');
 
     if (table === 'settings') {
-      if (method === 'GET') return clone(s.settings);
+      if (method === 'GET') return { ...clone(s.settings), next_order_number: nextOrderNumber(s, localToday().slice(0, 4)), order_year: localToday().slice(0, 4) };
+      if ('next_order_number' in body) {
+        if (offline || pendingBase) err('Za promenu broja naloga potrebna je sinhronizovana evidencija.');
+        const year = localToday().slice(0, 4), n = Number(body.next_order_number);
+        if (String(body.order_year) !== year) err('Godina se promenila. Ponovo otvorite podešavanja.');
+        if (!Number.isSafeInteger(n) || n < 1 || n > 999999 || n <= maxOrder(s, year)) err('Broj mora biti veći od najvećeg postojećeg naloga u ovoj godini (' + maxOrder(s, year) + ').');
+        s.ids[yearKey(year)] = n - 1;
+      }
       const old = s.settings.currency || 'RSD', currency = body.currency || old;
       if (!['RSD', 'EUR'].includes(currency)) err('Nepodržana valuta.');
       if (currency !== old) {
@@ -480,7 +505,7 @@ const LocalAPI = (() => {
           return (!st || (st === 'active' ? ACTIVE.includes(status) : status === st)) && inRange(o, q) &&
             (!q.get('client_id') || o.client_id === num(q.get('client_id'))) && (!q.get('vehicle_id') || o.vehicle_id === num(q.get('vehicle_id')));
         }).map(o => rich(s, o));
-        if (search) rows = rows.filter(o => [o.order_number, o.description, o.complaint, o.dtc_codes, o.dtc_details, o.client_name, o.vehicle_name].some(x => String(x || '').toLowerCase().includes(search)));
+        if (search) rows = rows.filter(o => [displayOrderNumber(o), o.order_number, o.description, o.complaint, o.dtc_codes, o.dtc_details, o.client_name, o.vehicle_name].some(x => String(x || '').toLowerCase().includes(search)));
         return sortOrders(rows);
       }
       if (method === 'DELETE') {
@@ -496,13 +521,16 @@ const LocalAPI = (() => {
       const values = cleanOrder(body, s);
       bumpMileage(s, values.vehicle_id, values.mileage);
       if (method === 'POST') {
-        const o = { ...values, id: next('orders'), order_number: 'RN-' + String(++s.seq).padStart(6, '0') + (offline ? '-' + next('orders').toString(36).toUpperCase() : ''), created_at: stamp(), updated_at: stamp() };
+        const year = values.date.slice(0, 4), serial = nextOrderNumber(s, year), id = next('orders');
+        s.ids[yearKey(year)] = serial;
+        const o = { ...values, id, order_number: 'RN-' + serial + '/' + year.slice(-2) + (offline ? '-' + id.toString(36).toUpperCase() : ''), created_at: stamp(), updated_at: stamp() };
         s.orders.push(o);
         return save(rich(s, o));
       }
       if (method === 'PUT') {
         const i = s.orders.findIndex(o => o.id === key);
         if (i < 0) err('Nalog nije pronađen.');
+        if (orderYear(s.orders[i]) !== values.date.slice(0, 4)) err('Godina izdatog radnog naloga ne može se menjati.');
         s.orders[i] = { ...s.orders[i], ...values, id: key, updated_at: stamp() };
         return save(rich(s, s.orders[i]));
       }
@@ -527,7 +555,7 @@ const LocalAPI = (() => {
       const rows = [...latest.values()].map(o => ({ o, v: s.vehicles.find(x => x.id === o.vehicle_id), c: s.clients.find(x => x.id === o.client_id) }))
         .filter(({ o, v }) => (o.next_service_date && o.next_service_date <= cutoff) || (o.next_service_km != null && v && num(v.mileage) >= num(o.next_service_km)))
         .map(({ o, v, c }) => ({
-          id: o.id, order_number: o.order_number, next_service_date: o.next_service_date || null, next_service_km: o.next_service_km ?? null,
+          id: o.id, order_number: displayOrderNumber(o), next_service_date: o.next_service_date || null, next_service_km: o.next_service_km ?? null,
           client_name: c?.name || '', phone: c?.phone || '', vehicle_name: v ? [v.make, v.model].filter(Boolean).join(' ') : '', registration: v?.registration || '', vehicle_mileage: v?.mileage ?? null
         }))
         .sort((a, b) => (a.next_service_date || '9999').localeCompare(b.next_service_date || '9999')).slice(0, 30);
