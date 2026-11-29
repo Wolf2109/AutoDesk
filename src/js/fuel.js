@@ -164,7 +164,7 @@ const FuelTracker = (() => {
 
     function entryForm(item = {}) {
         modal(item.id ? 'Izmena unosa goriva' : 'Novi unos goriva', '');
-        const known = [...new Set([...products(), 'EVRO DIZEL', 'EVRO PREMIJUM BMB-95'])];
+        const known = [...new Set([...products(), 'EVRO DIZEL', 'EVRO PREMIJUM BMB-95', 'G-DRIVE DIZEL'])];
         const prod = `<div class="field full"><label for="f_product">Vrsta goriva</label><input id="f_product" name="product" list="fuProducts" value="${esc(item.product || products()[0] || 'EVRO DIZEL')}" required><datalist id="fuProducts">${known.map(p => `<option value="${esc(p)}">`).join('')}</datalist></div>`;
         const now = new Date(), hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
         formShell(
