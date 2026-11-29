@@ -10,3 +10,6 @@ window.AUTODESK_FIREBASE_CONFIG = {
   measurementId: 'G-EVWG3MFD73',
   ownerUid: 'wPmjv92Ywbgs356jFCgLdCifFXx1'
 };
+
+// HTTPS URL of the deployed private photo service; never put a GitHub token here.
+window.AUTODESK_PHOTO_API = '';

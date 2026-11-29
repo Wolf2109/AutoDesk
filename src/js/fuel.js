@@ -47,6 +47,7 @@ const FuelTracker = (() => {
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button class="secondary" id="fuImport">Uvezi JSON</button>
                     <button class="secondary" id="fuExport" ${st.all.length ? '' : 'disabled'}>Izvezi JSON</button>
+                    <button class="secondary" id="fuQR">Skeniraj QR kod</button>
                     <button class="primary" id="fuAdd">+ Unos goriva</button>
                 </div>
             </div>
@@ -57,6 +58,7 @@ const FuelTracker = (() => {
         PrivateCache.bind(render, 'fuel');
         document.querySelectorAll('[data-fy]').forEach(b => b.onclick = () => { if (st.year === b.dataset.fy) return; st.year = b.dataset.fy; if (st.year) st.mYear = st.year; st.limit = 30; render().catch(e => toast(e.message)); });
         $('#fuAdd').onclick = () => entryForm();
+        $('#fuQR').onclick = () => FuelQR.open(row => entryForm(row));
         $('#fuImport').onclick = () => $('#fuFile').click();
         $('#fuFile').onchange = onFile;
         $('#fuExport').onclick = exportJson;
@@ -153,7 +155,7 @@ const FuelTracker = (() => {
         if ($('#fuMore')) $('#fuMore').onclick = () => { st.limit += 30; renderList(list); };
         box.querySelectorAll('[data-fedit]').forEach(b => b.onclick = () => entryForm(st.all.find(x => x.id === b.dataset.fedit)));
         box.querySelectorAll('[data-fdel]').forEach(b => b.onclick = async () => {
-            if (!confirm('Obrisati ovaj unos?')) return;
+            if (!await confirmInApp('Obrisati ovaj unos?')) return;
             try { PrivateCache.edit('fuel', b.dataset.fdel, null); await render(); toast('Unos je obrisan.'); } catch (e) { toast(e.message); }
         });
     }
@@ -218,7 +220,7 @@ const FuelTracker = (() => {
             const key = r => [r.date, r.time, r.liters, r.price].join('|');
             const have = new Set(st.all.map(key));
             const fresh = rows.filter(r => { const k = key(r); if (have.has(k)) return false; have.add(k); return true; });
-            if (!confirm(`U fajlu je ${rows.length} unosa. Novih za uvoz: ${fresh.length}, već postoji: ${rows.length - fresh.length}.\nUvesti?`)) return;
+            if (!await confirmInApp(`U fajlu je ${rows.length} unosa. Novih za uvoz: ${fresh.length}, već postoji: ${rows.length - fresh.length}.\nUvesti?`)) return;
             const db = CloudSync.privateDb();
             for (let i = 0; i < fresh.length; i += 400) {
                 const b = db.batch(), added = [];

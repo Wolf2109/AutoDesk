@@ -165,3 +165,137 @@ button:active:not(:disabled) { transform: translateY(0) scale(.98); transition-d
     #content.page-enter .barrow .bar, #content.filter-update > * { animation: none; }
     tbody tr { transition: none; }
 }
+
+/* AutoDesk global motion — short, bounded, responsive, no artificial loading delay. */
+.adSkeleton { width:min(560px,100%); display:grid; gap:10px; margin-top:8px; }
+.adSkeleton i { height:28px; border-radius:var(--ui-radius,8px); background:var(--card-hi); border:1px solid var(--line); position:relative; overflow:hidden; }
+.adSkeleton i:nth-child(2) { width:85%; }
+.adSkeleton i:nth-child(3) { width:68%; }
+.ad-saving::after { content:''; display:inline-block; width:12px; height:12px; margin-left:9px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; vertical-align:middle; }
+@media (prefers-reduced-motion: no-preference) {
+  #content.page-enter > :not(.loader) { animation:adPage .28s var(--ease-out) backwards; }
+  #content.page-enter > :nth-child(2) { animation-delay:35ms; }
+  #content.page-enter > :nth-child(3) { animation-delay:60ms; }
+  #content.page-enter .statsGrid > :nth-child(-n+6), #content.page-enter .tlGrid > :nth-child(-n+6), #content.page-enter .ordersTbl tbody > :nth-child(-n+6) { animation:adCardIn .3s var(--ease-out) backwards; }
+  #content.page-enter :is(.statsGrid,.tlGrid,.ordersTbl tbody) > :nth-child(2) { animation-delay:30ms; }
+  #content.page-enter :is(.statsGrid,.tlGrid,.ordersTbl tbody) > :nth-child(3) { animation-delay:55ms; }
+  #content.page-enter :is(.statsGrid,.tlGrid,.ordersTbl tbody) > :nth-child(n+4) { animation-delay:75ms; }
+  #pageTitle { transition:color .2s; }
+  .modal:not(.hidden) .dialog { animation:adDialog .28s var(--ease-out) backwards; }
+  /* Discrete transitions keep .hidden semantics while allowing exit on modern engines. */
+  @supports (transition-behavior:allow-discrete) {
+    #modal { transition:opacity .16s ease, display .16s allow-discrete; }
+    #modal.ad-modal-out.hidden { opacity:0; pointer-events:none; }
+    #modal:not(.hidden) { opacity:1; }
+  }
+  #toast.ad-toast-out { animation:adToastOut .18s ease both; pointer-events:none; }
+  .adSkeleton i::after { content:''; position:absolute; inset:0; background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--muted) 15%,transparent),transparent); animation:adShimmer 1.5s linear infinite; }
+  .adSkeleton i:nth-child(2)::after { animation-delay:.12s; }
+  .adSkeleton i:nth-child(3)::after { animation-delay:.24s; }
+  .ad-saving::after { animation:adSpin .7s linear infinite; }
+  html.ad-theme-switch :is(body,header,#sidebar,.panel,.stat,.dialog,.loginBox,.heroMain,.sidefoot,button,input,select,textarea,#toast) { transition:background-color .28s ease,color .28s ease,border-color .28s ease,box-shadow .28s ease; }
+  #boot .bootInner { animation:adBootIn .55s var(--ease-out) backwards; }
+  #boot .bootLogo { animation:adBootLogo .65s var(--ease-out) backwards; }
+  #boot.done .bootInner { opacity:0; transform:scale(.98); transition:opacity .22s,transform .22s; }
+  @keyframes adCardIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+  @keyframes adToastOut { to { opacity:0; transform:translateY(8px); } }
+  @keyframes adShimmer { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
+  @keyframes adSpin { to { transform:rotate(360deg); } }
+  @keyframes adBootIn { from { opacity:0; transform:translateY(10px); } }
+  @keyframes adBootLogo { from { opacity:0; transform:scale(.9); } }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  :is(.stat,.tlCard,.themeChoice,.vs-card) { transition:background-color .2s,border-color .2s,box-shadow .2s,transform .2s var(--ease-out); }
+  :is(.stat,.tlCard,.themeChoice,.vs-card):hover { border-color:var(--line-strong); box-shadow:0 6px 18px #0002; }
+  .themeChoice:hover { transform:translateY(-2px); }
+}
+@media (max-width:760px), (hover:none) and (pointer:coarse) {
+  #content.page-enter :is(.statsGrid,.tlGrid,.ordersTbl tbody) > * { animation:none; }
+  #content.page-enter > :not(.loader) { animation-duration:.18s; animation-delay:0s; }
+  html.ad-theme-switch :is(.panel,.stat,.dialog,button,input,select,textarea) { transition:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #boot, #boot *, #sidebar, #menuBackdrop, #modal, #toast, .adSkeleton *, .ad-saving::after { animation:none!important; transition:none!important; }
+  #content.page-enter *, #content.filter-update * { animation:none!important; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ordersTbl tr.ad-order-changed > td { animation:adOrderChanged .85s ease-out; }
+  @keyframes adOrderChanged { from { background-color:color-mix(in srgb,var(--accent) 23%,transparent); } }
+}
+
+/* Search result cards: vehicle identity first, compact technical sections. */
+.vs-host .vs-result-list{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
+.vs-host .vs-result-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0}
+.vs-result-stat{display:flex;flex-direction:column;gap:3px;padding:10px 12px;background:var(--card-hi);border:1px solid var(--line);border-radius:8px;min-width:0}
+.vs-result-stat strong{font:800 1.6rem/1 var(--f-display);color:var(--text);font-variant-numeric:tabular-nums}
+.vs-result-stat span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+html[data-theme] .vs-host .vs-card:is(.vs-engine-card,.ecu-result-card){padding:0;overflow:hidden;border-radius:12px;border-left:1px solid var(--line);background:var(--card)}
+.vs-host .vs-vehicle-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:15px;background:linear-gradient(115deg,var(--accent-soft),transparent 75%),var(--card-hi);border-bottom:1px solid var(--line)}
+.vs-vehicle-header .vs-brand-logo{width:48px;height:48px;flex-basis:48px;border-radius:9px;padding:6px}
+.vs-vehicle-identity{min-width:0;display:grid;gap:3px}
+.vs-host .vs-vehicle-identity h4{margin:0;font-size:1.45rem;line-height:1.08;overflow-wrap:anywhere}
+.vs-card-kicker{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700;overflow-wrap:anywhere}
+.vs-vehicle-generation{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.vs-card-counts{display:flex;justify-content:flex-end;align-items:center;gap:6px;min-width:0}
+.vs-card-chip{font-size:11px;font-weight:700;padding:6px 10px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--text);text-align:center;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.vs-card-chip-primary{max-width:min(100%,280px)}
+.vs-variant-grid{display:grid;gap:8px;padding:12px 14px 0}
+.vs-host .vs-variant-line{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card-hi)}
+.vs-host .vs-engine-card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.vs-host .vs-engine-card-head strong{min-width:0;overflow-wrap:anywhere}
+.vs-host .vs-power-pill{border-radius:999px;font-size:12px;padding:5px 9px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.vs-host .vs-engine-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.vs-engine-meta>div:last-child{grid-column:1/-1}
+.vs-section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding:14px 15px 8px}
+.vs-section-heading h5{margin:0}.vs-section-heading .subtle{font-size:11px}
+.vs-host .vs-module-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:7px;padding:0 14px 14px}
+.vs-host .vs-module-entry{border-radius:8px;overflow:hidden}.vs-host .vs-module-entry[open]{grid-column:1/-1;border-color:var(--accent)}
+.vs-host .vs-module-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;min-height:48px;padding:9px 12px}
+.vs-module-summary::-webkit-details-marker{display:none}.vs-module-summary::marker{content:''}
+.vs-module-summary .vs-module-identity{display:grid;gap:3px;margin:0;min-width:0}.vs-module-identity .vs-card-kicker{font-size:10px}.vs-module-summary .vs-module-model{color:var(--text);font-size:14px;overflow-wrap:anywhere}
+.vs-module-summary .vs-module-chevron{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);flex:none;margin:0 3px 4px 0}
+.vs-module-entry[open] .vs-module-chevron{transform:rotate(225deg);margin-bottom:0}
+.vs-module-summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.vs-ecu-mark{display:grid;place-items:center;width:48px;height:48px;flex:none;border:1px solid var(--line-strong);border-radius:9px;color:var(--accent);background:var(--card);font:800 1.1rem var(--f-display)}
+.vs-host .ecu-result-card .vs-bosch-number{margin:12px 14px 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card-hi)}
+.vs-bosch-number dd{font-size:18px;letter-spacing:.035em}
+.vs-host .ecu-result-card .ecu-catalog-list{padding:12px 14px 14px;gap:7px}
+.vs-host .ecu-result-card .ecu-catalog-list .vs-details{padding:10px;border:1px solid var(--line);border-radius:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ecu-search-host .vs-results{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:14px}
+@media(max-width:700px){.vs-host .vs-vehicle-header{grid-template-columns:auto minmax(0,1fr);align-items:start}.vs-card-counts{grid-column:2;justify-content:flex-start}.vs-card-chip-primary{max-width:100%}}
+@media(max-width:560px){.vs-host .vs-result-stats{grid-template-columns:1fr}.vs-host .vs-vehicle-identity h4{font-size:1.28rem}.vs-host .vs-engine-meta,.vs-host .ecu-result-card .ecu-catalog-list .vs-details{grid-template-columns:1fr}.vs-host .vs-engine-card-head{align-items:stretch}.vs-host .vs-power-pill{justify-self:start}}
+@media(max-width:480px){.vs-host .vs-vehicle-header{gap:9px;padding:12px}.vs-card-kicker{font-size:10px}.vs-vehicle-generation{font-size:11px}.vs-result-stat{padding:9px 7px}.vs-result-stat span{font-size:10px}}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes vsResultEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes vsDetailEnter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+  .vs-host .vs-result-enter{animation:vsResultEnter .24s var(--ease-out) var(--vs-delay,0ms) backwards}
+  .vs-module-chevron{transition:transform .18s ease}.vs-module-entry[open] .vs-module-body{animation:vsDetailEnter .18s ease-out backwards}
+}
+@media(hover:hover){.vs-module-summary:hover{background:var(--accent-soft)}}
+@media(prefers-reduced-motion:reduce){.vs-host .vs-result-enter,.vs-module-body{animation:none!important}.vs-module-chevron{transition:none!important}}
+
+/* Card headers must stay in normal flow, independently of the app toolbar. */
+.vs-host .vs-vehicle-header{position:relative;inset:auto;height:auto;min-height:0;z-index:auto;box-sizing:border-box;justify-content:normal;backdrop-filter:none;-webkit-backdrop-filter:none}
+.vs-host .vs-vehicle-header::after{content:none}
+@media(max-width:700px){.vs-host .vs-vehicle-header{grid-template-columns:auto minmax(0,1fr);row-gap:5px;align-items:center}.vs-vehicle-header .vs-brand-logo,.vs-vehicle-header .vs-ecu-mark{grid-row:1 / span 2}.vs-card-counts{grid-column:2;grid-row:2;justify-content:flex-start}.vs-card-chip{padding:3px 7px;font-size:10px;white-space:normal;text-align:left;overflow-wrap:anywhere}}
+
+/* ECU manufacturer logos: independent of the vehicle logo and fixed in size. */
+.vs-host .vs-module-summary .vs-ecu-brand-logos{display:flex;align-items:center;justify-content:center;flex:0 0 66px;width:66px;min-height:36px;gap:3px;padding:4px;background:#f8fafc;border:1px solid #dce1e8;border-radius:6px;margin:0;box-sizing:border-box}
+.vs-ecu-brand-logos img{display:block;min-width:0;max-width:100%;width:100%;height:26px;object-fit:contain}
+.vs-host .vs-vehicle-header .vs-ecu-mark.vs-ecu-brand-logos{display:flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;min-height:48px;gap:0;padding:5px;background:#f8fafc;border:1px solid #dce1e8;border-radius:9px;box-sizing:border-box}
+.vs-host .vs-vehicle-header .vs-ecu-mark.vs-ecu-brand-logos img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.vs-host .vs-vehicle-header .vs-ecu-mark.vs-ecu-brand-logos:has(img+img){flex-direction:column;gap:2px;padding:4px}
+.vs-host .vs-vehicle-header .vs-ecu-mark.vs-ecu-brand-logos:has(img+img) img{height:17px}
+.vs-ecu-brand-logos:has(img+img){flex-direction:column}
+.vs-ecu-brand-logos:has(img+img) img{height:17px}
+.vs-host .vs-module-summary .vs-module-identity{flex:1;min-width:0;margin:0}
+@media(max-width:480px){.vs-host .vs-module-summary .vs-ecu-brand-logos{flex-basis:58px;width:58px;min-height:32px}.vs-ecu-brand-logos img{height:23px}}
+
+/* Native-style application confirmation, top layer above existing forms. */
+.ad-confirm{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);padding:24px;border:1px solid var(--line-strong);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 18px 65px #0008;margin:auto}
+.ad-confirm::backdrop{background:#05070c99;backdrop-filter:blur(5px)}
+.ad-confirm h3{margin:12px 0 8px}.ad-confirm p{white-space:pre-line;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}.ad-confirm-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:24px}.ad-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}.ad-confirm-actions button{flex:1;min-height:44px}.ad-settings-group{border-top:1px solid var(--line);padding:16px 0;margin-top:14px}.ad-settings-group h4{margin:0 0 12px}.ad-settings-group .field{max-width:380px;margin:12px 0}.hero-month{font-size:12px;color:inherit;opacity:.8;font-weight:500;text-transform:capitalize}
+@media(prefers-reduced-motion:no-preference){.ad-confirm[open]{animation:adDialog .22s var(--ease-out)} }
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.vs-host :is(.vs-module-tab,.vs-toggle,.vs-option,.btn){transition:background-color .18s,border-color .18s,box-shadow .18s,filter .18s}.vs-host :is(.vs-module-tab,.vs-toggle,.vs-option,.btn):hover{filter:brightness(1.12);box-shadow:inset 0 0 0 1px var(--accent);border-color:var(--accent)}}
+
+.fuQr{display:grid;gap:12px}.fuQr video{width:100%;max-height:240px;object-fit:contain;border-radius:8px;background:#111}.fuQr video[hidden]{display:none}.fuQr input{width:100%;min-width:0}

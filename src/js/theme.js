@@ -7,6 +7,11 @@
     try { const saved = localStorage.getItem(key); if (['dark','light','system'].includes(saved)) preference = saved; } catch (_) {}
     function apply() {
         const theme = preference === 'system' ? (media.matches ? 'light' : 'dark') : preference;
+        if (root.dataset.theme && root.dataset.theme !== theme) {
+            root.classList.add('ad-theme-switch');
+            clearTimeout(window.__adThemeTimer);
+            window.__adThemeTimer = setTimeout(() => root.classList.remove('ad-theme-switch'), 320);
+        }
         root.dataset.theme = theme;
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#eef1f5' : '#111214');
         document.querySelectorAll('[data-theme-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === preference)));

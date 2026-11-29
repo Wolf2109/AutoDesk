@@ -80,7 +80,7 @@ const ToolsTracker = (() => {
         };
         document.querySelectorAll('[data-tedit]').forEach(b => b.onclick = () => form(st.all.find(x => x.id === b.dataset.tedit)));
         document.querySelectorAll('[data-tdel]').forEach(b => b.onclick = async () => {
-            if (!confirm('Obrisati ovaj uređaj?')) return;
+            if (!await confirmInApp('Obrisati ovaj uređaj?')) return;
             try { PrivateCache.edit('tools', b.dataset.tdel, null); await render(); toast('Uređaj je obrisan.'); }
             catch (e) { toast(e.message); }
         });

@@ -749,7 +749,7 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
     /* filteri i periodi */
     .filters input[type="date"], .filters select { flex: 1 1 100%; min-width: 0; padding: 12px; }
-    #filtersPanel .filters button { flex: 1; }
+    #filtersPanel .filters > button { flex: 1; }
     .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 12px 4px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip { flex: none; }

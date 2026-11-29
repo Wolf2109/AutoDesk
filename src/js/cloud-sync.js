@@ -176,18 +176,48 @@ const CloudSync = (() => {
 
   /* ---------- fotografije ---------- */
 
+  async function photoRequest(id, method, body) {
+    const endpoint = window.AUTODESK_PHOTO_API;
+    if (!endpoint || !/^https:\/\//.test(endpoint)) throw Error('GitHub servis za fotografije nije podešen.');
+    const response = await fetch(endpoint.replace(/\/$/, '') + '/photos/' + encodeURIComponent(id), {
+      method, headers: { Authorization: 'Bearer ' + await user().getIdToken(), ...(body ? {'Content-Type':'application/json'} : {}) },
+      ...(body ? {body: JSON.stringify(body)} : {}), cache:'no-store'
+    });
+    if (response.status === 404 && method === 'GET') return null;
+    if (!response.ok) throw Error('GitHub servis za fotografije: HTTP ' + response.status);
+    return response.json();
+  }
   async function putPhoto(id, dataUrl, orderId) {
     if (String(dataUrl).length > PHOTO_MAX) throw Error('Fotografija je prevelika čak i posle smanjivanja.');
-    await base().collection('photos').doc(String(id)).set({ order_id: orderId, data: dataUrl, created: stamp() });
+    await photoRequest(id, 'PUT', {data:dataUrl, orderId});
   }
   async function getPhoto(id) {
+    if (window.AUTODESK_PHOTO_API) {
+      const photo = await photoRequest(id, 'GET');
+      if (photo) return photo.data;
+    }
+    // Read-only compatibility for old photos until explicitly migrated.
     const d = await base().collection('photos').doc(String(id)).get();
     if (!d.exists) throw Error('Fotografija nije pronađena.');
     return d.data().data;
   }
   async function deletePhotos(ids) {
-    const col = base().collection('photos');
-    await batchDelete(ids.map(id => col.doc(String(id))));
+    for (const id of ids) await photoRequest(id, 'DELETE');
+    await batchDelete(ids.map(id => base().collection('photos').doc(String(id))));
+  }
+  async function migratePhotos() {
+    const snapshot = await base().collection('photos').get({source:'server'});
+    let count=0;
+    for (const doc of snapshot.docs) {
+      const old=doc.data();
+      const existing=await photoRequest(doc.id,'GET');
+      if (existing && existing.data!==old.data) throw Error('Sukob fotografije '+doc.id+'; stara kopija je zadržana.');
+      if (!existing) await putPhoto(doc.id,old.data,old.order_id);
+      const verified=await photoRequest(doc.id,'GET');
+      if (verified?.data!==old.data) throw Error('Provera fotografije nije uspela.');
+      await doc.ref.delete();count++;
+    }
+    return count;
   }
 
   /* ---------- rezervne kopije ---------- */
@@ -246,7 +276,7 @@ const CloudSync = (() => {
 
   return {
     privateRoot, privateDb: () => db, privateBatchDelete: batchDelete, privateStamp: stamp,
-    ready, getMeta, loadState, saveState, primeCache, cacheMeta, putPhoto, getPhoto, deletePhotos,
+    ready, getMeta, loadState, saveState, primeCache, cacheMeta, putPhoto, getPhoto, deletePhotos, migratePhotos,
     putBackup, listBackups, getBackup, deleteBackup, login, resetPassword, changePassword,
     logout: () => auth?.signOut(),
     currentUser: () => auth?.currentUser,

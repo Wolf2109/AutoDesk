@@ -40,7 +40,7 @@ const state = {
 
 /* ---------- Učitavanje (splash i indikatori) ---------- */
 const loaderHtml = (text = 'Učitavam podatke…') =>
-    `<div class="loader" role="status"><div class="spinner" aria-hidden="true"></div><p>${text}</p></div>`;
+    `<div class="loader" role="status"><div class="spinner" aria-hidden="true"></div><p>${text}</p><div class="adSkeleton" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
 
 function setBoot(text) {
     const t = $('#bootText');
@@ -197,8 +197,15 @@ const toast = m => {
     let el = $('#toast');
     el.textContent = friendlyError(m);
     el.style.display = 'block';
+    el.classList.remove('ad-toast-out');
+    el.getAnimations?.().forEach(a => a.cancel());
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate?.([{opacity:0, transform:'translateY(12px)'},{opacity:1, transform:'none'}], {duration:240,easing:'cubic-bezier(.16,1,.3,1)'});
     clearTimeout(window.toastTimer);
-    window.toastTimer = setTimeout(() => el.style.display = 'none', 4200);
+    clearTimeout(window.toastHideTimer);
+    window.toastTimer = setTimeout(() => {
+        el.classList.add('ad-toast-out');
+        window.toastHideTimer = setTimeout(() => { el.style.display = 'none'; el.classList.remove('ad-toast-out'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
+    }, 4200);
 };
 
 async function api(url,opt={}) {
@@ -409,17 +416,35 @@ function statCard(label, value, cls = '', sub = '') {
     return `<div class="stat ${cls}"><label>${label}</label><div class="bigNumber">${value}</div><small>${sub}</small></div>`;
 }
 
+function confirmInApp(message) {
+    return new Promise(resolve => {
+        const previous = document.activeElement;
+        const dlg = document.createElement('dialog');
+        dlg.className = 'ad-confirm';
+        dlg.innerHTML = '<form method="dialog"><span class="ad-confirm-icon" aria-hidden="true">!</span><h3>Potvrda radnje</h3><p></p><div class="ad-confirm-actions"><button class="secondary" value="cancel" autofocus>Otkaži</button><button class="primary" value="ok">Potvrdi</button></div></form>';
+        dlg.querySelector('p').textContent = message;
+        document.body.append(dlg);
+        dlg.addEventListener('close', () => {const yes = dlg.returnValue === 'ok'; dlg.remove(); previous?.focus?.(); resolve(yes);}, {once:true});
+        dlg.showModal();
+    });
+}
 function chart(data) {
     if (!data.length) return '<div class="empty">Nema podataka za grafikon.</div>';
     let W = 800, H = 240, px = 12, py = 24, base = H - py, n = data.length,
-        max = Math.max(1, ...data.flatMap(x => [x.spent, x.charged])),
+        peak = Math.max(0, ...data.flatMap(x => [x.spent, x.charged])),
+        unit = state.currency === 'EUR' ? 5000 : 100000,
+        rough = Math.max(1, peak / (unit * 4)),
+        magnitude = 10 ** Math.floor(Math.log10(rough)),
+        tick = unit * magnitude * ([1, 2, 5, 10].find(v => v * magnitude >= rough) || 10),
+        max = tick * Math.max(2, Math.ceil(peak / tick)),
+        ticks = Array.from({length: Math.round(max / tick) + 1}, (_, i) => i * tick / max),
         X = i => px + i * (W - 2 * px) / Math.max(1, n - 1),
         Y = v => base - (v / max) * (H - 2 * py),
         xy = key => data.map((x, i) => [X(i), Y(x[key])]),
         line = key => xy(key).map(p => p.join(',')).join(' '),
         c = xy('charged'),
         area = `${c[0][0]},${base} ${line('charged')} ${c[c.length - 1][0]},${base}`,
-        grid = [0, .33, .66, 1].map(f => `<line x1="${px}" x2="${W - px}" y1="${py + f * (H - 2 * py)}" y2="${py + f * (H - 2 * py)}"/>`).join('');
+        grid = ticks.map(f => `<line x1="${px}" x2="${W - px}" y1="${py + f * (H - 2 * py)}" y2="${py + f * (H - 2 * py)}"/>`).join('');
 
     // Cifre na grafikonu: iznosi (bez decimala) iznad/ispod tačaka, datumi ispod ose i skala sa leve strane.
     const short = v => nf(Math.round((Number(v) || 0) / 100));
@@ -433,7 +458,7 @@ function chart(data) {
         if (d.spent > 0) labels += `<span class="cv red ${edge}" style="left:${left}%;top:${(Y(d.spent) / H * 100).toFixed(2)}%">${short(d.spent)}</span>`;
         labels += `<span class="cx ${edge}" style="left:${left}%">${esc(d.date.slice(8, 10) + '.' + d.date.slice(5, 7) + '.')}</span>`;
     });
-    const scale = [0, .33, .66, 1].map(f => `<span class="cy" style="top:${((py + f * (H - 2 * py)) / H * 100).toFixed(2)}%">${short(max * (1 - f))}</span>`).join('');
+    const scale = ticks.map(f => `<span class="cy" style="top:${((py + f * (H - 2 * py)) / H * 100).toFixed(2)}%">${short(max * (1 - f))}</span>`).join('');
 
     return `<div class="chartBox"><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Grafikon naplaćenog i potrošenog">` +
         `<defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffba08" stop-opacity=".38"/><stop offset="1" stop-color="#ffba08" stop-opacity="0"/></linearGradient></defs>` +
@@ -457,7 +482,12 @@ function ordersTable(rows) {
         `</tr>`).join('')}</tbody></table>${rows.length ? '' : '<div class="empty">Nema radnih naloga.</div>'}</div>`;
 }
 
+let motionOrderId = null;
 function wireOrderViews() {
+    if (motionOrderId !== null) {
+        const row = [...document.querySelectorAll('.ordersTbl [data-view]')].find(b => b.dataset.view === String(motionOrderId))?.closest('tr');
+        if (row) { row.classList.add('ad-order-changed'); motionOrderId = null; }
+    }
     document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => viewOrder(+b.dataset.view));
 }
 
@@ -491,7 +521,7 @@ async function dashboard() {
 
     $('#content').innerHTML =
         `<section class="hero">` +
-        `<div class="heroMain"><div class="heroTop"><span>Danas</span><button class="heroBtn" id="refreshDash" title="Osveži">↻</button></div>` +
+        `<div class="heroMain"><div class="heroTop"><span>Danas <small class="hero-month">· ${esc(new Date(d + "T12:00:00").toLocaleDateString("sr-Latn-RS", {month:"long", year:"numeric"}))}</small></span><button class="heroBtn" id="refreshDash" title="Osveži">↻</button></div>` +
         `<div class="heroNum">${fmt(day.totals.charged)}</div><p>naplaćeno u ${day.totals.count} ${day.totals.count === 1 ? 'nalogu' : 'naloga'}</p>` +
         `<div class="heroSplit"><div><label>Potrošeno</label><b>${fmt(day.totals.spent)}</b></div><div><label>Razlika</label><b>${fmt(dd)}</b></div></div>` +
         `<button class="heroNew" id="dashboardNew">+ Novi radni nalog</button></div>` +
@@ -600,7 +630,7 @@ async function listPage(type, params = {}) {
             const btn = $('#finishAllOrders');
             const open = await api('/orders?status=active');
             if (!open.length) { toast('Nema otvorenih naloga.'); return; }
-            if (!confirm(`Označiti ${open.length} otvorenih naloga (primljeno, u radu, čeka deo) kao „Završeno“?`)) return;
+            if (!await confirmInApp(`Označiti ${open.length} otvorenih naloga (primljeno, u radu, čeka deo) kao „Završeno“?`)) return;
             btn.disabled = true;
             try {
                 const result = await send('/orders/finish-all', 'POST', {});
@@ -611,39 +641,28 @@ async function listPage(type, params = {}) {
     }
 
     let shown = 100, currentQ = searchValue;
+    // Tekst za pretragu se sastavlja jednom po redu (ne pri svakom slovu).
+    const clientNames = type === 'vehicles' ? new Map(state.clients.map(c => [c.id, c.name || ''])) : null;
+    const haystacks = new Map();
+    const haystackOf = item => {
+        let h = haystacks.get(item);
+        if (h === undefined) {
+            const parts = isOrder ? [item.order_number, item.client_name, item.vehicle_name, item.description, item.notes, item.complaint, item.dtc_codes]
+                : type === 'clients' ? [item.name, item.phone, item.email]
+                : type === 'vehicles' ? [item.make, item.model, item.registration, item.vin, clientNames.get(item.client_id)]
+                : type === 'services' ? [item.name] : null;
+            h = parts ? parts.map(v => v ? String(v).toLowerCase() : '').join('\u0001') : null;
+            haystacks.set(item, h);
+        }
+        return h;
+    };
     const renderTable = (searchQuery, reset = true) => {
         if (reset) shown = 100;
         currentQ = searchQuery;
         let q = searchQuery.toLowerCase().trim();
         let filtered = rows;
 
-        if (q) {
-            filtered = rows.filter(item => {
-                if (isOrder) {
-                    return (item.order_number && item.order_number.toLowerCase().includes(q)) ||
-                           (item.client_name && item.client_name.toLowerCase().includes(q)) ||
-                           (item.vehicle_name && item.vehicle_name.toLowerCase().includes(q)) ||
-                           (item.description && item.description.toLowerCase().includes(q)) ||
-                           (item.notes && item.notes.toLowerCase().includes(q)) ||
-                           (item.complaint && item.complaint.toLowerCase().includes(q)) ||
-                           (item.dtc_codes && item.dtc_codes.toLowerCase().includes(q));
-                } else if (type === 'clients') {
-                    return (item.name && item.name.toLowerCase().includes(q)) ||
-                           (item.phone && item.phone.toLowerCase().includes(q)) ||
-                           (item.email && item.email.toLowerCase().includes(q));
-                } else if (type === 'vehicles') {
-                    let client = state.clients.find(c => c.id === item.client_id)?.name || '';
-                    return (item.make && item.make.toLowerCase().includes(q)) ||
-                           (item.model && item.model.toLowerCase().includes(q)) ||
-                           (item.registration && item.registration.toLowerCase().includes(q)) ||
-                           (item.vin && item.vin.toLowerCase().includes(q)) ||
-                           (client.toLowerCase().includes(q));
-                } else if (type === 'services') {
-                    return (item.name && item.name.toLowerCase().includes(q));
-                }
-                return true;
-            });
-        }
+        if (q) filtered = rows.filter(item => { const h = haystackOf(item); return h === null || h.includes(q); });
 
         const visible = filtered.slice(0, shown);
         const columns = isOrder ? [] : entityColumns(type, filtered);
@@ -672,8 +691,11 @@ async function listPage(type, params = {}) {
 
     const searchInput = $('#searchInput');
 
+    let searchTimer = 0;
     searchInput.oninput = e => {
-        renderTable(e.target.value);
+        clearTimeout(searchTimer);
+        const value = e.target.value;
+        searchTimer = setTimeout(() => { if (searchInput.isConnected) renderTable(value); }, 120);
     };
 
     if (isOrder) {
@@ -701,7 +723,10 @@ async function listPage(type, params = {}) {
 function modal(title, body) {
     $('#modalTitle').textContent = title;
     $('#modalBody').innerHTML = body;
-    $('#modal').classList.remove('hidden');
+    const overlay = $('#modal');
+    overlay.getAnimations?.().forEach(a => a.cancel());
+    overlay.querySelector('.dialog')?.getAnimations?.().forEach(a => a.cancel());
+    overlay.classList.remove('ad-modal-out', 'hidden');
     document.body.classList.add('modalOpen');
     if (!ui.modal) {
         history.pushState({ ...(history.state || {}), modal: true }, '');
@@ -710,7 +735,12 @@ function modal(title, body) {
 }
 
 function closeModal(fromPop) {
-    $('#modal').classList.add('hidden');
+    const overlay = $('#modal');
+    // Keep logical closure immediate; CSS provides a non-interactive visual exit.
+    if (!overlay.classList.contains('hidden')) {
+        overlay.classList.add('ad-modal-out');
+        overlay.classList.add('hidden');
+    }
     document.body.classList.remove('modalOpen');
     if (ui.modal) {
         ui.modal = false;
@@ -741,7 +771,10 @@ function formShell(body, callback) {
     $('#cancelForm').onclick = closeModal;
     $('#editForm').onsubmit = async e => {
         e.preventDefault();
+        const submit = e.target.querySelector('[type=submit]');
+        if (submit?.disabled) return;
         let b = Object.fromEntries(new FormData(e.target).entries());
+        if (submit) { submit.disabled = true; submit.classList.add('ad-saving'); submit.setAttribute('aria-busy','true'); }
         try {
             await callback(b);
             closeModal();
@@ -749,6 +782,8 @@ function formShell(body, callback) {
             await refresh();
         } catch (err) {
             toast(err.message);
+        } finally {
+            if (submit) { submit.disabled = false; submit.classList.remove('ad-saving'); submit.removeAttribute('aria-busy'); }
         }
     };
 }
@@ -788,7 +823,7 @@ function entityForm(type, item = {}) {
 }
 
 async function removeEntity(type, id) {
-    if (!confirm('Da li sigurno želite da obrišete ovaj zapis?')) return;
+    if (!await confirmInApp('Da li sigurno želite da obrišete ovaj zapis?')) return;
     try {
         await api('/' + type + '/' + id, { method: 'DELETE' });
         toast('Zapis je obrisan.');
@@ -876,7 +911,9 @@ function orderForm(item = {}) {
         }
 
         for (const k of Object.keys(b)) if (k.startsWith('nc_') || k.startsWith('nv_')) delete b[k];
-        return send('/orders' + (item.id ? '/' + item.id : ''), item.id ? 'PUT' : 'POST', b);
+        const saved = await send('/orders' + (item.id ? '/' + item.id : ''), item.id ? 'PUT' : 'POST', b);
+        motionOrderId = saved?.id ?? item.id ?? null;
+        return saved;
     });
 
     // Prikaz/sakrivanje polja za novog klijenta i novo vozilo
@@ -1013,7 +1050,7 @@ async function viewOrder(id) {
             });
 
             document.querySelectorAll('[data-removephoto]').forEach(b => b.onclick = async () => {
-                if (!confirm('Ukloniti fotografiju?')) return;
+                if (!await confirmInApp('Ukloniti fotografiju?')) return;
                 try {
                     await api('/photos/' + b.dataset.removephoto, { method: 'DELETE' });
                     o.photos = o.photos.filter(p => p.id !== +b.dataset.removephoto);
@@ -1030,6 +1067,7 @@ async function viewOrder(id) {
             try {
                 await send('/orders/' + id + '/status', 'PATCH', { status: e.target.value });
                 o.status = e.target.value;
+                motionOrderId = id;
                 toast('Status promenjen.');
                 refresh();
             } catch (err) {
@@ -1059,10 +1097,11 @@ async function viewOrder(id) {
         };
 
         $('#deleteOrder').onclick = async () => {
-            if (!confirm('Trajno obrisati ovaj radni nalog i fotografije?')) return;
+            if (!await confirmInApp('Trajno obrisati ovaj radni nalog i fotografije?')) return;
             try {
                 await api('/orders/' + id, { method: 'DELETE' });
                 closeModal();
+                toast('Radni nalog je obrisan.');
                 refresh();
             } catch (e) {
                 toast(e.message);
@@ -1151,22 +1190,24 @@ async function settingsPage() {
         field('Naziv radionice', 'workshop_name', s.workshop_name || 'Auto Dijagnostika Lazarević') +
         `<div class="field"><label for="f_currency">Valuta</label><select id="f_currency" name="currency">${['RSD', 'EUR'].map(c => `<option value="${c}" ${c === (s.currency || 'RSD') ? 'selected' : ''}>${c}</option>`).join('')}</select></div>` +
         `<div class="field"><label for="f_date_format">Format datuma</label><select id="f_date_format" name="date_format">${[['DD.MM.YYYY', '13.11.2026'], ['YYYY-MM-DD', '2026-11-13']].map(([v, l]) => `<option value="${v}" ${v === (s.date_format || 'DD.MM.YYYY') ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
-        `<div class="field"><label for="f_backup_days">Automatska rezervna kopija na svakih</label><select id="f_backup_days" name="backup_days">${[[1, '1 dan'], [7, '7 dana'], [15, '15 dana'], [30, '30 dana']].map(([v, l]) => `<option value="${v}" ${v === (Number(s.backup_days) || 30) ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
         textArea('Podaci radionice (adresa, telefon, PIB… – svaki u novom redu, štampa se u zaglavlju PDF-a)', 'workshop_info', s.workshop_info) +
         `<div class="field full orderNumberSettings"><h4>Numeracija radnih naloga</h4><div class="orderNumberGrid"><div class="field"><label for="f_next_order_number">Sledeći broj radnog naloga (${esc(s.order_year)})</label><input id="f_next_order_number" name="next_order_number" type="number" min="1" step="1" required value="${esc(s.next_order_number)}"><input type="hidden" name="order_year" value="${esc(s.order_year)}"></div><div class="field"><label>Primer broja naloga</label><output class="orderNumberPreview" id="orderNumberPreview" for="f_next_order_number">RN-${esc(s.next_order_number)}/${esc(String(s.order_year).slice(-2))}</output></div></div><p class="subtle">Brojač se vodi posebno za svaku godinu. Promena broja zahteva internet.</p></div>` +
         `</div><div class="formActions"><button class="primary">Sačuvaj podešavanja</button></div></form></section>` +
-        `<section class="panel"><h3>Prenos podataka</h3><p class="subtle">Preuzmite kompletnu evidenciju ili uvezite prethodno izvezenu JSON kopiju. Uvoz zamenjuje podatke na svim uređajima.</p><button class="secondary" id="exportAll" type="button">Izvezi JSON</button> <label class="secondary" style="display:inline-block;padding:10px;cursor:pointer">Uvezi JSON<input type="file" id="importAll" accept=".json,application/json" hidden></label></section>` +
         `<section class="panel"><h3>Promena lozinke</h3><form id="pwForm"><div class="formGrid">` +
         field('Trenutna lozinka', 'current', '', 'password', true) + `<div></div>` +
         field('Nova lozinka (min. 6 znakova)', 'next', '', 'password', true) +
         field('Ponovite novu lozinku', 'next2', '', 'password', true) +
         `</div><div class="formActions"><button class="primary">Promeni lozinku</button></div></form></section>` +
-        `<section class="panel"><h3>Rezervne kopije</h3>` +
+        `<section class="panel"><h3>Baza podataka i rezervne kopije</h3>` +
+        `<div class="ad-settings-group"><h4>Uvoz i izvoz baze</h4><p class="subtle">Preuzmite kompletnu evidenciju ili uvezite prethodno izvezenu JSON kopiju. Uvoz zamenjuje podatke na svim uređajima.</p><button class="secondary" id="exportAll" type="button">Izvezi JSON</button> <label class="secondary" style="display:inline-block;padding:10px;cursor:pointer">Uvezi JSON<input type="file" id="importAll" accept=".json,application/json" hidden></label></div>` +
+        `<div class="ad-settings-group"><h4>Rezervne kopije</h4>` +
+        `<div class="field"><label for="f_backup_days">Automatska rezervna kopija na svakih</label><select id="f_backup_days" name="backup_days" form="settingsForm">${[[1, '1 dan'], [7, '7 dana'], [15, '15 dana'], [30, '30 dana']].map(([v, l]) => `<option value="${v}" ${v === (Number(s.backup_days) || 30) ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
+        `<button type="submit" form="settingsForm" class="secondary">Sačuvaj interval kopiranja</button>` +
         (backupsError ? `<p class="notice">Rezervne kopije nisu dostupne: ${esc(friendlyError(backupsError))}</p>` : '') +
         `<p class="subtle">Automatska kopija se pravi pri otvaranju aplikacije kada od poslednje prođe izabrani broj dana (podrazumevano 30). Čuva se poslednjih 10 automatskih i do 30 ručnih kopija. Kopije ne sadrže fotografije; za potpunu privatnu kopiju koristite „Izvezi JSON“ iznad.</p>` +
         `<button class="primary" id="backupNow">+ Napravi rezervnu kopiju</button>` +
         `<div id="backupsList" style="margin-top:20px">${backups.map(b => `<div class="toolbar"><span>${esc(new Date(b.ts).toLocaleString('sr-Latn-RS', { dateStyle: 'medium', timeStyle: 'short' }))} <small class="muted">· ${b.kind === 'auto' ? 'automatska' : b.kind === 'pre-restore' ? 'pre vraćanja' : 'ručna'}</small></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" data-backup="${esc(b.name)}">Preuzmi</button><button class="secondary" data-restore="${esc(b.name)}">Vrati</button><button class="danger" data-delbackup="${esc(b.name)}">Obriši</button></span></div>`).join('') || '<p class="muted">Nema rezervnih kopija.</p>'}</div>` +
-        `<p class="notice">Sačuvajte preuzetu kopiju na bezbednom mestu. Uvoz kompletne evidencije zamenjuje podatke u oblaku.</p></section>` +
+        `<p class="notice">Sačuvajte preuzetu kopiju na bezbednom mestu. Uvoz kompletne evidencije zamenjuje podatke u oblaku.</p></div></section>` +
         `<section class="panel"><h3>Mrežni pristup i čuvanje podataka</h3>` +
         `<p class="subtle">Aplikacija je objavljena na GitHub Pages, a podaci se sinhronizuju preko Firebase Firestore baze. Za sinhronizaciju je potreban internet.</p></section>`;
         
@@ -1182,7 +1223,7 @@ async function settingsPage() {
             const payload = Object.fromEntries(new FormData(e.target).entries());
             if (Number(payload.next_order_number) === s.next_order_number) { delete payload.next_order_number; delete payload.order_year; }
             if (payload.currency !== s.currency) {
-                if (!confirm('Svi postojeći iznosi u radnim nalozima i cenovniku biće trajno preračunati po kursu 1 EUR = 120 RSD. Zaokruživanje može uticati na iznose pri ponovnoj konverziji. Preporučuje se rezervna kopija. Nastaviti?')) return;
+                if (!await confirmInApp('Svi postojeći iznosi u radnim nalozima i cenovniku biće trajno preračunati po kursu 1 EUR = 120 RSD. Zaokruživanje može uticati na iznose pri ponovnoj konverziji. Preporučuje se rezervna kopija. Nastaviti?')) return;
                 await api('/backups', { method: 'POST' });
                 payload.confirm_conversion = true;
             }
@@ -1197,7 +1238,7 @@ async function settingsPage() {
     };
     
     $('#exportAll').onclick = async () => { try { const blob=await LocalAPI.exportAll(); await NativeBridge.saveFile('autodesk-evidencija.json', blob); } catch(e){toast(e.message);} };
-    $('#importAll').onchange = async e => { const file=e.target.files[0]; if(!file || !confirm('Uvoz će zameniti postojeću evidenciju na svim uređajima. Nastaviti?'))return; try { await LocalAPI.restore(file); toast('Podaci su uvezeni.'); await navigate('settings'); }catch(err){toast(err.message);} };
+    $('#importAll').onchange = async e => { const file=e.target.files[0]; if(!file || !await confirmInApp('Uvoz će zameniti postojeću evidenciju na svim uređajima. Nastaviti?'))return; try { await LocalAPI.restore(file); toast('Podaci su uvezeni.'); await navigate('settings'); }catch(err){toast(err.message);} };
     $('#pwForm').onsubmit = async e => {
         e.preventDefault();
         const f = Object.fromEntries(new FormData(e.target).entries());
@@ -1223,7 +1264,7 @@ async function settingsPage() {
     
     document.querySelectorAll('[data-backup]').forEach(b => b.onclick = () => download('/backups/' + encodeURIComponent(b.dataset.backup), b.dataset.backup + '.json'));
     document.querySelectorAll('[data-restore]').forEach(b => b.onclick = async () => {
-        if (!confirm('Vratiti evidenciju iz ove kopije? Trenutno stanje se prvo čuva kao kopija „pre vraćanja“.')) return;
+        if (!await confirmInApp('Vratiti evidenciju iz ove kopije? Trenutno stanje se prvo čuva kao kopija „pre vraćanja“.')) return;
         try {
             await send('/backups/restore', 'POST', { name: b.dataset.restore });
             toast('Evidencija je vraćena iz kopije.');
@@ -1231,7 +1272,7 @@ async function settingsPage() {
         } catch (e) { toast(e.message); }
     });
     document.querySelectorAll('[data-delbackup]').forEach(b => b.onclick = async () => {
-        if (!confirm('Obrisati ovu rezervnu kopiju?')) return;
+        if (!await confirmInApp('Obrisati ovu rezervnu kopiju?')) return;
         try { await api('/backups/' + encodeURIComponent(b.dataset.delbackup), { method: 'DELETE' }); settingsPage(); } catch (e) { toast(e.message); }
     });
 }

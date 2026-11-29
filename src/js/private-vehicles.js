@@ -134,7 +134,7 @@ const PrivateVehicles = (() => {
         });
         box.querySelectorAll('[data-pvedit]').forEach(b => b.onclick = () => entryForm(pv.entries.find(x => x.id === b.dataset.pvedit)));
         box.querySelectorAll('[data-pvdel]').forEach(b => b.onclick = async () => {
-            if (!confirm('Obrisati ovaj unos?')) return;
+            if (!await confirmInApp('Obrisati ovaj unos?')) return;
             try { PrivateCache.edit('entries', b.dataset.pvdel, null); await render(); toast('Unos je obrisan.'); } catch (e) { toast(e.message); }
         });
     }
@@ -195,7 +195,7 @@ const PrivateVehicles = (() => {
 
     async function deleteVehicle(v) {
         const n = entriesOf(v.id).length;
-        if (!confirm(`Obrisati vozilo „${v.name}“ i svih ${n} unosa servisa? Ovo se ne može poništiti.\nPreporuka: prvo izvezite JSON.`)) return;
+        if (!await confirmInApp(`Obrisati vozilo „${v.name}“ i svih ${n} unosa servisa? Ovo se ne može poništiti.\nPreporuka: prvo izvezite JSON.`)) return;
         try {
             PrivateCache.needOnline();
             await CloudSync.privateBatchDelete(entriesOf(v.id).map(e => ecol().doc(e.id)));

@@ -216,3 +216,15 @@ select.shared-native-select { position:absolute!important; width:1px!important; 
 .shared-select-portal .vs-options { position:relative; top:auto; bottom:auto; margin:0; width:100%; box-sizing:border-box; }
 .shared-select-portal.above .vs-options { transform:translateY(-100%); animation:none!important; }
 .shared-select-portal .vs-option { width:100%; }
+
+/* Komboboks: ceo tekst se vidi, a širina u filterima i detaljima naloga je ispravna. */
+.shared-select .vs-input input { padding:10px 4px 10px 12px; text-overflow:ellipsis; }
+.shared-select .vs-toggle { flex:0 0 38px; }
+.shared-select input.is-compact { cursor:pointer; caret-color:transparent; }
+.filters > .shared-select { flex:1 1 160px; min-width:160px; }
+.summaryRow > div > .shared-select { display:block; margin-top:6px; }
+@media (max-width:760px) {
+  .filters > .shared-select { flex:1 1 100%; min-width:0; }
+}
+.summaryRow .shared-select .vs-input input { padding-left:10px; padding-right:2px; font-size:15px; }
+.summaryRow .shared-select .vs-toggle { flex-basis:34px; }

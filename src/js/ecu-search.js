@@ -38,8 +38,18 @@ const EcuSearch = (() => {
   }
   function card(row) {
     const item = el('article','vs-card ecu-result-card');
-    item.append(el('h4','',present(row.ecu_name)?row.ecu_name:'Naziv nije naveden'));
-    const details=el('dl','vs-details');
+    const head=el('div','vs-vehicle-header');
+    const mark=(typeof EcuBrandLogos!=='undefined' && EcuBrandLogos.create)
+      ? EcuBrandLogos.create('BOSCH')
+      : el('span','vs-ecu-mark','B');
+    mark?.classList?.add('vs-ecu-mark');
+    if(mark && mark.tagName==='IMG') mark.alt='Bosch';
+    const identity=el('div','vs-vehicle-identity');
+    identity.append(el('span','vs-card-kicker','Bosch ECU'),el('h4','',present(row.ecu_name)?row.ecu_name:'Naziv nije naveden'));
+    const counts=el('div','vs-card-counts');
+    counts.append(el('span','vs-card-chip vs-card-chip-primary',`${row.catalogs.size} kataloških brojeva`));
+    head.append(mark,identity,counts);item.append(head);
+    const details=el('dl','vs-details vs-bosch-number');
     const block=el('div');block.append(el('dt','','Bosch broj'),el('dd','',present(row.bosch_number)?row.bosch_number:'Nije navedeno'));details.append(block);
     item.append(details);
     const list=el('div','ecu-catalog-list');
@@ -61,7 +71,7 @@ const EcuSearch = (() => {
     if(!host.isConnected)return;
     info.textContent=rows.length.toLocaleString('sr-Latn')+' zapisa · baza računara';input.disabled=false;
     let found=[], shown=0, timer;
-    function next(){const fragment=document.createDocumentFragment();for(const row of found.slice(shown,shown+80))fragment.append(card(row));results.append(fragment);shown=Math.min(shown+80,found.length);more.hidden=shown>=found.length;more.textContent=`Prikaži još (${found.length-shown})`;}
+    function next(){const fragment=document.createDocumentFragment();found.slice(shown,shown+80).forEach((row,i)=>{const item=card(row);if(i<8){item.classList.add('vs-result-enter');item.style.setProperty('--vs-delay',`${i*24}ms`);}fragment.append(item);});results.append(fragment);shown=Math.min(shown+80,found.length);more.hidden=shown>=found.length;more.textContent=`Prikaži još (${found.length-shown})`;}
     function refresh(){results.replaceChildren();shown=0;more.hidden=true;const q=normalize(input.value);if(!q){status.textContent='Unesi kataloški ili Bosch broj.';return;}found=groupResults(search(rows,q));status.textContent=found.length?`${found.length.toLocaleString('sr-Latn')} pronađenih računara`:'Nema pronađenih računara.';next();}
     input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(host.isConnected)refresh();},120);});more.onclick=next;refresh();
   }

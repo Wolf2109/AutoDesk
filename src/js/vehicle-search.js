@@ -133,7 +133,7 @@ const VehicleSearch = (() => {
     return 'other';
   }
   async function render(){
-    const content=document.querySelector('#content'); const host=el('section','panel vs-host');const heading=el('h3','','Pretraga vozila');const info=el('p','subtle','Učitavanje baze vozila…');const filters=el('div','vs-filters');const results=el('div','vs-results');host.append(heading,info,filters,results);content.replaceChildren(host);prepareContentMotion('vehicle-search');
+    const content=document.querySelector('#content'); const host=el('section','panel vs-host');const heading=el('h3','','Pretraga vozila');const info=el('p','subtle','Učitavanje baze vozila…');const filters=el('div','vs-filters');const results=el('div','vs-results');results.setAttribute('aria-label','Rezultati pretrage vozila');host.append(heading,info,filters,results);content.replaceChildren(host);prepareContentMotion('vehicle-search');
     let rows;
     try { rows=await load(); }
     catch(e) {
@@ -186,13 +186,14 @@ const VehicleSearch = (() => {
     document.addEventListener('pointerdown',e=>{if(!host.isConnected){outsideMenuController?.abort();return;}for(const wrap of filters.querySelectorAll('.vs-picker.is-open'))if(!wrap.contains(e.target))wrap.vsClose?.();},{signal:outsideMenuController.signal});
     function showResults(groups){
       results.replaceChildren();
-      results.append(el('h3','',`${groups.length} grupa računara · ${groups.reduce((n,g)=>n+g.variants.length,0)} varijanti motora · ${groups.reduce((n,g)=>n+g.rows.length,0)} zapisa`));
+      const stats=el('div','vs-result-stats');stats.setAttribute('role','status');for(const [count,label] of [[groups.length,'Grupa računara'],[groups.reduce((n,g)=>n+g.variants.length,0),'Varijanti motora'],[groups.reduce((n,g)=>n+g.rows.length,0),'Zapisa']]){const stat=el('div','vs-result-stat');stat.append(el('strong','',count.toLocaleString('sr-Latn')),el('span','',label));stats.append(stat);}results.append(stats);
       if(!groups.length){results.append(el('p','subtle','Nema rezultata za ovu pretragu.'));return;}
       // Prikazuje se samo prvih PAGE_SIZE kartica; ostale na zahtev (hiljade DOM kartica su usporavale prikaz).
       const list=el('div','vs-result-list');results.append(list);
       let shown=0, more=null;
       function renderMore(){
-        for(const g of groups.slice(shown,shown+PAGE_SIZE))list.append(groupCard(g));
+        const fragment=document.createDocumentFragment();
+        groups.slice(shown,shown+PAGE_SIZE).forEach((g,i)=>{const card=groupCard(g);if(i<8){card.classList.add('vs-result-enter');card.style.setProperty('--vs-delay',`${i*24}ms`);}fragment.append(card);});list.append(fragment);
         shown=Math.min(groups.length,shown+PAGE_SIZE);
         more?.remove();more=null;
         if(shown<groups.length){more=el('button','btn',`Prikaži još (${groups.length-shown})`);more.type='button';more.onclick=renderMore;results.append(more);}
@@ -203,29 +204,44 @@ const VehicleSearch = (() => {
       const detail=(grid,label,value)=>{const d=el('div');d.append(el('dt','',label),el('dd','',value||'—'));grid.append(d);};
       {
         const a=g.row,card=el('article','vs-card vs-engine-card');
-        const head=el('div','vs-engine-card-head'), title=el('h4','',g.variants.length===1?(a.Engine||'Motor nije naveden'):`${g.variants.length} varijanti motora`);
-        head.append(title);card.append(head);
-        const context=el('div','vs-vehicle-context');const logo=brandLogo(a.brand_id);if(logo)context.append(logo);context.append(el('span','subtle',[a.Brand,a.Model,name(a.Version)].join(' · ')));card.append(context);
+        const head=el('div','vs-vehicle-header'), logo=brandLogo(a.brand_id), identity=el('div','vs-vehicle-identity');
+        if(logo)head.append(logo);
+        identity.append(el('span','vs-card-kicker',a.Brand||'Vozilo'),el('h4','',a.Model||'Model nije naveden'),el('span','vs-vehicle-generation',name(a.Version)));
+        head.append(identity);const counts=el('div','vs-card-counts');
+        counts.append(
+          el('span','vs-card-chip vs-card-chip-primary',`${g.variants.length} motora · ${g.modules.length} ${type.toLowerCase()} računara`)
+        );
+        head.append(counts);card.append(head);
+        const variants=el('div','vs-variant-grid');card.append(variants);
         for(const v of g.variants){
           const line=el('div','vs-variant-line'), h=el('div','vs-engine-card-head');
           h.append(el('strong','',v.row.Engine||'Motor nije naveden'),el('span','vs-power-pill',[v.row['Power(PS)']&&v.row['Power(PS)']+' KS',[...v.kw].map(k=>k+' kW').join(' / ')].filter(Boolean).join(' · ')));line.append(h);
-          const meta=el('dl','vs-details vs-engine-meta');detail(meta,'Gorivo',[...v.fuels].map(f=>fuelLabels[f]||f).join(' / '));detail(meta,'Godište',period(v.row));detail(meta,'Oznake motora',v.codes.join(' / '));line.append(meta);card.append(line);
+          const meta=el('dl','vs-details vs-engine-meta');detail(meta,'Gorivo',[...v.fuels].map(f=>fuelLabels[f]||f).join(' / '));detail(meta,'Godište',period(v.row));detail(meta,'Oznake motora',v.codes.join(' / '));line.append(meta);variants.append(line);
         }
-        card.append(el('h5','vs-engine-heading',`${type} računari (${g.modules.length})`));
+        const moduleHeading=el('div','vs-section-heading');moduleHeading.append(el('h5','vs-engine-heading',`${type} računari (${g.modules.length})`),el('span','subtle','Izaberi računar za detalje'));card.append(moduleHeading);
         const modules=el('div','vs-module-list');
         for(const mod of g.modules){
           const m=mod.rows[0], block=el('details','vs-module-entry'), summary=el('summary','vs-module-summary');
-          summary.append(el('span','',m['Ecu maker']||''),el('strong','vs-module-model',m['Ecu model']||'Računar nije naveden'));block.append(summary);
+          const moduleIdentity=el('span','vs-module-identity');moduleIdentity.append(el('span','vs-card-kicker',m['Ecu maker']||'Proizvođač nije naveden'),el('strong','vs-module-model',m['Ecu model']||'Računar nije naveden'));const logos=typeof EcuBrandLogos!=='undefined'?EcuBrandLogos.create(m['Ecu maker']):null; if(logos)summary.append(logos);summary.append(moduleIdentity,el('span','vs-module-chevron','')); block.append(summary);
           const body=el('div','vs-module-body');
+          const connections=new Map();
           for(const v of g.variants){
             const matching=v.modules.find(x=>['Ecu maker','Ecu model','MCU Type'].every(k=>engineNorm(x.rows[0][k]).replace(/\s+/g,' ')===engineNorm(m[k]).replace(/\s+/g,' ')));
             if(!matching)continue;
-            body.append(el('p','vs-engine-heading',`${v.row.Engine||'Motor'} · ${v.row['Power(PS)']||'—'} KS · ${period(v.row)||'Godište nije navedeno'}`));
             for(const e of matching.engines){
-              const grid=el('dl','vs-details');detail(grid,'Oznake motora',e.codes.join(' / '));
-              for(const support of e.support){detail(grid,'Godište',period(e.row));detail(grid,'Modovi konekcije',support.mode);}
-              body.append(grid);
+              for(const support of e.support){
+                const modes=[...new Set(String(support.mode||'').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean))].sort();
+                const key=JSON.stringify(modes);
+                if(!connections.has(key))connections.set(key,{mode:modes.join(', '),variants:new Set()});
+                connections.get(key).variants.add([v.row.Engine||'Motor',v.row['Power(PS)']?v.row['Power(PS)']+' KS':'',period(e.row),e.codes.join(' / ')].filter(Boolean).join(' · '));
+              }
             }
+          }
+          for(const connection of connections.values()){
+            const grid=el('dl','vs-details');
+            detail(grid,'Modovi konekcije',connection.mode||'Nije navedeno');
+            if(connections.size>1)detail(grid,'Varijante motora',[...connection.variants].join(' | '));
+            body.append(grid);
           }
           block.append(body);modules.append(block);
         }

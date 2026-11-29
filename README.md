@@ -229,3 +229,7 @@ Android i Windows koriste ugrađene ili poslednje lokalno sačuvane baze vozila,
 
 ### Izmene 28.11.2026.
 Polja za pretragu koriste boje padajućih menija vozila u svetloj i tamnoj temi. Nakon uspešne objave novog stabilnog Windows izdanja brišu se stariji stabilni Windows Releases `v1.1.N`; Android `apk-latest` zamenjuje prethodni APK i metapodatke. Git tagovi, razvojna izdanja i Actions artefakti ostaju.
+
+
+### Fotografije radnih naloga na GitHub-u
+Podešavanje privatnog skladišta, HTTPS servisa i migracija postojećih fotografija: [photo-server/README.md](photo-server/README.md).

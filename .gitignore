@@ -6,3 +6,7 @@ android/
 
 desktop/www/
 desktop/dist/
+
+photo-server/node_modules/
+photo-server/.env
+photo-server/*credentials*.json

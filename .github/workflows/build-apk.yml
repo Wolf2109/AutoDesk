@@ -11,6 +11,7 @@ on:
       - 'assets/images/**'
       - 'assets/icons/**'
       - 'brands/**'
+      - 'ecu-brands/**'
       - 'data/dtc-database.json'
       - 'data/ecu_database.json'
       - 'data/vehicles-database.json'
