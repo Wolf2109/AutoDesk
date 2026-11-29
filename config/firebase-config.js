@@ -11,5 +11,5 @@ window.AUTODESK_FIREBASE_CONFIG = {
   ownerUid: 'wPmjv92Ywbgs356jFCgLdCifFXx1'
 };
 
-// HTTPS URL of the deployed private photo service; never put a GitHub token here.
-window.AUTODESK_PHOTO_API = '';
+// Dedicated photo repository (owner/repo). Never put a GitHub token here.
+window.AUTODESK_PHOTO_REPOSITORY = 'Wolf2109/AutoDesk-Photos';

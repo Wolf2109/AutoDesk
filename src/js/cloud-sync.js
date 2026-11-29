@@ -176,23 +176,78 @@ const CloudSync = (() => {
 
   /* ---------- fotografije ---------- */
 
-  async function photoRequest(id, method, body) {
-    const endpoint = window.AUTODESK_PHOTO_API;
-    if (!endpoint || !/^https:\/\//.test(endpoint)) throw Error('GitHub servis za fotografije nije podešen.');
-    const response = await fetch(endpoint.replace(/\/$/, '') + '/photos/' + encodeURIComponent(id), {
-      method, headers: { Authorization: 'Bearer ' + await user().getIdToken(), ...(body ? {'Content-Type':'application/json'} : {}) },
-      ...(body ? {body: JSON.stringify(body)} : {}), cache:'no-store'
+  // Token is device-local, never included in Firebase or exported records.
+  const tokenKey = () => 'autodesk.photo.token.v1:' + user().uid + ':' + (window.AUTODESK_PHOTO_REPOSITORY || '');
+  function tokenStore() {
+    if (window.AutoDeskCredentials) return window.AutoDeskCredentials;
+    const c = window.Capacitor;
+    if (c?.isNativePlatform?.()) {
+      const p = c.Plugins?.PhotoCredentials || c.registerPlugin?.('PhotoCredentials');
+      if (!p) throw Error('Ažurirajte Android aplikaciju.');
+      return {get: async key => (await p.get({key})).value || '', set: (key,value) => p.set({key,value}), remove: key => p.remove({key})};
+    }
+    return {get: async key => localStorage.getItem(key) || '', set: async (key,value) => localStorage.setItem(key,value), remove: async key => localStorage.removeItem(key)};
+  }
+  async function hasPhotoToken() { return !!(await tokenStore().get(tokenKey())); }
+  async function setPhotoToken(value) {
+    value = String(value || '').trim();
+    if (!value || value.length > 512 || /\s/.test(value)) throw Error('Unesite ispravan GitHub token.');
+    await tokenStore().set(tokenKey(),value);
+  }
+  async function clearPhotoToken() { await tokenStore().remove(tokenKey()); }
+  async function askPhotoToken() {
+    return new Promise(resolve => {
+      const d = document.createElement('dialog');
+      d.style.cssText = 'width:min(90vw,420px);padding:24px;background:var(--card,#171717);color:var(--text,#eee);border:1px solid var(--line,#777);border-radius:8px';
+      d.innerHTML = '<form method="dialog"><h3>GitHub fotografije</h3><p>Unesite token jednom. Biće sačuvan na ovom uređaju.</p><input type="password" aria-label="GitHub token" autocomplete="off" required maxlength="512"><div class="formActions"><button value="cancel" formnovalidate>Otkaži</button><button class="primary" value="save">Sačuvaj</button></div></form>';
+      document.body.append(d);
+      d.addEventListener('close', () => { const value = d.returnValue === 'save' ? d.querySelector('input').value.trim() : ''; d.remove(); resolve(value); }, {once:true});
+      d.showModal();
     });
-    if (response.status === 404 && method === 'GET') return null;
-    if (!response.ok) throw Error('GitHub servis za fotografije: HTTP ' + response.status);
-    return response.json();
+  }
+  let photoQueue = Promise.resolve();
+  async function githubPhoto(id, method, body) {
+    const owner = user();
+    const repo = window.AUTODESK_PHOTO_REPOSITORY || '';
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw Error('Podesite GitHub repozitorijum za fotografije.');
+    if (!/^\d+$/.test(String(id))) throw Error('Neispravan ID fotografije.');
+    const key = tokenKey(), store = tokenStore();
+    let photoToken = await store.get(key);
+    if (!photoToken) {
+      photoToken = await askPhotoToken();
+      if (!photoToken) throw Error('GitHub token nije unet.');
+      if (auth.currentUser?.uid !== owner.uid) throw Error('Nalog je promenjen.');
+      await setPhotoToken(photoToken);
+    }
+    if (auth.currentUser?.uid !== owner.uid) throw Error('Nalog je promenjen.');
+    const url = 'https://api.github.com/repos/' + repo + '/contents/photos/' + encodeURIComponent(owner.uid) + '/' + id + '.jpg';
+    const request = async (verb, payload) => {
+      const r = await fetch(url, {method:verb, cache:'no-store', headers:{Authorization:'Bearer '+photoToken, Accept:'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28', ...(payload ? {'Content-Type':'application/json'} : {})}, ...(payload ? {body:JSON.stringify(payload)} : {})});
+      if (r.status === 401 && await store.get(key) === photoToken) await store.remove(key);
+      return r;
+    };
+    const old = await request('GET');
+    if (!old.ok && old.status !== 404) throw Error('GitHub: HTTP '+old.status);
+    const existing = old.ok ? await old.json() : null;
+    if (method === 'GET') return existing ? {data:'data:image/jpeg;base64,'+existing.content.replace(/\s/g,'')} : null;
+    if (method === 'DELETE' && !existing) return {ok:true};
+    if (method === 'PUT' && !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(body.data)) throw Error('Fotografija mora biti JPEG.');
+    const payload = method === 'PUT' ? {message:'Store photo '+id, content:body.data.split(',')[1], ...(existing ? {sha:existing.sha} : {})} : {message:'Remove photo '+id, sha:existing.sha};
+    const result = await request(method,payload);
+    if (!result.ok) throw Error('GitHub: HTTP '+result.status);
+    return {ok:true};
+  }
+  function photoRequest(id, method, body) {
+    const task = photoQueue.then(() => githubPhoto(id,method,body));
+    photoQueue = task.catch(() => {});
+    return task;
   }
   async function putPhoto(id, dataUrl, orderId) {
     if (String(dataUrl).length > PHOTO_MAX) throw Error('Fotografija je prevelika čak i posle smanjivanja.');
     await photoRequest(id, 'PUT', {data:dataUrl, orderId});
   }
   async function getPhoto(id) {
-    if (window.AUTODESK_PHOTO_API) {
+    if (window.AUTODESK_PHOTO_REPOSITORY) {
       const photo = await photoRequest(id, 'GET');
       if (photo) return photo.data;
     }
@@ -278,6 +333,7 @@ const CloudSync = (() => {
     privateRoot, privateDb: () => db, privateBatchDelete: batchDelete, privateStamp: stamp,
     ready, getMeta, loadState, saveState, primeCache, cacheMeta, putPhoto, getPhoto, deletePhotos, migratePhotos,
     putBackup, listBackups, getBackup, deleteBackup, login, resetPassword, changePassword,
+    hasPhotoToken, setPhotoToken, clearPhotoToken,
     logout: () => auth?.signOut(),
     currentUser: () => auth?.currentUser,
     waitForAuth: () => new Promise(resolve => {

@@ -232,4 +232,4 @@ Polja za pretragu koriste boje padajućih menija vozila u svetloj i tamnoj temi.
 
 
 ### Fotografije radnih naloga na GitHub-u
-Podešavanje privatnog skladišta, HTTPS servisa i migracija postojećih fotografija: [photo-server/README.md](photo-server/README.md).
+Direktno čuvanje fotografija preko GitHub API-ja, bez dodatnog servera: [uputstvo](docs/GITHUB-FOTOGRAFIJE.md).

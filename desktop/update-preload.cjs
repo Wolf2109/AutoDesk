@@ -1,6 +1,7 @@
 'use strict';
-const {ipcRenderer}=require('electron');
+const {ipcRenderer,contextBridge}=require('electron');
 if(process.isMainFrame){
+ contextBridge.exposeInMainWorld('AutoDeskCredentials', {get:key=>ipcRenderer.invoke('photo:credential','get',key),set:(key,value)=>ipcRenderer.invoke('photo:credential','set',key,value),remove:key=>ipcRenderer.invoke('photo:credential','remove',key)});
  let host, root, state={phase:'idle'}, hidden=false;
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
  const mb=n=>Number.isFinite(n)?(n/1048576).toFixed(1)+' MB':'—';

@@ -1,5 +1,5 @@
 'use strict';
-const {app,BrowserWindow,dialog,session,ipcMain}=require('electron');
+const {app,BrowserWindow,dialog,session,ipcMain,safeStorage}=require('electron');
 const path=require('node:path');
 const {setupUpdates}=require('./updates.cjs');
 const {start}=require('./server.cjs');
@@ -21,6 +21,18 @@ else {
     ipcMain.handle('app:version', event=>{
       if(event.sender!==win.webContents || event.senderFrame!==win.webContents.mainFrame) return null;
       return app.getVersion();
+    });
+    const fs = require('node:fs/promises');
+    const crypto = require('node:crypto');
+    ipcMain.handle('photo:credential', async (event, action, key, value) => {
+      if (event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame || !event.senderFrame.url.startsWith(origin+'/')) throw Error('Access denied');
+      if (typeof key !== 'string' || !key.startsWith('autodesk.photo.token.v1:') || key.length > 512) throw Error('Invalid key');
+      const file = path.join(app.getPath('userData'), 'photo-token-'+crypto.createHash('sha256').update(key).digest('hex'));
+      if (action === 'remove') { await fs.rm(file,{force:true}); return; }
+      if (!safeStorage.isEncryptionAvailable() || (process.platform === 'linux' && safeStorage.getSelectedStorageBackend() === 'basic_text')) throw Error('Zaštićeno skladište nije dostupno.');
+      if (action === 'get') { try { return safeStorage.decryptString(await fs.readFile(file)); } catch(e) { if(e.code==='ENOENT') return ''; throw e; } }
+      if (action === 'set' && typeof value === 'string' && value.length > 0 && value.length <= 512) { await fs.writeFile(file,safeStorage.encryptString(value),{mode:0o600}); return; }
+      throw Error('Invalid action');
     });
     win.maximize();
     win.setMenuBarVisibility(false);

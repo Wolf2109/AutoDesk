@@ -1193,6 +1193,7 @@ async function settingsPage() {
         textArea('Podaci radionice (adresa, telefon, PIB… – svaki u novom redu, štampa se u zaglavlju PDF-a)', 'workshop_info', s.workshop_info) +
         `<div class="field full orderNumberSettings"><h4>Numeracija radnih naloga</h4><div class="orderNumberGrid"><div class="field"><label for="f_next_order_number">Sledeći broj radnog naloga (${esc(s.order_year)})</label><input id="f_next_order_number" name="next_order_number" type="number" min="1" step="1" required value="${esc(s.next_order_number)}"><input type="hidden" name="order_year" value="${esc(s.order_year)}"></div><div class="field"><label>Primer broja naloga</label><output class="orderNumberPreview" id="orderNumberPreview" for="f_next_order_number">RN-${esc(s.next_order_number)}/${esc(String(s.order_year).slice(-2))}</output></div></div><p class="subtle">Brojač se vodi posebno za svaku godinu. Promena broja zahteva internet.</p></div>` +
         `</div><div class="formActions"><button class="primary">Sačuvaj podešavanja</button></div></form></section>` +
+        `<section class="panel"><h3>GitHub fotografije</h3><p class="subtle" id="photoTokenStatus">Provera tokena…</p><form id="photoTokenForm"><div class="field"><label for="photoTokenInput">Novi GitHub token</label><input id="photoTokenInput" type="password" autocomplete="off" maxlength="512" required></div><div class="formActions"><button class="secondary" type="button" id="photoTokenRemove">Obriši token sa uređaja</button><button class="primary">Sačuvaj token</button></div></form><p class="subtle">Token se ne sinhronizuje. U pregledaču se čuva lokalno bez sistemske enkripcije.</p></section>` +
         `<section class="panel"><h3>Promena lozinke</h3><form id="pwForm"><div class="formGrid">` +
         field('Trenutna lozinka', 'current', '', 'password', true) + `<div></div>` +
         field('Nova lozinka (min. 6 znakova)', 'next', '', 'password', true) +
@@ -1211,6 +1212,20 @@ async function settingsPage() {
         `<section class="panel"><h3>Mrežni pristup i čuvanje podataka</h3>` +
         `<p class="subtle">Aplikacija je objavljena na GitHub Pages, a podaci se sinhronizuju preko Firebase Firestore baze. Za sinhronizaciju je potreban internet.</p></section>`;
         
+    const refreshPhotoToken = async () => {
+        const status = $('#photoTokenStatus');
+        if (!status) return;
+        try { status.textContent = await CloudSync.hasPhotoToken() ? 'Token je sačuvan na ovom uređaju.' : 'Token nije sačuvan.'; }
+        catch (e) { status.textContent = 'Skladište tokena nije dostupno: ' + e.message; }
+    };
+    $('#photoTokenForm').onsubmit = async e => {
+        e.preventDefault();
+        try { await CloudSync.setPhotoToken($('#photoTokenInput').value); $('#photoTokenInput').value = ''; await refreshPhotoToken(); toast('Token je sačuvan.'); } catch (err) { toast(err.message); }
+    };
+    $('#photoTokenRemove').onclick = async () => {
+        try { await CloudSync.clearPhotoToken(); $('#photoTokenInput').value = ''; await refreshPhotoToken(); toast('Token je uklonjen sa uređaja.'); } catch (err) { toast(err.message); }
+    };
+    refreshPhotoToken();
     window.AutoDeskCatalogs?.mount(document.getElementById('content'));
     window.AutoDeskUpdates?.mount(document.getElementById('content'));
     $('#f_next_order_number').addEventListener('input', e => {

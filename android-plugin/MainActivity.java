@@ -7,6 +7,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(HtmlPrintPlugin.class);
+        registerPlugin(PhotoCredentialsPlugin.class);
         registerPlugin(AutoDeskUpdatePlugin.class);
         registerPlugin(AutoDeskCameraPermissionPlugin.class);
         super.onCreate(savedInstanceState);
