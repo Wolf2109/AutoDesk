@@ -189140,6 +189140,26 @@
     "brand_id": "108"
   },
   {
+    "id": "20058",
+    "vehicle_type": "Car",
+    "brand_name": "Kia",
+    "model_name": "Ceed",
+    "version_name": "(II) JD",
+    "engine_model": "1.4L CRDi 16v",
+    "engine_code": "D4FC",
+    "fuel": "Diesel",
+    "engine_power_ps": "90",
+    "engine_power_kw": "66",
+    "produced_from_year": "2012",
+    "produced_to_year": "2018",
+    "ecu_maker": "BOSCH",
+    "type_of_ecu": "ECM",
+    "ecu_type_id": "3219",
+    "ecu_name": "EDC17C57",
+    "working_modes": "BENCH, BOOT",
+    "brand_id": "108"
+  },
+  {
     "id": "8862",
     "vehicle_type": "Car",
     "brand_name": "Kia",
