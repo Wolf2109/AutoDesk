@@ -250,3 +250,13 @@ Kompaktno mobilno zaglavlje, prilagođena potvrda nesačuvanih izmena unutar apl
 - Modalni prozori se ne zatvaraju klikom na pozadinu.
 - Prenos ponude u nalog ne prenosi cenu niti zahteva istu valutu. Finansijska polja mogu ostati prazna (baza čuva nulu).
 - Termin ima opciono tekstualno polje za vozilo; postojeći termini ostaju čitljivi.
+
+### Fajlovi računara uz radne naloge
+
+Otvorite postojeći radni nalog → **Fajlovi računara · original / mod**. Izaberite vrstu i fajl, pa kliknite Dodaj fajl. Moguće je dodati više verzija, preuzeti ih i ukloniti pojedinačno. Fajlovi se čuvaju bez izmene sadržaja u postojećem privatnom repozitorijumu `Wolf2109/AutoDesk-Photos`, pod `order-files/<uid>/<id_i_datum_kreiranja>/`, odvojeno od kalendara i fotografija. Koristi se isti GitHub token. Potrebna je internet veza; ograničenje je 20 MiB po fajlu. Specijalni znaci u nazivu se normalizuju. Brisanje radnog naloga ne briše automatski priloge; brisanje priloga ne uklanja prethodne GitHub commitove. Prilozi nisu deo Firebase rezervnih kopija. Klijent mod nema pristup ovoj funkciji. Nakon objave web verzije, za instalirane aplikacije potrebno je napraviti nove Android/Windows pakete. Pre upotrebe proveriti probni upload i preuzimanje na stvarnom privatnom repozitorijumu.
+
+ECU fajlovi: sklopive grupe Original (Flash, EEPROM, FullBackup) i Mod (Mod Flash, Mod EEPROM). Višestruki izbor fajlova i uklanjanje dostupni su na računaru, pregled i preuzimanje i na telefonu. Raniji nekategorisani fajlovi ostaju vidljivi bez automatskog premeštanja. Ograničenje 20 MiB po fajlu. Provera uređaja u web verziji je klijentska, ne predstavlja serversku kontrolu pristupa.
+
+## Verzija 2.1
+
+ECU kategorije dostupne su i pri kreiranju naloga. Izabrani fajlovi ostaju u memoriji forme do čuvanja; nakon kreiranja naloga šalju se na privatni GitHub. Uspešno poslati fajlovi se uklanjaju iz reda, a preostali se mogu poslati ponovnim čuvanjem istog naloga. Zatvaranje forme odbacuje neposlate fajlove. Dodavanje samo na računaru; pregled postojećih fajlova na svim podržanim uređajima.

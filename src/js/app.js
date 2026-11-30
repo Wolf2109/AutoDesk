@@ -932,7 +932,7 @@ function orderForm(item = {}) {
         `<p class="subtle">Naplaćeno unosite slobodno, nezavisno od cenovnika.</p></div>`;
 
     // Ako čuvanje naloga pukne posle kreiranja klijenta/vozila, pri ponovnom pokušaju se ne prave duplikati.
-    if(!item.id) fields+=PitWorkshop.intakeFields();
+    if(!item.id) fields+=PitWorkshop.intakeFields()+PitWorkshop.newOrderFileFields();
     let createdClientId = null, createdVehicleId = null, createdVehicleClient = null, createdOrderId=null;
 
     formShell(fields, async b => {
@@ -970,6 +970,7 @@ function orderForm(item = {}) {
         const saved = await send('/orders' + ((item.id||createdOrderId) ? '/' + (item.id||createdOrderId) : ''), (item.id||createdOrderId) ? 'PUT' : 'POST', b);
         createdOrderId=saved?.id||createdOrderId||item.id;
         if(intake)await PitWorkshop.saveOrderIntake(createdOrderId,intake);
+        await newOrderFiles.upload(saved);
         motionOrderId = saved?.id ?? item.id ?? null;
         PitWorkshop.record(motionOrderId,b.status,!item.id?'created':item.status!==b.status?'status':'edited',item.pitQuoteId||'');
         PitWorkshop.clearDraft(item);
@@ -1006,6 +1007,7 @@ function orderForm(item = {}) {
     };
     toggleNew();
     const dtcForm = $('#editForm');
+    const newOrderFiles = PitWorkshop.bindNewOrderFiles(dtcForm);
     const dtcInput = $('#f_dtc_codes'), dtcDetails = dtcForm.querySelector('[name=dtc_details]');
     const dtcSearch = $('#dtcSearch'), dtcInfo = $('#dtcInfo'), dtcResults = $('#dtcResults');
     const dtcMake = () => $('#f_vehicle_id').value === NEW ? $('#f_nv_make').value : (state.vehicles.find(v => String(v.id) === $('#f_vehicle_id').value)?.make || '');

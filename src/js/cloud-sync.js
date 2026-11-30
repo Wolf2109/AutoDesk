@@ -247,6 +247,40 @@ const CloudSync = (() => {
   }
   const workshopRead = () => workshopRequest('GET');
   const workshopWrite = snapshot => workshopRequest('PUT',snapshot);
+  // Opaque binary attachments, isolated from the calendar JSON and Firestore.
+  async function orderFileRequest(order, method, entry, file) {
+    if (['PUT','DELETE'].includes(method) && !window.AutoDeskCredentials && (window.Capacitor?.isNativePlatform?.() || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1))) throw Error('Izmene fajlova su dostupne samo na računaru.');
+    if (localStorage.getItem('pitClientMode') === '1') throw Error('Klijent mod je samo za pregled.');
+    const owner = user(), repo = window.AUTODESK_PHOTO_REPOSITORY || '';
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !/^\d+$/.test(String(order.id))) throw Error('Neispravan repozitorijum ili nalog.');
+    const store = tokenStore(), key = tokenKey(), token = await store.get(key);
+    if (!token) throw Error('U Podešavanjima unesite postojeći GitHub token za fotografije.');
+    const base = 'https://api.github.com/repos/' + repo;
+    const guard = () => { if (auth.currentUser?.uid !== owner.uid || localStorage.getItem('pitClientMode') === '1') throw Error('Pristup više nije dozvoljen.'); };
+    const request = async (url, verb='GET', payload, raw=false) => {
+      guard(); const r = await fetch(url,{method:verb,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{})}); guard();
+      if(r.status===401 && await store.get(key)===token) await store.remove(key); return r;
+    };
+    const check=await request(base); if(!check.ok || (await check.json()).private!==true) throw Error('Fajlovi zahtevaju dostupan PRIVATAN GitHub repozitorijum.');
+    const folder=base+'/contents/order-files/'+encodeURIComponent(owner.uid)+'/'+encodeURIComponent(String(order.id)+'_'+String(order.created_at||order.date||'').replace(/[^a-zA-Z0-9-]/g,'_'));
+    const pattern=/^(original(?:-flash|-eeprom|-fullbackup)?|mod(?:-flash|-eeprom)?)--[a-f0-9]{32}--[\p{L}\p{N} _()-][\p{L}\p{N} ._()-]{0,139}$/u;
+    if(method==='LIST') { const r=await request(folder); if(r.status===404)return []; if(!r.ok)throw Error('GitHub: HTTP '+r.status); const items=await r.json(); if(!Array.isArray(items))throw Error('Neispravna lista fajlova.'); return items.filter(x=>x.type==='file'&&pattern.test(x.name)).map(x=>({name:x.name,sha:x.sha,size:x.size})); }
+    let name=entry?.name;
+    if(method==='PUT') {
+      if(!['original-flash','original-eeprom','original-fullbackup','mod-flash','mod-eeprom'].includes(entry?.kind)||!file||file.size<1||file.size>20*1024*1024)throw Error('Izaberite fajl veličine do 20 MB.');
+      const safe=String(file.name).replace(/[^\p{L}\p{N} ._()-]/gu,'_').slice(0,140).replace(/^\.+/,'_');
+      if(!safe)throw Error('Neispravan naziv fajla.');
+      const random=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+      name=entry.kind+'--'+random+'--'+safe;
+    }
+    if(!pattern.test(name||''))throw Error('Neispravan naziv priloga.');
+    const url=folder+'/'+encodeURIComponent(name); let r;
+    if(method==='PUT') { const bytes=new Uint8Array(await file.arrayBuffer()); let binary=''; for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192)); r=await request(url,'PUT',{message:'Add order attachment',content:btoa(binary)}); }
+    else if(method==='GET') r=await request(url,'GET',undefined,true);
+    else if(method==='DELETE' && /^[a-f0-9]{40,64}$/i.test(entry.sha||'')) r=await request(url,'DELETE',{message:'Remove order attachment',sha:entry.sha});
+    else throw Error('Neispravna operacija.');
+    if(!r.ok)throw Error('GitHub: HTTP '+r.status); return method==='GET'?new Blob([await r.arrayBuffer()],{type:'application/octet-stream'}):true;
+  }
   let photoQueue = Promise.resolve();
   async function githubPhoto(id, method, body) {
     const owner = user();
@@ -375,7 +409,7 @@ const CloudSync = (() => {
     privateRoot, privateDb: () => db, privateBatchDelete: batchDelete, privateStamp: stamp,
     ready, getMeta, loadState, saveState, primeCache, cacheMeta, putPhoto, getPhoto, deletePhotos, migratePhotos,
     putBackup, listBackups, getBackup, deleteBackup, login, resetPassword, changePassword,
-    hasPhotoToken, setPhotoToken, clearPhotoToken, workshopRead, workshopWrite,
+    hasPhotoToken, setPhotoToken, clearPhotoToken, workshopRead, workshopWrite, orderFileRequest,
     logout: () => auth?.signOut(),
     currentUser: () => auth?.currentUser,
     waitForAuth: () => new Promise(resolve => {

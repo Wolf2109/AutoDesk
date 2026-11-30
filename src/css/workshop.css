@@ -51,3 +51,37 @@ details.pit5-order-extra input[type=checkbox]{width:auto;min-height:0;margin-rig
 
 
 @media(max-width:560px){.pit5-days .pit5-day{min-height:34px}}
+
+#pit5-order-files{padding:12px;border-top:1px solid var(--line);display:grid;gap:8px}.pit5-file-group,.pit5-file-category{border:1px solid var(--line);border-radius:10px;overflow:hidden}.pit5-file-group{background:var(--card-hi)}.pit5-file-category{margin:8px 12px;background:var(--card)}.pit5-order-extra details .pit5-file-group summary::after{transform:rotate(45deg)}.pit5-order-extra details .pit5-file-group[open]>summary::after,.pit5-order-extra details .pit5-file-category[open]>summary::after{transform:rotate(225deg)}.pit5-file-category summary small{margin-left:auto;color:var(--muted)}.pit5-file-content{padding:10px 12px;border-top:1px solid var(--line);overflow-wrap:anywhere}.pit5-file-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.pit5-file-row span{flex:1;min-width:120px}.pit5-file-content input{max-width:100%}
+
+/* ECU file manager — shared create/view layout */
+.pit5-ecu .pit5-ecu-heading{display:grid;gap:4px;min-width:0}
+.pit5-ecu-heading b{font-size:1rem;line-height:1.3}
+.pit5-ecu-heading small,.pit5-ecu-group-meta{font-size:.75rem;font-weight:500;color:var(--muted)}
+#pit5-new-files,#pit5-order-files{padding:14px;border-top:1px solid var(--line);display:grid;gap:12px;min-width:0}
+.pit5-ecu :is(#pit5-new-files,#pit5-order-files)>p{margin:0;font-size:.8rem;line-height:1.5}
+.pit5-ecu [data-file-status]:empty,.pit5-ecu [data-legacy]:empty{display:none}
+.pit5-ecu [data-file-status]:not(:empty){padding:10px 12px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.pit5-ecu [data-file-refresh]{justify-self:start;font-size:.8rem}
+.pit5-ecu .pit5-file-group{border-radius:12px;background:var(--card-hi);min-width:0}
+.pit5-ecu .pit5-file-group>summary{padding:12px 14px}
+.pit5-ecu-group-name{font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.pit5-ecu-group-name::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.pit5-ecu [data-group=original] .pit5-ecu-group-name::before{background:#22966b}
+.pit5-ecu-group-meta{margin-left:auto}
+.pit5-ecu .pit5-file-category{margin:8px 10px 10px;border-radius:9px;min-width:0}
+.pit5-ecu .pit5-file-category>summary{padding:10px 12px;font-size:.85rem;gap:10px}
+.pit5-ecu .pit5-file-category [data-count]{font-variant-numeric:tabular-nums;min-width:25px;padding:3px 7px;text-align:center;border-radius:6px;border:1px solid var(--line);background:var(--card-hi);font-size:.75rem}
+.pit5-ecu details>summary::after{transform:rotate(45deg)}
+.pit5-ecu details[open]>summary::after,details.pit5-ecu[open]>summary::after{transform:rotate(225deg)}
+.pit5-ecu summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.pit5-ecu .pit5-file-content{display:grid;gap:10px;padding:12px;min-width:0}
+.pit5-ecu [data-file-list]{display:grid;gap:6px;min-width:0}
+.pit5-ecu .pit5-ecu-empty{margin:0;color:var(--muted);font-size:.8rem;padding:8px 0}
+.pit5-ecu .pit5-file-row{border:1px solid var(--line);border-radius:8px;background:var(--card-hi);padding:9px;gap:8px;min-width:0}
+.pit5-ecu .pit5-file-row span{font-size:.82rem;overflow-wrap:anywhere;min-width:0;flex:1 1 140px}
+.pit5-ecu .pit5-file-row button{font-size:.75rem;min-height:32px;padding:6px 10px;flex:none}
+.pit5-ecu .pit5-file-content .pit5-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start}
+.pit5-ecu input[type=file]{display:block;width:100%;min-width:0;max-width:100%;padding:8px;border:1px dashed var(--line-strong);border-radius:8px;background:var(--card);font-size:.8rem;color:var(--muted)}
+.pit5-ecu input[type=file]::file-selector-button{font:inherit;font-weight:600;color:var(--accent);background:var(--accent-soft);border:0;border-radius:6px;padding:8px 10px;margin-right:10px;cursor:pointer}
+@media(max-width:560px){#pit5-new-files,#pit5-order-files{padding:10px;gap:9px}.pit5-ecu .pit5-file-category{margin:6px 7px 8px}.pit5-ecu .pit5-file-content{padding:9px}.pit5-ecu .pit5-file-row span{flex-basis:100%}.pit5-ecu .pit5-file-row button{min-height:40px}.pit5-ecu .pit5-file-group>summary{padding:10px}.pit5-ecu .pit5-file-category>summary{padding:10px}}
