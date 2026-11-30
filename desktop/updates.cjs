@@ -29,7 +29,7 @@ function setupUpdates(win){
     show('downloading',{percent:0});
     try{await autoUpdater.downloadUpdate();}catch(e){show('error',{detail:String(e.message)});}
   });
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'AutoDesk',submenu:[{label:`Verzija ${app.getVersion()}`,enabled:false},{label:'Proveri ažuriranja',click:()=>check(true)},{role:'quit'}]}]));win.setMenuBarVisibility(true);
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'AutoDesk',submenu:[{label:`Verzija ${app.getVersion().replace(/^2\.0\.\d+$/,'2.0')}`,enabled:false},{label:'Proveri ažuriranja',click:()=>check(true)},{role:'quit'}]}]));win.setMenuBarVisibility(true);
   check();const timer=setInterval(()=>check(),3600000);app.once('before-quit',()=>clearInterval(timer));
 }
 module.exports={setupUpdates};
