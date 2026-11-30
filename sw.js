@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'autodesk-ui-20261130-v600-autodesk-static-numbers';
-const FILES = ['./', './index.html', './src/css/style.css?v=2', './src/css/overhaul.css?v=7', './src/css/light-theme.css', './src/js/theme.js', './src/css/site-theme.css', './src/css/motion.css?v=47', './config/firebase-config.js', './src/js/app.js', './src/js/workshop.js', './src/js/polish.js', './src/css/workshop.css?v=4', './src/js/dropdowns.js', './src/js/motion.js', './src/js/update-config.js', './src/js/updates.js', './src/js/catalog-updates.js', './src/js/dtc.js', './src/js/ecu-brand-logos.js', './src/js/vehicle-search.js?v=4', './src/js/ecu-search.js', './src/js/vehicle-search-config.js', './src/js/native-bridge.js', './src/js/print-docs.js?v=6', './src/js/local-api.js', './src/js/cloud-sync.js', './src/js/private-cache.js', './src/js/private-vehicles.js', './src/js/fuel-qr.js', './src/js/fuel.js', './src/js/tools.js?v=3', './manifest.json', './assets/icons/favicon.ico', './assets/images/logo.png', './assets/images/logo-mark.png', './assets/icons/icon-192.png', './assets/icons/icon-512.png', './ecu-brands/10.png', './ecu-brands/11.png', './ecu-brands/15.png', './ecu-brands/18.png', './ecu-brands/19.png', './ecu-brands/20.png', './ecu-brands/22.png', './ecu-brands/27.png', './ecu-brands/3.png', './ecu-brands/30.png', './ecu-brands/31.png', './ecu-brands/33.png', './ecu-brands/34.png', './ecu-brands/36.png', './ecu-brands/37.png', './ecu-brands/38.png', './ecu-brands/39.png', './ecu-brands/40.png', './ecu-brands/48.png', './ecu-brands/52.png', './ecu-brands/55.png', './ecu-brands/57.png', './ecu-brands/59.png', './ecu-brands/68.png', './ecu-brands/69.png', './ecu-brands/7.png', './ecu-brands/70.png', './ecu-brands/72.png', './ecu-brands/8.png', './ecu-brands/9.png'];
+const CACHE = 'autodesk-ui-20261130-v600-original-fonts';
+const FILES = ['./', './index.html', './src/css/style.css?v=2', './src/css/overhaul.css?v=8', './src/css/light-theme.css', './src/js/theme.js', './src/css/site-theme.css', './src/css/motion.css?v=47', './config/firebase-config.js', './src/js/app.js', './src/js/workshop.js', './src/js/polish.js', './src/css/workshop.css?v=4', './src/js/dropdowns.js', './src/js/motion.js', './src/js/update-config.js', './src/js/updates.js', './src/js/catalog-updates.js', './src/js/dtc.js', './src/js/ecu-brand-logos.js', './src/js/vehicle-search.js?v=4', './src/js/ecu-search.js', './src/js/vehicle-search-config.js', './src/js/native-bridge.js', './src/js/print-docs.js?v=6', './src/js/local-api.js', './src/js/cloud-sync.js', './src/js/private-cache.js', './src/js/private-vehicles.js', './src/js/fuel-qr.js', './src/js/fuel.js', './src/js/tools.js?v=3', './manifest.json', './assets/icons/favicon.ico', './assets/images/logo.png', './assets/images/logo-mark.png', './assets/icons/icon-192.png', './assets/icons/icon-512.png', './ecu-brands/10.png', './ecu-brands/11.png', './ecu-brands/15.png', './ecu-brands/18.png', './ecu-brands/19.png', './ecu-brands/20.png', './ecu-brands/22.png', './ecu-brands/27.png', './ecu-brands/3.png', './ecu-brands/30.png', './ecu-brands/31.png', './ecu-brands/33.png', './ecu-brands/34.png', './ecu-brands/36.png', './ecu-brands/37.png', './ecu-brands/38.png', './ecu-brands/39.png', './ecu-brands/40.png', './ecu-brands/48.png', './ecu-brands/52.png', './ecu-brands/55.png', './ecu-brands/57.png', './ecu-brands/59.png', './ecu-brands/68.png', './ecu-brands/69.png', './ecu-brands/7.png', './ecu-brands/70.png', './ecu-brands/72.png', './ecu-brands/8.png', './ecu-brands/9.png'];
 const SDK = 'https://www.gstatic.com/firebasejs/';
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
@@ -20,6 +20,17 @@ self.addEventListener('fetch', e => {
     return;
   }
 
+  // Originalni Google fontovi: sačuvaj uspešno učitane stilove i fontove za offline rad.
+  if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
+    e.respondWith(caches.open(CACHE).then(async cache => {
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok || res.type === 'opaque') await cache.put(req, res.clone()).catch(() => {});
+      return res;
+    }));
+    return;
+  }
   if (u.origin !== self.location.origin) return;
 
   // Catalog requests are cache-first in catalog-updates.js; do not revalidate here.

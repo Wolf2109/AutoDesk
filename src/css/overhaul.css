@@ -155,3 +155,7 @@ html[data-theme] .pitDialog{position:fixed;inset:0;margin:auto;padding:0;width:m
 html.pitClientActive #content .kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 html.pitClientActive #modal .moneyFields .summaryRow{grid-template-columns:1fr}
 @media(max-width:760px){html.pitClientActive .ordersTbl .cCharged{grid-column:1/-1}}
+
+/* Originalna tipografija: isti font za sve brojčane pokazatelje i naslove. */
+#content .pitStage strong, #content .bigNumber, #content .heroNum, #content .heroSplit b, #content .difference { font-family: var(--f-display); }
+#content .pitStageLabel, #content .chart, #content .chartBox, #content .legend, #content .pit5-chart-readout { font-family: var(--f-body); }
