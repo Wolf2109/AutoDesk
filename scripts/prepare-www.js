@@ -60,6 +60,7 @@ async function get(url, headers = {}) {
     let css = (await get(link[0].replace(/&amp;/g, '&'), { 'User-Agent': UA })).toString('utf8');
     let i = 0;
     for (const m of [...css.matchAll(/url\((https:\/\/fonts\.gstatic\.com[^)]+)\)/g)]) {
+      if (!css.includes(m[1])) continue;
       const name = 'f' + i++ + '.woff2';
       fs.writeFileSync(path.join(out, 'vendor', 'fonts', name), await get(m[1]));
       css = css.split(m[1]).join('./fonts/' + name);
@@ -67,12 +68,14 @@ async function get(url, headers = {}) {
     fs.writeFileSync(path.join(out, 'vendor', 'fonts.css'), css);
     html = html
       .replace(/<noscript>\s*<link[^>]*fonts\.googleapis[^>]*>\s*<\/noscript>/g, '')
-      .replace(/<link[^>]*fonts\.googleapis[^>]*>/g, '')
-      .replace(/<link rel="preconnect"[^>]*>\s*/g, '')
-      .replace('<link rel="stylesheet" href="./src/css/style.css">', '<link rel="stylesheet" href="./vendor/fonts.css">\n    <link rel="stylesheet" href="./src/css/style.css">');
+      .replace(/<link\b[^>]*rel="stylesheet"[^>]*href="https:\/\/fonts\.googleapis\.com[^"]*"[^>]*>/g, '<link rel="stylesheet" href="./vendor/fonts.css">')
+      .replace(/<link rel="preconnect"[^>]*>\s*/g, '');
+    if (!html.includes('href="./vendor/fonts.css"') || !i || !css.includes('Barlow Condensed') || !css.includes('Public Sans')) {
+      throw new Error('Originalni fontovi nisu kompletno povezani');
+    }
     console.log('Fontovi preuzeti:', i);
   } catch (e) {
-    console.log('::warning::Fontovi nisu preuzeti lokalno (koristiće se rezervni fontovi bez interneta). ' + e.message);
+    throw new Error('Build zaustavljen: originalni fontovi nisu dostupni. ' + e.message);
   }
 
   // 3) jsQR lokalno: QR skener radi i bez interneta (src/js/fuel-qr.js prvo traži ./vendor/jsQR.js)
