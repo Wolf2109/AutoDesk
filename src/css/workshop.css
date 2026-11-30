@@ -39,3 +39,5 @@ details.pit5-order-extra input[type=checkbox]{width:auto;min-height:0;margin-rig
  #main>header #menuBtn{flex:none}
 }
 @media(max-width:360px){#main>header{gap:5px;padding-inline:8px}#main>header #quickOrder{padding-inline:7px;font-size:11px}#main>header #pageTitle{font-size:19px}#main>header small{font-size:9px;letter-spacing:.06em}}
+
+.pit5-day .pit5-done-mark{color:#16834a;font-size:12px;font-weight:700;margin-left:3px;}
