@@ -201,28 +201,67 @@ const VehicleSearch = (() => {
       renderMore();
     }
     function groupCard(g){
-      const detail=(grid,label,value)=>{const d=el('div');d.append(el('dt','',label),el('dd','',value||'—'));grid.append(d);};
+      const detail=(grid,label,value,icon='')=>{const d=el('div',icon?`vs-detail-card ${icon}`:'vs-detail-card');d.append(el('dt','',label),el('dd','',value||'—'));grid.append(d);};
+      const moduleState=module=>/\blocked\b/i.test(String(module.rows[0]['Ecu model']||''))?'locked':'normal';
       {
         const a=g.row,card=el('article','vs-card vs-engine-card');
         const head=el('div','vs-vehicle-header'), logo=brandLogo(a.brand_id), identity=el('div','vs-vehicle-identity');
         if(logo)head.append(logo);
         identity.append(el('span','vs-card-kicker',a.Brand||'Vozilo'),el('h4','',a.Model||'Model nije naveden'),el('span','vs-vehicle-generation',name(a.Version)));
-        head.append(identity);const counts=el('div','vs-card-counts');
-        counts.append(
-          el('span','vs-card-chip vs-card-chip-primary',`${g.variants.length} motora · ${g.modules.length} ${type.toLowerCase()} računara`)
-        );
-        head.append(counts);card.append(head);
+        head.append(identity);
+        const counts=el('div','vs-card-counts');
+        counts.append(el('span','vs-card-chip vs-card-chip-primary',`${g.variants.length} motor${g.variants.length===1?'':'a'} • ${g.modules.length} ${type.toLowerCase()} računara`));
+        head.append(counts);
+        card.append(head);
+
         const variants=el('div','vs-variant-grid');card.append(variants);
         for(const v of g.variants){
-          const line=el('div','vs-variant-line'), h=el('div','vs-engine-card-head');
-          h.append(el('strong','',v.row.Engine||'Motor nije naveden'),el('span','vs-power-pill',[v.row['Power(PS)']&&v.row['Power(PS)']+' KS',[...v.kw].map(k=>k+' kW').join(' / ')].filter(Boolean).join(' · ')));line.append(h);
-          const meta=el('dl','vs-details vs-engine-meta');detail(meta,'Gorivo',[...v.fuels].map(f=>fuelLabels[f]||f).join(' / '));detail(meta,'Godište',period(v.row));detail(meta,'Oznake motora',v.codes.join(' / '));line.append(meta);variants.append(line);
+          const line=el('section','vs-variant-line');
+          const lineTop=el('div','vs-engine-card-head');
+          const titleWrap=el('div','vs-engine-title-wrap');
+          titleWrap.append(el('strong','',v.row.Engine||'Motor nije naveden'));
+          const powerText=[v.row['Power(PS)']&&v.row['Power(PS)']+' KS',[...v.kw].map(k=>k+' kW').join(' / ')].filter(Boolean).join(' • ');
+          lineTop.append(titleWrap,el('span','vs-power-pill',powerText||'Snaga nije navedena'));
+          line.append(lineTop);
+          const meta=el('dl','vs-details vs-engine-meta');
+          detail(meta,'Gorivo',[...v.fuels].map(f=>fuelLabels[f]||f).join(' / '),'vs-icon-fuel');
+          detail(meta,'Oznake motora',v.codes.join(' / '),'vs-icon-engine');
+          detail(meta,'Godište',period(v.row),'vs-icon-year');
+          line.append(meta);
+          variants.append(line);
         }
-        const moduleHeading=el('div','vs-section-heading');moduleHeading.append(el('h5','vs-engine-heading',`${type} računari (${g.modules.length})`),el('span','subtle','Izaberi računar za detalje'));card.append(moduleHeading);
+
+        const moduleHeading=el('div','vs-section-heading');
+        moduleHeading.append(el('h5','vs-engine-heading',`${type} računari (${g.modules.length})`),el('span','subtle','Izaberi računar za detalje'));
+        card.append(moduleHeading);
+
         const modules=el('div','vs-module-list');
         for(const mod of g.modules){
-          const m=mod.rows[0], block=el('details','vs-module-entry'), summary=el('summary','vs-module-summary');
-          const moduleIdentity=el('span','vs-module-identity');moduleIdentity.append(el('span','vs-card-kicker',m['Ecu maker']||'Proizvođač nije naveden'),el('strong','vs-module-model',m['Ecu model']||'Računar nije naveden'));const logos=typeof EcuBrandLogos!=='undefined'?EcuBrandLogos.create(m['Ecu maker']):null; if(logos)summary.append(logos);summary.append(moduleIdentity,el('span','vs-module-chevron','')); block.append(summary);
+          const m=mod.rows[0], state=moduleState(mod), block=el('details',`vs-module-entry ${state!=='normal'?'vs-module-'+state:''}`), summary=el('summary','vs-module-summary');
+          const moduleIdentity=el('span','vs-module-identity');
+          moduleIdentity.append(el('span','vs-card-kicker',m['Ecu maker']||'Proizvođač nije naveden'),el('strong','vs-module-model',m['Ecu model']||'Računar nije naveden'));
+          const metaLine=el('span','vs-module-meta');
+          if(state==='locked')metaLine.textContent='';
+          else if(m['MCU Type'])metaLine.textContent=String(m['MCU Type']);
+          if(metaLine.textContent)moduleIdentity.append(metaLine);
+          const logos=typeof EcuBrandLogos!=='undefined'?EcuBrandLogos.create(m['Ecu maker']):null;
+          if(logos)summary.append(logos);
+          summary.append(moduleIdentity);
+          const actions=el('span','vs-module-actions');
+          if(state==='locked'){const lock=el('span','vs-module-lock','');lock.setAttribute('aria-hidden','true');actions.append(lock);}
+          actions.append(el('span','vs-module-chevron',''));
+          summary.append(actions);
+          // One expanded computer across all vehicle search results (including paginated results).
+          block.setAttribute('name','autodesk-vehicle-computer');
+          // Fallback for older Android WebViews without native details grouping.
+          summary.addEventListener('click',()=>{
+            if(!block.open)for(const other of results.querySelectorAll('.vs-module-entry[open]'))if(other!==block)other.open=false;
+          });
+          block.addEventListener('toggle',()=>{
+            if(block.open)for(const other of results.querySelectorAll('.vs-module-entry[open]'))if(other!==block)other.open=false;
+          });
+          block.append(summary);
+
           const body=el('div','vs-module-body');
           const connections=new Map();
           for(const v of g.variants){
@@ -238,14 +277,33 @@ const VehicleSearch = (() => {
             }
           }
           for(const connection of connections.values()){
-            const grid=el('dl','vs-details');
-            detail(grid,'Modovi konekcije',connection.mode||'Nije navedeno');
-            if(connections.size>1)detail(grid,'Varijante motora',[...connection.variants].join(' | '));
+            const grid=el('dl','vs-details vs-module-details');
+            detail(grid,'Modovi konekcije',connection.mode||'Nije navedeno','vs-icon-connection');
+            if(connections.size>1)detail(grid,'Varijante motora',[...connection.variants].join(' | '),'vs-icon-list');
             body.append(grid);
           }
           block.append(body);modules.append(block);
         }
-        card.append(modules);return card;
+        card.append(modules);
+        // Equal summary heights, without clipping long model names or stretching open details.
+        const summaries=[...modules.querySelectorAll('summary')];
+        const equalize=()=>{
+          if(!modules.isConnected)return;
+          let height=86;
+          for(const summary of summaries){
+            const style=getComputedStyle(summary);
+            const content=Math.max(0,...[...summary.children].map(n=>n.offsetHeight));
+            height=Math.max(height,Math.ceil(content+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+2));
+          }
+          const value=height+'px';
+          if(modules.style.getPropertyValue('--ecu-summary-height')!==value)modules.style.setProperty('--ecu-summary-height',value);
+        };
+        if(typeof ResizeObserver!=='undefined'){
+          const observer=new ResizeObserver(()=>{if(!modules.isConnected){observer.disconnect();return;}equalize();});
+          for(const summary of summaries)for(const child of summary.children)observer.observe(child);
+        }
+        requestAnimationFrame(equalize);
+        return card;
       }
     }
     function openNext(wrap){wrap.vsOpen();}

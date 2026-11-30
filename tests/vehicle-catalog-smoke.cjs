@@ -5,7 +5,7 @@ const raw=require('../data/vehicles-database.json');
 assert(v.validCatalog(raw));
 assert(!v.validCatalog([{Brand:'Old'}]));
 const rows=raw.map(v.normalizeRow);
-assert.equal(rows.length,20057);
+assert.equal(rows.length,20058);
 assert(rows.every(r=>fs.existsSync('brands/'+r.brand_id+'.png')));
 assert.equal(v.period(rows[0]),'2017 →');
 assert.equal(v.period(rows[1]),'2012–2016');

@@ -7,7 +7,7 @@
 const FuelTracker = (() => {
     const COLORS = ['#FFB81C', '#4DA3FF', '#3DDC97', '#C58AFF', '#FF8A8A'];
     const MONTHS = ['Januar', 'Februar', 'Mart', 'April', 'Maj', 'Jun', 'Jul', 'Avgust', 'Septembar', 'Oktobar', 'Novembar', 'Decembar'];
-    const st = { all: [], year: '', mYear: '', limit: 30 };
+    const st = { all: [], year: '', mYear: '', limit: 30, metric: 'price' };
 
     const col = () => CloudSync.privateRoot().collection('fuel');
     const n2 = n => new Intl.NumberFormat('sr-Latn-RS', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0);
@@ -65,7 +65,8 @@ const FuelTracker = (() => {
         if (list.length) {
             renderList(list);
             renderMonthly();
-            const sc = document.querySelector('.fuBars'); if (sc) sc.scrollLeft = sc.scrollWidth;
+            document.querySelectorAll('[data-fmetric]').forEach(b => b.onclick = () => { st.metric = b.dataset.fmetric; render().catch(e => toast(e.message)); });
+            const sc = document.querySelector('.fuelScroll'); if (sc) sc.scrollLeft = sc.scrollWidth;
         }
     }
 
@@ -83,7 +84,7 @@ const FuelTracker = (() => {
         const prods = products().filter(p => list.some(e => e.product === p));
         const legend = prods.map(p => `<span><i class="dot" style="background:${colorOf(p)}"></i>${esc(p)}</span>`).join('');
         return `<div class="statsGrid fuStats">${cards}</div>
-            <section class="panel fuPanel"><h3>Potrošnja po mesecima (RSD)</h3>${barChart(months, prods)}<div class="legend">${legend}</div></section>
+            <section class="panel fuPanel"><div class="fuelChartHead"><div><h3>Potrošnja po mesecima</h3><p class="subtle">${st.metric === 'price' ? 'Troškovi u RSD' : 'Količina u litrima'}</p></div><div class="fuelMetric" role="group" aria-label="Jedinica grafikona"><button class="secondary" data-fmetric="price" aria-pressed="${st.metric === 'price'}">RSD</button><button class="secondary" data-fmetric="liters" aria-pressed="${st.metric === 'liters'}">Litri</button></div></div>${barChart(months, prods)}<div class="legend">${legend}</div></section>
             <section class="panel fuPanel" id="fuMonthly"></section>
             <div class="twoCol fuTwo">
                 <section class="panel fuPanel"><h3>Po vrsti goriva</h3>${summary(list, prods, e => e.product)}</section>
@@ -130,11 +131,15 @@ const FuelTracker = (() => {
     const mlabel = k => k.slice(5) + '/' + k.slice(2, 4);
 
     function barChart(months, prods) {
-        const max = Math.max(1, ...months.map(m => m.price));
-        return `<div class="fuBars">${months.map(m => `<div class="fb" title="${MONTHS[+m.k.slice(5) - 1]} ${m.k.slice(0, 4)}: ${rsd(m.price)} · ${n2(m.liters)} L">
-            <span class="fv">${Math.round(m.price / 1000)}k</span>
-            <div class="fstack" style="height:${(m.price / max * 100).toFixed(1)}%">${prods.filter(p => m.p[p]).map(p => `<i style="flex:${m.p[p].price};background:${colorOf(p)}"></i>`).join('')}</div>
-            <span class="fl">${mlabel(m.k)}</span></div>`).join('')}</div>`;
+        const key = st.metric, peak = Math.max(1, ...months.map(m => m[key]));
+        const rough = peak / 4, mag = 10 ** Math.floor(Math.log10(rough));
+        const step = ([1,2,5,10].find(n => n * mag >= rough) || 10) * mag, max = step * 4;
+        const format = v => new Intl.NumberFormat('sr-Latn-RS', {maximumFractionDigits: 2}).format(v);
+        const unit = key === 'price' ? 'RSD' : 'L';
+        return `<div class="fuelPlot"><div class="fuelAxis">${[4,3,2,1,0].map(n => `<span>${format(step*n)}</span>`).join('')}</div><div class="fuelScroll"><div class="fuBars" style="--months:${months.length}">${months.map((m,i) => {
+            const label = `${MONTHS[+m.k.slice(5)-1]} ${m.k.slice(0,4)}: ${rsd(m.price)} · ${n2(m.liters)} L`;
+            return `<div class="fb" tabindex="0" aria-label="${esc(label)}" title="${esc(label)}"><div class="fuelTrack"><div class="fuelFill" style="height:${m[key]/max*100}%;--delay:${Math.min(i,12)*35}ms"><span class="fv">${format(m[key])}</span><div class="fstack">${prods.filter(p => m.p[p] && m.p[p][key]>0).map(p => `<i title="${esc(p)}: ${format(m.p[p][key])} ${unit}" style="flex:${m.p[p][key]};background:${colorOf(p)}"></i>`).join('')}</div></div></div><span class="fl">${mlabel(m.k)}</span></div>`;
+        }).join('')}</div></div></div>`;
     }
 
     function summary(list, keys, keyOf) {

@@ -248,8 +248,8 @@ html[data-theme] .vs-host .vs-card:is(.vs-engine-card,.ecu-result-card){padding:
 .vs-engine-meta>div:last-child{grid-column:1/-1}
 .vs-section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding:14px 15px 8px}
 .vs-section-heading h5{margin:0}.vs-section-heading .subtle{font-size:11px}
-.vs-host .vs-module-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:7px;padding:0 14px 14px}
-.vs-host .vs-module-entry{border-radius:8px;overflow:hidden}.vs-host .vs-module-entry[open]{grid-column:1/-1;border-color:var(--accent)}
+.vs-host .vs-module-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));align-items:start;gap:8px;padding:0 14px 14px}
+.vs-host .vs-module-entry{border-radius:8px;overflow:hidden}.vs-host .vs-module-entry[open]{border-color:var(--accent)}
 .vs-host .vs-module-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;min-height:48px;padding:9px 12px}
 .vs-module-summary::-webkit-details-marker{display:none}.vs-module-summary::marker{content:''}
 .vs-module-summary .vs-module-identity{display:grid;gap:3px;margin:0;min-width:0}.vs-module-identity .vs-card-kicker{font-size:10px}.vs-module-summary .vs-module-model{color:var(--text);font-size:14px;overflow-wrap:anywhere}
@@ -465,3 +465,263 @@ html.ad-lite #sidebar.open nav button { animation: none !important; }
     @keyframes adQrCheck { from { transform: scale(.6); opacity: 0; } }
     @keyframes adQrRing { 0% { box-shadow: 0 0 0 0 rgba(255, 186, 8, .45); } 100% { box-shadow: 0 0 0 22px rgba(255, 186, 8, 0); } }
 }
+
+/* Keep ECU cards in their original grid slots when expanded. */
+.vs-host .vs-module-entry{min-width:0;width:100%;box-sizing:border-box}
+.vs-host .vs-module-summary{min-height:60px;box-sizing:border-box}
+.vs-host .vs-module-body .vs-details{grid-template-columns:minmax(0,1fr);gap:8px}
+.vs-host .vs-module-entry[open] .vs-module-body{animation:none}
+@media(max-width:560px){.vs-host .vs-module-list{grid-template-columns:minmax(0,1fr)}}
+
+/* --- Pitlane 3.0 vehicle search premium card pass --- */
+.vs-host .vs-card.vs-engine-card{
+  padding:0;
+  overflow:hidden;
+  border-radius:20px;
+  border:1px solid color-mix(in srgb, var(--line-strong) 70%, transparent);
+  background:
+    radial-gradient(circle at top left, color-mix(in srgb, var(--accent-soft) 70%, transparent), transparent 34%),
+    linear-gradient(180deg, color-mix(in srgb, var(--card-hi) 82%, #10131a), color-mix(in srgb, var(--card) 92%, #0d1016));
+  box-shadow:0 18px 44px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.03);
+}
+.vs-host .vs-vehicle-header{
+  grid-template-columns:auto minmax(0,1fr) auto;
+  gap:18px;
+  padding:22px 26px;
+  background:
+    linear-gradient(118deg, color-mix(in srgb, var(--accent-soft) 88%, transparent), transparent 58%),
+    linear-gradient(135deg, color-mix(in srgb, var(--card-hi) 88%, #20242f), color-mix(in srgb, var(--card) 92%, #131821));
+  border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  position:relative;
+}
+.vs-host .vs-vehicle-header::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg, transparent 64%, color-mix(in srgb, var(--accent-soft) 50%, transparent) 64%, transparent 82%);
+  pointer-events:none;
+  opacity:.75;
+}
+.vs-vehicle-header > *{position:relative;z-index:1}
+.vs-vehicle-header .vs-brand-logo{
+  width:62px;height:62px;flex-basis:62px;padding:8px;border-radius:14px;
+  background:#fbfcfe;border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 10px 26px rgba(0,0,0,.18);
+}
+.vs-host .vs-vehicle-identity{display:grid;gap:4px;align-content:center}
+.vs-host .vs-vehicle-identity h4{margin:0;font-size:clamp(1.8rem,2.2vw,2.55rem);line-height:1;font-weight:900;letter-spacing:-.03em}
+.vs-host .vs-card-kicker{font-size:1rem;letter-spacing:.08em;color:color-mix(in srgb, var(--text) 92%, transparent);font-weight:800}
+.vs-host .vs-vehicle-generation{font-size:1.05rem;color:var(--muted);font-weight:600}
+.vs-host .vs-card-counts{display:flex;align-items:flex-start;justify-content:flex-end}
+.vs-host .vs-card-chip{
+  padding:12px 18px;
+  min-height:48px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:999px;
+  border:1px solid color-mix(in srgb, var(--accent) 35%, var(--line-strong));
+  background:linear-gradient(180deg, color-mix(in srgb, var(--card-hi) 94%, transparent), color-mix(in srgb, var(--card) 96%, transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 8px 24px rgba(0,0,0,.16);
+  color:var(--text);
+  font-size:1rem;font-weight:800;
+}
+.vs-host .vs-card-chip-primary{max-width:none}
+
+.vs-host .vs-variant-grid{gap:14px;padding:20px 22px 0}
+.vs-host .vs-variant-line{
+  padding:18px 18px 20px;
+  border:1px solid color-mix(in srgb, var(--line-strong) 70%, transparent);
+  border-radius:18px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--card-hi) 60%, transparent), color-mix(in srgb, var(--card) 90%, transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.vs-host .vs-engine-card-head{align-items:flex-start;gap:14px;padding-bottom:14px;border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent)}
+.vs-host .vs-engine-title-wrap{min-width:0;display:grid;gap:4px}
+.vs-host .vs-engine-title-wrap strong{font-size:clamp(1.45rem,2vw,2.2rem);line-height:1.08;letter-spacing:-.03em}
+.vs-host .vs-power-pill{
+  padding:12px 18px;
+  border-radius:14px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 88%, transparent), color-mix(in srgb, var(--accent-soft) 48%, transparent));
+  border:1px solid color-mix(in srgb, var(--accent) 40%, var(--line-strong));
+  color:var(--accent-hi, var(--accent));
+  font-size:1rem;font-weight:900;
+  box-shadow:0 6px 18px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.vs-host .vs-engine-meta{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.vs-host .vs-engine-meta>div:last-child{grid-column:auto}
+.vs-host .vs-detail-card{
+  position:relative;
+  min-height:88px;
+  display:grid;
+  align-content:center;
+  gap:4px;
+  padding:16px 16px 16px 72px;
+  border:1px solid color-mix(in srgb, var(--line-strong) 70%, transparent);
+  border-radius:16px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--card) 96%, transparent), color-mix(in srgb, var(--card-hi) 72%, transparent));
+  overflow:hidden;
+}
+.vs-host .vs-detail-card::before{
+  content:'';
+  position:absolute;
+  left:16px;top:50%;transform:translateY(-50%);
+  width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  border:1px solid color-mix(in srgb, var(--line-strong) 70%, transparent);
+  display:grid;place-items:center;
+  color:var(--text);
+  font-size:20px;line-height:1;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.vs-host .vs-icon-fuel::before{content:'⛽'}
+.vs-host .vs-icon-engine::before{content:'⚙'}
+.vs-host .vs-icon-year::before{content:'🗓'}
+.vs-host .vs-icon-connection::before{content:'↔'}
+.vs-host .vs-icon-list::before{content:'≣'}
+.vs-host .vs-detail-card dt{font-size:.95rem;color:var(--muted);font-weight:700}
+.vs-host .vs-detail-card dd{margin:0;font-size:clamp(1.1rem,1.5vw,1.9rem);font-weight:900;line-height:1.08;letter-spacing:-.02em}
+
+.vs-host .vs-section-heading{padding:22px 22px 14px;align-items:center}
+.vs-host .vs-section-heading h5{font-size:1.1rem;letter-spacing:.04em;text-transform:uppercase}
+.vs-host .vs-section-heading .subtle{font-size:1rem;color:color-mix(in srgb, var(--text) 82%, var(--muted))}
+.vs-host .vs-module-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;padding:0 22px 22px}
+.vs-host .vs-module-entry{
+  min-width:0;width:100%;box-sizing:border-box;overflow:hidden;
+  border-radius:18px;
+  border:1px solid color-mix(in srgb, var(--line-strong) 78%, transparent);
+  background:linear-gradient(180deg, color-mix(in srgb, var(--card-hi) 58%, transparent), color-mix(in srgb, var(--card) 96%, transparent));
+  box-shadow:0 10px 24px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.03);
+}
+.vs-host .vs-module-entry[open]{border-color:color-mix(in srgb, var(--accent) 48%, var(--line-strong))}
+.vs-host .vs-module-entry.vs-module-locked{background:linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 62%, transparent), color-mix(in srgb, var(--card) 96%, transparent));border-color:color-mix(in srgb, var(--accent) 38%, var(--line-strong))}
+.vs-host .vs-module-entry.vs-module-restricted{background:linear-gradient(180deg, color-mix(in srgb, #6a4a1b 18%, var(--card-hi)), color-mix(in srgb, var(--card) 96%, transparent))}
+.vs-host .vs-module-summary{min-height:96px;padding:16px 18px;gap:14px;align-items:center}
+.vs-host .vs-module-summary .vs-ecu-brand-logos{flex:0 0 96px;width:96px;min-height:56px;padding:8px;border-radius:12px;background:#fff;border:1px solid #dde4ee;box-shadow:0 8px 18px rgba(0,0,0,.1)}
+.vs-host .vs-module-summary .vs-module-identity{display:grid;gap:2px;flex:1;min-width:0}
+.vs-host .vs-module-summary .vs-card-kicker{font-size:.9rem}
+.vs-host .vs-module-summary .vs-module-model{font-size:clamp(1.1rem,1.35vw,1.55rem);line-height:1.08;color:var(--text);font-weight:900;overflow-wrap:anywhere}
+.vs-host .vs-module-meta{font-size:.95rem;color:var(--muted);font-weight:600}
+.vs-host .vs-module-actions{display:flex;align-items:center;gap:12px;flex:none;margin-left:auto}
+.vs-host .vs-module-lock{
+  width:22px;height:22px;border-radius:999px;display:inline-block;position:relative;
+  border:1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background:color-mix(in srgb, var(--accent-soft) 70%, transparent);
+  box-shadow:0 2px 10px rgba(0,0,0,.12);
+}
+.vs-host .vs-module-lock::before{content:'';position:absolute;left:6px;top:10px;width:10px;height:8px;border:2px solid currentColor;border-radius:2px;color:var(--accent-hi, var(--accent));box-sizing:border-box}
+.vs-host .vs-module-lock::after{content:'';position:absolute;left:7px;top:4px;width:8px;height:7px;border:2px solid currentColor;border-bottom:none;border-radius:8px 8px 0 0;color:var(--accent-hi, var(--accent));box-sizing:border-box}
+.vs-host .vs-module-summary .vs-module-chevron{width:13px;height:13px;border-right:3px solid var(--text);border-bottom:3px solid var(--text);opacity:.9;margin:0;transform:rotate(45deg);transition:transform .22s ease, opacity .22s ease}
+.vs-host .vs-module-entry[open] .vs-module-summary .vs-module-chevron{transform:rotate(225deg)}
+.vs-host .vs-module-summary:hover{background:linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 38%, transparent), transparent)}
+.vs-host .vs-module-body{padding:0 18px 18px}
+.vs-host .vs-module-body .vs-module-details{grid-template-columns:1fr;gap:10px}
+.vs-host .vs-module-body .vs-detail-card{min-height:0;padding:14px 14px 14px 60px}
+.vs-host .vs-module-body .vs-detail-card dd{font-size:1rem;font-weight:800;line-height:1.3;letter-spacing:normal}
+
+@media (max-width: 900px){
+  .vs-host .vs-engine-meta{grid-template-columns:1fr}
+  .vs-host .vs-vehicle-header{grid-template-columns:auto minmax(0,1fr);row-gap:12px}
+  .vs-host .vs-card-counts{grid-column:1/-1;justify-content:flex-start}
+}
+@media (max-width: 640px){
+  .vs-host .vs-vehicle-header{padding:18px}
+  .vs-host .vs-vehicle-header .vs-brand-logo{width:54px;height:54px;flex-basis:54px}
+  .vs-host .vs-card-kicker{font-size:.85rem}
+  .vs-host .vs-vehicle-generation{font-size:.95rem}
+  .vs-host .vs-variant-grid,.vs-host .vs-section-heading,.vs-host .vs-module-list{padding-left:16px;padding-right:16px}
+  .vs-host .vs-module-list{grid-template-columns:minmax(0,1fr);padding-bottom:16px}
+  .vs-host .vs-module-summary{min-height:86px;padding:14px}
+  .vs-host .vs-module-summary .vs-ecu-brand-logos{flex-basis:82px;width:82px;min-height:50px}
+  .vs-host .vs-engine-card-head{align-items:stretch}
+  .vs-host .vs-power-pill{align-self:flex-start}
+}
+
+/* Pitlane 3.1 — focused vehicle catalog refinement */
+html[data-theme] .vs-host .vs-engine-card {
+ --pc-edge: color-mix(in srgb,var(--line-strong) 82%,transparent);
+ --pc-surface: color-mix(in srgb,var(--card-hi) 65%,var(--card));
+ border:1px solid var(--pc-edge);border-radius:17px;
+ background:var(--card);box-shadow:0 8px 24px #00000016;
+ padding:10px;overflow:visible;
+}
+html[data-theme] .vs-host .vs-engine-card .vs-vehicle-header {
+ padding:17px 20px;border:1px solid var(--pc-edge);border-radius:12px;
+ background:linear-gradient(115deg,var(--accent-soft),transparent 62%),var(--pc-surface);
+ gap:16px;overflow:hidden;
+}
+html[data-theme] .vs-host .vs-engine-card .vs-vehicle-identity{border-left:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));padding-left:16px;gap:3px}
+html[data-theme] .vs-host .vs-engine-card .vs-vehicle-identity h4{font-size:clamp(25px,2.1vw,34px);font-weight:800}
+html[data-theme] .vs-host .vs-engine-card .vs-card-kicker{font-size:11px;letter-spacing:.09em;color:var(--muted)}
+html[data-theme] .vs-host .vs-engine-card .vs-vehicle-generation{font-size:13px}
+html[data-theme] .vs-host .vs-engine-card .vs-card-chip{font-size:12px;min-height:34px;padding:7px 13px;white-space:normal;box-shadow:none}
+html[data-theme] .vs-host .vs-engine-card .vs-variant-grid{padding:12px 0 0;gap:10px}
+html[data-theme] .vs-host .vs-engine-card .vs-variant-line{padding:14px;border-radius:12px;background:var(--pc-surface);box-shadow:none}
+html[data-theme] .vs-host .vs-engine-card .vs-engine-card-head{align-items:center;border:0;padding:0;gap:10px}
+.vs-engine-card .vs-engine-title-wrap,.vs-engine-card .vs-engine-heading{position:relative;padding-left:13px}
+.vs-engine-card .vs-engine-title-wrap::before,.vs-engine-card .vs-engine-heading::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:4px;border-radius:4px;background:linear-gradient(var(--accent-hi,var(--accent)),var(--accent));box-shadow:0 0 10px color-mix(in srgb,var(--accent) 30%,transparent)}
+html[data-theme] .vs-host .vs-engine-card .vs-engine-title-wrap strong{font-size:clamp(17px,1.5vw,23px);font-weight:800}
+html[data-theme] .vs-host .vs-engine-card .vs-power-pill{font-size:12px;padding:7px 12px;border-radius:9px;white-space:normal;box-shadow:none}
+html[data-theme] .vs-host .vs-engine-card .vs-engine-meta{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:12px;border:1px solid var(--pc-edge);border-radius:10px;background:var(--card)}
+html[data-theme] .vs-host .vs-engine-card .vs-detail-card{background:none;border:0;border-radius:0;min-height:70px;padding:12px 12px 12px 58px;gap:4px}
+.vs-engine-card .vs-engine-meta .vs-detail-card+.vs-detail-card{border-left:1px solid var(--pc-edge)!important}
+html[data-theme] .vs-host .vs-engine-card .vs-detail-card dt{font-size:11px;font-weight:600}
+html[data-theme] .vs-host .vs-engine-card .vs-detail-card dd{font-size:15px;font-weight:800;line-height:1.35}
+html[data-theme] .vs-host .vs-engine-card .vs-detail-card::before{content:'';left:12px;width:34px;height:34px;border-radius:9px;background:var(--pc-surface);box-shadow:none}
+.vs-engine-card .vs-detail-card::after{content:'';position:absolute;left:20px;top:50%;transform:translateY(-50%);width:18px;height:18px;background:var(--muted);mask:var(--pc-icon) center/contain no-repeat;-webkit-mask:var(--pc-icon) center/contain no-repeat;pointer-events:none}
+.vs-engine-card .vs-icon-fuel{--pc-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M4%2021V4h11v17M3%2021h13M6%207h7v5H6zM15%2013h2a2%202%200%200%201%202%202v3a2%202%200%200%200%204%200v-7l-4-4%22/%3E%3C/svg%3E")}
+.vs-engine-card .vs-icon-engine{--pc-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M3%209h3l3-4h7v3h4v4h2v7h-3v-3h-3l-2%203H7l-3-4H1V9zM10%202h6M13%202v3%22/%3E%3C/svg%3E")}
+.vs-engine-card .vs-icon-year{--pc-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M7%202v6M17%202v6M3%2011h18%22/%3E%3C/svg%3E")}
+.vs-engine-card .vs-icon-connection{--pc-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M4%208h16l-4-4M20%2016H4l4%204M20%208l-4%204M4%2016l4-4%22/%3E%3C/svg%3E")}
+.vs-engine-card .vs-icon-list{--pc-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M8%205h13M8%2012h13M8%2019h13M3%205h.1M3%2012h.1M3%2019h.1%22/%3E%3C/svg%3E")}
+html[data-theme] .vs-host .vs-engine-card .vs-section-heading{padding:17px 4px 10px}
+html[data-theme] .vs-host .vs-engine-card .vs-section-heading h5{font-size:15px}
+html[data-theme] .vs-host .vs-engine-card .vs-section-heading .subtle{font-size:12px}
+html[data-theme] .vs-host .vs-engine-card .vs-module-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;padding:0 0 2px;align-items:start}
+html[data-theme] .vs-host .vs-engine-card .vs-module-entry{border-radius:12px;background:var(--pc-surface);box-shadow:0 3px 9px #0000000c;transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s,box-shadow .22s}
+html[data-theme] .vs-host .vs-engine-card .vs-module-entry.vs-module-locked{background:linear-gradient(125deg,var(--accent-soft),var(--pc-surface));border-color:color-mix(in srgb,var(--accent) 40%,var(--pc-edge))}
+html[data-theme] .vs-host .vs-engine-card .vs-module-summary{min-height:86px;padding:12px;gap:12px;position:relative;background:transparent}
+html[data-theme] .vs-host .vs-engine-card .vs-module-summary .vs-ecu-brand-logos{flex:0 0 76px;width:76px;min-height:44px;padding:6px;border-radius:8px;box-shadow:none;transition:transform .22s ease}
+html[data-theme] .vs-host .vs-engine-card .vs-module-identity{border-left:1px solid var(--pc-edge);padding-left:10px;gap:3px}
+html[data-theme] .vs-host .vs-engine-card .vs-module-model{font-size:15px;font-weight:800;line-height:1.25;color:var(--text)}
+.vs-engine-card .vs-module-meta{font-size:10px;letter-spacing:.04em}
+html[data-theme] .vs-host .vs-engine-card .vs-module-chevron{width:9px;height:9px;border-width:2px;margin:0 3px 4px 0}
+html[data-theme] .vs-host .vs-engine-card .vs-module-actions{gap:7px}
+html[data-theme] .vs-host .vs-engine-card .vs-module-body{padding:6px 10px 10px;border-top:1px solid var(--pc-edge)}
+html[data-theme] .vs-host .vs-engine-card .vs-module-entry[open]{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 24%,transparent)}
+html[data-theme] .vs-host .vs-engine-card .vs-module-entry[open] .vs-module-body{animation:pitlaneDetailReveal .24s ease-out both}
+@keyframes pitlaneDetailReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(hover:hover) and (pointer:fine){
+ html[data-theme] .vs-host .vs-engine-card .vs-module-entry:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 9px 24px #00000024,0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent)}
+ .vs-engine-card .vs-module-summary:hover .vs-ecu-brand-logos{transform:scale(1.045)}
+ html[data-theme] .vs-host .vs-engine-card .vs-module-summary:hover{background:linear-gradient(110deg,transparent,var(--accent-soft))}
+}
+@media(max-width:850px){html[data-theme] .vs-host .vs-engine-card .vs-engine-meta{grid-template-columns:1fr}.vs-engine-card .vs-engine-meta .vs-detail-card+.vs-detail-card{border-left:0!important;border-top:1px solid var(--pc-edge)!important}}
+@media(max-width:560px){html[data-theme] .vs-host .vs-engine-card .vs-vehicle-header{padding:12px;gap:10px}html[data-theme] .vs-host .vs-engine-card .vs-card-counts{grid-column:1/-1;grid-row:auto}html[data-theme] .vs-host .vs-engine-card .vs-module-list{grid-template-columns:1fr}html[data-theme] .vs-host .vs-engine-card .vs-variant-line{padding:10px}}
+@media(prefers-reduced-motion:reduce){html[data-theme] .vs-host .vs-engine-card .vs-module-entry,html[data-theme] .vs-host .vs-engine-card .vs-module-entry *,html[data-theme] .vs-host .vs-engine-card .vs-module-entry[open] .vs-module-body{animation:none!important;transition:none!important}html[data-theme] .vs-host .vs-engine-card .vs-module-entry:hover,.vs-engine-card .vs-module-summary:hover .vs-ecu-brand-logos{transform:none!important}}
+
+/* Equal closed ECU tiles, independently expanding details; original 3.1 styling. */
+html[data-theme] .vs-host .vs-engine-card .vs-module-list{align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+html[data-theme] .vs-host .vs-engine-card .vs-module-summary{min-height:var(--ecu-summary-height,86px);box-sizing:border-box}
+html[data-theme] .vs-host .vs-engine-card .vs-module-summary .vs-module-identity{min-width:0;overflow-wrap:anywhere}
+html[data-theme] .vs-host .vs-engine-card .vs-module-lock{width:19px;height:20px;flex:none;border:0;border-radius:0;background:transparent;box-shadow:none;margin:0;color:var(--accent-hi,var(--accent));filter:drop-shadow(0 0 4px var(--accent-soft))}
+html[data-theme] .vs-host .vs-engine-card .vs-module-lock::before{left:3px;top:9px;width:13px;height:10px;border:1.7px solid currentColor;border-radius:3px;background:none}
+html[data-theme] .vs-host .vs-engine-card .vs-module-lock::after{left:6px;top:3px;width:7px;height:8px;border:1.7px solid currentColor;border-bottom:0;border-radius:5px 5px 0 0}
+@media(max-width:560px){html[data-theme] .vs-host .vs-engine-card .vs-module-list{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact tool accordion; dashboard warnings retain their original layout. */
+#content .tlGrid { grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr)); align-items:start; gap:12px; }
+#content .tlGrid > .tlAccordion { display:block; padding:0; overflow:hidden; min-width:0; }
+#content .tlAccordion .tlSummary { box-sizing:border-box; height:90px; padding:14px 18px 14px 20px; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:1fr 1fr; align-items:center; gap:3px 12px; cursor:pointer; list-style:none; }
+.tlSummary::-webkit-details-marker { display:none; }
+.tlSummary::marker { content:''; }
+.tlTitle { font:800 1.2rem var(--f-display); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tlDuration { font-size:14px; font-weight:700; color:var(--green); grid-row:2; grid-column:1; }
+.tlAccordion.soon .tlDuration { color:var(--gold); }
+.tlAccordion.expired .tlDuration { color:var(--red); }
+.tlChevron { grid-column:2; grid-row:1 / 3; width:9px; height:9px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); transition:transform .2s ease; }
+.tlAccordion[open] .tlChevron { transform:rotate(225deg); }
+#content .tlAccordion[open] { border-color:var(--accent); }
+.tlSummary:focus-visible { outline:2px solid var(--accent); outline-offset:-4px; }
+.tlDetail { padding:14px 18px 18px 20px; border-top:1px solid var(--line); display:grid; gap:12px; }
+@media(hover:hover) { #content .tlSummary:hover { background:var(--accent-soft); } }
+@media(prefers-reduced-motion:no-preference) { .tlAccordion[open] .tlDetail { animation:vsDetailEnter .2s ease-out; } }
+@media(prefers-reduced-motion:reduce) { .tlChevron { transition:none; } }

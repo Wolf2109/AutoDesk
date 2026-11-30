@@ -36,69 +36,71 @@ window.AutoDeskPrint = (() => {
 @page{size:A4 ${landscape ? 'landscape' : 'portrait'};margin:12mm 0 14mm;@bottom-center{content:"Strana " counter(page) " od " counter(pages);font:9px Arial,sans-serif;color:#667085}}
 @page:first{margin:0 0 14mm}
 *{box-sizing:border-box}
-body{margin:0;color:#1B2433;font:12px/1.45 Inter,Arial,sans-serif;background:#e8ebf0}
-header{height:98px;background:#0F1B2D;border-bottom:4px solid #FFB81C;color:#fff;display:flex;align-items:center;padding:10px 38px;gap:20px}
-header img{width:74px;height:74px;object-fit:contain;flex:none}
-header .shop{flex:1;font-size:10px;line-height:1.6;color:#B9C4D6;white-space:pre-line}
-header .shop b{display:block;font-size:14px;color:#fff;margin-bottom:3px}
-header .doc{text-align:right;max-width:50%}
-header h1{font-size:18px;margin:0 0 7px;letter-spacing:.3px}
-header .doc .no{color:#FFB81C;font-weight:700;font-size:14px}
-header .doc .meta{color:#B9C4D6;font-size:10px;margin-top:3px}
-main{padding:22px 38px 40px;background:#fff;min-height:calc(100vh - 98px)}
-h2{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#9A6700;border-bottom:1px solid #DDE2EA;padding-bottom:8px;margin:22px 0 12px;break-after:avoid}
+body{margin:0;color:#E8ECF5;font:12px/1.45 Inter,Arial,sans-serif;background:#151922}
+header{min-height:108px;background:linear-gradient(120deg,#3d242b 0%, #242a36 48%, #171c26 100%);border-bottom:1px solid #7c3f49;color:#fff;display:flex;align-items:center;padding:12px 38px;gap:20px;position:relative;overflow:hidden}
+header::after{content:'';position:absolute;inset:0;background:linear-gradient(130deg,transparent 60%, rgba(216,87,103,.18) 60%, transparent 82%);pointer-events:none}
+header img{width:74px;height:74px;object-fit:contain;flex:none;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+header .shop{flex:1;font-size:10px;line-height:1.6;color:#C8CFDE;white-space:pre-line}
+header .shop b{display:block;font-size:14px;color:#fff;margin-bottom:3px;letter-spacing:.02em;text-transform:none}
+header .doc{text-align:right;max-width:50%;padding:0;min-width:0;overflow-wrap:anywhere}
+header h1{font-size:18px;margin:0 0 7px;letter-spacing:.08em;text-transform:uppercase}
+header .doc .no{color:#FF7A89;font-weight:800;font-size:15px}
+header .doc .meta{color:#C8CFDE;font-size:10px;margin-top:3px}
+main{padding:24px 38px 40px;background:#fff;min-height:calc(100vh - 108px);color:#1B2433}
+h2{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#8E3341;border-bottom:1px solid #E2D7DA;padding-bottom:8px;margin:22px 0 12px;break-after:avoid}
 h2:first-child{margin-top:0}
 .metrics{display:flex;gap:10px;margin-bottom:16px}
-.metric{flex:1;min-width:0;border-radius:6px;background:#F3F5F9;padding:12px 10px 12px 14px;border-left:4px solid #FFB81C}
-.metric small{display:block;color:#667085;font-size:8.5px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
-.metric strong{font-size:14px;white-space:nowrap}
-.metric.red{border-color:#C0392B}.metric.green{border-color:#17803D}.metric.navy{border-color:#0F1B2D}
+.metric{flex:1;min-width:0;border-radius:14px;background:linear-gradient(180deg,#F8F9FC,#EEF2F7);padding:14px 12px 14px 16px;border:1px solid #E0E5EE;border-left:4px solid #D85767;box-shadow:0 10px 24px rgba(17,24,39,.06)}
+.metric small{display:block;color:#667085;font-size:8.5px;letter-spacing:.7px;text-transform:uppercase;margin-bottom:6px}
+.metric strong{font-size:14px;white-space:nowrap;color:#1F2937}
+.metric.red{border-color:#C0392B}.metric.green{border-color:#17803D}.metric.navy{border-color:#2C3445}
 .metric.pos strong,.pos{color:#17803D}.metric.neg strong,.neg{color:#C0392B}
 .infoGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.info{background:#F3F5F9;border-radius:6px;padding:14px;break-inside:avoid}
-.info h3{color:#9A6700;text-transform:uppercase;font-size:10px;letter-spacing:.8px;margin:0 0 10px;padding-left:8px;border-left:3px solid #FFB81C}
+.info{background:linear-gradient(180deg,#F8FAFD,#F2F5FA);border-radius:16px;padding:16px;border:1px solid #E1E6EF;break-inside:avoid;box-shadow:0 10px 24px rgba(17,24,39,.05)}
+.info h3{color:#8E3341;text-transform:uppercase;font-size:10px;letter-spacing:.8px;margin:0 0 12px;padding-left:10px;border-left:3px solid #D85767}
 .field{display:flex;gap:8px;margin:6px 0;align-items:baseline}
-.field span{color:#667085;min-width:84px;font-size:10.5px}
-.field strong{overflow-wrap:anywhere}
+.field span{color:#667085;min-width:84px;font-size:10.5px;font-weight:600}
+.field strong{overflow-wrap:anywhere;color:#182230}
 .paragraph{white-space:pre-wrap;line-height:1.6;margin:0;font-size:12.5px}
-.pill{display:inline-block;margin:0 6px 6px 0;padding:3px 11px;border-radius:999px;border:1px solid #FFB81C;background:#FFF4D6;font-weight:700;font-size:11px}
-.total{display:flex;align-items:center;justify-content:space-between;background:#0F1B2D;color:#fff;border-radius:8px;padding:14px 20px;margin-top:22px;break-inside:avoid}
-.total small{display:block;color:#B9C4D6;letter-spacing:.8px;font-size:10px;text-transform:uppercase}
-.total strong{font-size:22px;color:#FFB81C}
+.pill{display:inline-block;margin:0 6px 6px 0;padding:5px 12px;border-radius:999px;border:1px solid #E3B1B9;background:#FCECEF;color:#8E3341;font-weight:800;font-size:11px}
+.total{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(120deg,#3D242B,#232833 55%,#171C26);color:#fff;border-radius:18px;padding:16px 20px;margin-top:22px;break-inside:avoid;border:1px solid #7C3F49;box-shadow:0 16px 32px rgba(17,24,39,.12)}
+.total small{display:block;color:#C8CFDE;letter-spacing:.8px;font-size:10px;text-transform:uppercase}
+.total strong{font-size:22px;color:#FF8795}
 .next{margin-top:14px;background:#FFF4D6;border:1px solid #FFB81C;border-radius:6px;padding:10px 14px;break-inside:avoid}
 .next small{display:block;color:#9A6700;font-weight:700;letter-spacing:.6px;font-size:10px;text-transform:uppercase;margin-bottom:3px}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.photos div{background:#F3F5F9;border-radius:4px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;break-inside:avoid}
+.photos div{background:#F4F6FA;border-radius:12px;border:1px solid #E2E7EF;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;break-inside:avoid}
 .photos img{max-width:100%;max-height:100%}
 .signs{display:flex;justify-content:space-between;gap:60px;margin-top:56px;break-inside:avoid}
-.signs div{flex:1;border-top:1px solid #667085;padding-top:5px;text-align:center;color:#667085;font-size:10px}
+.signs div{flex:1;border-top:1px solid #98A2B3;padding-top:5px;text-align:center;color:#667085;font-size:10px}
 .thanks{margin-top:26px;text-align:center;color:#667085;font-size:10px}
 table{border-collapse:collapse;width:100%;font-size:10.5px;table-layout:fixed}
-th{background:#0F1B2D;color:#fff;text-align:left;padding:9px 7px;font-size:8.5px;letter-spacing:.5px;text-transform:uppercase}
-td{padding:8px 7px;border-bottom:1px solid #DDE2EA;vertical-align:top;overflow-wrap:anywhere}
+th{background:linear-gradient(180deg,#2B3344,#1E2531);color:#fff;text-align:left;padding:10px 8px;font-size:8.5px;letter-spacing:.6px;text-transform:uppercase}
+td{padding:9px 8px;border-bottom:1px solid #E4E8F0;vertical-align:top;overflow-wrap:anywhere}
 td small{display:block;color:#667085;font-size:9px;margin-top:2px}
 .r{text-align:right}
-tbody tr:nth-child(even){background:#F6F8FB}
-tr.sum td{background:#E7ECF3;font-weight:700;border-bottom:0}
+tbody tr:nth-child(even){background:#F9FAFC}
+tr.sum td{background:#EEF2F7;font-weight:800;border-bottom:0}
 .clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
 .pre{white-space:pre-line}
-.dtc{color:#9A6700;font-weight:700;font-size:9px;display:block;margin-top:3px}
-footer{border-top:1px solid #DDE2EA;margin-top:28px;padding-top:10px;color:#667085;font-size:9px}
+.dtc{color:#8E3341;font-weight:800;font-size:9px;display:block;margin-top:3px}
+footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#667085;font-size:9px}
 .toolbar{position:sticky;top:0;z-index:5;background:#fff;padding:10px 20px;text-align:center;box-shadow:0 2px 8px #0002}
-.toolbar button{background:#0F1B2D;color:#fff;border:0;border-radius:5px;padding:10px 20px;cursor:pointer;font-size:13px}
-.page{max-width:${landscape ? 1122 : 794}px;margin:20px auto;background:#fff;box-shadow:0 3px 20px #0002}
+.toolbar button{background:linear-gradient(180deg,#2D3445,#1C2230);color:#fff;border:1px solid #394154;border-radius:999px;padding:10px 20px;cursor:pointer;font-size:13px}
+.page{max-width:${landscape ? 1122 : 794}px;margin:20px auto;background:#fff;box-shadow:0 18px 45px rgba(0,0,0,.22);border-radius:0;overflow:visible}
 @media print{
   body{background:#fff}.toolbar{display:none}.page{max-width:none;margin:0;box-shadow:none}
-  header,th,.metric,.info,.total,.next,.pill,tr.sum td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header,th,.metric,.info,.total,.pill,tr.sum td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   thead{display:table-header-group}tr{break-inside:avoid}main{min-height:0}
 }`;
 
   function frame(ctx, { title, number, meta = [], body, landscape = false }) {
-    const info = String(ctx.shop.workshop_info || '').trim();
+    const brand = 'Auto Dijagnostika Lazarević';
+    const info = String(ctx.shop.workshop_info || '').trim().split(/\r?\n/).filter(line => line.trim().toLocaleLowerCase('sr-Latn') !== brand.toLocaleLowerCase('sr-Latn')).join('\n');
     return `<!doctype html><html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} ${esc(number)}</title><style>${css(landscape)}</style></head><body>
 <div class="toolbar"><button onclick="window.print()">Štampaj / Sačuvaj kao PDF</button></div>
 <div class="page"><header>${ctx.logo ? `<img src="${ctx.logo}" alt="">` : ''}
-<div class="shop">${info ? esc(info) : `<b>${esc(ctx.name)}</b>`}</div>
+<div class="shop"><b>${esc(brand)}</b>${esc(info)}</div>
 <div class="doc"><h1>${esc(title)}</h1><div class="no">${esc(number)}</div>${meta.map(m => `<div class="meta">${esc(m)}</div>`).join('')}</div></header>
 <main>${body}<footer>${esc(ctx.name)} · Generisano ${esc(now())}</footer></main></div></body></html>`;
   }
@@ -109,7 +111,7 @@ footer{border-top:1px solid #DDE2EA;margin-top:28px;padding-top:10px;color:#6670
   async function logoData() {
     if (logoCache !== null) return logoCache;
     try {
-      const blob = await (await fetch('./assets/images/logo.png')).blob();
+      const blob = await (await fetch('./assets/images/logo-mark.png')).blob();
       logoCache = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(blob); });
     } catch { logoCache = ''; }
     return logoCache;
@@ -123,12 +125,11 @@ footer{border-top:1px solid #DDE2EA;margin-top:28px;padding-top:10px;color:#6670
     return imgs.length ? `<div class="photos">${imgs.join('')}</div>` : '';
   }
 
-  async function orderDoc(ctx, id) {
+  async function orderDoc(ctx, id, includePhotos = true) {
     const o = await LocalAPI.call('/orders/' + id), d = ctx.date;
     const vehicle = [o.vehicle_make, o.vehicle_model].filter(Boolean).join(' ');
     const engine = [o.vehicle_engine, o.vehicle_power, o.vehicle_fuel].filter(Boolean).join(' · ');
     const km = o.mileage ?? o.vehicle_mileage;
-    const next = [o.next_service_date ? 'do ' + d(o.next_service_date) : '', o.next_service_km != null ? (o.next_service_date ? 'ili ' : '') + 'na ' + thousands(o.next_service_km) + ' km' : ''].filter(Boolean).join(' ');
     const body =
       `<div class="infoGrid">` +
       card('Klijent', field('Ime', o.client_name) + field('Telefon', o.client_phone) + field('Email', o.client_email)) +
@@ -139,8 +140,7 @@ footer{border-top:1px solid #DDE2EA;margin-top:28px;padding-top:10px;color:#6670
       section('Izvršeni radovi', paragraph(o.description)) +
       section('Napomena', paragraph(o.notes)) +
       `<div class="total"><div><small>Ukupno naplaćeno</small></div><strong>${esc(money(o.charged_amount, ctx.cur))}</strong></div>` +
-      (next ? `<div class="next"><small>Preporučeni sledeći servis</small><b>${esc(next)}</b></div>` : '') +
-      section('Fotografije', await photosHtml(o.photos)) +
+      (includePhotos ? section('Fotografije', await photosHtml(o.photos)) : '') +
       `<div class="signs"><div>Predao (radionica)</div><div>Preuzeo (klijent)</div></div>` +
       `<p class="thanks">Hvala na poverenju.</p>`;
     return frame(ctx, { title: 'RADNI NALOG', number: o.order_number, meta: ['Datum: ' + d(o.date), 'Status: ' + (STATUS[o.status] || '')], body });
@@ -201,7 +201,7 @@ footer{border-top:1px solid #DDE2EA;margin-top:28px;padding-top:10px;color:#6670
     const ctx = { shop: settings, name: settings.workshop_name || 'Auto Dijagnostika Lazarević', cur: settings.currency || 'RSD', date: makeDate(settings.date_format), logo: await logoData() };
     const order = url.match(/^\/orders\/(\d+)\/pdf(?:\?|$)/), history = url.match(/^\/vehicles\/(\d+)\/history\.pdf(?:\?|$)/);
     let html;
-    if (order) html = await orderDoc(ctx, Number(order[1]));
+    if (order) html = await orderDoc(ctx, Number(order[1]), new URLSearchParams(url.split('?')[1] || '').get('photos') !== '0');
     else if (history) html = await historyDoc(ctx, Number(history[1]));
     else if (url.startsWith('/export.pdf')) html = await reportDoc(ctx, url);
     else throw Error('Nepoznat dokument.');

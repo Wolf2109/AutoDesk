@@ -1339,3 +1339,7 @@ opacity:.95;filter:drop-shadow(0 0 10px rgba(255,186,8,.18))}
 @keyframes fuQrPulse{0%{box-shadow:0 0 0 0 rgba(85,230,165,.55)}70%{box-shadow:0 0 0 12px rgba(85,230,165,0)}100%{box-shadow:0 0 0 0 rgba(85,230,165,0)}}
 @keyframes fuQrSuccessPop{0%{transform:scale(.72);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
 @media(max-width:520px){.fuQrGuide{width:min(78vw,320px);transform:translate(-50%,-50%)}.fuQrStatus{font-size:13px;padding:10px 12px}.fuQrSuccess{padding:22px 18px;border-radius:22px}.fuQrBottom .secondary{width:min(68vw,220px);min-height:48px}}
+
+/* Permanent license status */
+.tlCard.perm .tlExp strong { color:var(--green); display:inline-flex; align-items:center; gap:8px; }
+.tlCard.perm .tlExp svg { flex:none; }

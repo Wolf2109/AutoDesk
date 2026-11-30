@@ -22,7 +22,7 @@ const ToolsTracker = (() => {
     }
     function status(e) {
         const d = daysLeft(e.expires);
-        if (d === null) return { key: 'perm', cls: 'muted', label: 'Trajna licenca', note: '' };
+        if (d === null) return { key: 'perm', cls: 'ok', label: 'Trajna licenca', note: '' };
         if (d < 0) return { key: 'expired', cls: 'bad', label: 'Istekla', note: `pre ${-d} ${-d === 1 ? 'dan' : 'dana'}` };
         if (d === 0) return { key: 'soon', cls: 'warn', label: 'Ističe danas', note: 'danas' };
         if (d <= SOON) return { key: 'soon', cls: 'warn', label: 'Ističe uskoro', note: `za ${d} ${d === 1 ? 'dan' : 'dana'}` };
@@ -57,7 +57,7 @@ const ToolsTracker = (() => {
             </div>
             <div class="statsGrid tlStats">
                 ${statCard('Uređaja', st.all.length, '', 'u evidenciji')}
-                ${statCard('Važe', cnt('ok') + cnt('perm'), 'positive', 'licence u roku')}
+                ${statCard('Važe', cnt('ok') + cnt('perm'), 'positive', 'važeće i trajne licence')}
                 ${statCard('Ističu uskoro', cnt('soon'), cnt('soon') ? 'accent' : '', `u narednih ${SOON} dana`)}
                 ${statCard('Istekle', cnt('expired'), cnt('expired') ? 'negative' : '', 'potrebno obnoviti')}
             </div>
@@ -78,6 +78,10 @@ const ToolsTracker = (() => {
             st.q = s.value; const pos = s.selectionStart;
             render().then(() => { const n = $('#tlSearch'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }).catch(e => toast(e.message));
         };
+        const cards = [...document.querySelectorAll('.tlGrid > details.tlCard')];
+        cards.forEach(card => card.querySelector('summary').addEventListener('click', () => {
+            if (!card.open) cards.forEach(other => { if (other !== card) other.open = false; });
+        }));
         document.querySelectorAll('[data-tedit]').forEach(b => b.onclick = () => form(st.all.find(x => x.id === b.dataset.tedit)));
         document.querySelectorAll('[data-tdel]').forEach(b => b.onclick = async () => {
             if (!await confirmInApp('Obrisati ovaj uređaj?')) return;
@@ -90,13 +94,17 @@ const ToolsTracker = (() => {
     function card(e) {
         const s = status(e), meta = [e.model, e.serial ? 'S/N ' + e.serial : ''].filter(Boolean).map(esc).join(' · ');
         const row = (l, v) => v ? `<div><span>${l}</span><b>${v}</b></div>` : '';
-        return `<article class="tlCard ${s.key}">
-            <div class="tlHead"><div><h3>${esc(e.name)}</h3>${meta ? `<div class="tlMeta">${meta}</div>` : ''}</div><span class="badge ${s.cls}">${s.label}</span></div>
-            <div class="tlExp"><span>Licenca ističe</span><strong>${e.expires ? fdate(e.expires) : '—'}</strong>${s.note ? `<em>${s.note}</em>` : ''}</div>
+        const days = daysLeft(e.expires);
+        const duration = days === null ? '∞ Bez isteka' : days === 0 ? 'Ističe danas' : days < 0 ? `Istekla pre ${-days} ${days === -1 ? 'dan' : 'dana'}` : `Još ${days} ${days === 1 ? 'dan' : 'dana'}`;
+        return `<details class="tlCard tlAccordion ${s.key}">
+            <summary class="tlSummary"><span class="tlTitle" title="${esc(e.name)}">${esc(e.name)}</span><span class="tlDuration">${duration}</span><span class="tlChevron" aria-hidden="true"></span></summary>
+            <div class="tlDetail"><div class="tlHead"><div>${meta ? `<div class="tlMeta">${meta}</div>` : ''}</div><span class="badge ${s.cls}">${s.label}</span></div>
+            <div class="tlExp">${s.key === 'perm' ? '<span>Važenje licence</span><strong><svg width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8C8 0 2 2 2 8s6 8 10 0 10-6 10 0-6 8-10 0Z"/></svg> Bez isteka</strong><em>Obnova nije potrebna</em>' : `<span>Licenca ističe</span><strong>${esc(fdate(e.expires))}</strong>${s.note ? `<em>${s.note}</em>` : ''}`}</div>
             <div class="tlRows">${row('Licenca', esc(e.license))}${row('Aktivirana', e.activated ? fdate(e.activated) : '')}${row('Cena obnove', e.price ? rsd(e.price) : '')}</div>
             ${e.notes ? `<p class="tlNotes">${esc(e.notes)}</p>` : ''}
             <div class="tlAct">${e.expires ? `<button class="secondary" data-trenew="${esc(e.id)}">Obnovi</button>` : ''}<button class="secondary" data-tedit="${esc(e.id)}">Izmeni</button><button class="danger" data-tdel="${esc(e.id)}">Obriši</button></div>
-        </article>`;
+            </div>
+        </details>`;
     }
 
     function form(item = {}) {
@@ -110,7 +118,7 @@ const ToolsTracker = (() => {
             field('Serijski broj', 'serial', item.serial || '') +
             field('Licenca / softver', 'license', item.license || '', 'text', false, 'full') +
             field('Datum aktivacije', 'activated', renew ? today() : item.activated || '', 'date') +
-            field('Licenca ističe', 'expires', renew ? addYear(base) : item.expires || '', 'date') +
+            field('Datum isteka (prazno = trajna)', 'expires', renew ? addYear(base) : item.expires || '', 'date') +
             field('Cena obnove (RSD)', 'price', item.price ?? '', 'number') +
             textArea('Beleške', 'notes', item.notes || ''),
             async b => {
@@ -144,6 +152,7 @@ const ToolsTracker = (() => {
 
     function dashboardCard() {
         const c = PrivateCache.load(), rows = c.tools.filter(e => ['expired','soon'].includes(status(e).key)).sort((a,b) => order(a)-order(b));
+        if (!rows.length) return '';
         return `<section class="panel"><div class="toolbar"><h3>Licence koje ističu (${rows.length})</h3><button class="secondary" id="dashTools">Otvori alate</button></div>${rows.length ? rows.map(e => `<div class="tlCard ${status(e).key}"><div class="tlHead"><strong>${esc(e.name)}${e.model ? ' · ' + esc(e.model) : ''}</strong><span class="badge ${status(e).cls}">${status(e).label}</span></div><div class="subtle">${esc(fdate(e.expires))} · ${esc(status(e).note)}</div></div>`).join('') : `<p class="subtle">${c.syncedAt.tools ? 'Nema licenci koje ističu u narednih 30 dana ili su istekle.' : 'Licence još nisu sinhronizovane.'}</p>`}</section>`;
     }
     return { render, alertCount, refreshBadge, dashboardCard };

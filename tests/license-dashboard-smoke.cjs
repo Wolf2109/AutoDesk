@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const fs=require('node:fs');
+let tools=[];
+const ctx=vm.createContext({window:{},PrivateCache:{load:()=>({tools,syncedAt:{tools:true}})},esc:String});
+vm.runInContext(fs.readFileSync('src/js/tools.js','utf8')+'\n globalThis.tracker=ToolsTracker;',ctx);
+const date=offset=>{const d=new Date();d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+assert.equal(ctx.tracker.dashboardCard(),'');
+tools=[{name:'Trajna'},{name:'Važi',expires:date(31)}];
+assert.equal(ctx.tracker.dashboardCard(),'');
+tools.push({name:'Uskoro',expires:date(30)},{name:'Istekla',expires:date(-1)});
+const html=ctx.tracker.dashboardCard();assert.match(html,/Licence koje ističu \(2\)/);assert.match(html,/Uskoro/);assert.match(html,/Istekla/);assert.doesNotMatch(html,/Trajna|Važi/);assert.equal(ctx.tracker.alertCount(),2);
+console.log('License dashboard visibility OK');
+vm.runInContext(fs.readFileSync('src/js/tools.js','utf8').replace('const ToolsTracker =','const TestTracker =').replace('return { render, alertCount, refreshBadge, dashboardCard };','return { card };').replace('window.ToolsTracker = ToolsTracker;', 'globalThis.testTracker = TestTracker;'),ctx);
+const permanent=ctx.testTracker.card({id:'p',name:'Test',expires:''});
+assert.match(permanent,/Bez isteka/);assert.match(permanent,/Obnova nije potrebna/);assert.doesNotMatch(permanent,/Licenca ističe|data-trenew/);
+const dated=ctx.testTracker.card({id:'d',name:'Test',expires:date(30)});assert.match(dated,/Licenca ističe/);assert.match(dated,/data-trenew/);assert.doesNotMatch(dated,/Bez isteka/);
+console.log('Permanent license card OK');

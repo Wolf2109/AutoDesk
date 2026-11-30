@@ -193,10 +193,14 @@ const badge = s => `<span class="badge ${STATUS[s]?.[1] || 'muted'}">${STATUS[s]
 const friendlyError = m => /insufficient permissions|permission-denied/i.test(String(m))
     ? 'Firestore pravila ne dozvoljavaju pristup ovoj kolekciji. U Firebase konzoli (Firestore Database → Rules) objavite pravila iz fajla firestore.rules.'
     : m;
-const toast = m => {
+const toast = (m, kind = "info") => {
     let el = $('#toast');
-    el.textContent = friendlyError(m);
-    el.style.display = 'block';
+    el.dataset.kind = kind;
+    el.replaceChildren();
+    const mark = document.createElement('span'); mark.className = 'toastMark'; mark.setAttribute('aria-hidden','true'); mark.textContent = kind === 'success' ? '✓' : 'i';
+    const copy = document.createElement('div'); const heading = document.createElement('strong'); heading.textContent = kind === 'success' ? 'Uspešno završeno' : 'Obaveštenje';
+    const detail = document.createElement('div'); detail.textContent = friendlyError(m); copy.append(heading, detail); el.append(mark, copy);
+    el.style.display = 'flex';
     el.classList.remove('ad-toast-out');
     el.getAnimations?.().forEach(a => a.cancel());
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate?.([{opacity:0, transform:'translateY(12px)'},{opacity:1, transform:'none'}], {duration:240,easing:'cubic-bezier(.16,1,.3,1)'});
@@ -218,8 +222,17 @@ const send = (url, method, body) => api(url, { method, body: JSON.stringify(body
 function renderNav() {
     let n = $('#nav');
     if (!n) return;
-    n.innerHTML = navItems.map(([id, icon, label]) => 
-        `<button class="${state.page === id ? 'active' : ''}" data-nav="${id}">${icon}<span>${label}</span></button>`
+    const sections = [
+        ['Radionica', ['dashboard', 'orders', 'clients', 'vehicles', 'services']],
+        ['Dijagnostika', ['vehicle-search', 'ecu-search']],
+        ['Evidencija i analiza', ['stats', 'private', 'fuel', 'tools']],
+        ['Sistem', ['settings']]
+    ];
+    n.innerHTML = sections.map(([title, ids]) =>
+        `<div class="navSection">${title}</div>` + ids.map(id => {
+            const [, icon, label] = navItems.find(item => item[0] === id);
+            return `<button class="${state.page === id ? 'active' : ''}" data-nav="${id}"${state.page === id ? ' aria-current="page"' : ''}>${icon}<span>${label}</span></button>`;
+        }).join('')
     ).join('');
     n.querySelectorAll('button').forEach(b => b.onclick = () => navigate(b.dataset.nav));
 }
@@ -511,15 +524,15 @@ async function dashboard() {
     await PrivateCache.ensureFirst('tools');
     ToolsTracker.refreshBadge();
     let d = today(), month = d.slice(0, 7) + '-01';
-    let [day, mon, rem, active] = await Promise.all([
+    let [day, mon, active] = await Promise.all([
         api('/stats?from=' + d + '&to=' + d),
         api('/stats?from=' + month + '&to=' + d),
-        api('/reminders'),
         api('/orders?status=active')
     ]);
     let dd = day.totals.difference ?? (day.totals.charged - day.totals.spent);
 
     $('#content').innerHTML =
+        `<div class="dashIntro"><div><p>AutoDesk / Radionica</p><h2>Pregled poslovanja</h2><p>Radni nalozi, finansije i evidencija na jednom mestu.</p></div></div>` +
         `<section class="hero">` +
         `<div class="heroMain"><div class="heroTop"><span>Danas <small class="hero-month">· ${esc(new Date(d + "T12:00:00").toLocaleDateString("sr-Latn-RS", {month:"long", year:"numeric"}))}</small></span><button class="heroBtn" id="refreshDash" title="Osveži">↻</button></div>` +
         `<div class="heroNum">${fmt(day.totals.charged)}</div><p>naplaćeno u ${day.totals.count} ${day.totals.count === 1 ? 'nalogu' : 'naloga'}</p>` +
@@ -534,12 +547,17 @@ async function dashboard() {
         statCard('Vozila', mon.vehicles, '', 'u evidenciji') +
         statCard('Klijenata', mon.clients, '', 'u evidenciji') +
         `</div>` +
+        `<div class="dashShortcutGrid">${[
+            ['orders', 'Radni nalozi', 'Pregled evidencije'], ['vehicle-search', 'Pretraga vozila', 'Katalog vozila'],
+            ['ecu-search', 'Pretraga računara', 'ECU katalog'], ['fuel', 'Gorivo', 'Evidencija točenja']
+        ].map(([id, title, desc]) => `<button type="button" class="dashShortcut" data-shortcut="${id}">${navItems.find(item => item[0] === id)[1]}<span><strong>${title}</strong><small>${desc}</small></span><span class="arrow" aria-hidden="true">›</span></button>`).join('')}</div>` +
         ToolsTracker.dashboardCard() +
         (active.length ? `<section class="panel"><h3>Nalozi u toku (${active.length})</h3>${ordersTable(active.slice(0, 10))}</section>` : '') +
-        (rem.rows.length ? `<section class="panel"><h3>Podsetnik za servis (${rem.rows.length})</h3><div class="remList">${rem.rows.map(x => reminderRow(x, rem.today)).join('')}</div></section>` : '') +
         `<section class="panel"><h3>Poslednji radni nalozi</h3>${ordersTable(mon.recent)}</section>`;
 
-    $('#dashTools').onclick = () => navigate('tools');
+    $('#content').querySelectorAll('[data-shortcut]').forEach(button => button.onclick = () => navigate(button.dataset.shortcut));
+    const dashTools = $('#dashTools');
+    if (dashTools) dashTools.onclick = () => navigate('tools');
     $('#refreshDash').onclick = async () => { try { await LocalAPI.refresh(); await PrivateCache.sync('tools'); } catch(e) { toast(e.message); } syncStatus(); await refresh(); };
     $('#dashboardNew').onclick = () => orderForm();
     wireOrderViews();
@@ -768,7 +786,7 @@ function textArea(label, name, value = '') {
     return `<div class="field full"><label>${label}</label><textarea name="${name}">${esc(value)}</textarea></div>`;
 }
 
-function formShell(body, callback) {
+function formShell(body, callback, successMessage = "Uspešno sačuvano.") {
     $('#modalBody').innerHTML = `<form id="editForm"><div class="formGrid">${body}</div>` +
         `<div class="formActions"><button type="button" class="secondary" id="cancelForm">Otkaži</button><button class="primary" type="submit">Sačuvaj</button></div></form>`;
     $('#cancelForm').onclick = closeModal;
@@ -781,7 +799,7 @@ function formShell(body, callback) {
         try {
             await callback(b);
             closeModal();
-            toast('Uspešno sačuvano.');
+            toast(successMessage, 'success');
             await refresh();
         } catch (err) {
             toast(err.message);
@@ -872,10 +890,6 @@ function orderForm(item = {}) {
         `<div class="field full"><label for="svcPick">Dodaj uslugu iz cenovnika (upisuje naziv u opis i dodaje cenu u „Naplaćeno“)</label><select id="svcPick"><option value="">— izaberite uslugu —</option>${state.services.slice().sort((a, b) => a.name.localeCompare(b.name, 'sr-Latn')).map(x => `<option value="${x.id}">${esc(x.name)} — ${esc(fmt(x.price_amount))}</option>`).join('')}</select></div>` +
         textArea('Opis izvršenog posla *', 'description', item.description) +
         textArea('Napomena', 'notes', item.notes) +
-        `<div class="full moneyFields"><h3>Podsetnik za sledeći servis</h3><div class="formGrid">` +
-        field('Datum', 'next_service_date', item.next_service_date, 'date') +
-        field('Na kilometraži (km)', 'next_service_km', item.next_service_km, 'number') +
-        `</div><p class="subtle">Opciono. Prikazuje se na kontrolnoj tabli kada se približi rok i štampa na PDF nalogu.</p></div>` +
         `<div class="full moneyFields"><h3>Finansijska evidencija</h3><div class="formGrid">` +
         field(moneyLabel('POTROŠENO'), 'spent_amount', dec(item.spent_amount), 'number', true) +
         field(moneyLabel('NAPLAĆENO'), 'charged_amount', dec(item.charged_amount), 'number', true) +
@@ -917,7 +931,7 @@ function orderForm(item = {}) {
         const saved = await send('/orders' + (item.id ? '/' + item.id : ''), item.id ? 'PUT' : 'POST', b);
         motionOrderId = saved?.id ?? item.id ?? null;
         return saved;
-    });
+    }, item.id ? "Izmene radnog naloga su sačuvane." : "Novi radni nalog je uspešno dodat.");
 
     // Prikaz/sakrivanje polja za novog klijenta i novo vozilo
     const toggleNew = () => {
@@ -1003,6 +1017,15 @@ function orderForm(item = {}) {
     };
 }
 
+function openOrderPhoto(src) {
+    const dlg = document.createElement('dialog'); dlg.className = 'orderLightbox';
+    const close = document.createElement('button'); close.className = 'secondary'; close.textContent = 'Zatvori ✕'; close.onclick = () => dlg.close();
+    const img = document.createElement('img'); img.src = src; img.alt = 'Fotografija radnog naloga u punoj veličini';
+    dlg.append(close, img); document.body.append(dlg);
+    dlg.addEventListener('close', () => dlg.remove(), {once:true});
+    dlg.addEventListener('click', e => { if(e.target === dlg) dlg.close(); }); dlg.showModal();
+}
+
 async function viewOrder(id) {
     try {
         let o = await api('/orders/' + id);
@@ -1021,7 +1044,6 @@ async function viewOrder(id) {
             (o.dtc_details ? `<h3>DTC opisi / status</h3>${text(o.dtc_details)}` : '') +
             `<h3>Izvršeni posao</h3>${text(o.description)}` +
             `<p class="subtle">${esc(o.notes || 'Bez napomene')}</p>` +
-            ((o.next_service_date || o.next_service_km != null) ? `<p class="notice">Sledeći servis: <b>${[o.next_service_date ? fd(o.next_service_date) : '', o.next_service_km != null ? nf(o.next_service_km) + ' km' : ''].filter(Boolean).join(' ili ')}</b></p>` : '') +
             `<div class="moneyFields"><div class="summaryRow">` +
             `<div>Potrošeno<h3>${fmt(o.spent_amount)}</h3></div>` +
             `<div>Naplaćeno<h3>${fmt(o.charged_amount)}</h3></div>` +
@@ -1032,6 +1054,7 @@ async function viewOrder(id) {
             `<button class="secondary" id="uploadPhotos" style="margin-top:8px">Dodaj fotografije</button></div>` +
             `<div class="formActions">` +
             `<button class="danger" id="deleteOrder">Obriši nalog</button>` +
+            (o.photos.length ? `<label class="pdfPhotoChoice"><input type="checkbox" id="pdfPhotos" checked> Uključi fotografije u PDF</label>` : `<label class="pdfPhotoChoice" hidden><input type="checkbox" id="pdfPhotos" checked> Uključi fotografije u PDF</label>`) +
             `<button class="secondary" id="orderPdf">PDF nalog</button>` +
             `<button class="secondary" id="dupOrder">Dupliraj</button>` +
             `<button class="secondary" id="editOrder">Izmeni nalog</button>` +
@@ -1039,16 +1062,17 @@ async function viewOrder(id) {
         );
 
         let drawPhotos = () => {
+            $('#pdfPhotos').closest('label').hidden = !o.photos.length;
             $('#photoGrid').innerHTML = o.photos.map(p =>
-                `<div><img data-photo="${p.id}" alt="Fotografija naloga"><button class="danger" data-removephoto="${p.id}">Ukloni</button></div>`
+                `<div><button class="photoOpen" type="button" disabled aria-label="Otvori fotografiju"><img data-photo="${p.id}" alt="Fotografija naloga"><span>↗ Otvori</span></button><button class="danger" data-removephoto="${p.id}">Ukloni</button></div>`
             ).join('');
 
             document.querySelectorAll('[data-photo]').forEach(async img => {
                 try {
-                    let blob = await api('/photos/' + img.dataset.photo);
-                    let url = URL.createObjectURL(blob);
-                    img.src = url;
-                    img.onload = () => URL.revokeObjectURL(url);
+                    const src = await LocalAPI.photoData(Number(img.dataset.photo));
+                    if (!img.isConnected) return;
+                    img.src = src;
+                    const open = img.closest('button'); open.disabled = false; open.onclick = () => openOrderPhoto(src);
                 } catch (e) { img.alt = 'Fotografija nije dostupna'; }
             });
 
@@ -1058,6 +1082,7 @@ async function viewOrder(id) {
                     await api('/photos/' + b.dataset.removephoto, { method: 'DELETE' });
                     o.photos = o.photos.filter(p => p.id !== +b.dataset.removephoto);
                     drawPhotos();
+                    toast('Fotografija je uklonjena.', 'success');
                 } catch (e) {
                     toast(e.message);
                 }
@@ -1078,7 +1103,7 @@ async function viewOrder(id) {
             }
         };
 
-        $('#orderPdf').onclick = () => download('/orders/' + id + '/pdf', o.order_number.replace(/\//g, '-') + '.pdf');
+        $('#orderPdf').onclick = () => download('/orders/' + id + '/pdf?photos=' + ($('#pdfPhotos').checked ? '1' : '0'), o.order_number.replace(/\//g, '-') + '.pdf');
 
         $('#uploadPhotos').onclick = async () => {
             let files = $('#photoInput').files;
@@ -1104,7 +1129,7 @@ async function viewOrder(id) {
             try {
                 await api('/orders/' + id, { method: 'DELETE' });
                 closeModal();
-                toast('Radni nalog je obrisan.');
+                toast('Radni nalog je uspešno obrisan.', 'success');
                 refresh();
             } catch (e) {
                 toast(e.message);
