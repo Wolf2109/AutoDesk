@@ -205,6 +205,48 @@ const CloudSync = (() => {
       d.showModal();
     });
   }
+  // AutoDesk 5: isolated GitHub data; no Firestore reads/writes or schema changes.
+  async function workshopRequest(method, snapshot) {
+    if (localStorage.getItem('pitClientMode') === '1') throw Error('Klijent mod je samo za pregled.');
+    const owner = user(), repo = window.AUTODESK_PHOTO_REPOSITORY || '';
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw Error('Nije podešen GitHub repozitorijum.');
+    const store = tokenStore(), key = tokenKey();
+    const token = await store.get(key);
+    if (!token) throw Error('U Podešavanjima unesite postojeći GitHub token za fotografije.');
+    const baseUrl = 'https://api.github.com/repos/' + repo;
+    const request = async (url, verb = 'GET', payload) => {
+      if (auth.currentUser?.uid !== owner.uid || localStorage.getItem('pitClientMode') === '1') throw Error('Pristup više nije dozvoljen.');
+      const r = await fetch(url, {method:verb,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{})});
+      if (auth.currentUser?.uid !== owner.uid || localStorage.getItem('pitClientMode') === '1') throw Error('Pristup više nije dozvoljen.');
+      if (r.status === 401 && await store.get(key) === token) await store.remove(key);
+      return r;
+    };
+    const check = await request(baseUrl);
+    if (!check.ok) throw Error('GitHub repozitorijum nije dostupan (HTTP '+check.status+').');
+    if ((await check.json()).private !== true) throw Error('Dodatni podaci zahtevaju PRIVATAN GitHub repozitorijum.');
+    const url = baseUrl + '/contents/workshop-data/' + encodeURIComponent(owner.uid) + '/workspace-v1.json';
+    if (method === 'GET') {
+      const r = await request(url);
+      if (r.status === 404) return {sha:null,data:null};
+      if (!r.ok) throw Error('GitHub: HTTP '+r.status);
+      const f = await r.json();
+      if (f.type !== 'file' || !f.sha || f.encoding !== 'base64' || typeof f.content !== 'string') throw Error('Neispravan format dodatne evidencije.');
+      const bytes = Uint8Array.from(atob(f.content.replace(/\s/g,'')), c=>c.charCodeAt(0));
+      return {sha:f.sha,data:JSON.parse(new TextDecoder().decode(bytes))};
+    }
+    if (method !== 'PUT' || !snapshot || !(snapshot.sha === null || /^[a-f0-9]{40,64}$/i.test(snapshot.sha))) throw Error('Neispravna verzija evidencije.');
+    const bytes = new TextEncoder().encode(JSON.stringify(snapshot.data));
+    if (bytes.length > 700000) throw Error('Dodatna evidencija je dostigla ograničenje od 700 KB. Izvezite kopiju; potrebno je proširenje skladišta.');
+    let binary = ''; for(let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
+    const r = await request(url,'PUT',{message:'Update workshop records',content:btoa(binary),...(snapshot.sha?{sha:snapshot.sha}:{})});
+    if ([409,422].includes(r.status)) throw Error('GitHub nije prihvatio ovu verziju. Osvežite evidenciju i ponovite izmenu.');
+    if (!r.ok) throw Error('GitHub: HTTP '+r.status);
+    const result=await r.json();
+    if (!result.content?.sha) throw Error('GitHub nije potvrdio novu verziju. Osvežite evidenciju.');
+    return {sha:result.content.sha,data:snapshot.data};
+  }
+  const workshopRead = () => workshopRequest('GET');
+  const workshopWrite = snapshot => workshopRequest('PUT',snapshot);
   let photoQueue = Promise.resolve();
   async function githubPhoto(id, method, body) {
     const owner = user();
@@ -333,7 +375,7 @@ const CloudSync = (() => {
     privateRoot, privateDb: () => db, privateBatchDelete: batchDelete, privateStamp: stamp,
     ready, getMeta, loadState, saveState, primeCache, cacheMeta, putPhoto, getPhoto, deletePhotos, migratePhotos,
     putBackup, listBackups, getBackup, deleteBackup, login, resetPassword, changePassword,
-    hasPhotoToken, setPhotoToken, clearPhotoToken,
+    hasPhotoToken, setPhotoToken, clearPhotoToken, workshopRead, workshopWrite,
     logout: () => auth?.signOut(),
     currentUser: () => auth?.currentUser,
     waitForAuth: () => new Promise(resolve => {

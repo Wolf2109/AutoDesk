@@ -283,6 +283,7 @@ const PrivateVehicles = (() => {
                     added.forEach(x => PrivateCache.upsert('entries', x));
                 }
                 pv.selected = id;
+                PitPolish.saved(ev.target);
                 closeModal();
                 toast(`Uvezeno: ${fresh.length}, preskočeno: ${rows.length - fresh.length}.`);
                 await refresh();

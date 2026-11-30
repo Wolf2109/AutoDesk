@@ -1,0 +1,26 @@
+'use strict';
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
+const {TextEncoder,TextDecoder}=require('node:util');
+const w=require('../src/js/workshop.js');
+(async()=>{
+  assert.equal(w.cents('12.30'),1230);assert.throws(()=>w.cents(-1));assert.throws(()=>w.cents('abc'));
+  const lines=w.parseLines('Dijagnostika | 2 | 1250,50\nFilter | 1 | 700');assert.equal(w.quoteTotal({lines,discount:10000}),310100);assert.throws(()=>w.parseLines('Dijagnostika | 0 | 10'));
+  assert.deepEqual(w.balance(100000,[{amount:40000,currency:'RSD'},{amount:500,currency:'EUR'}],'RSD'),{paid:40000,remaining:60000,overpaid:0,other:true});
+  assert(w.overlap('09:00',60,'09:30',60));assert(!w.overlap('09:00',60,'10:00',60));assert.throws(()=>w.normalize({schema:2}));
+  const legacy=w.blank();legacy.extras['3']={payments:[]};legacy.extras['4']={payments:[{id:'manual',amount:500,currency:'RSD'}]};
+  const legacyRows=[{id:1,status:'done',charged_amount:125000,date:'2026-01-10'},{id:2,status:'received',charged_amount:50000,date:'2026-01-11'},{id:3,status:'delivered',charged_amount:30000},{id:4,status:'done',charged_amount:100000},{id:5,status:'delivered',charged_amount:0}];
+  assert.equal(w.importLegacyPayments(legacy,legacyRows,'RSD'),1);assert.equal(legacy.extras['1'].payments[0].amount,125000);assert.equal(legacy.extras['1'].payments[0].source,'legacy-charged');assert.equal(legacy.paymentsImported,true);assert.equal(w.importLegacyPayments(legacy,legacyRows,'RSD'),0);assert.equal(legacy.extras['2'],undefined);assert.equal(legacy.extras['3'].payments.length,0);assert.equal(legacy.extras['4'].payments[0].amount,500);
+  assert.equal(w.importLegacyPayments(legacy,[...legacyRows,{id:6,status:'delivered',charged_amount:90000,date:'2026-01-12'}],'RSD'),1);
+  assert.equal(w.mergeEvents([{id:'a',at:'2026-11-30'}],[{id:'a',at:'2026-11-30'},{id:'b',at:'2026-12-01'}]).length,2);
+  const data=new Map(), auth={currentUser:{uid:'owner'}}, calls=[];let privateRepo=true, remote=null, seq=1;
+  const sha=()=>String(seq).padStart(40,'0');const window={AUTODESK_FIREBASE_CONFIG:{apiKey:'key',projectId:'project',appId:'app',ownerUid:'owner'},AUTODESK_PHOTO_REPOSITORY:'owner/AutoDesk-Photos'};
+  const response=(status,obj)=>({status,ok:status>=200&&status<300,json:async()=>obj});
+  const ctx={window,firebase:{initializeApp(){},auth:()=>auth,firestore:()=>({collection(){throw Error('New workshop must not touch Firestore');}})},localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)},TextEncoder,TextDecoder,btoa:s=>Buffer.from(s,'latin1').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('latin1'),fetch:async(url,opt)=>{calls.push({url,opt});if(url==='https://api.github.com/repos/owner/AutoDesk-Photos')return response(200,{private:privateRepo});assert(url.endsWith('/contents/workshop-data/owner/workspace-v1.json'));if(opt.method==='GET')return remote?response(200,{type:'file',sha:remote.sha,encoding:'base64',content:remote.content}):response(404,{});const p=JSON.parse(opt.body);if(remote&&p.sha!==remote.sha)return response(409,{});remote={sha:sha(),content:p.content};seq++;return response(201,{content:{sha:remote.sha}});}};
+  vm.runInNewContext(fs.readFileSync('src/js/cloud-sync.js','utf8'),ctx);const cs=window.CloudSync;
+  await assert.rejects(cs.workshopRead(),/token/);await cs.setPhotoToken('test-token');privateRepo=false;await assert.rejects(cs.workshopRead(),/PRIVATAN/);assert.equal(calls.filter(c=>c.url.includes('/contents/')).length,0);privateRepo=true;
+  const a=await cs.workshopRead();assert.equal(a.sha,null);const initial=w.blank();initial.templates.push({id:'x',name:'Čačak',description:'Urađeno'});const saved=await cs.workshopWrite({sha:a.sha,data:initial});assert.equal(saved.sha,'1'.padStart(40,'0'));const read=await cs.workshopRead();assert.equal(read.data.templates[0].name,'Čačak');
+  await cs.workshopWrite({sha:read.sha,data:initial});await assert.rejects(cs.workshopWrite({sha:read.sha,data:initial}),/Osvežite/);assert.equal(remote.sha,'2'.padStart(40,'0'));
+  await assert.rejects(cs.workshopWrite({sha:remote.sha,data:{x:'a'.repeat(700001)}}),/700 KB/);
+  data.set('pitClientMode','1');const before=calls.length;await assert.rejects(cs.workshopRead(),/Klijent mod/);await assert.rejects(cs.workshopWrite({sha:remote.sha,data:initial}),/Klijent mod/);assert.equal(calls.length,before);
+  console.log('Workshop: private repository, token reuse, UTF-8, optimistic conflict, client mode, amounts, calendar, deduplication OK');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -473,7 +473,7 @@ html.ad-lite #sidebar.open nav button { animation: none !important; }
 .vs-host .vs-module-entry[open] .vs-module-body{animation:none}
 @media(max-width:560px){.vs-host .vs-module-list{grid-template-columns:minmax(0,1fr)}}
 
-/* --- Pitlane 3.0 vehicle search premium card pass --- */
+/* --- AutoDesk 3.0 vehicle search premium card pass --- */
 .vs-host .vs-card.vs-engine-card{
   padding:0;
   overflow:hidden;
@@ -635,7 +635,7 @@ html.ad-lite #sidebar.open nav button { animation: none !important; }
   .vs-host .vs-power-pill{align-self:flex-start}
 }
 
-/* Pitlane 3.1 — focused vehicle catalog refinement */
+/* AutoDesk 3.1 — focused vehicle catalog refinement */
 html[data-theme] .vs-host .vs-engine-card {
  --pc-edge: color-mix(in srgb,var(--line-strong) 82%,transparent);
  --pc-surface: color-mix(in srgb,var(--card-hi) 65%,var(--card));
@@ -687,8 +687,8 @@ html[data-theme] .vs-host .vs-engine-card .vs-module-chevron{width:9px;height:9p
 html[data-theme] .vs-host .vs-engine-card .vs-module-actions{gap:7px}
 html[data-theme] .vs-host .vs-engine-card .vs-module-body{padding:6px 10px 10px;border-top:1px solid var(--pc-edge)}
 html[data-theme] .vs-host .vs-engine-card .vs-module-entry[open]{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 24%,transparent)}
-html[data-theme] .vs-host .vs-engine-card .vs-module-entry[open] .vs-module-body{animation:pitlaneDetailReveal .24s ease-out both}
-@keyframes pitlaneDetailReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+html[data-theme] .vs-host .vs-engine-card .vs-module-entry[open] .vs-module-body{animation:autodeskDetailReveal .24s ease-out both}
+@keyframes autodeskDetailReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(hover:hover) and (pointer:fine){
  html[data-theme] .vs-host .vs-engine-card .vs-module-entry:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 9px 24px #00000024,0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent)}
  .vs-engine-card .vs-module-summary:hover .vs-ecu-brand-logos{transform:scale(1.045)}

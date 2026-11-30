@@ -138,7 +138,7 @@ const FuelTracker = (() => {
         const unit = key === 'price' ? 'RSD' : 'L';
         return `<div class="fuelPlot"><div class="fuelAxis">${[4,3,2,1,0].map(n => `<span>${format(step*n)}</span>`).join('')}</div><div class="fuelScroll"><div class="fuBars" style="--months:${months.length}">${months.map((m,i) => {
             const label = `${MONTHS[+m.k.slice(5)-1]} ${m.k.slice(0,4)}: ${rsd(m.price)} · ${n2(m.liters)} L`;
-            return `<div class="fb" tabindex="0" aria-label="${esc(label)}" title="${esc(label)}"><div class="fuelTrack"><div class="fuelFill" style="height:${m[key]/max*100}%;--delay:${Math.min(i,12)*35}ms"><span class="fv">${format(m[key])}</span><div class="fstack">${prods.filter(p => m.p[p] && m.p[p][key]>0).map(p => `<i title="${esc(p)}: ${format(m.p[p][key])} ${unit}" style="flex:${m.p[p][key]};background:${colorOf(p)}"></i>`).join('')}</div></div></div><span class="fl">${mlabel(m.k)}</span></div>`;
+            return `<div class="fb" tabindex="0" aria-label="${esc(label)}" data-tooltip="${esc(label+'\n'+prods.filter(p=>m.p[p]&&m.p[p][key]>0).map(p=>p+': '+format(m.p[p][key])+' '+unit).join('\n'))}"><div class="fuelTrack"><div class="fuelFill" style="height:${m[key]/max*100}%;--delay:${Math.min(i,12)*35}ms"><span class="fv">${format(m[key])}</span><div class="fstack">${prods.filter(p => m.p[p] && m.p[p][key]>0).map(p => `<i title="${esc(p)}: ${format(m.p[p][key])} ${unit}" style="flex:${m.p[p][key]};background:${colorOf(p)}"></i>`).join('')}</div></div></div><span class="fl">${mlabel(m.k)}</span></div>`;
         }).join('')}</div></div></div>`;
     }
 

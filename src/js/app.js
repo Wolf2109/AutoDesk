@@ -119,32 +119,37 @@ function setMenuOpen(open, fromPop = false) {
 /* Logički stek stranica: ne zavisi od istorije pregledača, pa „nazad“ uvek vodi na prethodni ekran. */
 const navStack = [];
 
-function onPopState(e) {
+async function onPopState(e) {
     if (ui.ignorePop > 0) { ui.ignorePop--; ui.backResolve?.(); return; }
-    if (ui.modal) { closeModal(true); return; }
+    if (ui.modal) { if (await closeModal(true) === false) history.pushState({page:state.page,modal:true},''); return; }
     if (ui.menu) { setMenuOpen(false, true); return; }
     const page = e.state?.page;
     if (page && page !== state.page) {
+        if (!await PitPolish.allowLeave(document.querySelector('#content'))) { history.pushState({page:state.page},''); return; }
         if (navStack[navStack.length - 1] === page) navStack.pop();
-        navigate(page, true, true);
+        await navigate(page, true, true);
     } else if (!page && state.page !== 'dashboard') {
         // Unos istorije bez stranice (npr. preskočen unos): vrati na prethodni ekran umesto da se izađe.
-        navigate(navStack.pop() || 'dashboard', true, true);
+        if (!await PitPolish.allowLeave(document.querySelector('#content'))) { history.pushState({page:state.page},''); return; }
+        await navigate(navStack.pop() || 'dashboard', true, true);
         history.pushState({ page: state.page }, '');
     }
 }
 
 /** „Nazad“ u Android aplikaciji: zatvori prozor → zatvori meni → prethodni ekran → početna → izlaz. */
 function handleNativeBack() {
+    const top = Array.from(document.querySelectorAll("dialog[open]")).at(-1); if(top){PitPolish.requestClose(top);return true;}
     if (ui.modal || !$('#modal')?.classList.contains('hidden')) { closeModal(); return true; }
     if (ui.menu || $('#sidebar')?.classList.contains('open')) { setMenuOpen(false); return true; }
-    if (navStack.length) { navigate(navStack.pop(), true, true); return true; }
+    if (navStack.length) { (async()=>{if(await PitPolish.allowLeave(document.querySelector('#content'))) await navigate(navStack.pop(),true,true);})(); return true; }
     if (state.page !== 'dashboard') { navigate('dashboard', true, true); return true; }
     return false;                                   // početna: dozvoli izlaz iz aplikacije
 }
 
 const navItems = [
     ['dashboard', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>', 'Dashboard'],
+    ['appointments', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3"/></svg>', 'Kalendar termina'],
+    ['quotes', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg>', 'Ponude'],
     ['orders', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M8 5.5H6a2 2 0 00-2 2V19a2 2 0 002 2h12a2 2 0 002-2V7.5a2 2 0 00-2-2h-2"/><path d="M8 12h8M8 16h5"/></svg>', 'Radni nalozi'],
     ['clients', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>', 'Klijenti'],
     ['vehicles', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.5-5.5A2 2 0 018.4 9h7.2a2 2 0 011.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/></svg>', 'Vozila'],
@@ -184,8 +189,7 @@ const STATUS = {
     received: ['Primljeno', 'info'],
     in_progress: ['U radu', 'warn'],
     waiting: ['Čeka deo', 'warn'],
-    done: ['Završeno', 'ok'],
-    delivered: ['Preuzeto', 'muted']
+    done: ['Završeno', 'ok']
 };
 const telLink = p => `<a class="telLink" href="tel:${esc(String(p).replace(/[^\d+]/g, ''))}">${esc(p)}</a>`;
 const badge = s => `<span class="badge ${STATUS[s]?.[1] || 'muted'}">${STATUS[s]?.[0] || ''}</span>`;
@@ -219,16 +223,20 @@ async function api(url,opt={}) {
 
 const send = (url, method, body) => api(url, { method, body: JSON.stringify(body) });
 
+function pitClientModeOn(){try{return localStorage.getItem('pitClientMode')==='1';}catch{return false;}}
+function pitPageAllowed(id){return !pitClientModeOn()||!['private','fuel','tools','stats','workshop','appointments','quotes','payments','alerts','templates','activity','archive'].includes(id);}
+function pitClientSettings(){return `<section class="panel pitDashSettings"><div class="pitEyebrow">PRIVATNOST PRIKAZA</div><h3>Klijent mod</h3><label class="pitDashChoice"><span><strong>Klijent mod ${pitClientModeOn()?'· Aktivan':''}</strong><small>Sakriva kontakt podatke klijenata, interne troškove, profit, napomene, statistiku, privatne sekcije i administraciju. Nalozi i evidencija su samo za pregled. Podaci se ne brišu.</small></span><input id="pitClientSwitch" type="checkbox" role="switch" ${pitClientModeOn()?'checked':''}><span class="pitSwitch" aria-hidden="true"></span></label><p class="subtle">Režim prikaza na ovom uređaju, nije zasebna korisnička dozvola.</p></section>`;}
+function bindPitClientSettings(){const b=$('#pitClientSwitch');if(b)b.onchange=async()=>{if(!await PitPolish.allowLeave(document.querySelector('#content'))){b.checked=pitClientModeOn();return;}try{localStorage.setItem('pitClientMode',b.checked?'1':'0');await navigate('settings',true);toast(pitClientModeOn()?'Klijent mod uključen.':'Klijent mod isključen.','success');}catch(e){toast(e.message);}};}
 function renderNav() {
     let n = $('#nav');
     if (!n) return;
     const sections = [
-        ['Radionica', ['dashboard', 'orders', 'clients', 'vehicles', 'services']],
+        ['Radionica', ['dashboard', 'orders', 'clients', 'vehicles', 'services', 'appointments', 'quotes']],
         ['Dijagnostika', ['vehicle-search', 'ecu-search']],
         ['Evidencija i analiza', ['stats', 'private', 'fuel', 'tools']],
         ['Sistem', ['settings']]
     ];
-    n.innerHTML = sections.map(([title, ids]) =>
+    n.innerHTML = sections.map(([title, ids]) => [title,ids.filter(pitPageAllowed)]).filter(([,ids])=>ids.length).map(([title, ids]) =>
         `<div class="navSection">${title}</div>` + ids.map(id => {
             const [, icon, label] = navItems.find(item => item[0] === id);
             return `<button class="${state.page === id ? 'active' : ''}" data-nav="${id}"${state.page === id ? ' aria-current="page"' : ''}>${icon}<span>${label}</span></button>`;
@@ -247,18 +255,26 @@ const refresh = () => navigate(state.page, true);
 
 function syncStatus() {
     const st = LocalAPI.status(), privatePending = PrivateCache.pendingCount(), dot = $('#serverDot'), txt = $('#syncText'), banner = $('#banner');
-    if (dot) dot.style.color = st.offline ? '#E34B4B' : '#35C879';
-    if (txt) txt.textContent = st.conflict ? 'Sukob izmena' : (st.pending || privatePending) ? 'Čeka sinhronizaciju' : st.offline ? 'Bez veze' : 'Sinhronizovano';
+    const disconnected = !navigator.onLine || st.offline;
+    if (dot) dot.style.color = disconnected ? '#E34B4B' : '#35C879';
+    if (txt) txt.textContent = st.conflict ? 'Sukob izmena' : (st.pending || privatePending) ? 'Čeka sinhronizaciju' : disconnected ? 'Bez veze' : 'Sinhronizovano';
     if (banner) {
-        banner.style.display = st.offline || st.pending || privatePending ? 'block' : 'none';
-        banner.textContent = st.conflict || ((st.pending || privatePending) ? 'Izmene su sačuvane na uređaju i čekaju sinhronizaciju.' : 'Bez veze sa oblakom — izmene evidencije se čuvaju lokalno.');
+        banner.style.display = disconnected || st.conflict || st.pending || privatePending ? 'block' : 'none';
+        banner.classList.toggle('pit-offline', disconnected); 
+        banner.textContent = !navigator.onLine ? 'Bez interneta · Radite sa lokalno dostupnim podacima. GitHub evidencija zahteva vezu.' : st.conflict || ((st.pending || privatePending) ? 'Izmene su sačuvane na uređaju i čekaju sinhronizaciju.' : 'Bez veze sa oblakom — izmene evidencije se čuvaju lokalno.');
     }
 }
 
 let navSeq = 0;
 
-async function navigate(page, keep = false, fromPop = false) {
+async function navigate(page, keep = false, fromPop = false, orderParams = null) {
+    if (!await PitPolish.allowLeave(document.querySelector('#content'))) return;
+    PitPolish.closeNotices();
+    if(page==='workshop') page='appointments';
+    if (!pitPageAllowed(page)) page = 'dashboard';
     const seq = ++navSeq;
+    document.documentElement.classList.toggle('pitClientActive',pitClientModeOn());
+    if(pitClientModeOn()) PitWorkshop.clear();
     if (ui.backDone) await ui.backDone;            // sačekaj da se završi „nazad“ koji je zatvorio prozor
     if (!fromPop && !keep) {
         pushPage(page);
@@ -273,10 +289,11 @@ async function navigate(page, keep = false, fromPop = false) {
     $('#menuBtn')?.setAttribute('aria-label', 'Prikaži meni');
     renderNav();
     window.ToolsTracker?.refreshBadge();
-    $('#pageTitle').textContent = navItems.find(x => x[0] === page)?.[2] || 'AutoDesk';
+    $('#pageTitle').textContent = navItems.find(x => x[0] === page)?.[2] || ({payments:'Plaćanja',alerts:'Obaveštenja',templates:'Šabloni i omiljene usluge',activity:'Aktivnosti naloga',archive:'Arhiva naloga'})[page] || 'AutoDesk';
     const headSmall = document.querySelector('header small');
-    if (headSmall) headSmall.textContent = (page === 'private' || page === 'fuel') ? 'Privatno' : 'Radionica';
-    $('#quickOrder')?.classList.toggle('hidden', page === 'private' || page === 'fuel' || page === 'tools' || page === 'vehicle-search' || page === 'ecu-search');
+    if (headSmall) headSmall.textContent = pitClientModeOn() ? 'Klijent mod' : (page === 'private' || page === 'fuel') ? 'Privatno' : 'Radionica';
+    $('#pit5Privacy')?.classList.toggle('hidden',pitClientModeOn());
+    $('#quickOrder')?.classList.toggle('hidden', pitClientModeOn() || page === 'private' || page === 'fuel' || page === 'tools' || page === 'vehicle-search' || page === 'ecu-search');
 
     // Prazna ili druga stranica: prikaži učitavanje; ista stranica ostaje vidljiva uz traku na vrhu.
     const content = $('#content');
@@ -306,10 +323,11 @@ async function navigate(page, keep = false, fromPop = false) {
         setBoot('Priprema prikaza…');
 
         if (page === 'dashboard') await dashboard();
-        else if (page === 'orders') await listPage('orders', keep ? state.ordersParams : {});
+        else if (page === 'orders') await listPage('orders', orderParams ?? (keep ? state.ordersParams : {}));
         else if (['clients', 'vehicles', 'services'].includes(page)) await listPage(page);
         else if (page === 'stats') await statsPage();
         else if (page === 'settings') await settingsPage();
+        else if (['appointments','quotes','payments','alerts','templates','activity','archive'].includes(page)) await PitWorkshop.render(false,page);
         if (seq === navSeq) state.renderedPage = page;
     } catch (e) {
         if (seq !== navSeq) return;
@@ -429,13 +447,16 @@ function statCard(label, value, cls = '', sub = '') {
     return `<div class="stat ${cls}"><label>${label}</label><div class="bigNumber">${value}</div><small>${sub}</small></div>`;
 }
 
-function confirmInApp(message) {
+function confirmInApp(message, labels = {}) {
     return new Promise(resolve => {
         const previous = document.activeElement;
         const dlg = document.createElement('dialog');
         dlg.className = 'ad-confirm';
         dlg.innerHTML = '<form method="dialog"><span class="ad-confirm-icon" aria-hidden="true">!</span><h3>Potvrda radnje</h3><p></p><div class="ad-confirm-actions"><button class="secondary" value="cancel" autofocus>Otkaži</button><button class="primary" value="ok">Potvrdi</button></div></form>';
         dlg.querySelector('p').textContent = message;
+        if(labels.title) dlg.querySelector('h3').textContent=labels.title;
+        if(labels.cancel) dlg.querySelector('[value=cancel]').textContent=labels.cancel;
+        if(labels.accept) dlg.querySelector('[value=ok]').textContent=labels.accept;
         document.body.append(dlg);
         dlg.addEventListener('close', () => {const yes = dlg.returnValue === 'ok'; dlg.remove(); previous?.focus?.(); resolve(yes);}, {once:true});
         dlg.showModal();
@@ -444,7 +465,7 @@ function confirmInApp(message) {
 function chart(data) {
     if (!data.length) return '<div class="empty">Nema podataka za grafikon.</div>';
     let W = 800, H = 240, px = 12, py = 24, base = H - py, n = data.length,
-        peak = Math.max(0, ...data.flatMap(x => [x.spent, x.charged])),
+        peak = Math.max(0, ...data.flatMap(x => pitClientModeOn()?[x.charged]:[x.spent,x.charged])),
         unit = state.currency === 'EUR' ? 5000 : 100000,
         rough = Math.max(1, peak / (unit * 4)),
         magnitude = 10 ** Math.floor(Math.log10(rough)),
@@ -468,29 +489,30 @@ function chart(data) {
         if (!labeled(i)) return;
         const left = (X(i) / W * 100).toFixed(2), edge = n > 1 ? (i === 0 ? 'first' : i === n - 1 ? 'last' : '') : '';
         labels += `<span class="cv gold ${edge}" style="left:${left}%;top:${(Y(d.charged) / H * 100).toFixed(2)}%">${short(d.charged)}</span>`;
-        if (d.spent > 0) labels += `<span class="cv red ${edge}" style="left:${left}%;top:${(Y(d.spent) / H * 100).toFixed(2)}%">${short(d.spent)}</span>`;
+        if (!pitClientModeOn() && d.spent > 0) labels += `<span class="cv red ${edge}" style="left:${left}%;top:${(Y(d.spent) / H * 100).toFixed(2)}%">${short(d.spent)}</span>`;
         labels += `<span class="cx ${edge}" style="left:${left}%">${esc(d.date.slice(8, 10) + '.' + d.date.slice(5, 7) + '.')}</span>`;
     });
     const scale = ticks.map(f => `<span class="cy" style="top:${((py + f * (H - 2 * py)) / H * 100).toFixed(2)}%">${short(max * (1 - f))}</span>`).join('');
 
-    return `<div class="chartBox"><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Grafikon naplaćenog i potrošenog">` +
+    return `<div class="chartBox"><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${pitClientModeOn()?'Grafikon naplaćenog':'Grafikon naplaćenog i potrošenog'}">` +
         `<defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffba08" stop-opacity=".38"/><stop offset="1" stop-color="#ffba08" stop-opacity="0"/></linearGradient></defs>` +
         grid + `<polygon points="${area}" fill="url(#gArea)" stroke="none"/>` +
         `<polyline points="${line('charged')}" fill="none" stroke="#ffba08"/>` +
-        `<polyline points="${line('spent')}" fill="none" stroke="#FF6B6B" stroke-dasharray="6 6"/>` +
-        `</svg>${scale}${labels}</div><div class="legend"><span><i class="dot gold"></i>Naplaćeno</span><span><i class="dot red"></i>Potrošeno</span><em>${esc(fd(data[0].date))} — ${esc(fd(data[data.length - 1].date))} · iznosi u ${esc(state.currency)}</em></div>`;
+        (pitClientModeOn()?'':`<polyline points="${line('spent')}" fill="none" stroke="#FF6B6B" stroke-dasharray="6 6"/>`) +
+        data.map((d,i)=>`<circle class="pit5-chart-point" data-tooltip="${esc(fd(d.date)+'\nNaplaćeno: '+fmt(d.charged)+(pitClientModeOn()?'':'\nPotrošeno: '+fmt(d.spent)+'\nRazlika: '+fmt(d.charged-d.spent)))}" cx="${X(i)}" cy="${Y(d.charged)}" r="6" tabindex="0" role="img" aria-label="${esc(fd(d.date)+' · Naplaćeno '+fmt(d.charged))}"><title>${esc(fd(d.date)+' · Naplaćeno '+fmt(d.charged))}</title></circle>`+(pitClientModeOn()?'':`<circle class="pit5-chart-point spent" data-tooltip="${esc(fd(d.date)+'\nNaplaćeno: '+fmt(d.charged)+'\nPotrošeno: '+fmt(d.spent)+'\nRazlika: '+fmt(d.charged-d.spent))}" cx="${X(i)}" cy="${Y(d.spent)}" r="6" tabindex="0" role="img" aria-label="${esc(fd(d.date)+' · Potrošeno '+fmt(d.spent))}"><title>${esc(fd(d.date)+' · Potrošeno '+fmt(d.spent))}</title></circle>`)).join('') +
+        `</svg>${scale}${labels}</div><div class="pit5-chart-readout" aria-live="polite">Izaberite tačku grafikona za iznos.</div><div class="legend"><span><i class="dot gold"></i>Naplaćeno</span>${pitClientModeOn()?'':'<span><i class="dot red"></i>Potrošeno</span>'}<em>${esc(fd(data[0].date))} — ${esc(fd(data[data.length - 1].date))} · iznosi u ${esc(state.currency)}</em></div>`;
 }
 
 function ordersTable(rows) {
     return `<div class="tableWrap cards"><table class="ordersTbl"><thead><tr>` +
-        `<th>Nalog</th><th>Klijent / Vozilo</th><th>Opis</th><th>Potrošeno</th><th>Naplaćeno</th><th>Razlika</th><th></th>` +
+        `<th>Nalog</th><th>Klijent / Vozilo</th><th>Opis</th>${pitClientModeOn()?'':'<th>Potrošeno</th>'}<th>Naplaćeno</th>${pitClientModeOn()?'':'<th>Razlika</th>'}<th></th>` +
         `</tr></thead><tbody>${rows.map(o => `<tr>` +
         `<td class="cNum"><strong>${esc(o.order_number)}</strong><small>${esc(fd(o.date))}</small>${badge(o.status)}</td>` +
         `<td class="cWho">${esc(o.client_name)}<small>${esc(formatVehicle(o.vehicle_name))}</small></td>` +
         `<td class="cDesc">${esc(o.description.length > 85 ? o.description.slice(0, 85) + '…' : o.description)}${o.dtc_codes ? `<small>${esc(o.dtc_codes)}</small>` : ''}</td>` +
-        `<td class="cSpent" data-label="Potrošeno">${fmt(o.spent_amount)}</td>` +
+        (pitClientModeOn()?'':`<td class="cSpent" data-label="Potrošeno">${fmt(o.spent_amount)}</td>`) +
         `<td class="cCharged" data-label="Naplaćeno">${fmt(o.charged_amount)}</td>` +
-        `<td class="cDiff ${o.difference < 0 ? 'negativeText' : 'positiveText'}" data-label="Razlika">${fmt(o.difference)}</td>` +
+        (pitClientModeOn()?'':`<td class="cDiff ${o.difference < 0 ? 'negativeText' : 'positiveText'}" data-label="Razlika">${fmt(o.difference)}</td>`) +
         `<td class="cAct"><button class="linkBtn" data-view="${o.id}">Detalji</button></td>` +
         `</tr>`).join('')}</tbody></table>${rows.length ? '' : '<div class="empty">Nema radnih naloga.</div>'}</div>`;
 }
@@ -504,24 +526,8 @@ function wireOrderViews() {
     document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => viewOrder(+b.dataset.view));
 }
 
-function reminderRow(x, todayIso) {
-    let parts = [], overdue = false;
-    if (x.next_service_date) {
-        const days = Math.round((new Date(x.next_service_date + 'T12:00:00') - new Date(todayIso + 'T12:00:00')) / 86400000);
-        overdue = days < 0;
-        parts.push((days < 0 ? `kasni ${-days} d` : days === 0 ? 'danas' : `za ${days} d`) + ` (${fd(x.next_service_date)})`);
-    }
-    if (x.next_service_km != null) {
-        const reached = x.vehicle_mileage != null && x.vehicle_mileage >= x.next_service_km;
-        if (reached) overdue = true;
-        parts.push((reached ? 'dostignuto ' : 'na ') + nf(x.next_service_km) + ' km');
-    }
-    return `<div class="remRow"><div><strong>${esc(formatVehicle(x.vehicle_name))}</strong><small>${esc([x.registration, x.client_name].filter(Boolean).join(' · '))}${x.phone ? ' · ' + telLink(x.phone) : ''}</small></div>` +
-        `<span class="badge ${overdue ? 'bad' : 'warn'}">${esc(parts.join(' · '))}</span><button class="linkBtn" data-view="${x.id}">Nalog</button></div>`;
-}
-
 async function dashboard() {
-    await PrivateCache.ensureFirst('tools');
+    if(!pitClientModeOn()) await PrivateCache.ensureFirst('tools');
     ToolsTracker.refreshBadge();
     let d = today(), month = d.slice(0, 7) + '-01';
     let [day, mon, active] = await Promise.all([
@@ -531,36 +537,43 @@ async function dashboard() {
     ]);
     let dd = day.totals.difference ?? (day.totals.charged - day.totals.spent);
 
+    const stages = ['received','in_progress','waiting'];
+    const stageCounts = stages.map(status => active.filter(o => o.status === status).length);
     $('#content').innerHTML =
         `<div class="dashIntro"><div><p>AutoDesk / Radionica</p><h2>Pregled poslovanja</h2><p>Radni nalozi, finansije i evidencija na jednom mestu.</p></div></div>` +
+        `<section class="pitWorkflow" aria-label="Status radionice"><div class="pitWorkflowHead"><div><span class="pitEyebrow">RADIONICA / PREGLED</span><h3>Tok radnih naloga</h3></div><button class="secondary" data-workflow="active">Svi otvoreni · ${active.length} <span aria-hidden="true">›</span></button></div><div class="pitStageGrid">${stages.map((status,i)=>`<button class="pitStage pitStage${i}" data-workflow="${status}"><span class="pitStageDot" aria-hidden="true"></span><span class="pitStageLabel">${STATUS[status][0]}</span><strong>${stageCounts[i]}</strong><span class="pitStageArrow" aria-hidden="true">›</span></button>`).join('')}</div></section>` +
         `<section class="hero">` +
         `<div class="heroMain"><div class="heroTop"><span>Danas <small class="hero-month">· ${esc(new Date(d + "T12:00:00").toLocaleDateString("sr-Latn-RS", {month:"long", year:"numeric"}))}</small></span><button class="heroBtn" id="refreshDash" title="Osveži">↻</button></div>` +
         `<div class="heroNum">${fmt(day.totals.charged)}</div><p>naplaćeno u ${day.totals.count} ${day.totals.count === 1 ? 'nalogu' : 'naloga'}</p>` +
-        `<div class="heroSplit"><div><label>Potrošeno</label><b>${fmt(day.totals.spent)}</b></div><div><label>Razlika</label><b>${fmt(dd)}</b></div></div>` +
-        `<button class="heroNew" id="dashboardNew">+ Novi radni nalog</button></div>` +
+        (pitClientModeOn()?'':`<div class="heroSplit"><div><label>Potrošeno</label><b>${fmt(day.totals.spent)}</b></div><div><label>Razlika</label><b>${fmt(dd)}</b></div></div>`) +
+        (pitClientModeOn()?'':`<button class="heroNew" id="dashboardNew">+ Novi radni nalog</button>`) + `</div>` +
         `<div class="panel heroChart"><h3>Kretanje ovog meseca</h3>${chart(mon.trend)}</div>` +
         `</section>` +
         `<div class="kpis">` +
         statCard('Naplaćeno ovog meseca', fmt(mon.totals.charged), 'accent') +
-        statCard('Potrošeno ovog meseca', fmt(mon.totals.spent), 'negative') +
-        statCard('Razlika ovog meseca', fmt(mon.totals.difference), mon.totals.difference < 0 ? 'negative' : 'positive', 'Naplaćeno − potrošeno') +
+        (pitClientModeOn()?'':statCard('Potrošeno ovog meseca', fmt(mon.totals.spent), 'negative')) +
+        (pitClientModeOn()?'':statCard('Razlika ovog meseca', fmt(mon.totals.difference), mon.totals.difference < 0 ? 'negative' : 'positive', 'Naplaćeno − potrošeno')) +
         statCard('Vozila', mon.vehicles, '', 'u evidenciji') +
         statCard('Klijenata', mon.clients, '', 'u evidenciji') +
         `</div>` +
         `<div class="dashShortcutGrid">${[
             ['orders', 'Radni nalozi', 'Pregled evidencije'], ['vehicle-search', 'Pretraga vozila', 'Katalog vozila'],
             ['ecu-search', 'Pretraga računara', 'ECU katalog'], ['fuel', 'Gorivo', 'Evidencija točenja']
-        ].map(([id, title, desc]) => `<button type="button" class="dashShortcut" data-shortcut="${id}">${navItems.find(item => item[0] === id)[1]}<span><strong>${title}</strong><small>${desc}</small></span><span class="arrow" aria-hidden="true">›</span></button>`).join('')}</div>` +
-        ToolsTracker.dashboardCard() +
+        ].filter(([id])=>pitPageAllowed(id)).map(([id, title, desc]) => `<button type="button" class="dashShortcut" data-shortcut="${id}">${navItems.find(item => item[0] === id)[1]}<span><strong>${title}</strong><small>${desc}</small></span><span class="arrow" aria-hidden="true">›</span></button>`).join('')}</div>` +
+        (pitClientModeOn()?'':ToolsTracker.dashboardCard()) +
+        PitWorkshop.dashboardCard(active) + PitWorkshop.dashboardCalendar() +
         (active.length ? `<section class="panel"><h3>Nalozi u toku (${active.length})</h3>${ordersTable(active.slice(0, 10))}</section>` : '') +
         `<section class="panel"><h3>Poslednji radni nalozi</h3>${ordersTable(mon.recent)}</section>`;
 
     $('#content').querySelectorAll('[data-shortcut]').forEach(button => button.onclick = () => navigate(button.dataset.shortcut));
+    $('#content').querySelectorAll('[data-workflow]').forEach(button => button.onclick = () => navigate('orders', false, false, {status:button.dataset.workflow}));
     const dashTools = $('#dashTools');
     if (dashTools) dashTools.onclick = () => navigate('tools');
-    $('#refreshDash').onclick = async () => { try { await LocalAPI.refresh(); await PrivateCache.sync('tools'); } catch(e) { toast(e.message); } syncStatus(); await refresh(); };
-    $('#dashboardNew').onclick = () => orderForm();
+    $('#refreshDash').onclick = async () => { try { await LocalAPI.refresh(); if(!pitClientModeOn()) await PrivateCache.sync('tools'); } catch(e) { toast(e.message); } syncStatus(); await refresh(); };
+    if ($('#dashboardNew')) $('#dashboardNew').onclick = () => orderForm();
     wireOrderViews();
+    setupPitDashboard();
+    PitWorkshop.bindDashboard();
 }
 
 const tableColumns = {
@@ -573,6 +586,7 @@ const hasEntityValue = v => v != null && String(v).trim() !== "";
 
 function entityColumns(type, rows) {
     return tableColumns[type].map((_, i) => i).filter(i => {
+        if (type === "clients" && pitClientModeOn() && (i === 1 || i === 2)) return false;
         const field = type === "vehicles" ? ({2: "registration", 3: "vin", 4: "mileage"})[i] : null;
         return !field || rows.some(x => hasEntityValue(x[field]));
     });
@@ -586,10 +600,9 @@ function entityRows(type, rows, columns = entityColumns(type, rows)) {
                    [esc(x.name), esc(fmt(x.price_amount))];
 
         return `<tr>${vals.map((v, i) => columns.includes(i) ? `<td${i === 0 ? ' class="cMain"' : !hasEntityValue(v) ? ' class="cEmpty"' : ''} data-label="${cols[i]}">${hasEntityValue(v) ? v : ''}</td>` : '').join('')}` +
-            `<td class="cAct"><button class="linkBtn" data-edit="${x.id}">Izmeni</button> ` +
-            `<button class="linkBtn" data-delete="${x.id}" style="color:var(--red)">Obriši</button>` +
-            `${type === 'clients' || type === 'vehicles' ? ` <button class="linkBtn" data-history="${x.id}">Istorija</button>` : ''}` +
-            `${type === 'vehicles' ? ` <button class="linkBtn" data-vpdf="${x.id}">PDF</button>` : ''}</td></tr>`;
+            `<td class="cAct">` + (pitClientModeOn()?'':`<button class="linkBtn" data-edit="${x.id}">Izmeni</button> <button class="linkBtn" data-delete="${x.id}" style="color:var(--red)">Obriši</button>`) +
+            `${type === 'clients' || type === 'vehicles' ? ` <button class="linkBtn" data-history="${x.id}">${type === 'vehicles' ? 'Istorija vozila' : 'Istorija'}</button>` : ''}` +
+            `${type==='vehicles'&&!pitClientModeOn()?` <button class="linkBtn" data-intake-vehicle="${x.id}">Prijem vozila</button>`:''}${type === 'vehicles' ? ` <button class="linkBtn" data-vpdf="${x.id}">PDF</button>` : ''}</td></tr>`;
     }).join('');
 }
 
@@ -631,10 +644,11 @@ async function listPage(type, params = {}) {
                 <input class="search" id="searchInput" placeholder="Pretraži ${isOrder ? 'naloge, klijente, vozila, kodove grešaka' : ''}…" value="${esc(searchValue)}">
             </div>
             <div style="display:flex; gap:8px;">
-                ${isOrder ? `<button class="secondary" id="toggleFiltersBtn">⚙️ Filteri ${hasActiveFilters ? '(aktivni)' : ''}</button><button class="secondary" id="finishAllOrders">✓ Završi sve otvorene</button>` : ''}
-                <button class="primary" id="addEntity">+ Dodaj ${name}</button>
+                ${isOrder ? `<button class="secondary" id="toggleFiltersBtn">⚙️ Filteri ${hasActiveFilters ? '(aktivni)' : ''}</button>${pitClientModeOn()?'':`<button class="secondary" id="finishAllOrders">✓ Završi sve otvorene</button><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button>`}` : ''}
+                ${pitClientModeOn()?'':`<button class="primary" id="addEntity">+ Dodaj ${name}</button>`}
             </div>
         </div>
+        ${!pitClientModeOn() && (isOrder || type==='services') ? `<div class="toolbar pit5-actions">${isOrder?'<button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Ponude</button>':'<button class="secondary" data-workspace="templates">Šabloni i omiljene usluge</button>'}</div>`:''}
         ${filtersHtml}
         <section class="panel" id="tableContainer">
             <!-- Dinamički prikaz tabele u realnom vremenu -->
@@ -643,7 +657,8 @@ async function listPage(type, params = {}) {
 
     if (isOrder) prepareContentMotion('orders', true);
     $('#content').innerHTML = contentHtml;
-    if (isOrder) {
+    $('#content').querySelectorAll('[data-workspace]').forEach(b=>b.onclick=()=>navigate(b.dataset.workspace));
+    if (isOrder && !pitClientModeOn()) {
         $('#finishAllOrders').onclick = async () => {
             const btn = $('#finishAllOrders');
             const open = await api('/orders?status=active');
@@ -652,21 +667,22 @@ async function listPage(type, params = {}) {
             btn.disabled = true;
             try {
                 const result = await send('/orders/finish-all', 'POST', {});
+                if(result.updated) open.forEach(o=>PitWorkshop.record(o.id,'done'));
                 toast(`Završeno: ${result.updated} naloga.`);
                 await listPage('orders', params);
             } catch (e) { toast(e.message); btn.disabled = false; }
         };
     }
 
-    let shown = 100, currentQ = searchValue;
+    let shown = 100, currentQ = searchValue, includeArchived=!!(params.client_id||params.vehicle_id);
     // Tekst za pretragu se sastavlja jednom po redu (ne pri svakom slovu).
     const clientNames = type === 'vehicles' ? new Map(state.clients.map(c => [c.id, c.name || ''])) : null;
     const haystacks = new Map();
     const haystackOf = item => {
         let h = haystacks.get(item);
         if (h === undefined) {
-            const parts = isOrder ? [item.order_number, item.client_name, item.vehicle_name, item.description, item.notes, item.complaint, item.dtc_codes]
-                : type === 'clients' ? [item.name, item.phone, item.email]
+            const parts = isOrder ? [item.order_number, item.client_name, item.vehicle_name, item.description, pitClientModeOn()?'':item.notes, item.complaint, item.dtc_codes]
+                : type === 'clients' ? (pitClientModeOn() ? [item.name] : [item.name, item.phone, item.email])
                 : type === 'vehicles' ? [item.make, item.model, item.registration, item.vin, clientNames.get(item.client_id)]
                 : type === 'services' ? [item.name] : null;
             h = parts ? parts.map(v => v ? String(v).toLowerCase() : '').join('\u0001') : null;
@@ -682,6 +698,7 @@ async function listPage(type, params = {}) {
 
         if (q) filtered = rows.filter(item => { const h = haystackOf(item); return h === null || h.includes(q); });
 
+        if(isOrder&&!pitClientModeOn()&&!includeArchived) filtered=filtered.filter(o=>!PitWorkshop.isArchived(o.id));
         const visible = filtered.slice(0, shown);
         const columns = isOrder ? [] : entityColumns(type, filtered);
         $('#tableContainer').innerHTML = (isOrder ?
@@ -697,15 +714,21 @@ async function listPage(type, params = {}) {
             document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => entityForm(type, rows.find(x => x.id === +b.dataset.edit)));
             document.querySelectorAll('[data-delete]').forEach(b => b.onclick = () => removeEntity(type, +b.dataset.delete));
             document.querySelectorAll('[data-history]').forEach(b => b.onclick = () => {
-                navigate('orders').then(() => listPage('orders', { [type === 'clients' ? 'client_id' : 'vehicle_id']: b.dataset.history }));
+                navigate('orders',false,false,{[type==='vehicles'?'vehicle_id':'client_id']:b.dataset.history});
             });
+            document.querySelectorAll('[data-intake-vehicle]').forEach(b=>b.onclick=()=>PitWorkshop.vehicleIntake(state.vehicles.find(v=>String(v.id)===b.dataset.intakeVehicle)).catch(e=>toast(e.message)));
             document.querySelectorAll('[data-vpdf]').forEach(b => b.onclick = () => download('/vehicles/' + b.dataset.vpdf + '/history.pdf', 'servisna-istorija.pdf'));
         }
     };
 
     renderTable(searchValue);
+    if(isOrder&&!pitClientModeOn()){
+      const toggle=$('#pit5ArchiveToggle');
+      const updateArchive=()=>{if(!toggle?.isConnected||pitClientModeOn())return;toggle.hidden=!(PitWorkshop.cached()?.archived.length);toggle.textContent=includeArchived?'Sakrij arhivirane':'Prikaži arhivirane';toggle.setAttribute('aria-pressed',String(includeArchived));renderTable(currentQ,false);};
+      if(toggle){toggle.onclick=()=>{includeArchived=!includeArchived;updateArchive();};PitWorkshop.prefetch().then(updateArchive);}
+    }
 
-    $('#addEntity').onclick = () => isOrder ? orderForm() : entityForm(type);
+    if ($('#addEntity')) $('#addEntity').onclick = () => isOrder ? orderForm() : entityForm(type);
 
     const searchInput = $('#searchInput');
 
@@ -755,7 +778,8 @@ function modal(title, body) {
     }
 }
 
-function closeModal(fromPop) {
+async function closeModal(fromPop) {
+    if (!await PitPolish.allowLeave(document.querySelector('#modal'))) return false;
     const overlay = $('#modal');
     // Keep logical closure immediate; CSS provides a non-interactive visual exit.
     if (!overlay.classList.contains('hidden')) {
@@ -798,7 +822,8 @@ function formShell(body, callback, successMessage = "Uspešno sačuvano.") {
         if (submit) { submit.disabled = true; submit.classList.add('ad-saving'); submit.setAttribute('aria-busy','true'); }
         try {
             await callback(b);
-            closeModal();
+            PitPolish.saved(e.target);
+            await closeModal();
             toast(successMessage, 'success');
             await refresh();
         } catch (err) {
@@ -810,6 +835,7 @@ function formShell(body, callback, successMessage = "Uspešno sačuvano.") {
 }
 
 function entityForm(type, item = {}) {
+    if (pitClientModeOn()) return toast('Klijent mod je samo za pregled.');
     modal(item.id ? 'Izmena podataka' : 'Novi unos', '');
     let fields = '';
     
@@ -817,7 +843,7 @@ function entityForm(type, item = {}) {
         fields = field('Ime i prezime', 'name', item.name, 'text', true) +
                  field('Telefon', 'phone', item.phone) +
                  field('Email', 'email', item.email, 'email') +
-                 textArea('Napomena', 'notes', item.notes);
+                 (pitClientModeOn()?'':textArea('Napomena', 'notes', item.notes));
     }
     if (type === 'vehicles') {
         fields = selectField('Klijent', 'client_id', state.clients.map(x => ({ id: x.id, label: x.name })), item.client_id ?? (state.clients.length === 1 ? state.clients[0].id : '')) +
@@ -830,16 +856,23 @@ function entityForm(type, item = {}) {
                  field('Registracija', 'registration', item.registration) +
                  field('VIN', 'vin', item.vin) +
                  field('Kilometraža', 'mileage', item.mileage, 'number') +
-                 textArea('Napomena', 'notes', item.notes);
+                 (pitClientModeOn()?'':textArea('Napomena', 'notes', item.notes));
     }
     if (type === 'services') {
         fields = field('Naziv usluge', 'name', item.name, 'text', true) +
                  field(moneyLabel('Cena'), 'price_amount', dec(item.price_amount), 'number');
     }
     
-    formShell(fields, b => {
+    if(type==='vehicles'&&!item.id) fields+=PitWorkshop.intakeFields();
+    let savedVehicle=null;
+    formShell(fields, async b => {
+        const intake=PitWorkshop.extractIntake(b);
+        if(intake)await PitWorkshop.ensureIntakeReady();
+        if(pitClientModeOn() && type!=='services') b.notes=item.notes||'';
         if (type === 'services') b.price_amount = Math.round(Number(b.price_amount || 0) * 100);
-        return send('/' + type + (item.id ? '/' + item.id : ''), item.id ? 'PUT' : 'POST', b);
+        const saved=await send('/'+type+((item.id||savedVehicle)?'/'+(item.id||savedVehicle):''),(item.id||savedVehicle)?'PUT':'POST',b);
+        if(type==='vehicles'){savedVehicle=saved?.id||savedVehicle||item.id;if(intake)await PitWorkshop.saveVehicleIntake(savedVehicle,intake);}
+        return saved;
     });
 }
 
@@ -855,6 +888,7 @@ async function removeEntity(type, id) {
 }
 
 function orderForm(item = {}) {
+    if (pitClientModeOn()) return toast('Klijent mod je samo za pregled.');
     modal(item.id ? 'Izmeni radni nalog' : 'Novi radni nalog', '');
     if (!item.client_id && state.clients.length === 1) item = { ...item, client_id: state.clients[0].id };
     const NEW = '__new__';
@@ -864,44 +898,49 @@ function orderForm(item = {}) {
     let statuses = Object.entries(STATUS).map(([k, [l]]) => ({ id: k, label: l }));
 
     let fields = field('Datum', 'date', item.date || today(), 'date', true) +
-        selectField('Status', 'status', statuses, item.status || 'done') +
+        selectField('Status', 'status', statuses, item.status || 'received') +
         selectField('Klijent', 'client_id', clients, item.client_id) +
         `<div class="field"><label for="vehFilter">Pronađi vozilo</label><input id="vehFilter" type="search" placeholder="Registracija ili marka…" autocomplete="off"></div>` +
         selectField('Vozilo', 'vehicle_id', vehicles, item.vehicle_id) +
         `<div class="full moneyFields hidden" id="newClientBox"><h3>Novi klijent</h3><div class="formGrid">` +
-        field('Ime i prezime', 'nc_name', '', 'text', true) +
-        field('Telefon', 'nc_phone', '') +
-        field('Email', 'nc_email', '', 'email') +
+        field('Ime i prezime', 'nc_name', item.pitQuoteCustomer?.name || '', 'text', true) +
+        field('Telefon', 'nc_phone', item.pitQuoteCustomer?.phone || '') +
+        field('Email', 'nc_email', item.pitQuoteCustomer?.email || '', 'email') +
         `</div></div>` +
         `<div class="full moneyFields hidden" id="newVehicleBox"><h3>Novo vozilo</h3><div class="formGrid">` +
-        field('Marka', 'nv_make', '', 'text', true) +
-        field('Model', 'nv_model', '', 'text', true) +
-        field('Registracija', 'nv_registration', '') +
-        field('Godište', 'nv_year', '', 'number') +
-        field('Motor', 'nv_engine', '') +
-        field('Gorivo', 'nv_fuel', '') +
-        field('VIN', 'nv_vin', '', 'text', false, 'full') +
+        field('Marka', 'nv_make', item.pitQuoteVehicle?.make || '', 'text', true) +
+        field('Model', 'nv_model', item.pitQuoteVehicle?.model || '', 'text', true) +
+        field('Registracija', 'nv_registration', item.pitQuoteVehicle?.registration || '') +
+        field('Godište', 'nv_year', item.pitQuoteVehicle?.year || '', 'number') +
+        field('Motor', 'nv_engine', item.pitQuoteVehicle?.engine || '') +
+        field('Gorivo', 'nv_fuel', item.pitQuoteVehicle?.fuel || '') +
+        field('VIN', 'nv_vin', item.pitQuoteVehicle?.vin || '', 'text', false, 'full') +
         `</div><p class="subtle">Kilometraža iz naloga se upisuje i na novo vozilo.</p></div>` +
         field('Kilometraža pri prijemu (km)', 'mileage', item.mileage, 'number') +
         field('Kodovi grešaka (odvojite zarezom)', 'dtc_codes', item.dtc_codes, 'text', false, 'full') +
         `<div class="field full" id="dtcPanel"><label for="dtcSearch">Pretraga DTC baze (kod ili opis)</label><input id="dtcSearch" type="search" autocomplete="off" placeholder="P0420…"><p class="subtle" id="dtcInfo"></p><div id="dtcResults"></div><button type="button" class="secondary" id="dtcFill">Popuni opise iz baze</button></div>` +
         textArea('DTC opisi / status (može se ručno izmeniti)', 'dtc_details', item.dtc_details || '') +
         textArea('Prijavljeni problem', 'complaint', item.complaint) +
-        `<div class="field full"><label for="svcPick">Dodaj uslugu iz cenovnika (upisuje naziv u opis i dodaje cenu u „Naplaćeno“)</label><select id="svcPick"><option value="">— izaberite uslugu —</option>${state.services.slice().sort((a, b) => a.name.localeCompare(b.name, 'sr-Latn')).map(x => `<option value="${x.id}">${esc(x.name)} — ${esc(fmt(x.price_amount))}</option>`).join('')}</select></div>` +
-        textArea('Opis izvršenog posla *', 'description', item.description) +
-        textArea('Napomena', 'notes', item.notes) +
+        `<div class="field full"><label for="svcPick">Dodaj uslugu iz cenovnika (upisuje naziv u opis i dodaje cenu u „Naplaćeno“)</label><select id="svcPick"><option value="">— izaberite uslugu —</option>${PitWorkshop.orderedServices(state.services).map(x => `<option value="${x.id}">${esc(x.name)} — ${esc(fmt(x.price_amount))}</option>`).join('')}</select></div>` +
+        `<div class="field full" id="pitOrderTemplates" hidden><label for="pitOrderTemplate">Šablon posla</label><select id="pitOrderTemplate"><option value="">— izaberite šablon —</option></select></div>` +
+        textArea('Opis izvršenog posla (obavezan za završen nalog)', 'description', item.description) +
+        (pitClientModeOn()?'':textArea('Napomena', 'notes', item.notes)) +
         `<div class="full moneyFields"><h3>Finansijska evidencija</h3><div class="formGrid">` +
-        field(moneyLabel('POTROŠENO'), 'spent_amount', dec(item.spent_amount), 'number', true) +
-        field(moneyLabel('NAPLAĆENO'), 'charged_amount', dec(item.charged_amount), 'number', true) +
-        `</div><div class="difference" id="liveDiff">Razlika: ${fmt((item.charged_amount || 0) - (item.spent_amount || 0))}</div>` +
+        (pitClientModeOn()?'':field(moneyLabel('POTROŠENO'), 'spent_amount', item.pitQuoteId && item.spent_amount==null ? '' : dec(item.spent_amount), 'number', false)) +
+        field(moneyLabel('NAPLAĆENO'), 'charged_amount', item.pitQuoteId && item.charged_amount==null ? '' : dec(item.charged_amount), 'number', false) +
+        `</div>` + (pitClientModeOn()?'':`<div class="difference" id="liveDiff">Razlika: ${fmt((item.charged_amount || 0) - (item.spent_amount || 0))}</div>`) +
         `<p class="subtle">Naplaćeno unosite slobodno, nezavisno od cenovnika.</p></div>`;
 
     // Ako čuvanje naloga pukne posle kreiranja klijenta/vozila, pri ponovnom pokušaju se ne prave duplikati.
-    let createdClientId = null, createdVehicleId = null, createdVehicleClient = null;
+    if(!item.id) fields+=PitWorkshop.intakeFields();
+    let createdClientId = null, createdVehicleId = null, createdVehicleClient = null, createdOrderId=null;
 
     formShell(fields, async b => {
-        if (!b.description.trim()) throw Error('Opis posla je obavezan.');
-        b.spent_amount = Math.round(Number(b.spent_amount || 0) * 100);
+        const intake=PitWorkshop.extractIntake(b);
+        if(intake)await PitWorkshop.ensureIntakeReady();
+        b.status = b.status || 'received';
+        if (['done','delivered'].includes(b.status) && !String(b.description || '').trim()) throw Error('Unesite opis izvršenog posla pre završavanja naloga.');
+        if(pitClientModeOn()){b.spent_amount=item.id?(item.spent_amount||0):0;b.notes=item.id?(item.notes||''):'';}else b.spent_amount = Math.round(Number(b.spent_amount || 0) * 100);
         b.charged_amount = Math.round(Number(b.charged_amount || 0) * 100);
 
         const newClient = b.client_id === NEW;
@@ -928,8 +967,12 @@ function orderForm(item = {}) {
         }
 
         for (const k of Object.keys(b)) if (k.startsWith('nc_') || k.startsWith('nv_')) delete b[k];
-        const saved = await send('/orders' + (item.id ? '/' + item.id : ''), item.id ? 'PUT' : 'POST', b);
+        const saved = await send('/orders' + ((item.id||createdOrderId) ? '/' + (item.id||createdOrderId) : ''), (item.id||createdOrderId) ? 'PUT' : 'POST', b);
+        createdOrderId=saved?.id||createdOrderId||item.id;
+        if(intake)await PitWorkshop.saveOrderIntake(createdOrderId,intake);
         motionOrderId = saved?.id ?? item.id ?? null;
+        PitWorkshop.record(motionOrderId,b.status,!item.id?'created':item.status!==b.status?'status':'edited',item.pitQuoteId||'');
+        PitWorkshop.clearDraft(item);
         return saved;
     }, item.id ? "Izmene radnog naloga su sačuvane." : "Novi radni nalog je uspešno dodat.");
 
@@ -990,6 +1033,7 @@ function orderForm(item = {}) {
             const existing = dtcDetails.value.trim();
             const newLines = DTC.codes(dtcInput.value).filter(c => !existing.split('\n').some(line => line.startsWith(c + ' '))).map(c => { const r = DTC.lookup(db,make,c); return c + ' — ' + (r ? r.description + ' [' + r.scope + ']' : 'opis nije dostupan'); });
             dtcDetails.value = [existing,...newLines].filter(Boolean).join('\n');
+            dtcDetails.dispatchEvent(new Event('input',{bubbles:true}));
         } catch(e) { toast('DTC baza nije dostupna.'); }
     };
     dtcSearch.oninput = showDtc; dtcInput.oninput = showDtc;
@@ -1000,10 +1044,11 @@ function orderForm(item = {}) {
     showDtc();
 
     let update = () => {
+        if (!$('#liveDiff')) return;
         $('#liveDiff').textContent = 'Razlika: ' + fmt(Math.round((Number($('#f_charged_amount').value || 0) - Number($('#f_spent_amount').value || 0)) * 100));
     };
 
-    $('#f_spent_amount').oninput = update;
+    if($('#f_spent_amount')) $('#f_spent_amount').oninput = update;
     $('#f_charged_amount').oninput = update;
 
     $('#svcPick').onchange = e => {
@@ -1014,16 +1059,33 @@ function orderForm(item = {}) {
         $('#f_charged_amount').value = (Number($('#f_charged_amount').value || 0) + (Number(svc.price_amount) || 0) / 100).toFixed(2);
         update();
         e.target.value = '';
+        desc.dispatchEvent(new Event('input',{bubbles:true}));
     };
+    PitWorkshop.prefetch().then(data=>{if(!dtcForm.isConnected||pitClientModeOn()||!data?.templates?.length)return;const wrap=dtcForm.querySelector('#pitOrderTemplates'),pick=wrap.querySelector('select');for(const t of data.templates){const opt=document.createElement('option');opt.value=t.id;opt.textContent=t.name;pick.append(opt);}wrap.hidden=false;pick.onchange=()=>{const t=data.templates.find(x=>x.id===pick.value);if(!t)return;const desc=dtcForm.elements.description;desc.value=[desc.value.trim(),t.description].filter(Boolean).join('\n');desc.dispatchEvent(new Event('input',{bubbles:true}));pick.value='';};});
+    PitWorkshop.bindDraft(item,dtcForm,fields=>{
+        const client=dtcForm.elements.client_id,vehicle=dtcForm.elements.vehicle_id;
+        if(fields.client_id!=null)client.value=fields.client_id;
+        fillVehicles();if(fields.vehicle_id!=null)vehicle.value=fields.vehicle_id;toggleNew();
+        for(const [name,value] of Object.entries(fields)){const el=dtcForm.elements[name];if(el&&name!=='client_id'&&name!=='vehicle_id'){if(el.type==='checkbox')el.checked=value==='1';else el.value=value;}}
+        update();showDtc();
+    });
 }
 
-function openOrderPhoto(src) {
+function pPhotoId(img){return Number(img.dataset.photo);}
+function openOrderPhoto(src, ids=[], current=null) {
     const dlg = document.createElement('dialog'); dlg.className = 'orderLightbox';
     const close = document.createElement('button'); close.className = 'secondary'; close.textContent = 'Zatvori ✕'; close.onclick = () => dlg.close();
     const img = document.createElement('img'); img.src = src; img.alt = 'Fotografija radnog naloga u punoj veličini';
-    dlg.append(close, img); document.body.append(dlg);
+    const controls = document.createElement('div'); controls.className='pitGalleryControls';
+    let i=ids.indexOf(current), seq=0;
+    const prev=document.createElement('button'), next=document.createElement('button'), count=document.createElement('span');
+    prev.className=next.className='secondary';prev.textContent='‹ Prethodna';next.textContent='Sledeća ›';
+    function update(){count.textContent=ids.length ? `${i+1} / ${ids.length}` : '';prev.disabled=i<=0;next.disabled=i>=ids.length-1;}
+    async function move(delta){i+=delta;update();const ticket=++seq;try{const data=await LocalAPI.photoData(ids[i]);if(ticket===seq)img.src=data;}catch{if(ticket===seq){img.removeAttribute('src');img.alt='Fotografija nije dostupna';}}}
+    prev.onclick=()=>move(-1);next.onclick=()=>move(1);update();controls.append(prev,count,next,close);dlg.append(controls,img); document.body.append(dlg);
+    dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&!prev.disabled)prev.click();if(e.key==='ArrowRight'&&!next.disabled)next.click();});
     dlg.addEventListener('close', () => dlg.remove(), {once:true});
-    dlg.addEventListener('click', e => { if(e.target === dlg) dlg.close(); }); dlg.showModal();
+    dlg.showModal();
 }
 
 async function viewOrder(id) {
@@ -1034,37 +1096,36 @@ async function viewOrder(id) {
         modal('Radni nalog ' + o.order_number,
             `<div class="summaryRow">` +
             `<div><span class="muted">Datum</span><h3>${esc(fd(o.date))}</h3></div>` +
-            `<div><span class="muted">Klijent</span><h3>${esc(o.client_name)}</h3>${o.client_phone ? `<small>${telLink(o.client_phone)}</small>` : ''}</div>` +
+            `<div><span class="muted">Klijent</span><h3>${esc(o.client_name)}</h3>${!pitClientModeOn() && o.client_phone ? `<small>${telLink(o.client_phone)}</small>` : ''}</div>` +
             `<div><span class="muted">Vozilo</span><h3>${esc(formatVehicle(o.vehicle_name))}</h3></div>` +
-            `<div><span class="muted">Status</span><select id="quickStatus">${Object.entries(STATUS).map(([k, [l]]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
-            `</div>` +
+            `<div><span class="muted">Status</span><select id="quickStatus" ${pitClientModeOn()?'disabled':''}>${Object.entries(STATUS).map(([k, [l]]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
+            `</div>` + PitWorkshop.orderSection(o) +
             (o.mileage != null ? `<p class="subtle">Kilometraža pri prijemu: <b>${nf(o.mileage)} km</b></p>` : '') +
             (o.complaint ? `<h3>Prijavljeni problem</h3>${text(o.complaint)}` : '') +
             (codes.length ? `<h3>Kodovi grešaka</h3><p>${codes.map(c => `<span class="badge warn">${esc(c)}</span>`).join(' ')}</p>` : '') +
             (o.dtc_details ? `<h3>DTC opisi / status</h3>${text(o.dtc_details)}` : '') +
             `<h3>Izvršeni posao</h3>${text(o.description)}` +
-            `<p class="subtle">${esc(o.notes || 'Bez napomene')}</p>` +
+            (pitClientModeOn()?'':`<p class="subtle">${esc(o.notes || 'Bez napomene')}</p>`) +
             `<div class="moneyFields"><div class="summaryRow">` +
-            `<div>Potrošeno<h3>${fmt(o.spent_amount)}</h3></div>` +
+            (pitClientModeOn()?'':`<div>Potrošeno<h3>${fmt(o.spent_amount)}</h3></div>`) +
             `<div>Naplaćeno<h3>${fmt(o.charged_amount)}</h3></div>` +
-            `<div>Razlika<h3 class="${o.difference < 0 ? 'negativeText' : 'positiveText'}">${fmt(o.difference)}</h3></div>` +
+            (pitClientModeOn()?'':`<div>Razlika<h3 class="${o.difference < 0 ? 'negativeText' : 'positiveText'}">${fmt(o.difference)}</h3></div>`) +
             `</div></div>` +
             `<h3 style="margin-top:20px">Fotografije</h3><div class="photoGrid" id="photoGrid"></div>` +
-            `<div style="margin-top:12px"><input type="file" id="photoInput" accept="image/*" multiple>` +
-            `<button class="secondary" id="uploadPhotos" style="margin-top:8px">Dodaj fotografije</button></div>` +
+            (pitClientModeOn()?'':`<div style="margin-top:12px"><input type="file" id="photoInput" accept="image/*" multiple><button class="secondary" id="uploadPhotos" style="margin-top:8px">Dodaj fotografije</button></div>`) +
             `<div class="formActions">` +
-            `<button class="danger" id="deleteOrder">Obriši nalog</button>` +
+            (pitClientModeOn()?'':`<button class="danger" id="deleteOrder">Obriši nalog</button>`) +
             (o.photos.length ? `<label class="pdfPhotoChoice"><input type="checkbox" id="pdfPhotos" checked> Uključi fotografije u PDF</label>` : `<label class="pdfPhotoChoice" hidden><input type="checkbox" id="pdfPhotos" checked> Uključi fotografije u PDF</label>`) +
-            `<button class="secondary" id="orderPdf">PDF nalog</button>` +
-            `<button class="secondary" id="dupOrder">Dupliraj</button>` +
-            `<button class="secondary" id="editOrder">Izmeni nalog</button>` +
+            (pitClientModeOn()?'':`<label class="pdfPhotoChoice"><input type="checkbox" id="pdfIntake"> Uključi potvrdu preuzimanja u PDF</label>`) + `<button class="secondary" id="orderPdf">PDF nalog</button>` +
+            (pitClientModeOn()?'':`<button class="secondary" id="dupOrder">Dupliraj</button>`) +
+            (pitClientModeOn()?'':`<button class="secondary" id="editOrder">Izmeni nalog</button>`) +
             `<button class="primary" id="doneOrder">Zatvori</button></div>`
         );
 
         let drawPhotos = () => {
             $('#pdfPhotos').closest('label').hidden = !o.photos.length;
             $('#photoGrid').innerHTML = o.photos.map(p =>
-                `<div><button class="photoOpen" type="button" disabled aria-label="Otvori fotografiju"><img data-photo="${p.id}" alt="Fotografija naloga"><span>↗ Otvori</span></button><button class="danger" data-removephoto="${p.id}">Ukloni</button></div>`
+                `<div><button class="photoOpen" type="button" disabled aria-label="Otvori fotografiju"><img data-photo="${p.id}" alt="Fotografija naloga"><span>↗ Otvori</span></button>${pitClientModeOn()?'':`<button class="danger" data-removephoto="${p.id}">Ukloni</button>`}</div>`
             ).join('');
 
             document.querySelectorAll('[data-photo]').forEach(async img => {
@@ -1072,7 +1133,7 @@ async function viewOrder(id) {
                     const src = await LocalAPI.photoData(Number(img.dataset.photo));
                     if (!img.isConnected) return;
                     img.src = src;
-                    const open = img.closest('button'); open.disabled = false; open.onclick = () => openOrderPhoto(src);
+                    const open = img.closest('button'); open.disabled = false; open.onclick = () => openOrderPhoto(src, o.photos.map(p => p.id), pPhotoId(img));
                 } catch (e) { img.alt = 'Fotografija nije dostupna'; }
             });
 
@@ -1090,22 +1151,27 @@ async function viewOrder(id) {
         };
 
         drawPhotos();
+        PitWorkshop.bindOrder(o);
 
         $('#quickStatus').onchange = async e => {
             try {
                 await send('/orders/' + id + '/status', 'PATCH', { status: e.target.value });
                 o.status = e.target.value;
+                PitWorkshop.record(id,o.status);
+                const flow=document.querySelector('.pit5-steps');
+                if(flow){[...flow.children].forEach((el,i)=>{const current=Object.keys(STATUS)[i]===o.status;el.classList.toggle('current',current);if(current)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});}
                 motionOrderId = id;
                 toast('Status promenjen.');
                 refresh();
             } catch (err) {
+                e.target.value = o.status;
                 toast(err.message);
             }
         };
 
-        $('#orderPdf').onclick = () => download('/orders/' + id + '/pdf?photos=' + ($('#pdfPhotos').checked ? '1' : '0'), o.order_number.replace(/\//g, '-') + '.pdf');
+        $('#orderPdf').onclick = () => download('/orders/' + id + '/pdf?photos=' + ($('#pdfPhotos').checked ? '1' : '0')+(!pitClientModeOn()&&$('#pdfIntake')?.checked?'&intake=1':''), o.order_number.replace(/\//g, '-') + '.pdf');
 
-        $('#uploadPhotos').onclick = async () => {
+        if ($('#uploadPhotos')) $('#uploadPhotos').onclick = async () => {
             let files = $('#photoInput').files;
             if (!files.length) return toast('Izaberite fotografije.');
             let form = new FormData();
@@ -1124,10 +1190,11 @@ async function viewOrder(id) {
             }
         };
 
-        $('#deleteOrder').onclick = async () => {
-            if (!await confirmInApp('Trajno obrisati ovaj radni nalog i fotografije?')) return;
+        if ($('#deleteOrder')) $('#deleteOrder').onclick = async () => {
+            if (!await PitWorkshop.confirmDelete()) return;
             try {
                 await api('/orders/' + id, { method: 'DELETE' });
+                PitWorkshop.record(id,o.status,'deleted');
                 closeModal();
                 toast('Radni nalog je uspešno obrisan.', 'success');
                 refresh();
@@ -1136,8 +1203,8 @@ async function viewOrder(id) {
             }
         };
 
-        $('#editOrder').onclick = () => orderForm(o);
-        $('#dupOrder').onclick = () => orderForm({ ...o, id: undefined, order_number: undefined, date: today(), status: 'done', mileage: null, complaint: '', dtc_codes: '', dtc_details: '', next_service_date: null, next_service_km: null });
+        if ($('#editOrder')) $('#editOrder').onclick = () => orderForm(o);
+        if ($('#dupOrder')) $('#dupOrder').onclick = () => orderForm({ ...o, id: undefined, order_number: undefined, date: today(), status: 'done', mileage: null, complaint: '', dtc_codes: '', dtc_details: '', next_service_date: null, next_service_km: null });
         $('#doneOrder').onclick = closeModal;
     } catch (e) {
         toast(e.message);
@@ -1195,6 +1262,7 @@ async function statsPage(range = null) {
 }
 
 async function download(url, name) {
+    if(pitClientModeOn()&&!/^\/orders\/\d+\/pdf(?:\?|$)|^\/vehicles\/\d+\/history\.pdf(?:\?|$)/.test(url)){toast('Izvoz internih podataka nije dostupan u klijent modu.');return;}
     try {
         if (/^\/export\.pdf(?:\?|$)|^\/orders\/\d+\/pdf(?:\?|$)|^\/vehicles\/\d+\/history\.pdf(?:\?|$)/.test(url)) {
             AutoDeskPrint.preview(url);
@@ -1207,11 +1275,13 @@ async function download(url, name) {
 }
 
 async function settingsPage() {
+    if(pitClientModeOn()){ $('#content').innerHTML=pitClientSettings()+pitDashboardSettings();bindPitClientSettings();bindPitDashboardSettings();return;}
     let backupsError = '';
     let [s, backups] = await Promise.all([api('/settings'), api('/backups').catch(e => { backupsError = e.message; return []; })]);
     
     $('#content').innerHTML = 
         `<section class="panel"><h3>Izgled aplikacije</h3><p class="subtle">Izaberite temu. Podešavanje se pamti na ovom uređaju.</p><div class="themeChoices" role="group" aria-label="Tema aplikacije">${[['dark','☾','Tamna'],['light','☀','Svetla'],['system','◐','Sistemska']].map(([v,i,l]) => `<button type="button" class="themeChoice" data-theme-choice="${v}" aria-pressed="${window.AutoDeskTheme?.get() === v}"><span class="themePreview ${v}" aria-hidden="true"><i></i><i></i><i></i></span><span class="themeLabel">${l}</span><span class="themeCheck" aria-hidden="true">✓</span></button>`).join('')}</div></section>` +
+        pitClientSettings() + pitDashboardSettings() + `<section class="panel"><h3>Dodatna evidencija</h3><p class="subtle">Termini, ponude i prijemi čuvaju se u privatnom GitHub repozitorijumu.</p><button class="secondary" id="pitSupplementSync">Osveži / sinhronizuj</button> <button class="secondary" id="pitSupplementExport">Izvezi JSON</button></section>` +
         `<section class="panel"><h3>Podaci radionice</h3>` +
         `<p class="subtle">Promena između RSD i EUR preračunava sve radne naloge i cene usluga po fiksnom kursu 1 EUR = 120 RSD. Iznosi se zaokružuju na dve decimale. Ostale valute nisu dostupne za konverziju bez definisanog kursa.</p>` +
         `<form id="settingsForm"><div class="formGrid">` +
@@ -1240,6 +1310,10 @@ async function settingsPage() {
         `<section class="panel"><h3>Mrežni pristup i čuvanje podataka</h3>` +
         `<p class="subtle">Aplikacija je objavljena na GitHub Pages, a podaci se sinhronizuju preko Firebase Firestore baze. Za sinhronizaciju je potreban internet.</p></section>`;
         
+    bindPitClientSettings();
+    bindPitDashboardSettings();
+    $('#pitSupplementSync')?.addEventListener('click',()=>PitWorkshop.manualSync().catch(e=>toast(e.message)));
+    $('#pitSupplementExport')?.addEventListener('click',()=>PitWorkshop.exportData().catch(e=>toast(e.message)));
     const refreshPhotoToken = async () => {
         const status = $('#photoTokenStatus');
         if (!status) return;
@@ -1248,7 +1322,7 @@ async function settingsPage() {
     };
     $('#photoTokenForm').onsubmit = async e => {
         e.preventDefault();
-        try { await CloudSync.setPhotoToken($('#photoTokenInput').value); $('#photoTokenInput').value = ''; await refreshPhotoToken(); toast('Token je sačuvan.'); } catch (err) { toast(err.message); }
+        try { await CloudSync.setPhotoToken($('#photoTokenInput').value); PitPolish.saved(e.target); $('#photoTokenInput').value = ''; await refreshPhotoToken(); toast('Token je sačuvan.'); } catch (err) { toast(err.message); }
     };
     $('#photoTokenRemove').onclick = async () => {
         try { await CloudSync.clearPhotoToken(); $('#photoTokenInput').value = ''; await refreshPhotoToken(); toast('Token je uklonjen sa uređaja.'); } catch (err) { toast(err.message); }
@@ -1271,6 +1345,7 @@ async function settingsPage() {
                 payload.confirm_conversion = true;
             }
             await send('/settings', 'PUT', payload);
+            PitPolish.saved(e.target);
             state.currency = payload.currency;
             state.dateFormat = payload.date_format === 'YYYY-MM-DD' ? 'YYYY-MM-DD' : 'DD.MM.YYYY';
             toast('Podešavanja sačuvana. Iznosi i valuta su ažurirani u celoj aplikaciji.');
@@ -1289,6 +1364,7 @@ async function settingsPage() {
         try {
             await CloudSync.changePassword(f.current, f.next);
             e.target.reset();
+            PitPolish.saved(e.target);
             toast('Lozinka je promenjena.');
         } catch (err) {
             toast(err.message);
@@ -1362,19 +1438,27 @@ async function init() {
     };
     
     $('#logout').onclick = async () => {
+        if (!await PitPolish.allowLeave(document)) return;
         if (LocalAPI.status().pending || PrivateCache.pendingCount()) { toast('Prvo sinhronizujte lokalne izmene.'); return; }
         await CloudSync.logout();
         location.reload();
     };
     
+    PitPolish.init();
+    syncStatus();
+    $('#pitCommand').onclick = openPitCommand;
+    $('#pit5Privacy').onclick=async()=>{if(pitClientModeOn()||!await PitPolish.allowLeave(document.querySelector('#content')))return;if(await confirmInApp('Uključiti Klijent mod? Interni podaci i izmene biće nedostupni. Isključuje se u Podešavanjima.')){localStorage.setItem('pitClientMode','1');await navigate('dashboard');}};
+    document.addEventListener('keydown',e=>{if(e.altKey&&e.key.toLowerCase()==='n'&&!pitClientModeOn()&&!document.querySelector('dialog[open]')&&$('#modal').classList.contains('hidden')&&state.renderedPage){e.preventDefault();$('#quickOrder').click();}});
+
+    document.addEventListener('keydown', e => { if (!matchMedia('(max-width:760px)').matches && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !e.altKey && !document.querySelector('dialog[open]') && $('#modal').classList.contains('hidden') && state.renderedPage) { e.preventDefault(); openPitCommand(); } });
     const menuBtn = $('#menuBtn');
     const sidebar = $('#sidebar');
     const menuBackdrop = $('#menuBackdrop');
     menuBtn.onclick = () => setMenuOpen(!sidebar.classList.contains('open'));
     menuBackdrop.onclick = () => setMenuOpen(false);
     document.addEventListener('keydown', e => {
-        if (e.key !== 'Escape') return;
-        if (!$('#modal').classList.contains('hidden')) { if (!$('#editForm')) closeModal(); }
+        if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+        if (!$('#modal').classList.contains('hidden')) { closeModal(); }
         else if (sidebar.classList.contains('open')) setMenuOpen(false);
     });
     history.replaceState({ page: 'dashboard' }, '');
@@ -1399,3 +1483,24 @@ async function init() {
 }
 
 init().catch(bootFail);
+
+function pitDialog(title, html){
+ const d=document.createElement('dialog');d.className='pitDialog';d.setAttribute('aria-labelledby','pitDialogTitle');d.innerHTML=`<div class="pitDialogHead"><div><span class="pitEyebrow">AUTODESK</span><h2 id="pitDialogTitle">${esc(title)}</h2></div><button class="pitClose" type="button" aria-label="Zatvori" data-close>✕</button></div><div class="pitDialogBody">${html}</div>`;document.body.append(d);d.querySelector('[data-close]').onclick=()=>PitPolish.requestClose(d);d.addEventListener('cancel',e=>{e.preventDefault();PitPolish.requestClose(d);});d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();return d;
+}
+const pitNorm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'dj');
+async function openPitCommand(){
+ if(document.querySelector('dialog[open]')||!$('#modal').classList.contains('hidden')||!state.renderedPage)return;
+ const d=pitDialog('Globalna pretraga', '<input type="search" class="search" placeholder="Radni nalog, vozilo ili klijent…" aria-label="Globalna pretraga"><div class="pitResults" aria-live="polite"></div>');
+ const input=d.querySelector('input'), out=d.querySelector('.pitResults');let records=[], loading=true;
+ function render(){const q=pitNorm(input.value.trim());const matches=(q?records:[]).filter(x=>pitNorm(x.label+' '+x.sub+' '+(x.extra||'')).includes(q)).slice(0,40);out.replaceChildren();for(const x of matches){const b=document.createElement('button');b.className='pitResult';b.innerHTML=`<strong>${esc(x.label)}</strong><small>${esc(x.sub)}</small>`;b.onclick=()=>{d.close();x.run();};out.append(b);}if(!matches.length||loading){const p=document.createElement('p');p.className='subtle';p.textContent=loading?'Učitavanje evidencije…':!q?'Unesite broj naloga, vozilo ili ime klijenta.':'Nema rezultata.';out.append(p);}}
+ input.oninput=render;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();out.querySelector('button')?.click();}if(e.key==='ArrowDown'){e.preventDefault();out.querySelector('button')?.focus();}};render();input.focus();
+ try{const [clients,vehicles,orders]=await Promise.all([api('/clients'),api('/vehicles'),api('/orders')]);records=[...clients.map(c=>({label:c.name,sub:'Klijent',extra:pitClientModeOn()?'':c.phone,run:()=>navigate('orders',false,false,{client_id:c.id})})),...vehicles.map(v=>({label:formatVehicle(v),sub:'Vozilo · '+(v.registration||''),extra:v.vin,run:()=>navigate('orders',false,false,{vehicle_id:v.id})})),...orders.map(o=>({label:o.order_number,sub:o.vehicle_name+' · '+o.client_name,extra:o.description,run:()=>viewOrder(o.id)}))];}catch{if(d.open)toast('Evidencija nije dostupna za pretragu.');}finally{loading=false;if(d.open)render();}
+}
+function pitDashboardEntries(){return [['workflow','Tok radnih naloga','.pitWorkflow','Statusi aktivnih naloga'],['hero','Dnevni pregled','.hero','Dnevni promet i grafikon'],['kpis','Mesečni pokazatelji','.kpis','Finansije, vozila i klijenti'],['shortcuts','Brze prečice','.dashShortcutGrid','Direktan pristup funkcijama'],['calendar','Kalendar termina','.pit5-dash-calendar','Predstojeći zakazani termini'],['plan','Obaveštenja i nedavni nalozi','.pit5-dash-extra','Predstojeći termini, licence i poslednji pregledani nalozi']].filter(x=>!pitClientModeOn()||!['plan','calendar'].includes(x[0]));}
+function pitDashboardHidden(){try{const x=JSON.parse(localStorage.getItem('pitDashHidden')||'[]');return Array.isArray(x)?x:[];}catch{return [];}}
+function pitDashboardOrder(){try{const x=JSON.parse(localStorage.getItem('pitDashOrder')||'[]');return Array.isArray(x)?x:[];}catch{return [];}}
+function orderedDashEntries(){const all=pitDashboardEntries(),ids=pitDashboardOrder();return [...ids.map(id=>all.find(x=>x[0]===id)).filter(Boolean),...all.filter(x=>!ids.includes(x[0]))];}
+function setupPitDashboard(){const hidden=pitDashboardHidden(),root=$('#content'),items=orderedDashEntries().map(([id,,selector])=>[id,root.querySelector(selector)]).filter(x=>x[1]);for(const [id,el] of items)el.classList.toggle('pitDashHidden',hidden.includes(id));const anchor=root.querySelector('.dashIntro');if(anchor){let pos=anchor;for(const [,el] of items){pos.after(el);pos=el;}}}
+function pitDashboardSettings(){const hidden=pitDashboardHidden();return `<section class="panel pitDashSettings"><div class="pitEyebrow">PERSONALIZACIJA</div><h3>Prikaz dashboarda</h3><p class="subtle">Izaberite i rasporedite celine početnog ekrana. Izbor se pamti na ovom uređaju.</p><form id="pitDashForm"><div class="pitDashGrid">${orderedDashEntries().map(([id,label,,desc])=>`<div class="pit5-dash-option" data-dash-id="${id}" draggable="true"><label class="pitDashChoice"><span><strong>${label}</strong><small>${desc}</small></span><input type="checkbox" role="switch" value="${id}" ${hidden.includes(id)?'':'checked'}><span class="pitSwitch" aria-hidden="true"></span></label><div class="pit5-reorder"><button type="button" class="ghost" data-move="-1" aria-label="Pomeri gore">↑</button><button type="button" class="ghost" data-move="1" aria-label="Pomeri dole">↓</button></div></div>`).join('')}</div><div class="formActions"><button type="button" class="secondary" id="pitDashReset">Vrati podrazumevano</button><button class="primary" type="submit">Sačuvaj prikaz</button></div></form></section>`;}
+function bindPitDashboardSettings(){const form=$('#pitDashForm');if(!form)return;const grid=form.querySelector('.pitDashGrid');let dragged=null;grid.querySelectorAll('[data-dash-id]').forEach(row=>{row.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const other=Number(b.dataset.move)<0?row.previousElementSibling:row.nextElementSibling;if(other)Number(b.dataset.move)<0?other.before(row):other.after(row);});row.ondragstart=e=>{if(e.target!==row){e.preventDefault();return;}dragged=row;e.dataTransfer.setData('text/plain',row.dataset.dashId);};row.ondragend=()=>dragged=null;row.ondragover=e=>{if(dragged)e.preventDefault();};row.ondrop=e=>{e.preventDefault();if(!dragged||dragged===row)return;const r=row.getBoundingClientRect();e.clientY<r.top+r.height/2?row.before(dragged):row.after(dragged);dragged=null;};});form.onsubmit=e=>{e.preventDefault();try{const ids=[...grid.children].map(x=>x.dataset.dashId);const hidden=pitDashboardHidden().filter(x=>!ids.includes(x));localStorage.setItem('pitDashHidden',JSON.stringify([...hidden,...[...form.querySelectorAll('input:not(:checked)')].map(x=>x.value)]));localStorage.setItem('pitDashOrder',JSON.stringify([...ids,...pitDashboardOrder().filter(x=>!ids.includes(x))]));PitPolish.saved(form);toast('Prikaz dashboarda je sačuvan.','success');}catch{toast('Podešavanje nije moglo da se sačuva.');}};$('#pitDashReset').onclick=()=>{form.querySelectorAll('input').forEach(x=>x.checked=true);for(const [id] of pitDashboardEntries()){const row=[...grid.children].find(x=>x.dataset.dashId===id);if(row)grid.append(row);}form.requestSubmit();};}
+

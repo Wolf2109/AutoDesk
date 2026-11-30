@@ -233,3 +233,20 @@ Polja za pretragu koriste boje padajućih menija vozila u svetloj i tamnoj temi.
 
 ### Fotografije radnih naloga na GitHub-u
 Direktno čuvanje fotografija preko GitHub API-ja, bez dodatnog servera: [uputstvo](docs/GITHUB-FOTOGRAFIJE.md).
+
+### AutoDesk 5.3 Beta – raspored dodatnih funkcija
+- Kalendar termina i Ponude su zasebne sekcije; prethodni Plan radionice je uklonjen iz menija.
+- Plaćanja, aktivnosti i arhiva dostupni su iz Radnih naloga. Šabloni i omiljene usluge iz Cenovnika. Obaveštenja sa dashboarda. Izvoz i ručna sinhronizacija dodatne evidencije iz Podešavanja.
+- Opcioni digitalni prijem pri unosu vozila i novog naloga. Prijem samog vozila (poslednji unos) čuva se u `vehicleIntakes` unutar postojećeg GitHub dokumenta, nezavisno od prijema vezanog za nalog. Nijedan podatak prijema ne prosleđuje se Firebase API-ju. Ako GitHub upis ne uspe posle osnovnog unosa, ponovljeno čuvanje u istoj formi ažurira već kreiran zapis umesto stvaranja duplikata. GitHub konflikt zahteva ručno osvežavanje.
+
+## 5.5 Beta
+Offline warning, shared empty states, notification dropdown, chart tooltips, unsaved-form warnings and removal of fullscreen shortcut. Existing cloud configuration unchanged.
+
+## AutoDesk 6.0
+Kompaktno mobilno zaglavlje, prilagođena potvrda nesačuvanih izmena unutar aplikacije. Pregledač pri zatvaranju kartice koristi sopstveno sistemsko upozorenje.
+
+### Dopune AutoDesk 6.0
+- Status Preuzeto se prikazuje kao Završeno; stari zapisi se ne migriraju automatski.
+- Modalni prozori se ne zatvaraju klikom na pozadinu.
+- Prenos ponude u nalog ne prenosi cenu niti zahteva istu valutu. Finansijska polja mogu ostati prazna (baza čuva nulu).
+- Termin ima opciono tekstualno polje za vozilo; postojeći termini ostaju čitljivi.

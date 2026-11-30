@@ -16,7 +16,7 @@
     const input = el('input',''), toggle = el('button','vs-toggle'), portal = el('div','vs-host shared-select-portal'), list = el('div','vs-options');
     const id = `shared-select-${++counter}`;
     input.type='search'; input.id=id; input.autocomplete='off'; input.setAttribute('role','combobox'); input.setAttribute('aria-autocomplete','list'); input.setAttribute('aria-controls',id+'-list');
-    const label = select.getAttribute('aria-label') || Array.from(select.labels || []).map(l=>l.textContent.trim()).join(' ') || 'Izaberite';
+    const label = select.getAttribute('aria-label') || Array.from(select.labels || []).map(l=>l.textContent.trim()).join(' ') || select.closest('.field')?.querySelector('label')?.textContent.trim() || 'Izaberite';
     input.setAttribute('aria-label',label); toggle.type='button'; toggle.setAttribute('aria-label','Prikaži: '+label); toggle.setAttribute('aria-controls',id+'-list');
     toggle.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     list.id=id+'-list'; list.setAttribute('role','listbox'); list.hidden=true; portal.append(list);
@@ -68,7 +68,7 @@
       const sel = nq ? -1 : matches.findIndex(o => o.selected);
       renderTo(Math.max(CHUNK, sel + 1));
       if (!matches.length) { const p = el('p','subtle'); p.textContent = 'Nema rezultata'; list.append(p); }
-      document.body.append(portal); list.hidden = false; list.scrollTop = 0; position();
+      (select.closest("dialog") || document.body).append(portal); list.hidden = false; list.scrollTop = 0; position();
       if (sel > 0) { const b = list.children[sel]; if (b) list.scrollTop = Math.max(0, b.offsetTop - (list.clientHeight - b.offsetHeight) / 2); }
     }
     function setActive(i) {
@@ -106,9 +106,35 @@
     select.classList.add('shared-native-select'); select.tabIndex = -1; select.setAttribute('aria-hidden','true'); close();
   }
 
+  // Editable suggestions share the same picker, without changing the original form value.
+  function enhanceChoice(input) {
+    if (controls.has(input) || !input.list) return;
+    const source = input.list;
+    const wrap = el('div','vs-host shared-select'), picker = el('div','vs-picker'), line = el('div','vs-input');
+    const toggle = el('button','vs-toggle'), portal = el('div','vs-host shared-select-portal'), list = el('div','vs-options');
+    const id = `shared-choice-${++counter}`;
+    input.removeAttribute('list');
+    input.autocomplete='off'; input.setAttribute('role','combobox'); input.setAttribute('aria-autocomplete','list'); input.setAttribute('aria-controls',id);
+    const label = input.closest('.field')?.querySelector('label')?.textContent.trim() || 'Izaberite ili upišite';
+    input.setAttribute('aria-label',label); toggle.type='button'; toggle.setAttribute('aria-label','Prikaži: '+label); toggle.setAttribute('aria-controls',id);
+    toggle.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    list.id=id; list.setAttribute('role','listbox'); portal.append(list);
+    let matches=[], active=-1;
+    function close(){if(current===api)current=null; picker.classList.remove('is-open'); input.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-expanded','false'); input.removeAttribute('aria-activedescendant'); portal.remove();}
+    function position(){const r=line.getBoundingClientRect(), v=window.visualViewport, top=v?.offsetTop||0, bottom=top+(v?.height||innerHeight), below=bottom-r.bottom-8, above=r.top-top-8, up=below<210&&above>below; portal.style.left=r.left+'px';portal.style.width=r.width+'px';portal.style.top=(up?r.top-6:r.bottom+6)+'px';list.style.maxHeight=Math.max(40,Math.min(280,up?above:below))+'px';portal.classList.toggle('above',up);}
+    function choose(value){input.value=value;close();input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));close();}
+    function show(q=''){if(input.disabled||input.readOnly)return;if(current&&current!==api)current.close();current=api;picker.classList.add('is-open');input.setAttribute('aria-expanded','true');toggle.setAttribute('aria-expanded','true');matches=[...source.options].map(o=>o.value).filter(v=>v&&norm(v).includes(norm(q)));active=-1;input.removeAttribute('aria-activedescendant');list.replaceChildren();matches.forEach((v,i)=>{const b=el('button','vs-option');b.type='button';b.tabIndex=-1;b.id=id+'-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',String(v===input.value));b.textContent=v;b.onpointerdown=e=>e.preventDefault();b.onclick=()=>choose(v);list.append(b);});if(!matches.length){const p=el('p','subtle');p.textContent='Možete upisati novu vrednost.';list.append(p);}(input.closest('dialog')||document.body).append(portal);position();}
+    const api={close,wrap,portal,select:input,line,position};controls.set(input,api);
+    input.addEventListener('focus',()=>show());input.addEventListener('click',()=>{if(current!==api)show();});input.addEventListener('input',()=>{if(document.activeElement===input)show(input.value);});
+    toggle.onpointerdown=e=>e.preventDefault();toggle.onclick=()=>current===api?close():show();
+    const keys=e=>{if(e.key==='Escape'&&current===api){e.preventDefault();e.stopPropagation();close();}else if(e.key==='Tab')close();else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(current!==api)show();if(!matches.length)return;list.children[active]?.classList.remove('vs-active');active=active<0?(e.key==='ArrowDown'?0:matches.length-1):Math.max(0,Math.min(matches.length-1,active+(e.key==='ArrowDown'?1:-1)));const b=list.children[active];b.classList.add('vs-active');input.setAttribute('aria-activedescendant',b.id);b.scrollIntoView({block:'nearest'});}else if(e.key==='Enter'&&current===api){e.preventDefault();if(active>=0)choose(matches[active]);else close();}};
+    input.addEventListener('keydown',keys);toggle.onkeydown=keys;input.before(wrap);wrap.append(picker);picker.append(line);line.append(input,toggle);close();
+  }
   function scan(root) {
     if (root.nodeType !== 1 || root.classList.contains('shared-select') || root.classList.contains('shared-select-portal')) return;
     if (root.tagName === 'SELECT') { enhance(root); return; }
+    if (root.matches('input[list]')) { enhanceChoice(root); return; }
+    root.querySelectorAll('input[list]').forEach(enhanceChoice);
     if (!root.firstElementChild) return;
     const found = root.getElementsByTagName('select');
     if (found.length) Array.from(found).forEach(enhance);
@@ -145,7 +171,7 @@
       if (r.addedNodes.length) for (const n of r.addedNodes) scan(n);
     }
     toSync.forEach(s => { enhance(s); controls.get(s)?.sync(); });
-    if (current && !current.select.isConnected) current.close();
-  }).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['disabled','selected','hidden','value']});
+    if (current && (!current.select.isConnected || current.select.closest("dialog:not([open])"))) current.close();
+  }).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['disabled','selected','hidden','value','open']});
   scan(document.body);
 })();

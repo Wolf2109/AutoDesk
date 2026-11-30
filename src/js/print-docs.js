@@ -8,7 +8,7 @@
  * Dokument za klijenta ne prikazuje interne iznose (potrošeno / razlika); oni su samo u izveštaju.
  */
 window.AutoDeskPrint = (() => {
-  const STATUS = { received: 'Primljeno', in_progress: 'U radu', waiting: 'Čeka deo', done: 'Završeno', delivered: 'Preuzeto' };
+  const STATUS = { received: 'Primljeno', in_progress: 'U radu', waiting: 'Čeka deo', done: 'Završeno', delivered: 'Završeno' };
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const thousands = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const money = (cents, cur) => {
@@ -125,22 +125,30 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     return imgs.length ? `<div class="photos">${imgs.join('')}</div>` : '';
   }
 
-  async function orderDoc(ctx, id, includePhotos = true) {
+  async function orderDoc(ctx, id, includePhotos = true, includeIntake = false) {
     const o = await LocalAPI.call('/orders/' + id), d = ctx.date;
     const vehicle = [o.vehicle_make, o.vehicle_model].filter(Boolean).join(' ');
     const engine = [o.vehicle_engine, o.vehicle_power, o.vehicle_fuel].filter(Boolean).join(' · ');
     const km = o.mileage ?? o.vehicle_mileage;
+    let intakeHtml='';
+    if(includeIntake&&!(typeof pitClientModeOn==='function'&&pitClientModeOn())){
+      if(o.status==='done'||o.status==='delivered') intakeHtml=section('Potvrda preuzimanja vozila',paragraph('Vozilo je evidentirano kao preuzeto.'));
+      else {let a=null;try{a=await PitWorkshop.intakeForPrint(id);}catch{} if(a)intakeHtml=section('Potvrda prijema vozila',paragraph(a.damage)+paragraph(a.equipment));}
+
+    }
+
     const body =
       `<div class="infoGrid">` +
-      card('Klijent', field('Ime', o.client_name) + field('Telefon', o.client_phone) + field('Email', o.client_email)) +
+      card('Klijent', field('Ime', o.client_name) + ((typeof pitClientModeOn==='function' && pitClientModeOn()) ? '' : field('Telefon', o.client_phone) + field('Email', o.client_email))) +
       card('Vozilo', field('Vozilo', vehicle) + field('Registracija', o.vehicle_registration) + field('VIN', o.vehicle_vin) + field('Godište', o.vehicle_year) + field('Motor', engine) + field('Kilometraža', km != null ? thousands(km) + ' km' : '')) +
       `</div>` +
       section('Prijavljeni problem', paragraph(o.complaint)) +
       section('Dijagnostika – kodovi grešaka', pills(o.dtc_codes) + paragraph(String(o.dtc_details || '').replace(/[ \t]*\[(?:Generic|OEM)\](?=[ \t]*$)/gim, ''))) +
       section('Izvršeni radovi', paragraph(o.description)) +
-      section('Napomena', paragraph(o.notes)) +
+      ((typeof pitClientModeOn==='function' && pitClientModeOn())?'':section('Napomena', paragraph(o.notes))) +
       `<div class="total"><div><small>Ukupno naplaćeno</small></div><strong>${esc(money(o.charged_amount, ctx.cur))}</strong></div>` +
       (includePhotos ? section('Fotografije', await photosHtml(o.photos)) : '') +
+      ((typeof pitClientModeOn==='function'&&pitClientModeOn())?'':intakeHtml) +
       `<div class="signs"><div>Predao (radionica)</div><div>Preuzeo (klijent)</div></div>` +
       `<p class="thanks">Hvala na poverenju.</p>`;
     return frame(ctx, { title: 'RADNI NALOG', number: o.order_number, meta: ['Datum: ' + d(o.date), 'Status: ' + (STATUS[o.status] || '')], body });
@@ -156,7 +164,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     const body =
       `<div class="infoGrid">` +
       card('Vozilo', field('Vozilo', name) + field('Registracija', v.registration) + field('VIN', v.vin) + field('Godište', v.year) + field('Motor', [v.engine, v.power, v.fuel].filter(Boolean).join(' · ')) + field('Kilometraža', v.mileage != null ? thousands(v.mileage) + ' km' : '')) +
-      card('Vlasnik', field('Ime', c.name) + field('Telefon', c.phone) + field('Email', c.email)) +
+      card('Vlasnik', field('Ime', c.name) + ((typeof pitClientModeOn==='function' && pitClientModeOn()) ? '' : field('Telefon', c.phone) + field('Email', c.email))) +
       `</div><h2>Izvršeni servisi</h2>` +
       (orders.length
         ? `<table><colgroup><col width="12%"><col width="14%"><col width="11%"><col><col width="17%"></colgroup><thead><tr><th>Datum</th><th>Nalog</th><th class="r">Km</th><th>Izvršeni radovi</th><th class="r">Iznos</th></tr></thead><tbody>${rows}` +
@@ -201,7 +209,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     const ctx = { shop: settings, name: settings.workshop_name || 'Auto Dijagnostika Lazarević', cur: settings.currency || 'RSD', date: makeDate(settings.date_format), logo: await logoData() };
     const order = url.match(/^\/orders\/(\d+)\/pdf(?:\?|$)/), history = url.match(/^\/vehicles\/(\d+)\/history\.pdf(?:\?|$)/);
     let html;
-    if (order) html = await orderDoc(ctx, Number(order[1]), new URLSearchParams(url.split('?')[1] || '').get('photos') !== '0');
+    if (order) html = await orderDoc(ctx, Number(order[1]), new URLSearchParams(url.split('?')[1] || '').get('photos') !== '0', new URLSearchParams(url.split('?')[1] || '').get('intake') === '1');
     else if (history) html = await historyDoc(ctx, Number(history[1]));
     else if (url.startsWith('/export.pdf')) html = await reportDoc(ctx, url);
     else throw Error('Nepoznat dokument.');
@@ -273,6 +281,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
 
   /** Lična vozila: isti izgled dokumenta, ali bez zaglavlja i podataka radionice. Pozvati direktno iz klika. */
   function previewPrivate(vehicle, entries) {
+    if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Privatni dokument nije dostupan u klijent modu.');
     const w = openTarget();
     w.document.write('<!doctype html><meta charset="utf-8"><title>AutoDesk</title><body style="font:14px Arial;padding:30px;color:#444">Priprema dokumenta…</body>');
     w.document.close();
@@ -286,11 +295,38 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
 
   /** Mora se pozvati direktno iz klika (inače pregledač blokira novu karticu). */
   function preview(url) {
+    if(typeof pitClientModeOn==='function' && pitClientModeOn() && !/^\/orders\/\d+\/pdf(?:\?|$)|^\/vehicles\/\d+\/history\.pdf(?:\?|$)/.test(url)) throw Error('Interni dokument nije dostupan u klijent modu.');
     const w = openTarget();
     w.document.write('<!doctype html><meta charset="utf-8"><title>AutoDesk</title><body style="font:14px Arial;padding:30px;color:#444">Priprema dokumenta…</body>');
     w.document.close();
     render(url, w).catch(e => { w.document.body.textContent = 'Greška: ' + e.message; });
   }
 
-  return { preview, previewPrivate };
+  // Supplemental documents use the same print frame and never modify the work order.
+  function previewWorkshop(kind, data) {
+    if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Dodatna evidencija nije dostupna u klijent modu.');
+    if(!['quote','intake'].includes(kind)) throw Error('Nepoznat dokument.');
+    const w=openTarget();
+    w.document.write('<!doctype html><meta charset="utf-8"><title>AutoDesk</title><body style="font:14px Arial;padding:30px">Priprema dokumenta…</body>');w.document.close();
+    (async()=>{
+      const settings=await LocalAPI.call('/settings');
+      if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Dodatna evidencija nije dostupna.');
+      const ctx={shop:settings,name:settings.workshop_name||'Auto Dijagnostika Lazarević',cur:settings.currency||'RSD',date:makeDate(settings.date_format),logo:await logoData()};
+      if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Dodatna evidencija nije dostupna.');
+      const identity='<div class="infoGrid">'+card('Klijent',field('Ime',data.clientName)+field('Telefon',data.customer?.phone)+field('Email',data.customer?.email))+card('Vozilo',field('Vozilo',data.vehicleName)+field('VIN',data.vehicleDetails?.vin)+field('Motor',data.vehicleDetails?.engine)+field('Gorivo',data.vehicleDetails?.fuel))+'</div>';
+      let html;
+      if(kind==='quote'){
+        const cur=data.currency||ctx.cur,lines=data.lines||[],subtotal=lines.reduce((n,l)=>n+l.qty*l.unit,0),total=Math.max(0,subtotal-(data.discount||0));
+        const body=identity+'<h2>Predloženi radovi i usluge</h2><table><thead><tr><th>Stavka</th><th class="r">Količina</th><th class="r">Jedinična cena</th><th class="r">Iznos</th></tr></thead><tbody>'+lines.map(l=>`<tr><td>${esc(l.label)}</td><td class="r">${esc(l.qty)}</td><td class="r">${esc(money(l.unit,cur))}</td><td class="r">${esc(money(l.qty*l.unit,cur))}</td></tr>`).join('')+`<tr class="sum"><td colspan="3">Međuzbir</td><td class="r">${esc(money(subtotal,cur))}</td></tr><tr><td colspan="3">Popust</td><td class="r">${esc(money(data.discount,cur))}</td></tr></tbody></table><div class="total"><small>Ukupna vrednost ponude</small><strong>${esc(money(total,cur))}</strong></div>`+section('Napomena',paragraph(data.notes))+'<p class="thanks">Ponuda nije fiskalni račun.</p>';
+        html=frame(ctx,{title:'PONUDA / PREDRAČUN',number:'PN-'+String(data.id).slice(0,8).toUpperCase(),meta:['Datum: '+ctx.date(data.date),data.valid?'Važi do: '+ctx.date(data.valid):''].filter(Boolean),body});
+      }else{
+        const fuel=({empty:'Rezerva',quarter:'1/4',half:'1/2',three:'3/4',full:'Pun rezervoar'})[data.fuel]||data.fuel||'Nije evidentirano';
+        const condition=({good:'Bez uočenih oštećenja',damage:'Postoje oštećenja',unknown:'Nije pregledano'})[data.condition]||data.condition||'Nije evidentirano';
+        const body=identity+'<h2>Stanje vozila pri prijemu</h2>'+card('Podaci o prijemu',field('Kilometraža',data.mileage===''?'':String(data.mileage??'')+' km')+field('Gorivo',fuel)+field('Stanje',condition))+section('Uočena oštećenja',paragraph(data.damage))+section('Oprema i ključevi',paragraph(data.equipment))+section('Prijavljeni problem',paragraph(data.complaint));
+        html=frame(ctx,{title:'ZAPISNIK O PRIJEMU VOZILA',number:data.orderNumber||'',meta:[data.arrival?'Prijem: '+new Date(data.arrival).toLocaleString('sr-Latn-RS'):''].filter(Boolean),body});
+      }
+      w.document.open();w.document.write(html);w.document.close();
+    })().catch(e=>{w.document.open();w.document.write('<!doctype html><meta charset="utf-8"><p>'+esc(e.message)+'</p>');w.document.close();});
+  }
+  return { preview, previewPrivate, previewWorkshop };
 })();

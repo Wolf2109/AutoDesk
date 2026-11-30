@@ -279,8 +279,8 @@ const LocalAPI = (() => {
     if (!s.clients.some(c => c.id === client_id)) err('Klijent ne postoji.');
     if (!s.vehicles.some(v => v.id === vehicle_id && v.client_id === client_id)) err('Vozilo ne pripada izabranom klijentu.');
     const description = text(b.description, 5000);
-    if (!description) err('Opis posla je obavezan.');
-    const status = b.status || 'done';
+    const status = b.status === 'delivered' ? 'done' : (b.status || 'received');
+    if (['done','delivered'].includes(status) && !description) err('Unesite opis izvršenog posla pre završavanja naloga.');
     if (!STATUSES.includes(status)) err('Neispravan status naloga.');
     return {
       date: dateOrNull(b.date) || err('Datum je obavezan.'), client_id, vehicle_id, status,
@@ -299,7 +299,7 @@ const LocalAPI = (() => {
   function rich(s, o) {
     const c = s.clients.find(x => x.id === o.client_id), v = s.vehicles.find(x => x.id === o.vehicle_id);
     return {
-      ...o, order_number: displayOrderNumber(o), status: o.status || 'done', client_name: c?.name || '', client_phone: c?.phone || '', client_email: c?.email || '',
+      ...o, order_number: displayOrderNumber(o), status: o.status === 'delivered' ? 'done' : (o.status || 'done'), client_name: c?.name || '', client_phone: c?.phone || '', client_email: c?.email || '',
       vehicle_name: vehicleLabel(v), vehicle_make: v?.make || '', vehicle_model: v?.model || '', vehicle_registration: v?.registration || '', vehicle_vin: v?.vin || '',
       vehicle_year: v?.year ?? null, vehicle_engine: v?.engine || '', vehicle_power: v?.power || '', vehicle_fuel: v?.fuel || '', vehicle_mileage: v?.mileage ?? null,
       difference: num(o.charged_amount) - num(o.spent_amount)
@@ -330,7 +330,7 @@ const LocalAPI = (() => {
     const body = rows.map(o => cols.map(([k]) => csvField(cell(o, k))).concat(csvField(currency)).join(';'));
     return new Blob(['\ufeff' + [head, ...body].join('\r\n')], { type: 'text/csv;charset=utf-8' });
   }
-  const STATUS_LABELS = { received: 'Primljeno', in_progress: 'U radu', waiting: 'Čeka deo', done: 'Završeno', delivered: 'Preuzeto' };
+  const STATUS_LABELS = { received: 'Primljeno', in_progress: 'U radu', waiting: 'Čeka deo', done: 'Završeno', delivered: 'Završeno' };
 
   /* ---------- rezervne kopije ---------- */
   const backupName = kind => kind === 'auto' ? localToday() + '_auto' : stamp().replace(/[:.]/g, '-') + '_' + kind;
@@ -400,6 +400,7 @@ const LocalAPI = (() => {
 
   async function exec(url, opt, method) {
     const u = new URL(url, 'https://local.invalid'), parts = u.pathname.split('/').filter(Boolean), table = parts[0], key = Number(parts[1]), q = u.searchParams;
+    if (method !== 'GET' && typeof localStorage !== 'undefined' && localStorage.getItem('pitClientMode') === '1') err('Klijent mod je samo za pregled.');
     if (table === 'health') return { ok: true, offline, lastSync };
     const s = await read(method !== 'GET');
     if (method !== 'GET' && conflict) err(conflict + ' Pre novih izmena izvezite lokalnu kopiju.');
@@ -462,6 +463,7 @@ const LocalAPI = (() => {
 
     if (table === 'orders') {
       if (parts[1] === 'finish-all' && method === 'POST') {
+        if (s.orders.some(o => ACTIVE.includes(o.status) && !String(o.description || '').trim())) err('Neki otvoreni nalozi nemaju opis izvršenog posla. Dopunite ih pre završavanja.');
         let updated = 0;
         for (const o of s.orders) if (ACTIVE.includes(o.status)) { o.status = 'done'; o.updated_at = stamp(); updated++; }
         return updated ? save({ ok: true, updated }) : { ok: true, updated: 0 };
@@ -470,7 +472,8 @@ const LocalAPI = (() => {
         const o = s.orders.find(x => x.id === key);
         if (!o) err('Nalog nije pronađen.');
         if (!STATUSES.includes(body.status)) err('Neispravan status.');
-        o.status = body.status; o.updated_at = stamp();
+        if (['done','delivered'].includes(body.status) && !String(o.description || '').trim()) err('Unesite opis izvršenog posla pre završavanja naloga.');
+        o.status = body.status === 'delivered' ? 'done' : body.status; o.updated_at = stamp();
         return save({ ok: true, status: o.status });
       }
       if (parts[2] === 'photos' && method === 'POST') {
@@ -501,7 +504,7 @@ const LocalAPI = (() => {
         }
         const st = q.get('status'), search = (q.get('search') || '').toLowerCase();
         let rows = s.orders.filter(o => {
-          const status = o.status || 'done';
+          const status = o.status === 'delivered' ? 'done' : (o.status || 'done');
           return (!st || (st === 'active' ? ACTIVE.includes(status) : status === st)) && inRange(o, q) &&
             (!q.get('client_id') || o.client_id === num(q.get('client_id'))) && (!q.get('vehicle_id') || o.vehicle_id === num(q.get('vehicle_id')));
         }).map(o => rich(s, o));
