@@ -260,3 +260,12 @@ ECU fajlovi: sklopive grupe Original (Flash, EEPROM, FullBackup) i Mod (Mod Flas
 ## Verzija 2.1
 
 ECU kategorije dostupne su i pri kreiranju naloga. Izabrani fajlovi ostaju u memoriji forme do čuvanja; nakon kreiranja naloga šalju se na privatni GitHub. Uspešno poslati fajlovi se uklanjaju iz reda, a preostali se mogu poslati ponovnim čuvanjem istog naloga. Zatvaranje forme odbacuje neposlate fajlove. Dodavanje samo na računaru; pregled postojećih fajlova na svim podržanim uređajima.
+
+## Verzija 2.2 – ECU arhiva
+- Opciono upisivanje proizvođača, modela, HW/SW brojeva i napomene u novim i postojećim radnim nalozima. Ovi podaci prate postojeću Firebase evidenciju naloga; binarni fajlovi ostaju u privatnom GitHub repozitorijumu.
+- ECU arhiva koristi postojeće fajlove bez kopiranja, grupisano po vozilu i nalogu. Kompaktna pretraga vozila, ECU i fajlova, kartice Original i Mod, sortiranje; bez registracije i VIN-a u arhivi. Stari nalozi se prikazuju i bez ECU podataka.
+- Preuzimanje pojedinačnih fajlova ili ZIP svih fajlova naloga (najviše 100 MB). Potrebna internet veza i postojeći GitHub token. Klijent mod ne prikazuje arhivu.
+- Učitavanje preko GitHub stabla; ako je stablo skraćeno, učitava se po nalozima.
+
+### ECU arhiva — prikaz i keš
+Sortiranje ima širu kontrolu, a kartice fajlova odvojene nazive i veličine. Lista arhive se čuva u memoriji tokom sesije; izmene naloga ili fajlova i ručno osvežavanje poništavaju keš. Promene sa drugog uređaja zahtevaju Osveži.

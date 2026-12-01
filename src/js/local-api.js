@@ -286,7 +286,8 @@ const LocalAPI = (() => {
       date: dateOrNull(b.date) || err('Datum je obavezan.'), client_id, vehicle_id, status,
       complaint: text(b.complaint, 3000), description, dtc_codes: text(b.dtc_codes, 500), dtc_details: text(b.dtc_details, 12000), notes: text(b.notes, 5000),
       mileage: intOrNull(b.mileage, 'kilometraža'), next_service_date: dateOrNull(b.next_service_date), next_service_km: intOrNull(b.next_service_km, 'sledeći servis (km)'),
-      spent_amount: money(b.spent_amount), charged_amount: money(b.charged_amount)
+      spent_amount: money(b.spent_amount), charged_amount: money(b.charged_amount),
+      ...Object.fromEntries(['ecu_make','ecu_model','ecu_hw','ecu_sw','ecu_notes'].filter(k=>Object.prototype.hasOwnProperty.call(b,k)).map(k=>[k,text(b[k],k==='ecu_notes'?2000:160)]))
     };
   };
   const bumpMileage = (s, vehicle_id, km) => {

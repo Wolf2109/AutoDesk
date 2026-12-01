@@ -151,6 +151,7 @@ const navItems = [
     ['appointments', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3"/></svg>', 'Kalendar termina'],
     ['quotes', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg>', 'Ponude'],
     ['orders', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M8 5.5H6a2 2 0 00-2 2V19a2 2 0 002 2h12a2 2 0 002-2V7.5a2 2 0 00-2-2h-2"/><path d="M8 12h8M8 16h5"/></svg>', 'Radni nalozi'],
+    ['ecu-archive', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 13h6"/></svg>', 'ECU arhiva'],
     ['clients', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>', 'Klijenti'],
     ['vehicles', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.5-5.5A2 2 0 018.4 9h7.2a2 2 0 011.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/></svg>', 'Vozila'],
     ['vehicle-search', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 6 6"/></svg>', 'Pretraga vozila'],
@@ -217,21 +218,21 @@ const toast = (m, kind = "info") => {
 };
 
 async function api(url,opt={}) {
-    try { return await LocalAPI.call(url,opt); }
+    try { const result=await LocalAPI.call(url,opt); if(opt.method&&opt.method.toUpperCase()!=='GET'&&/^\/(orders|vehicles)(?:\/|$)/.test(url)) PitWorkshop.invalidateEcuArchive(); return result; }
     catch(e) { throw Error(e.message || 'Greška pri sinhronizaciji.'); }
 }
 
 const send = (url, method, body) => api(url, { method, body: JSON.stringify(body) });
 
 function pitClientModeOn(){try{return localStorage.getItem('pitClientMode')==='1';}catch{return false;}}
-function pitPageAllowed(id){return !pitClientModeOn()||!['private','fuel','tools','stats','workshop','appointments','quotes','payments','alerts','templates','activity','archive'].includes(id);}
+function pitPageAllowed(id){return !pitClientModeOn()||!['private','fuel','tools','stats','workshop','appointments','quotes','payments','alerts','templates','activity','archive','ecu-archive'].includes(id);}
 function pitClientSettings(){return `<section class="panel pitDashSettings"><div class="pitEyebrow">PRIVATNOST PRIKAZA</div><h3>Klijent mod</h3><label class="pitDashChoice"><span><strong>Klijent mod ${pitClientModeOn()?'· Aktivan':''}</strong><small>Sakriva kontakt podatke klijenata, interne troškove, profit, napomene, statistiku, privatne sekcije i administraciju. Nalozi i evidencija su samo za pregled. Podaci se ne brišu.</small></span><input id="pitClientSwitch" type="checkbox" role="switch" ${pitClientModeOn()?'checked':''}><span class="pitSwitch" aria-hidden="true"></span></label><p class="subtle">Režim prikaza na ovom uređaju, nije zasebna korisnička dozvola.</p></section>`;}
 function bindPitClientSettings(){const b=$('#pitClientSwitch');if(b)b.onchange=async()=>{if(!await PitPolish.allowLeave(document.querySelector('#content'))){b.checked=pitClientModeOn();return;}try{localStorage.setItem('pitClientMode',b.checked?'1':'0');await navigate('settings',true);toast(pitClientModeOn()?'Klijent mod uključen.':'Klijent mod isključen.','success');}catch(e){toast(e.message);}};}
 function renderNav() {
     let n = $('#nav');
     if (!n) return;
     const sections = [
-        ['Radionica', ['dashboard', 'orders', 'clients', 'vehicles', 'services', 'appointments', 'quotes']],
+        ['Radionica', ['dashboard', 'orders', 'ecu-archive', 'clients', 'vehicles', 'services', 'appointments', 'quotes']],
         ['Dijagnostika', ['vehicle-search', 'ecu-search']],
         ['Evidencija i analiza', ['stats', 'private', 'fuel', 'tools']],
         ['Sistem', ['settings']]
@@ -323,6 +324,7 @@ async function navigate(page, keep = false, fromPop = false, orderParams = null)
         setBoot('Priprema prikaza…');
 
         if (page === 'dashboard') await dashboard();
+        else if (page === 'ecu-archive') await PitWorkshop.renderEcuArchive();
         else if (page === 'orders') await listPage('orders', orderParams ?? (keep ? state.ordersParams : {}));
         else if (['clients', 'vehicles', 'services'].includes(page)) await listPage(page);
         else if (page === 'stats') await statsPage();
@@ -932,7 +934,9 @@ function orderForm(item = {}) {
         `<p class="subtle">Naplaćeno unosite slobodno, nezavisno od cenovnika.</p></div>`;
 
     // Ako čuvanje naloga pukne posle kreiranja klijenta/vozila, pri ponovnom pokušaju se ne prave duplikati.
-    if(!item.id) fields+=PitWorkshop.intakeFields()+PitWorkshop.newOrderFileFields();
+    if(!item.id) fields+=PitWorkshop.intakeFields();
+    fields+=PitWorkshop.ecuFields(item);
+    if(!item.id) fields+=PitWorkshop.newOrderFileFields();
     let createdClientId = null, createdVehicleId = null, createdVehicleClient = null, createdOrderId=null;
 
     formShell(fields, async b => {

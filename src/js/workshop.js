@@ -23,7 +23,10 @@ const PitWorkshop = (() => {
   const escape= v=>esc(v??'');
   const localEventQueue=()=>readLocal('events',[]);
   let snapshot=null, owner='', pendingSync=null, prefetchTask=null, eventTimer=null, currentTab='appointments', selectedDay='', month='', activeRoot=null;
-  function clear(){snapshot=null;owner='';activeRoot=null;clearTimeout(eventTimer);}
+  let archiveCache=null, archiveTask=null, archiveRevision=0;
+  function invalidateEcuArchive(){archiveRevision++;archiveCache=null;archiveTask=null;}
+  globalThis.addEventListener?.('pit-ecu-archive-changed',invalidateEcuArchive);
+  function clear(){invalidateEcuArchive();snapshot=null;owner='';activeRoot=null;clearTimeout(eventTimer);}
   function cached(){return !pitClientModeOn()&&uid()&&owner===uid()?snapshot?.data:null;}
   async function load(){guard();const u=uid(), r=await CloudSync.workshopRead();guard();if(u!==uid())throw Error('Nalog je promenjen.');snapshot={sha:r.sha,data:normalize(r.data)};owner=u;return snapshot;}
   async function save(base, mutate){guard();const u=uid();if(owner!==u||!base)throw Error('Prvo učitajte dodatnu evidenciju.');const data=JSON.parse(JSON.stringify(base.data));mutate(data);const r=await CloudSync.workshopWrite({sha:base.sha,data});guard();if(u!==uid())throw Error('Nalog je promenjen.');snapshot={sha:r.sha,data:normalize(r.data)};return snapshot;}
@@ -89,11 +92,126 @@ const PitWorkshop = (() => {
   async function openExtras(o,root){guard();root.innerHTML=loaderHtml();try{if(!cached())await load();if(root.isConnected&&!pitClientModeOn())drawExtras(o,root);}catch(e){if(root.isConnected)root.innerHTML=`<p class="notice">${escape(e.message)}</p><button type="button" class="secondary" data-retry>Pokušaj ponovo</button>`;root.querySelector('[data-retry]')?.addEventListener('click',()=>openExtras(o,root));}}
   const fileGroups=[['Original',[['original-flash','Flash'],['original-eeprom','EEPROM'],['original-fullbackup','FullBackup']]],['Mod',[['mod-flash','Mod Flash'],['mod-eeprom','Mod EEPROM']]]];
   const desktopFiles=()=>!!window.AutoDeskCredentials || (!window.Capacitor?.isNativePlatform?.() && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) && !(navigator.platform==='MacIntel' && navigator.maxTouchPoints>1));
-  function newOrderFileFields(){return pitClientModeOn()?'':`<details class="full pit5-order-extra pit5-ecu"><summary><span class="pit5-ecu-heading"><b>ECU fajlovi</b><small>Original / Mod · opciono</small></span></summary><div id="pit5-new-files"><p class="subtle">${desktopFiles()?'Fajlovi se šalju na privatni GitHub tek nakon čuvanja naloga. Do 20 MB po fajlu.':'Dodavanje je dostupno samo na računaru.'}</p>${fileGroups.map(([title,cats])=>`<details class="pit5-file-group" data-group="${title.toLowerCase()}"><summary><span class="pit5-ecu-group-name">${title}</span><small class="pit5-ecu-group-meta">${cats.length} kategorije</small></summary>${cats.map(([key,label])=>`<details class="pit5-file-category" data-category="${key}"><summary>${label} <small data-count>0</small></summary><div class="pit5-file-content"><div data-file-list></div>${desktopFiles()?`<input type="file" multiple aria-label="Dodaj ${label}">`:''}</div></details>`).join('')}</details>`).join('')}</div></details>`;}
+  function fileDropField(label){return `<div class="pit5-file-drop" data-file-drop><span class="pit5-drop-icon" aria-hidden="true">⇧</span><strong>Prevucite fajlove ovde</strong><small>ili izaberite fajlove sa računara · do 20 MB po fajlu</small><input type="file" multiple aria-label="Dodaj ${label}"></div>`;}
+  function bindFileDrop(cat,accept,isBusy){const zone=cat.querySelector('[data-file-drop]');if(!zone)return;const allowed=()=>!isBusy()&&desktopFiles()&&!pitClientModeOn();const isFile=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');const clear=()=>zone.classList.remove('is-dragging');zone.addEventListener('dragover',e=>{if(!isFile(e))return;e.preventDefault();e.dataTransfer.dropEffect=allowed()?'copy':'none';zone.classList.toggle('is-dragging',allowed());});zone.addEventListener('dragleave',e=>{if(!zone.contains(e.relatedTarget))clear();});zone.addEventListener('drop',e=>{if(!isFile(e)&&!e.dataTransfer?.files?.length)return;e.preventDefault();clear();if(allowed())accept(Array.from(e.dataTransfer.files));});}
+  function validOrderFiles(files){return files.length>0&&files.every(f=>f.size>0&&f.size<=20*1024*1024);}
+  function ecuFields(o={}){return pitClientModeOn()?'':`<details class="full pit5-order-extra pit5-ecu"><summary>Podaci o ECU računaru · opciono</summary><div class="formGrid">${field('Proizvođač računara','ecu_make',o.ecu_make)}${field('Model računara','ecu_model',o.ecu_model)}${field('HW broj','ecu_hw',o.ecu_hw)}${field('SW broj','ecu_sw',o.ecu_sw)}${textArea('ECU napomena','ecu_notes',o.ecu_notes)}</div></details>`;}
+  function ecuSummary(o){return `<section class="pit5-order-extra"><details><summary>Podaci o ECU računaru · ${escape([o.ecu_make,o.ecu_model].filter(Boolean).join(' ')||'ECU nije upisan')}</summary><p>HW: ${escape(o.ecu_hw||'—')} · SW: ${escape(o.ecu_sw||'—')}</p>${o.ecu_notes?`<p>${escape(o.ecu_notes)}</p>`:''}<p class="subtle">Podatke dopunite kroz Izmeni nalog.</p></details></section>`;}
+  async function makeArchiveZip(entries){
+    const encoder=new TextEncoder(), parts=[],central=[];let offset=0,centralSize=0;
+    const table=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0);return n>>>0;});
+    if(entries.length>65535)throw Error('Previše fajlova za jedan ZIP.');
+    for(const {name,blob} of entries){const bytes=new Uint8Array(await blob.arrayBuffer()),n=encoder.encode(name);let crc=0xffffffff;for(const b of bytes)crc=(crc>>>8)^table[(crc^b)&255];crc=(crc^0xffffffff)>>>0;
+      const l=new Uint8Array(30+n.length),v=new DataView(l.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,33,true);v.setUint32(14,crc,true);v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,n.length,true);l.set(n,30);
+      const c=new Uint8Array(46+n.length),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint16(14,33,true);w.setUint32(16,crc,true);w.setUint32(20,bytes.length,true);w.setUint32(24,bytes.length,true);w.setUint16(28,n.length,true);w.setUint32(42,offset,true);c.set(n,46);parts.push(l,bytes);central.push(c);offset+=l.length+bytes.length;centralSize+=c.length;
+    }const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);return new Blob([...parts,...central,end],{type:'application/zip'});
+  }
+  async function renderEcuArchive(){
+    guard(); const owner=uid(), root=document.createElement('section');root.className='panel pit5-ecu-archive';document.querySelector('#content').replaceChildren(root);
+    const alive=()=>root.isConnected&&state.page==='ecu-archive'&&!pitClientModeOn()&&uid()===owner;
+    const icon=(path)=>`<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+    const carIcon=icon('<path d="m5 11 2-5h10l2 5M5 11h14l2 3v4H3v-4l2-3zM6 18v2m12-2v2M7 15h1m8 0h1"/>');
+    const titleOf=o=>[o.vehicle_make,o.vehicle_model].filter(Boolean).join(' ')||'Vozilo';
+    root.innerHTML=`<div class="pit-archive-title"><h2>${icon('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>')} ECU arhiva</h2><span class="pit-archive-badge">AutoDesk 2.2</span></div><p class="subtle">Centralna baza fajlova računara</p><div class="pit5-metrics" data-metrics></div><input data-search aria-label="Pretraga arhive" placeholder="Pretraži vozilo, ECU, nalog, fajl..."><div class="pit-archive-tabs" role="group" aria-label="Tip fajla"><button data-filter="" aria-pressed="true">Svi fajlovi</button><button data-filter="original" aria-pressed="false">Original</button><button data-filter="mod" aria-pressed="false">Mod</button></div><div class="pit-archive-toolbar"><span data-sort-label>VOZILA · NAJNOVIJE PRVO</span><div><select data-sort aria-label="Sortiranje"><option value="date">Najnovije prvo</option><option value="name">Vozilo A–Z</option><option value="count">Broj fajlova</option></select><button class="secondary" data-refresh title="Osveži" aria-label="Osveži">↻</button></div></div><p data-status role="status"></p><div data-results></div>`;
+    let activeType='';
+    const $r=s=>root.querySelector(s), rows=[], errors=[];let orders=[], busy=false;
+    const category=x=>x.name.split('--')[0], filename=x=>x.name.split('--').slice(2).join('--');
+    const labels=Object.fromEntries(fileGroups.flatMap(([t,c])=>c));
+    const countWord=n=>n===1?'fajl':n>=2&&n<=4?'fajla':'fajlova';
+    const orderWord=n=>n===1?'nalog':n>=2&&n<=4?'naloga':'naloga';
+    function draw(){if(!alive())return;const q=$r('[data-search]').value.trim().toLowerCase(),type=activeType,sort=$r('[data-sort]').value;
+      $r('[data-sort-label]').textContent='VOZILA · '+({date:'NAJNOVIJE PRVO',name:'A–Z',count:'BROJ FAJLOVA'}[sort]);
+      const all=rows.flatMap(r=>r.files);$r('[data-metrics]').innerHTML=[['Ukupno fajlova',all.length,'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16m-10 4h4"/>'],['Original',all.filter(x=>category(x).startsWith('original')).length,'<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3zM9 12l2 2 4-4"/>'],['Mod',all.filter(x=>category(x).startsWith('mod')).length,'<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14"/>']].map(([k,v,i])=>`<div>${icon(i)}<strong>${v}</strong><small>${k}</small></div>`).join('');
+      const list=$r('[data-results]'), opened=new Set([...list.querySelectorAll('details[open][data-vehicle]')].map(x=>x.dataset.vehicle));list.replaceChildren();
+      const groups=new Map();for(const {o,files} of rows){const meta=[o.vehicle_make,o.vehicle_model,o.vehicle_engine,o.order_number,o.ecu_make,o.ecu_model,o.ecu_hw,o.ecu_sw].join(' ').toLowerCase();const matches=files.filter(x=>(!type||category(x).startsWith(type))&&(!q||meta.includes(q)||filename(x).toLowerCase().includes(q)));if(!matches.length)continue;const k=String(o.vehicle_id);if(!groups.has(k))groups.set(k,[]);groups.get(k).push({o,files:matches});}
+      const groupRows=[...groups.entries()];groupRows.forEach(([,g])=>g.sort((a,b)=>String(b.o.date).localeCompare(String(a.o.date))));groupRows.sort((a,b)=>sort==='name'?titleOf(a[1][0].o).localeCompare(titleOf(b[1][0].o),'sr-Latn'):sort==='count'?b[1].reduce((n,r)=>n+r.files.length,0)-a[1].reduce((n,r)=>n+r.files.length,0):String(b[1][0].o.date).localeCompare(String(a[1][0].o.date)));
+      for(const [k,g] of groupRows){
+        const d=document.createElement('details');
+        d.className='pit5-order-extra pit5-archive-vehicle';
+        d.dataset.vehicle=k;
+        d.open=opened.has(k);
+        const first=g[0].o,count=g.reduce((n,r)=>n+r.files.length,0),ecuInfo=[first.ecu_make,first.ecu_model].filter(Boolean).join(' ');
+        d.innerHTML=`<summary><span class="pit-archive-car-icon">${carIcon}</span><span class="pit-archive-car-info"><b>${escape(titleOf(first))}</b><span>${escape([first.vehicle_engine,ecuInfo||'ECU nije upisan'].filter(Boolean).join(' · '))}</span><span>${g.length>1?escape(`${g.length} ${orderWord(g.length)}`):escape(first.order_number||'')} · ${escape(fd(first.date))}</span></span><small class="pit-archive-badge">${count} ${countWord(count)}</small></summary>`;
+        for(const {o,files} of g){
+          const card=document.createElement('div');
+          card.className='pit5-subcard pit-archive-order-card';
+          const ecuTitle=[o.ecu_make,o.ecu_model].filter(Boolean).join(' ')||'ECU nije upisan';
+          const meta=[o.ecu_hw?`<span class="pit-archive-chip">HW ${escape(o.ecu_hw)}</span>`:'',o.ecu_sw?`<span class="pit-archive-chip">SW ${escape(o.ecu_sw)}</span>`:''].join('');
+          card.innerHTML=`<div class="pit-archive-order-head"><div class="pit-archive-order-main"><span class="pit-archive-order-kicker">Radni nalog</span><b>${escape(o.order_number||'Bez broja naloga')} · ${escape(fd(o.date))}</b><div class="pit-archive-ecu-meta"><span class="pit-archive-chip pit-archive-chip-main">${escape(ecuTitle)}</span>${meta}</div></div><div class="pit5-actions"><button class="secondary" data-open>Otvori nalog</button><button class="secondary" data-zip>Preuzmi ZIP</button></div></div>`;
+          card.querySelector('[data-open]').onclick=()=>{if(alive())viewOrder(o.id);};
+          const zip=card.querySelector('[data-zip]');
+          zip.onclick=async()=>{zip.disabled=true;try{guard();const allFiles=rows.find(r=>r.o.id===o.id)?.files||[];if(allFiles.reduce((n,x)=>n+x.size,0)>100*1024*1024)throw Error('ZIP je ograničen na 100 MB. Preuzmite fajlove pojedinačno.');const entries=[];for(let i=0;i<allFiles.length;i++){if(!alive())return;zip.textContent=`ZIP ${i+1}/${allFiles.length}`;const x=allFiles[i];entries.push({name:category(x)+'/'+String(i+1)+'_'+filename(x),blob:await CloudSync.orderFileRequest(o,'GET',x)});}if(alive())await NativeBridge.saveFile(String(o.order_number).replace(/[^\w-]/g,'_')+'_ECU.zip',await makeArchiveZip(entries),'application/zip');}catch(e){if(alive())toast(e.message);}finally{zip.disabled=false;zip.textContent='Preuzmi ZIP';}};
+          for(const t of ['original','mod']){
+            const items=files.filter(x=>category(x).startsWith(t));
+            if(!items.length)continue;
+            const group=document.createElement('section');
+            group.className='pit-archive-file-group';
+            group.innerHTML=`<div class="pit-archive-file-group-head"><span class="pit5-ecu-group-name">${t==='original'?'Original':'Mod'}</span><small>${items.length} ${countWord(items.length)}</small></div>`;
+            for(const x of items){
+              const line=document.createElement('div');
+              line.className='pit5-file-row pit-archive-file-row';
+              const info=document.createElement('div');
+              info.className='pit-archive-file-info';
+              info.innerHTML=`<b>${escape(labels[category(x)]||'Bez kategorije')}</b><span>${escape(filename(x))}</span>`;
+              const size=document.createElement('small');
+              size.className='pit-archive-file-size';
+              size.textContent=Math.ceil(x.size/1024)+' KB';
+              const b=document.createElement('button');
+              b.className='secondary';
+              b.textContent='Preuzmi';
+              b.onclick=async()=>{b.disabled=true;try{guard();const blob=await CloudSync.orderFileRequest(o,'GET',x);if(alive())await NativeBridge.saveFile(filename(x),blob,'application/octet-stream');}catch(e){if(alive())toast(e.message);}finally{b.disabled=false;}};
+              line.append(info,size,b);
+              group.append(line);
+            }
+            card.append(group);
+          }
+          d.append(card);
+        }
+        list.append(d);
+      }
+      if(!groupRows.length)list.textContent=busy?'Učitavanje arhive…':'Nema fajlova koji odgovaraju pretrazi.';
+    }
+    async function loadAll(force=false){
+      if(busy||!alive())return;
+      if(force===true)invalidateEcuArchive();
+      const cacheKey=owner+'|'+(window.AUTODESK_PHOTO_REPOSITORY||'');
+      busy=true;$r('[data-refresh]').disabled=true;
+      try{
+        if(!archiveCache||archiveCache.key!==cacheKey){
+          $r('[data-status]').textContent='Učitavanje GitHub arhive…';
+          if(!archiveTask||archiveTask.key!==cacheKey){
+            const revision=archiveRevision;
+            const task={key:cacheKey};
+            task.promise=(async()=>{
+              const loadedOrders=await api('/orders'), loadedRows=[], loadedErrors=[];
+              guard();if(uid()!==owner)throw Error('Nalog je promenjen.');
+              const archive=loadedOrders.length?await CloudSync.orderFileRequest(loadedOrders[0],'ARCHIVE'):[];
+              if(archive!==null){
+                const byFolder=new Map();for(const x of archive){if(!byFolder.has(x.folder))byFolder.set(x.folder,[]);byFolder.get(x.folder).push(x);}
+                for(const o of loadedOrders){const folder=String(o.id)+'_'+String(o.created_at||o.date||'').replace(/[^a-zA-Z0-9-]/g,'_');const files=byFolder.get(folder)||[];if(files.length)loadedRows.push({o,files});}
+              }else for(const o of loadedOrders){guard();if(uid()!==owner)throw Error('Nalog je promenjen.');try{const files=await CloudSync.orderFileRequest(o,'LIST');if(files.length)loadedRows.push({o,files});}catch(e){loadedErrors.push(e.message);if(/token|PRIVATAN|401|403/i.test(e.message))break;}}
+              guard();if(uid()!==owner||revision!==archiveRevision)throw Error('Arhiva je promenjena. Kliknite Osveži.');
+              const result={key:cacheKey,rows:loadedRows,errors:loadedErrors,count:loadedOrders.length};
+              if(!loadedErrors.length)archiveCache=result;
+              return result;
+            })().finally(()=>{if(archiveTask===task)archiveTask=null;});
+            archiveTask=task;
+          }
+        }
+        const result=archiveCache?.key===cacheKey?archiveCache:await archiveTask.promise;
+        if(!alive())return;
+        rows.splice(0,rows.length,...result.rows);
+        $r('[data-status]').textContent=result.errors.length?`Nepotpuna arhiva · ${result.errors.length} grešaka. ${result.errors[0]} · pokušajte Osveži.`:'';
+      }catch(e){if(alive())$r('[data-status]').textContent=e.message;}
+      finally{busy=false;if(alive()){$r('[data-refresh]').disabled=false;draw();}}
+    }
+    for(const sel of ['[data-search]','[data-sort]'])$r(sel).addEventListener('input',draw);for(const b of root.querySelectorAll('[data-filter]'))b.onclick=()=>{activeType=b.dataset.filter;for(const x of root.querySelectorAll('[data-filter]'))x.setAttribute('aria-pressed',String(x===b));draw();};$r('[data-refresh]').onclick=()=>loadAll(true);await loadAll();
+  }
+  function newOrderFileFields(){return pitClientModeOn()?'':`<details class="full pit5-order-extra pit5-ecu"><summary><span class="pit5-ecu-heading"><b>ECU fajlovi</b><small>Original / Mod · opciono</small></span></summary><div id="pit5-new-files"><p class="subtle">${desktopFiles()?'Fajlovi se šalju na privatni GitHub tek nakon čuvanja naloga. Do 20 MB po fajlu.':'Dodavanje je dostupno samo na računaru.'}</p>${fileGroups.map(([title,cats])=>`<details class="pit5-file-group" data-group="${title.toLowerCase()}"><summary><span class="pit5-ecu-group-name">${title}</span><small class="pit5-ecu-group-meta">${cats.length} kategorije</small></summary>${cats.map(([key,label])=>`<details class="pit5-file-category" data-category="${key}"><summary>${label} <small data-count>0</small></summary><div class="pit5-file-content"><div data-file-list></div>${desktopFiles()?fileDropField(label):''}</div></details>`).join('')}</details>`).join('')}</div></details>`;}
   function bindNewOrderFiles(form){
     const root=form.querySelector('#pit5-new-files'), pending=[];let busy=false;
     function draw(){if(!root)return;for(const cat of root.querySelectorAll('[data-category]')){const entries=pending.filter(x=>x.kind===cat.dataset.category);cat.querySelector('[data-count]').textContent=entries.length;const list=cat.querySelector('[data-file-list]');list.replaceChildren();if(!entries.length){const empty=document.createElement('p');empty.className='pit5-ecu-empty';empty.textContent='Nema izabranih fajlova.';list.append(empty);}for(const entry of entries){const row=document.createElement('div');row.className='pit5-record pit5-file-row';const label=document.createElement('span');label.textContent=entry.file.name+' · '+Math.ceil(entry.file.size/1024)+' KB';const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent='Ukloni';btn.disabled=busy;btn.onclick=()=>{if(!busy){pending.splice(pending.indexOf(entry),1);draw();}};row.append(label,btn);list.append(row);}}}
-    if(root)for(const cat of root.querySelectorAll('[data-category]')){const input=cat.querySelector('input');if(input)input.onchange=()=>{const files=Array.from(input.files);input.value='';if(busy||!desktopFiles()||pitClientModeOn())return;if(files.some(f=>!f.size||f.size>20*1024*1024)){toast('Svaki fajl mora biti veličine od 1 B do 20 MB.');return;}for(const file of files)pending.push({kind:cat.dataset.category,file});draw();};}
+    if(root)for(const cat of root.querySelectorAll('[data-category]')){const input=cat.querySelector('input');if(!input)continue;const accept=files=>{if(busy||!desktopFiles()||pitClientModeOn()||!files.length)return;if(!validOrderFiles(files)){toast('Svaki fajl mora biti veličine od 1 B do 20 MB.');return;}for(const file of files)pending.push({kind:cat.dataset.category,file});draw();};input.onchange=()=>{const files=Array.from(input.files);input.value='';accept(files);};bindFileDrop(cat,accept,()=>busy);}
     draw();
     return {async upload(order){if(!pending.length)return;if(!desktopFiles()||pitClientModeOn())throw Error('Dodavanje je dostupno samo na računaru.');busy=true;root.querySelectorAll('input').forEach(x=>x.disabled=true);draw();try{while(pending.length){const entry=pending[0];await CloudSync.orderFileRequest(order,'PUT',{kind:entry.kind},entry.file);pending.shift();draw();}}catch(e){throw Error('Radni nalog je sačuvan. Preostalo fajlova: '+pending.length+'. Ponovo kliknite Sačuvaj za nastavak. '+e.message);}finally{busy=false;root.querySelectorAll('input').forEach(x=>x.disabled=false);draw();}}};
   }
@@ -101,14 +219,18 @@ const PitWorkshop = (() => {
     const root=document.querySelector('#pit5-order-files');if(!root)return;
     const status=root.querySelector('[data-file-status]'), outer=root.closest('details');let busy=false;
     const controls=()=>Array.from(root.querySelectorAll('button,input'));
-    async function run(fn){if(busy||!root.isConnected||pitClientModeOn())return;busy=true;controls().forEach(x=>x.disabled=true);status.textContent='Rad sa GitHub-om…';try{await fn();status.textContent='';}catch(e){status.textContent=e.message;}finally{busy=false;controls().forEach(x=>x.disabled=false);}}
+    async function run(fn){if(busy||!root.isConnected||pitClientModeOn())return;busy=true;controls().forEach(x=>x.disabled=true);status.textContent='Rad sa GitHub-om…';try{await fn();status.textContent='';}catch(e){status.textContent=e.message;}finally{busy=false;controls().forEach(x=>x.disabled=false);drawPending();}}
     function row(item){const [kind,nonce,...parts]=item.name.split('--'),filename=parts.join('--');const el=document.createElement('div');el.className='pit5-record pit5-file-row';const label=document.createElement('span');label.textContent=filename+' · '+Math.ceil(item.size/1024)+' KB';el.append(label);const actions=[['Preuzmi',async()=>{const blob=await CloudSync.orderFileRequest(o,'GET',item);if(root.isConnected&&!pitClientModeOn())await NativeBridge.saveFile(filename,blob,'application/octet-stream');}]];if(desktopFiles())actions.push(['Ukloni',async()=>{if(await confirmInApp('Ukloniti fajl? GitHub istorija zadržava prethodnu kopiju.')){await CloudSync.orderFileRequest(o,'DELETE',item);await refresh();}}]);for(const [text,action] of actions){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=text;b.onclick=()=>run(action);el.append(b);}return el;}
     async function refresh(){const items=await CloudSync.orderFileRequest(o,'LIST');if(!root.isConnected)return;for(const cat of root.querySelectorAll('[data-category]')){const matches=items.filter(x=>x.name.startsWith(cat.dataset.category+'--'));cat.querySelector('[data-count]').textContent=String(matches.length);const list=cat.querySelector('[data-file-list]');list.replaceChildren(...matches.map(row));if(!matches.length){const empty=document.createElement('p');empty.className='pit5-ecu-empty';empty.textContent='Nema fajlova.';list.append(empty);}}const legacy=root.querySelector('[data-legacy]');legacy.replaceChildren();for(const kind of ['original','mod']){const matches=items.filter(x=>x.name.startsWith(kind+'--'));if(matches.length){const h=document.createElement('h4');h.textContent='Raniji fajlovi · '+kind+' (bez kategorije)';legacy.append(h,...matches.map(row));}}}
     root.querySelector('[data-file-refresh]').onclick=()=>run(refresh);
-    for(const cat of root.querySelectorAll('[data-category]')){const btn=cat.querySelector('[data-upload]');if(btn)btn.onclick=()=>run(async()=>{if(!desktopFiles())throw Error('Dodavanje je dostupno samo na računaru.');const input=cat.querySelector('input'),files=Array.from(input.files);if(!files.length)throw Error('Izaberite fajlove.');if(files.some(f=>!f.size||f.size>20*1024*1024))throw Error('Svaki fajl mora biti veličine do 20 MB.');let done=0;try{for(const file of files){await CloudSync.orderFileRequest(o,'PUT',{kind:cat.dataset.category},file);done++;}}catch(e){throw Error('Dodato '+done+' od '+files.length+' fajlova. '+e.message);}finally{input.value='';await refresh();}});}
+    const queues=new Map(), all=root.querySelector('[data-upload-all]');
+    function drawPending(){let total=0;for(const [cat,files] of queues){total+=files.length;cat.querySelector('[data-upload]').textContent=files.length?'Dodaj fajlove ('+files.length+')':'Dodaj fajlove';const label=cat.querySelector('[data-pending]');label.textContent=files.map(f=>f.name).join(' · ');cat.querySelector('[data-upload]').disabled=busy||!files.length;}if(all){all.textContent='Dodaj sve ('+total+')';all.disabled=busy||!total;}}
+    function upload(cats){return run(async()=>{if(!desktopFiles())throw Error('Dodavanje je dostupno samo na računaru.');const total=cats.reduce((n,cat)=>n+queues.get(cat).length,0);let done=0;let failure=null;try{for(const cat of cats){const files=queues.get(cat);while(files.length){status.textContent='Dodavanje '+(done+1)+' od '+total+' fajlova…';await CloudSync.orderFileRequest(o,'PUT',{kind:cat.dataset.category},files[0]);files.shift();done++;drawPending();}}}catch(e){failure=e;}try{await refresh();}catch(e){if(!failure)failure=e;}if(failure)throw Error('Dodato '+done+' od '+total+' fajlova. '+failure.message);}).finally(drawPending);}
+    for(const cat of root.querySelectorAll('[data-category]')){const btn=cat.querySelector('[data-upload]');if(!btn)continue;const input=cat.querySelector('input'),files=[];queues.set(cat,files);const accept=selected=>{if(busy||!desktopFiles()||pitClientModeOn()||!selected.length)return;if(!validOrderFiles(selected)){status.textContent='Svaki fajl mora biti veličine od 1 B do 20 MB.';return;}files.push(...selected);drawPending();};input.onchange=()=>{accept(Array.from(input.files));input.value='';};btn.onclick=()=>upload([cat]);bindFileDrop(cat,accept,()=>busy);}
+    if(all)all.onclick=()=>upload(Array.from(queues.keys()));drawPending();
     outer.addEventListener('toggle',()=>{if(outer.open)run(refresh);});
   }
-  function orderSection(o){return statusStrip(o)+(pitClientModeOn()?'':`<section class="pit5-order-extra"><details><summary>Dodatna evidencija · prijem, plaćanje, delovi i aktivnosti</summary><div id="pit5-order-extra"><button type="button" class="secondary" id="pit5-load-extra">Učitaj iz GitHub evidencije</button></div></details></section><section class="pit5-order-extra pit5-ecu"><details><summary><span class="pit5-ecu-heading"><b>ECU fajlovi</b><small>Original / Mod</small></span></summary><div id="pit5-order-files"><button type="button" class="secondary" data-file-refresh>Osveži</button><p class="subtle">Privatni GitHub · do 20 MB po fajlu · potrebna internet veza.</p><p data-file-status role="status"></p>${fileGroups.map(([title,cats])=>`<details class="pit5-file-group" data-group="${title.toLowerCase()}"><summary><span class="pit5-ecu-group-name">${title}</span><small class="pit5-ecu-group-meta">${cats.length} kategorije</small></summary>${cats.map(([key,label])=>`<details class="pit5-file-category" data-category="${key}"><summary>${label} <small data-count>—</small></summary><div class="pit5-file-content"><div data-file-list></div>${desktopFiles()?`<div class="pit5-actions"><input type="file" multiple aria-label="Dodaj ${label}"><button type="button" class="primary" data-upload>Dodaj fajlove</button></div>`:''}</div></details>`).join('')}</details>`).join('')}<div data-legacy></div></div></details></section>`);}
+  function orderSection(o){return statusStrip(o)+(pitClientModeOn()?'':ecuSummary(o)+`<section class="pit5-order-extra"><details><summary>Dodatna evidencija · prijem, plaćanje, delovi i aktivnosti</summary><div id="pit5-order-extra"><button type="button" class="secondary" id="pit5-load-extra">Učitaj iz GitHub evidencije</button></div></details></section><section class="pit5-order-extra pit5-ecu"><details><summary><span class="pit5-ecu-heading"><b>ECU fajlovi</b><small>Original / Mod</small></span></summary><div id="pit5-order-files"><div class="pit5-actions"><button type="button" class="secondary" data-file-refresh>Osveži</button>${desktopFiles()?'<button type="button" class="primary" data-upload-all disabled>Dodaj sve (0)</button>':''}</div><p class="subtle">Privatni GitHub · do 20 MB po fajlu · potrebna internet veza.</p><p data-file-status role="status"></p>${fileGroups.map(([title,cats])=>`<details class="pit5-file-group" data-group="${title.toLowerCase()}"><summary><span class="pit5-ecu-group-name">${title}</span><small class="pit5-ecu-group-meta">${cats.length} kategorije</small></summary>${cats.map(([key,label])=>`<details class="pit5-file-category" data-category="${key}"><summary>${label} <small data-count>—</small></summary><div class="pit5-file-content"><div data-file-list></div>${desktopFiles()?`${fileDropField(label)}<p class="subtle" data-pending></p><div class="pit5-actions"><button type="button" class="primary" data-upload>Dodaj fajlove</button></div>`:''}</div></details>`).join('')}</details>`).join('')}<div data-legacy></div></div></details></section>`);}
   function bindOrder(o){if(pitClientModeOn())return;bindOrderFiles(o);const b=document.querySelector('#pit5-load-extra');if(b)b.onclick=()=>openExtras(o,document.querySelector('#pit5-order-extra'));try{writeLocal('recent',[String(o.id),...readLocal('recent',[]).filter(x=>x!==String(o.id))].slice(0,8));}catch{}}
   function orderedServices(services){const favorites=cached()?.favorites||[];return services.slice().sort((a,b)=>Number(favorites.includes(String(b.id)))-Number(favorites.includes(String(a.id)))||a.name.localeCompare(b.name,'sr-Latn'));}
   function draftKey(item){return item.id?'draft-order-'+item.id:item.pitQuoteId?'draft-quote-'+item.pitQuoteId:'draft-new';}
@@ -123,6 +245,6 @@ const PitWorkshop = (() => {
   async function intakeForPrint(orderId){guard();if(!cached())await load();guard();const a=cached()?.extras[String(orderId)]?.intake;return a?{...a}:null;}
   function confirmDelete(){return new Promise(resolve=>{guard();const d=pitDialog('Brisanje radnog naloga','<p>Trajno brisanje počinje za <b data-count>8</b> sekundi. Možete poništiti pre nego što se nalog i fotografije obrišu.</p><div class="formActions"><button class="primary" data-undo autofocus>Poništi brisanje</button><button class="danger" data-now>Obriši odmah</button></div>');let left=8,yes=false;const timer=setInterval(()=>{left--;const el=d.querySelector('[data-count]');if(el)el.textContent=left;if(left<=0){yes=true;d.close();}},1000);d.querySelector('[data-undo]').onclick=()=>d.close();d.querySelector('[data-now]').onclick=()=>{yes=true;d.close();};d.addEventListener('close',()=>{clearInterval(timer);resolve(yes&&!pitClientModeOn());},{once:true});});}
   function isArchived(id){return cached()?.archived.includes(String(id))||false;}
-  return {newOrderFileFields,bindNewOrderFiles,intakeFields,extractIntake,ensureIntakeReady,saveVehicleIntake,saveOrderIntake,vehicleIntake,manualSync,exportData,render,clear,cached,prefetch,syncPayments,importLegacyPayments,record,syncEvents,orderSection,bindOrder,bindDraft,clearDraft,orderedServices,dashboardCard,dashboardCalendar,bindDashboard,intakeForPrint,confirmDelete,isArchived,blank,normalize,cents,balance,mergeEvents,overlap,parseLines,quoteTotal};
+  return {invalidateEcuArchive,ecuFields,renderEcuArchive,makeArchiveZip,newOrderFileFields,bindNewOrderFiles,intakeFields,extractIntake,ensureIntakeReady,saveVehicleIntake,saveOrderIntake,vehicleIntake,manualSync,exportData,render,clear,cached,prefetch,syncPayments,importLegacyPayments,record,syncEvents,orderSection,bindOrder,bindDraft,clearDraft,orderedServices,dashboardCard,dashboardCalendar,bindDashboard,intakeForPrint,confirmDelete,isArchived,blank,normalize,cents,balance,mergeEvents,overlap,parseLines,quoteTotal};
 })();
 if(typeof module!=='undefined')module.exports=PitWorkshop;

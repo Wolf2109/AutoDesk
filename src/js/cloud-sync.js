@@ -193,8 +193,9 @@ const CloudSync = (() => {
     value = String(value || '').trim();
     if (!value || value.length > 512 || /\s/.test(value)) throw Error('Unesite ispravan GitHub token.');
     await tokenStore().set(tokenKey(),value);
+    globalThis.dispatchEvent?.(new Event("pit-ecu-archive-changed"));
   }
-  async function clearPhotoToken() { await tokenStore().remove(tokenKey()); }
+  async function clearPhotoToken() { await tokenStore().remove(tokenKey()); globalThis.dispatchEvent?.(new Event('pit-ecu-archive-changed')); }
   async function askPhotoToken() {
     return new Promise(resolve => {
       const d = document.createElement('dialog');
@@ -261,9 +262,19 @@ const CloudSync = (() => {
       guard(); const r = await fetch(url,{method:verb,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{})}); guard();
       if(r.status===401 && await store.get(key)===token) await store.remove(key); return r;
     };
-    const check=await request(base); if(!check.ok || (await check.json()).private!==true) throw Error('Fajlovi zahtevaju dostupan PRIVATAN GitHub repozitorijum.');
+    const check=await request(base); if(!check.ok)throw Error('GitHub repozitorijum: HTTP '+check.status); const repoInfo=await check.json(); if(repoInfo.private!==true) throw Error('Fajlovi zahtevaju dostupan PRIVATAN GitHub repozitorijum.');
     const folder=base+'/contents/order-files/'+encodeURIComponent(owner.uid)+'/'+encodeURIComponent(String(order.id)+'_'+String(order.created_at||order.date||'').replace(/[^a-zA-Z0-9-]/g,'_'));
     const pattern=/^(original(?:-flash|-eeprom|-fullbackup)?|mod(?:-flash|-eeprom)?)--[a-f0-9]{32}--[\p{L}\p{N} _()-][\p{L}\p{N} ._()-]{0,139}$/u;
+    if(method==='ARCHIVE') {
+      // Enumerate the existing repository tree once; never create duplicate files.
+      const r=await request(base+'/git/trees/'+encodeURIComponent(repoInfo.default_branch||'main')+'?recursive=1');
+      if(r.status===409)return [];
+      if(!r.ok)throw Error('GitHub: HTTP '+r.status);
+      const tree=await r.json();if(tree.truncated)return null;
+      if(!Array.isArray(tree.tree))throw Error('Neispravna arhiva fajlova.');
+      const prefix='order-files/'+owner.uid+'/';
+      return tree.tree.filter(x=>x.type==='blob'&&x.path.startsWith(prefix)).flatMap(x=>{const [folder,name,...rest]=x.path.slice(prefix.length).split('/');return !rest.length&&pattern.test(name||'')?[{folder,name,sha:x.sha,size:x.size}]:[];});
+    }
     if(method==='LIST') { const r=await request(folder); if(r.status===404)return []; if(!r.ok)throw Error('GitHub: HTTP '+r.status); const items=await r.json(); if(!Array.isArray(items))throw Error('Neispravna lista fajlova.'); return items.filter(x=>x.type==='file'&&pattern.test(x.name)).map(x=>({name:x.name,sha:x.sha,size:x.size})); }
     let name=entry?.name;
     if(method==='PUT') {
@@ -279,7 +290,7 @@ const CloudSync = (() => {
     else if(method==='GET') r=await request(url,'GET',undefined,true);
     else if(method==='DELETE' && /^[a-f0-9]{40,64}$/i.test(entry.sha||'')) r=await request(url,'DELETE',{message:'Remove order attachment',sha:entry.sha});
     else throw Error('Neispravna operacija.');
-    if(!r.ok)throw Error('GitHub: HTTP '+r.status); return method==='GET'?new Blob([await r.arrayBuffer()],{type:'application/octet-stream'}):true;
+    if(!r.ok)throw Error('GitHub: HTTP '+r.status); if(method==='PUT'||method==='DELETE')globalThis.dispatchEvent?.(new Event('pit-ecu-archive-changed')); return method==='GET'?new Blob([await r.arrayBuffer()],{type:'application/octet-stream'}):true;
   }
   let photoQueue = Promise.resolve();
   async function githubPhoto(id, method, body) {

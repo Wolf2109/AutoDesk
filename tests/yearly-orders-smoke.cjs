@@ -18,6 +18,12 @@ function boot(){const c=vm.createContext({window:{CloudSync},CloudSync,localStor
  await call('/settings','PUT',{next_order_number:67,order_year:year});
  const body={client_id:1,vehicle_id:2,date:year+'-02-01',description:'Test'};
  const a=await call('/orders','POST',body); assert.equal(a.order_number,'RN-67/'+yy);
+ const ecu={ecu_make:' Bosch ',ecu_model:'EDC17C64',ecu_hw:'HW1',ecu_sw:'SW1',ecu_notes:'Test'};
+ await call('/orders/'+a.id,'PUT',{...body,...ecu});
+ assert.equal((await api.call('/orders/'+a.id)).ecu_make,'Bosch');
+ await call('/orders/'+a.id,'PUT',body);
+ assert.equal((await api.call('/orders/'+a.id)).ecu_model,'EDC17C64');
+ assert.equal((await api.call('/orders')).find(o=>o.id===a.id).ecu_hw,'HW1');
  const b=await call('/orders','POST',body); assert.equal(b.order_number,'RN-68/'+yy);
  await api.call('/orders/'+b.id,{method:'DELETE'});
  await assert.rejects(call('/settings','PUT',{next_order_number:67,order_year:year}),/veći/);
