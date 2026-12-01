@@ -20,6 +20,23 @@ const formatVehicle = v => {
     return reg ? `${base} · ${reg}` : base;
 };
 
+const vehicleBrandLabel = vehicle => {
+    const rawLabel = formatVehicle(vehicle?.vehicle_name || vehicle);
+    const make = String(vehicle?.vehicle_make || vehicle?.make || '').trim();
+    const explicitModel = String(vehicle?.vehicle_model || vehicle?.model || '').trim();
+    let model = explicitModel;
+    if (!model && rawLabel) {
+        model = rawLabel;
+        if (make) {
+            if (model.toLowerCase().startsWith(make.toLowerCase() + " ")) model = model.slice(make.length).trim();
+        }
+    }
+    const logo = make
+        ? VehicleBrandLogos.html(make)
+        : VehicleBrandLogos.html(rawLabel, true);
+    return `<span class="ad-vehicle-label ad-order-vehicle">${logo}<span>${esc(model || rawLabel || 'Vozilo nije navedeno')}</span></span>`;
+};
+
 const state = {
     page: 'dashboard',
     clients: [],
@@ -598,7 +615,7 @@ function entityRows(type, rows, columns = entityColumns(type, rows)) {
     const cols = tableColumns[type];
     return rows.map(x => {
         let vals = type === 'clients' ? [esc(x.name), x.phone ? telLink(x.phone) : '', esc(x.email)] :
-                   type === 'vehicles' ? [esc([x.make, x.model].filter(Boolean).join(' ')), esc(state.clients.find(c => c.id === x.client_id)?.name || ''), hasEntityValue(x.registration) ? esc(x.registration) : '', hasEntityValue(x.vin) ? esc(x.vin) : '', hasEntityValue(x.mileage) ? nf(x.mileage) : ''] :
+                   type === 'vehicles' ? [`<span class="ad-vehicle-label">${VehicleBrandLogos.html(x.make)}<span>${esc([x.make, x.model].filter(Boolean).join(' '))}</span></span>`, esc(state.clients.find(c => c.id === x.client_id)?.name || ''), hasEntityValue(x.registration) ? esc(x.registration) : '', hasEntityValue(x.vin) ? esc(x.vin) : '', hasEntityValue(x.mileage) ? nf(x.mileage) : ''] :
                    [esc(x.name), esc(fmt(x.price_amount))];
 
         return `<tr>${vals.map((v, i) => columns.includes(i) ? `<td${i === 0 ? ' class="cMain"' : !hasEntityValue(v) ? ' class="cEmpty"' : ''} data-label="${cols[i]}">${hasEntityValue(v) ? v : ''}</td>` : '').join('')}` +
@@ -1103,7 +1120,7 @@ async function viewOrder(id) {
             `<div class="summaryRow">` +
             `<div><span class="muted">Datum</span><h3>${esc(fd(o.date))}</h3></div>` +
             `<div><span class="muted">Klijent</span><h3>${esc(o.client_name)}</h3>${!pitClientModeOn() && o.client_phone ? `<small>${telLink(o.client_phone)}</small>` : ''}</div>` +
-            `<div><span class="muted">Vozilo</span><h3>${esc(formatVehicle(o.vehicle_name))}</h3></div>` +
+            `<div><span class="muted">Vozilo</span><h3>${vehicleBrandLabel({ vehicle_name: o.vehicle_name, vehicle_make: o.vehicle_make, vehicle_model: o.vehicle_model })}</h3></div>` +
             `<div><span class="muted">Status</span><select id="quickStatus" ${pitClientModeOn()?'disabled':''}>${Object.entries(STATUS).map(([k, [l]]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
             `</div>` + PitWorkshop.orderSection(o) +
             (o.mileage != null ? `<p class="subtle">Kilometraža pri prijemu: <b>${nf(o.mileage)} km</b></p>` : '') +

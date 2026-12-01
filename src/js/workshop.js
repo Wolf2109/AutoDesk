@@ -110,8 +110,8 @@ const PitWorkshop = (() => {
     guard(); const owner=uid(), root=document.createElement('section');root.className='panel pit5-ecu-archive';document.querySelector('#content').replaceChildren(root);
     const alive=()=>root.isConnected&&state.page==='ecu-archive'&&!pitClientModeOn()&&uid()===owner;
     const icon=(path)=>`<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
-    const carIcon=icon('<path d="m5 11 2-5h10l2 5M5 11h14l2 3v4H3v-4l2-3zM6 18v2m12-2v2M7 15h1m8 0h1"/>');
     const titleOf=o=>[o.vehicle_make,o.vehicle_model].filter(Boolean).join(' ')||'Vozilo';
+    const archiveEcu=o=>`${VehicleBrandLogos.ecuHtml(o.ecu_make)}${o.ecu_make?`<span class="ad-ecu-make-fallback">${escape(o.ecu_make)}</span>`:''}${o.ecu_model?`<span>${escape(o.ecu_model)}</span>`:!o.ecu_make?'<span>ECU nije upisan</span>':''}`;
     root.innerHTML=`<div class="pit-archive-title"><h2>${icon('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>')} ECU arhiva</h2><span class="pit-archive-badge">AutoDesk 2.2</span></div><p class="subtle">Centralna baza fajlova računara</p><div class="pit5-metrics" data-metrics></div><input data-search aria-label="Pretraga arhive" placeholder="Pretraži vozilo, ECU, nalog, fajl..."><div class="pit-archive-tabs" role="group" aria-label="Tip fajla"><button data-filter="" aria-pressed="true">Svi fajlovi</button><button data-filter="original" aria-pressed="false">Original</button><button data-filter="mod" aria-pressed="false">Mod</button></div><div class="pit-archive-toolbar"><span data-sort-label>VOZILA · NAJNOVIJE PRVO</span><div><select data-sort aria-label="Sortiranje"><option value="date">Najnovije prvo</option><option value="name">Vozilo A–Z</option><option value="count">Broj fajlova</option></select><button class="secondary" data-refresh title="Osveži" aria-label="Osveži">↻</button></div></div><p data-status role="status"></p><div data-results></div>`;
     let activeType='';
     const $r=s=>root.querySelector(s), rows=[], errors=[];let orders=[], busy=false;
@@ -122,31 +122,38 @@ const PitWorkshop = (() => {
     function draw(){if(!alive())return;const q=$r('[data-search]').value.trim().toLowerCase(),type=activeType,sort=$r('[data-sort]').value;
       $r('[data-sort-label]').textContent='VOZILA · '+({date:'NAJNOVIJE PRVO',name:'A–Z',count:'BROJ FAJLOVA'}[sort]);
       const all=rows.flatMap(r=>r.files);$r('[data-metrics]').innerHTML=[['Ukupno fajlova',all.length,'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16m-10 4h4"/>'],['Original',all.filter(x=>category(x).startsWith('original')).length,'<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3zM9 12l2 2 4-4"/>'],['Mod',all.filter(x=>category(x).startsWith('mod')).length,'<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14"/>']].map(([k,v,i])=>`<div>${icon(i)}<strong>${v}</strong><small>${k}</small></div>`).join('');
-      const list=$r('[data-results]'), opened=new Set([...list.querySelectorAll('details[open][data-vehicle]')].map(x=>x.dataset.vehicle));list.replaceChildren();
+      const list=$r('[data-results]'), opened=list.querySelector('details[open][data-vehicle]')?.dataset.vehicle, openGroups=new Set([...list.querySelectorAll('details[open][data-archive-group]')].map(x=>x.dataset.archiveGroup));list.replaceChildren();
       const groups=new Map();for(const {o,files} of rows){const meta=[o.vehicle_make,o.vehicle_model,o.vehicle_engine,o.order_number,o.ecu_make,o.ecu_model,o.ecu_hw,o.ecu_sw].join(' ').toLowerCase();const matches=files.filter(x=>(!type||category(x).startsWith(type))&&(!q||meta.includes(q)||filename(x).toLowerCase().includes(q)));if(!matches.length)continue;const k=String(o.vehicle_id);if(!groups.has(k))groups.set(k,[]);groups.get(k).push({o,files:matches});}
       const groupRows=[...groups.entries()];groupRows.forEach(([,g])=>g.sort((a,b)=>String(b.o.date).localeCompare(String(a.o.date))));groupRows.sort((a,b)=>sort==='name'?titleOf(a[1][0].o).localeCompare(titleOf(b[1][0].o),'sr-Latn'):sort==='count'?b[1].reduce((n,r)=>n+r.files.length,0)-a[1].reduce((n,r)=>n+r.files.length,0):String(b[1][0].o.date).localeCompare(String(a[1][0].o.date)));
       for(const [k,g] of groupRows){
         const d=document.createElement('details');
         d.className='pit5-order-extra pit5-archive-vehicle';
         d.dataset.vehicle=k;
-        d.open=opened.has(k);
-        const first=g[0].o,count=g.reduce((n,r)=>n+r.files.length,0),ecuInfo=[first.ecu_make,first.ecu_model].filter(Boolean).join(' ');
-        d.innerHTML=`<summary><span class="pit-archive-car-icon">${carIcon}</span><span class="pit-archive-car-info"><b>${escape(titleOf(first))}</b><span>${escape([first.vehicle_engine,ecuInfo||'ECU nije upisan'].filter(Boolean).join(' · '))}</span><span>${g.length>1?escape(`${g.length} ${orderWord(g.length)}`):escape(first.order_number||'')} · ${escape(fd(first.date))}</span></span><small class="pit-archive-badge">${count} ${countWord(count)}</small></summary>`;
+        d.name='pit-archive-vehicles';
+        d.setAttribute('name','pit-archive-vehicles');
+        d.open=opened===k;
+        d.addEventListener('toggle',()=>{if(d.open&&d.isConnected)for(const other of list.querySelectorAll('details[open][data-vehicle]'))if(other!==d)other.open=false;});
+        const first=g[0].o,count=g.reduce((n,r)=>n+r.files.length,0);
+        d.innerHTML=`<summary>${VehicleBrandLogos.html(first.vehicle_make)}<span class="pit-archive-car-info"><b>${escape(titleOf(first))}</b><span class="ad-archive-ecu">${first.vehicle_engine?`<span>${escape(first.vehicle_engine)} ·</span>`:''}${archiveEcu(first)}</span><span>${g.length>1?escape(`${g.length} ${orderWord(g.length)}`):escape(first.order_number||'')} · ${escape(fd(first.date))}</span></span><small class="pit-archive-badge">${count} ${countWord(count)}</small></summary>`;
         for(const {o,files} of g){
           const card=document.createElement('div');
           card.className='pit5-subcard pit-archive-order-card';
-          const ecuTitle=[o.ecu_make,o.ecu_model].filter(Boolean).join(' ')||'ECU nije upisan';
           const meta=[o.ecu_hw?`<span class="pit-archive-chip">HW ${escape(o.ecu_hw)}</span>`:'',o.ecu_sw?`<span class="pit-archive-chip">SW ${escape(o.ecu_sw)}</span>`:''].join('');
-          card.innerHTML=`<div class="pit-archive-order-head"><div class="pit-archive-order-main"><span class="pit-archive-order-kicker">Radni nalog</span><b>${escape(o.order_number||'Bez broja naloga')} · ${escape(fd(o.date))}</b><div class="pit-archive-ecu-meta"><span class="pit-archive-chip pit-archive-chip-main">${escape(ecuTitle)}</span>${meta}</div></div><div class="pit5-actions"><button class="secondary" data-open>Otvori nalog</button><button class="secondary" data-zip>Preuzmi ZIP</button></div></div>`;
+          card.innerHTML=`<div class="pit-archive-order-head"><div class="pit-archive-order-main"><span class="pit-archive-order-kicker">Radni nalog</span><b>${escape(o.order_number||'Bez broja naloga')} · ${escape(fd(o.date))}</b><div class="pit-archive-ecu-meta"><span class="pit-archive-chip pit-archive-chip-main">${archiveEcu(o)}</span>${meta}</div></div><div class="pit5-actions"><button class="secondary" data-open>Otvori nalog</button><button class="secondary" data-zip>Preuzmi ZIP</button></div></div>`;
           card.querySelector('[data-open]').onclick=()=>{if(alive())viewOrder(o.id);};
           const zip=card.querySelector('[data-zip]');
           zip.onclick=async()=>{zip.disabled=true;try{guard();const allFiles=rows.find(r=>r.o.id===o.id)?.files||[];if(allFiles.reduce((n,x)=>n+x.size,0)>100*1024*1024)throw Error('ZIP je ograničen na 100 MB. Preuzmite fajlove pojedinačno.');const entries=[];for(let i=0;i<allFiles.length;i++){if(!alive())return;zip.textContent=`ZIP ${i+1}/${allFiles.length}`;const x=allFiles[i];entries.push({name:category(x)+'/'+String(i+1)+'_'+filename(x),blob:await CloudSync.orderFileRequest(o,'GET',x)});}if(alive())await NativeBridge.saveFile(String(o.order_number).replace(/[^\w-]/g,'_')+'_ECU.zip',await makeArchiveZip(entries),'application/zip');}catch(e){if(alive())toast(e.message);}finally{zip.disabled=false;zip.textContent='Preuzmi ZIP';}};
           for(const t of ['original','mod']){
             const items=files.filter(x=>category(x).startsWith(t));
             if(!items.length)continue;
-            const group=document.createElement('section');
+            const group=document.createElement('details');
             group.className='pit-archive-file-group';
-            group.innerHTML=`<div class="pit-archive-file-group-head"><span class="pit5-ecu-group-name">${t==='original'?'Original':'Mod'}</span><small>${items.length} ${countWord(items.length)}</small></div>`;
+            group.dataset.archiveGroup=JSON.stringify([k,o.id,t]);
+            group.dataset.group=t;
+            group.open=openGroups.has(group.dataset.archiveGroup);
+            group.innerHTML=`<summary class="pit-archive-file-group-head"><span class="pit5-ecu-group-name">${t==='original'?'ORI · Original':'MOD'}</span><small>${items.length} ${countWord(items.length)}</small></summary>`;
+            const content=document.createElement('div');
+            content.className='pit-archive-file-group-content';
             for(const x of items){
               const line=document.createElement('div');
               line.className='pit5-file-row pit-archive-file-row';
@@ -161,8 +168,9 @@ const PitWorkshop = (() => {
               b.textContent='Preuzmi';
               b.onclick=async()=>{b.disabled=true;try{guard();const blob=await CloudSync.orderFileRequest(o,'GET',x);if(alive())await NativeBridge.saveFile(filename(x),blob,'application/octet-stream');}catch(e){if(alive())toast(e.message);}finally{b.disabled=false;}};
               line.append(info,size,b);
-              group.append(line);
+              content.append(line);
             }
+            group.append(content);
             card.append(group);
           }
           d.append(card);

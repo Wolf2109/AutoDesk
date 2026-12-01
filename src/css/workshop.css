@@ -136,3 +136,95 @@ details.pit5-order-extra input[type=checkbox]{width:auto;min-height:0;margin-rig
 .pit5-ecu-archive .pit-archive-file-group{box-sizing:border-box}
 .pit5-ecu-archive .pit-archive-file-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px}
 @media(max-width:480px){.pit5-ecu-archive .pit-archive-toolbar>div{width:100%}.pit5-ecu-archive .pit-archive-toolbar .shared-select{flex:1;min-width:0;width:auto}.pit5-ecu-archive .pit-archive-file-row{grid-template-columns:minmax(0,1fr) auto}.pit5-ecu-archive .pit-archive-file-row button{grid-column:2;grid-row:1 / span 2}.pit5-ecu-archive .pit-archive-file-size{grid-column:1;grid-row:2}}
+
+/* Shared record brand marks: neutral logo surface in both themes. */
+.ad-vehicle-label,.ad-archive-ecu{display:inline-flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.ad-vehicle-label{flex-wrap:nowrap;text-align:left}.ad-vehicle-label>span:last-child{min-width:0;overflow-wrap:anywhere}
+.ad-order-vehicle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;max-width:100%;text-align:center;vertical-align:top}.ad-order-vehicle>span:last-child{text-align:center}.summaryRow h3 .ad-order-vehicle .ad-brand-mark{width:52px;height:52px;padding:5px}.summaryRow h3 .ad-order-vehicle .ad-brand-mark svg{width:24px;height:24px}
+.ad-brand-mark,.ad-ecu-mark{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;border-radius:8px;padding:4px;background:#f8fafc;border:1px solid #dce1e8;color:#526174;vertical-align:middle}
+.ad-brand-mark{width:36px;height:36px}.ad-brand-mark img{width:100%;height:100%;object-fit:contain}.ad-brand-mark.has-logo svg{display:none}.ad-ecu-mark{width:48px;height:25px;gap:2px}.ad-ecu-mark img{min-width:0;max-width:100%;height:100%;object-fit:contain}.ad-ecu-mark:has(img+img) img{max-width:50%}
+.pit5-archive-vehicle>summary>.ad-brand-mark{width:46px;height:46px}.pit-archive-car-info .ad-archive-ecu{display:flex;align-items:center;gap:5px}.pit-archive-chip-main{display:inline-flex;align-items:center;gap:6px}.pit-archive-chip-main .ad-ecu-mark{width:42px;height:23px}
+@media(max-width:480px){.ad-brand-mark{width:30px;height:30px}.pit5-archive-vehicle>summary>.ad-brand-mark{width:38px;height:38px}.ad-ecu-mark{width:40px;height:22px}}
+
+/* Brand artwork sits directly on the surrounding row/card surface.
+   A minimal single edge shadow retains contrast without a visible halo. */
+html { --ad-logo-edge: rgba(255,255,255,.24); }
+html[data-theme=light] { --ad-logo-edge: rgba(0,0,0,.16); }
+html :is(.ad-brand-mark,.ad-ecu-mark),
+html[data-theme] .vs-host :is(.vs-brand-logo,.vs-ecu-brand-logos) {
+  background:transparent !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  outline:none !important;
+}
+html .ad-brand-mark {color:var(--muted);}
+html :is(.ad-brand-mark img,.ad-ecu-mark img,.vs-brand-logo,.vs-ecu-brand-logos img) {
+  filter:drop-shadow(0 0 .25px var(--ad-logo-edge));
+}
+
+/* Keep the ECU make accessible and show it only when a logo is unavailable. */
+.pit5-ecu-archive .ad-ecu-mark + .ad-ecu-make-fallback{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* Independent file groups inside the exclusive vehicle accordion. */
+.pit5-ecu-archive details.pit-archive-file-group{display:block;padding:0;overflow:hidden}
+.pit5-ecu-archive details.pit-archive-file-group>summary{padding:12px 14px;gap:10px}
+.pit5-ecu-archive details.pit-archive-file-group>summary small{margin-left:auto}
+.pit5-ecu-archive details.pit-archive-file-group:not([open])>summary::after{transform:rotate(45deg)}
+.pit5-ecu-archive details.pit-archive-file-group[open]>summary::after{transform:rotate(225deg)}
+.pit-archive-file-group-content{display:grid;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.pit-archive-file-group[data-group=original] .pit5-ecu-group-name::before{background:#22966b}
+.pvTabs button,.pvVehicleTitle{display:inline-flex;align-items:center;gap:8px}
+.pvTabs button .ad-brand-mark{width:28px;height:28px;padding:2px}
+.pvVehicleTitle .ad-brand-mark{width:38px;height:38px}
+
+/* Unified native accordion motion. Open state stays native, including exclusive groups. */
+@media (prefers-reduced-motion: no-preference) {
+  details > summary::after, details > summary .tlChevron, details > summary .vs-module-chevron {
+    transition: transform 250ms cubic-bezier(.22,.61,.36,1);
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      transition: block-size 250ms cubic-bezier(.22,.61,.36,1), opacity 180ms ease, content-visibility 250ms allow-discrete, overflow 250ms allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+      overflow: visible;
+    }
+    html[data-theme] .vs-host .vs-engine-card .vs-module-entry[open] .vs-module-body { animation: none; }
+  }
+}
+/* Nested arrows reflect their own state, not their parent's. */
+html .pit5-order-extra details:not([open]) > summary::after,
+html .pit5-order-extra:not([open]) > summary::after { transform: rotate(45deg); }
+html .pit5-order-extra details[open] > summary::after,
+html details.pit5-order-extra[open] > summary::after { transform: rotate(225deg); }
+@media (prefers-reduced-motion: reduce) {
+  details > summary::after, details > summary .tlChevron, details > summary .vs-module-chevron { transition: none !important; }
+}
+
+/* Archive: avoid animating the intrinsic height of large, nested vehicle trees.
+   Keep the lightweight content reveal and native exclusive details behavior. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .pit5-ecu-archive .pit5-archive-vehicle::details-content {
+      transition: none;
+    }
+    .pit5-ecu-archive .pit-archive-file-group::details-content {
+      transition: block-size 160ms ease-out, opacity 120ms ease-out, content-visibility 160ms allow-discrete, overflow 160ms allow-discrete;
+    }
+  }
+  .pit5-ecu-archive .pit5-archive-vehicle[open] > .pit-archive-order-card {
+    animation: archiveContentReveal 160ms ease-out both;
+  }
+  .pit5-ecu-archive .pit5-archive-vehicle[open] { box-shadow: none; }
+  .pit5-ecu-archive details > summary::after { transition-duration: 160ms; }
+}
+@keyframes archiveContentReveal {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}

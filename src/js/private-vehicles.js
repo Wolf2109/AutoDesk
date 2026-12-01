@@ -42,7 +42,7 @@ const PrivateVehicles = (() => {
         await PrivateCache.ensureFirst('service');
         await load();
         const v = current();
-        const tabs = pv.vehicles.map(x => `<button class="${x.id === pv.selected ? 'active' : ''}" data-pvtab="${esc(x.id)}">${esc(x.name)}${x.registration ? ' · ' + esc(x.registration) : ''}</button>`).join('');
+        const tabs = pv.vehicles.map(x => `<button class="${x.id === pv.selected ? 'active' : ''}" data-pvtab="${esc(x.id)}">${VehicleBrandLogos.html(x.name,true)}<span>${esc(x.name)}${x.registration ? ' · ' + esc(x.registration) : ''}</span></button>`).join('');
 
         let body;
         if (!v) {
@@ -58,7 +58,7 @@ const PrivateVehicles = (() => {
             body = `<section class="panel pvPanel">
                 <div class="pvSummary">
                     <div>
-                        <h3 style="margin:0">${esc(v.name)}</h3>
+                        <h3 class="pvVehicleTitle" style="margin:0">${VehicleBrandLogos.html(v.name,true)}<span>${esc(v.name)}</span></h3>
                         <div class="subtle">${[v.registration, v.year, v.vin && 'VIN ' + v.vin].filter(Boolean).map(esc).join(' · ')}</div>
                         ${v.notes ? `<div class="pvNotes">${esc(v.notes)}</div>` : ''}
                         <div class="pvStats">
