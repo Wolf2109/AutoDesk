@@ -8,6 +8,7 @@
  * - Bez interneta se podaci samo pregledaju; izmene su moguće kada je veza tu.
  */
 const PrivateCache = (() => {
+  const srCount = (n, one, few, many) => { const v = Math.abs(Number(n)); return v % 100 >= 11 && v % 100 <= 14 ? many : v % 10 === 1 ? one : v % 10 >= 2 && v % 10 <= 4 ? few : many; };
     const KEY = 'autodesk_private_cache_v1';
     // Dve odvojene grupe: 'service' (vozila + servisi) i 'fuel' (gorivo), svaka sa svojom sinhronizacijom.
     const GROUPS = { service: ['vehicles', 'entries'], fuel: ['fuel'], tools: ['tools'] };
@@ -113,7 +114,7 @@ const PrivateCache = (() => {
             b.disabled = true; b.textContent = 'Sinhronizacija…';
             try {
                 const c = await sync(kind);
-                toast(kind === 'tools' ? `Alati sinhronizovani: ${c.tools.length} uređaja.` : kind === 'fuel' ? `Gorivo sinhronizovano: ${c.fuel.length} unosa.` : `Servisi sinhronizovani: ${c.vehicles.length} vozila, ${c.entries.length} unosa.`);
+                toast(kind === 'tools' ? `Alati sinhronizovani: ${c.tools.length} ${srCount(c.tools.length,'uređaj','uređaja','uređaja')}.` : kind === 'fuel' ? `Gorivo sinhronizovano: ${c.fuel.length} ${srCount(c.fuel.length,'unos','unosa','unosa')}.` : `Servisi sinhronizovani: ${c.vehicles.length} ${srCount(c.vehicles.length,'vozilo','vozila','vozila')}, ${c.entries.length} unosa.`);
                 await rerender();
             } catch (e) {
                 toast('Sinhronizacija nije uspela: ' + e.message);

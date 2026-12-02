@@ -140,11 +140,11 @@ details.pit5-order-extra input[type=checkbox]{width:auto;min-height:0;margin-rig
 /* Shared record brand marks: neutral logo surface in both themes. */
 .ad-vehicle-label,.ad-archive-ecu{display:inline-flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 .ad-vehicle-label{flex-wrap:nowrap;text-align:left}.ad-vehicle-label>span:last-child{min-width:0;overflow-wrap:anywhere}
-.ad-order-vehicle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;max-width:100%;text-align:center;vertical-align:top}.ad-order-vehicle>span:last-child{text-align:center}.summaryRow h3 .ad-order-vehicle .ad-brand-mark{width:52px;height:52px;padding:5px}.summaryRow h3 .ad-order-vehicle .ad-brand-mark svg{width:24px;height:24px}
+.ad-order-vehicle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;max-width:100%;text-align:center;vertical-align:top}.ad-order-vehicle>span:last-child{text-align:center}.summaryRow h3 .ad-order-vehicle .ad-brand-mark,.ad-vehicle-history .ad-order-vehicle .ad-brand-mark{width:64px;height:64px;padding:4px;border-radius:10px}.summaryRow h3 .ad-order-vehicle .ad-brand-mark.has-logo,.ad-vehicle-history .ad-order-vehicle .ad-brand-mark.has-logo{padding:3px}.summaryRow h3 .ad-order-vehicle .ad-brand-mark svg,.ad-vehicle-history .ad-order-vehicle .ad-brand-mark svg{width:28px;height:28px}
 .ad-brand-mark,.ad-ecu-mark{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;border-radius:8px;padding:4px;background:#f8fafc;border:1px solid #dce1e8;color:#526174;vertical-align:middle}
 .ad-brand-mark{width:36px;height:36px}.ad-brand-mark img{width:100%;height:100%;object-fit:contain}.ad-brand-mark.has-logo svg{display:none}.ad-ecu-mark{width:48px;height:25px;gap:2px}.ad-ecu-mark img{min-width:0;max-width:100%;height:100%;object-fit:contain}.ad-ecu-mark:has(img+img) img{max-width:50%}
 .pit5-archive-vehicle>summary>.ad-brand-mark{width:46px;height:46px}.pit-archive-car-info .ad-archive-ecu{display:flex;align-items:center;gap:5px}.pit-archive-chip-main{display:inline-flex;align-items:center;gap:6px}.pit-archive-chip-main .ad-ecu-mark{width:42px;height:23px}
-@media(max-width:480px){.ad-brand-mark{width:30px;height:30px}.pit5-archive-vehicle>summary>.ad-brand-mark{width:38px;height:38px}.ad-ecu-mark{width:40px;height:22px}}
+@media(max-width:480px){.ad-brand-mark{width:30px;height:30px}.pit5-archive-vehicle>summary>.ad-brand-mark{width:38px;height:38px}.ad-ecu-mark{width:40px;height:22px}.summaryRow h3 .ad-order-vehicle .ad-brand-mark,.ad-vehicle-history .ad-order-vehicle .ad-brand-mark{width:58px;height:58px}.summaryRow h3 .ad-order-vehicle .ad-brand-mark svg,.ad-vehicle-history .ad-order-vehicle .ad-brand-mark svg{width:26px;height:26px}}
 
 /* Brand artwork sits directly on the surrounding row/card surface.
    A minimal single edge shadow retains contrast without a visible halo. */
@@ -228,3 +228,40 @@ html details.pit5-order-extra[open] > summary::after { transform: rotate(225deg)
   from { opacity: 0; transform: translateY(-3px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Order summary and dismissible notices */
+.summaryRow .ad-order-date h3{font-family:inherit;font-style:normal;font-size:clamp(17px,2.5vw,22px);font-variant-numeric:tabular-nums;letter-spacing:.02em;margin:10px 0 4px;text-transform:none}
+.ad-order-date small{color:var(--muted);text-transform:capitalize}
+.ad-vehicle-history{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:8px 4px;background:transparent;border:0;color:inherit;cursor:pointer;font:inherit}
+.ad-vehicle-history:hover,.ad-vehicle-history:focus-visible{background:var(--card);outline:1px solid var(--line)}
+.ad-vehicle-history small{font-size:12px;color:var(--muted)}
+.ad-notice-row{display:flex;align-items:center;gap:4px}.ad-notice-row .pitNoticeItem{flex:1;min-width:0}.ad-notice-row>.ghost{flex:none;min-width:36px}
+.pit5-order-extra[hidden],#pit5-empty-files-add[hidden]{display:none!important}
+
+/* Client identity in the work-order summary */
+.summaryRow > .ad-order-client{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;min-width:0}
+.summaryRow > .ad-order-client h3{display:block;width:100%;margin:10px 0 0;font-family:inherit;font-style:normal;font-size:clamp(16px,2vw,20px);font-weight:700;line-height:1.3;letter-spacing:0;text-transform:none;text-align:left;overflow-wrap:anywhere}
+.ad-order-client-phone{margin-top:10px;width:100%;text-align:left}
+.summaryRow .ad-order-client-phone .telLink{display:inline-block;font-family:inherit;font-size:clamp(15px,1.8vw,18px);font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.4;letter-spacing:.02em;text-decoration:none;overflow-wrap:anywhere}
+.summaryRow .ad-order-client-phone .telLink:hover{text-decoration:underline}
+
+/* Work-order header: responsive to actual dialog width, not viewport width. */
+.summaryRow.ad-order-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;container-type:inline-size}
+.summaryRow.ad-order-summary > div{min-width:0;padding:14px 12px;box-sizing:border-box}
+.summaryRow.ad-order-summary .ad-order-date h3{font-size:17px;letter-spacing:0;white-space:nowrap;margin:8px 0 4px}
+.summaryRow.ad-order-summary .ad-order-client h3{font-size:16px;line-height:1.35;overflow-wrap:normal;word-break:normal;margin:8px 0 0}
+.summaryRow.ad-order-summary .ad-order-client-phone{margin-top:6px}
+.summaryRow.ad-order-summary .ad-order-client-phone .telLink{font-size:15px;letter-spacing:0;white-space:nowrap;overflow-wrap:normal}
+.summaryRow.ad-order-summary .ad-vehicle-history{padding:5px 0;gap:4px}
+.summaryRow.ad-order-summary .ad-vehicle-history .ad-brand-mark{width:52px;height:52px;padding:3px}
+.summaryRow.ad-order-summary .shared-select .vs-input input{font-size:14px;padding-left:8px}
+.summaryRow.ad-order-summary .shared-select .vs-toggle{flex-basis:30px}
+/* Three identity cards, with the status spanning the whole next row. */
+.summaryRow.ad-order-summary{grid-template-columns:repeat(3,minmax(0,1fr));container-type:normal}
+.summaryRow.ad-order-summary > .ad-order-status{grid-column:1 / -1}
+.summaryRow.ad-order-summary .ad-order-client h3{overflow-wrap:break-word}
+@media(max-width:600px){.summaryRow.ad-order-summary{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.summaryRow.ad-order-summary > div{padding:10px 8px}.summaryRow.ad-order-summary > div:nth-child(3){grid-column:1 / -1}.summaryRow.ad-order-summary .ad-order-client h3{font-size:14px}.summaryRow.ad-order-summary .ad-order-client-phone .telLink{font-size:14px}.summaryRow.ad-order-summary .ad-order-date h3{font-size:15px}}
+@media(max-width:350px){.summaryRow.ad-order-summary{grid-template-columns:1fr}}
+
+/* Space between empty ECU file action and order details. */
+#pit5-empty-files-add:not([hidden]){margin-bottom:16px}

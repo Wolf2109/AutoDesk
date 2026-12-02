@@ -3,6 +3,9 @@
  const cap=globalThis.Capacitor;
  const android=cap?.getPlatform?.()==='android';
  const repo=globalThis.AUTODESK_REPOSITORY;
+ if(!android && !cap?.isNativePlatform?.() && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) && !(navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)) {
+   const label=document.getElementById('appVersion');if(label)label.hidden=true;
+ }
  if(android){
    cap.Plugins.App.getInfo().then(info=>{
      const label=document.getElementById('appVersion');

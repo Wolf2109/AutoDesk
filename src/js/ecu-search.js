@@ -1,5 +1,6 @@
 'use strict';
 const EcuSearch = (() => {
+  const srCount = (n, one, few, many) => { const v = Math.abs(Number(n)); return v % 100 >= 11 && v % 100 <= 14 ? many : v % 10 === 1 ? one : v % 10 >= 2 && v % 10 <= 4 ? few : many; };
   let pending;
   const normalize = v => String(v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const present = v => v && !/^(UNKNOWN|N\/A|-+)$/i.test(String(v).trim());
@@ -69,10 +70,10 @@ const EcuSearch = (() => {
     let rows;
     try {rows=await load();} catch(e){if(!host.isConnected)return;info.textContent='Baza računara nije dostupna. '+e.message;const retry=el('button','btn','Pokušaj ponovo');retry.onclick=()=>{if(host.isConnected)render();};host.append(retry);return;}
     if(!host.isConnected)return;
-    info.textContent=rows.length.toLocaleString('sr-Latn')+' zapisa · baza računara';input.disabled=false;
+    info.textContent=rows.length.toLocaleString('sr-Latn')+' '+srCount(rows.length,'zapis','zapisa','zapisa')+' · baza računara';input.disabled=false;
     let found=[], shown=0, timer;
     function next(){const fragment=document.createDocumentFragment();found.slice(shown,shown+80).forEach((row,i)=>{const item=card(row);if(i<8){item.classList.add('vs-result-enter');item.style.setProperty('--vs-delay',`${i*24}ms`);}fragment.append(item);});results.append(fragment);shown=Math.min(shown+80,found.length);more.hidden=shown>=found.length;more.textContent=`Prikaži još (${found.length-shown})`;}
-    function refresh(){results.replaceChildren();shown=0;more.hidden=true;const q=normalize(input.value);if(!q){status.textContent='Unesi kataloški ili Bosch broj.';return;}found=groupResults(search(rows,q));status.textContent=found.length?`${found.length.toLocaleString('sr-Latn')} pronađenih računara`:'Nema pronađenih računara.';next();}
+    function refresh(){results.replaceChildren();shown=0;more.hidden=true;const q=normalize(input.value);if(!q){status.textContent='Unesi kataloški ili Bosch broj.';return;}found=groupResults(search(rows,q));status.textContent=found.length?`${found.length.toLocaleString('sr-Latn')} ${srCount(found.length,'pronađen računar','pronađena računara','pronađenih računara')}`:'Nema pronađenih računara.';next();}
     input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(host.isConnected)refresh();},120);});more.onclick=next;refresh();
   }
   return {render, index, search, groupResults};

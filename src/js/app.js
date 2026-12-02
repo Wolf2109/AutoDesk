@@ -1,4 +1,5 @@
 'use strict';
+const srCount = (n, one, few, many) => { const v = Math.abs(Number(n)); return v % 100 >= 11 && v % 100 <= 14 ? many : v % 10 === 1 ? one : v % 10 >= 2 && v % 10 <= 4 ? few : many; };
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
@@ -565,7 +566,7 @@ async function dashboard() {
         `<section class="pitWorkflow" aria-label="Status radionice"><div class="pitWorkflowHead"><div><span class="pitEyebrow">RADIONICA / PREGLED</span><h3>Tok radnih naloga</h3></div><button class="secondary" data-workflow="active">Svi otvoreni · ${active.length} <span aria-hidden="true">›</span></button></div><div class="pitStageGrid">${stages.map((status,i)=>`<button class="pitStage pitStage${i}" data-workflow="${status}"><span class="pitStageDot" aria-hidden="true"></span><span class="pitStageLabel">${STATUS[status][0]}</span><strong>${stageCounts[i]}</strong><span class="pitStageArrow" aria-hidden="true">›</span></button>`).join('')}</div></section>` +
         `<section class="hero">` +
         `<div class="heroMain"><div class="heroTop"><span>Danas <small class="hero-month">· ${esc(new Date(d + "T12:00:00").toLocaleDateString("sr-Latn-RS", {month:"long", year:"numeric"}))}</small></span><button class="heroBtn" id="refreshDash" title="Osveži">↻</button></div>` +
-        `<div class="heroNum">${fmt(day.totals.charged)}</div><p>naplaćeno u ${day.totals.count} ${day.totals.count === 1 ? 'nalogu' : 'naloga'}</p>` +
+        `<div class="heroNum">${fmt(day.totals.charged)}</div><p>naplaćeno u ${day.totals.count} ${srCount(day.totals.count,'nalogu','naloga','naloga')}</p>` +
         (pitClientModeOn()?'':`<div class="heroSplit"><div><label>Potrošeno</label><b>${fmt(day.totals.spent)}</b></div><div><label>Razlika</label><b>${fmt(dd)}</b></div></div>`) +
         (pitClientModeOn()?'':`<button class="heroNew" id="dashboardNew">+ Novi radni nalog</button>`) + `</div>` +
         `<div class="panel heroChart"><h3>Kretanje ovog meseca</h3>${chart(mon.trend)}</div>` +
@@ -684,12 +685,12 @@ async function listPage(type, params = {}) {
             const btn = $('#finishAllOrders');
             const open = await api('/orders?status=active');
             if (!open.length) { toast('Nema otvorenih naloga.'); return; }
-            if (!await confirmInApp(`Označiti ${open.length} otvorenih naloga (primljeno, u radu, čeka deo) kao „Završeno“?`)) return;
+            if (!await confirmInApp(`Označiti ${open.length} ${srCount(open.length,'otvoreni nalog','otvorena naloga','otvorenih naloga')} (primljeno, u radu, čeka deo) kao „Završeno“?`)) return;
             btn.disabled = true;
             try {
                 const result = await send('/orders/finish-all', 'POST', {});
                 if(result.updated) open.forEach(o=>PitWorkshop.record(o.id,'done'));
-                toast(`Završeno: ${result.updated} naloga.`);
+                toast(`Završeno: ${result.updated} ${srCount(result.updated,'nalog','naloga','naloga')}.`);
                 await listPage('orders', params);
             } catch (e) { toast(e.message); btn.disabled = false; }
         };
@@ -940,7 +941,7 @@ function orderForm(item = {}) {
         field('Kilometraža pri prijemu (km)', 'mileage', item.mileage, 'number') +
         field('Kodovi grešaka (odvojite zarezom)', 'dtc_codes', item.dtc_codes, 'text', false, 'full') +
         `<div class="field full" id="dtcPanel"><label for="dtcSearch">Pretraga DTC baze (kod ili opis)</label><input id="dtcSearch" type="search" autocomplete="off" placeholder="P0420…"><p class="subtle" id="dtcInfo"></p><div id="dtcResults"></div><button type="button" class="secondary" id="dtcFill">Popuni opise iz baze</button></div>` +
-        textArea('DTC opisi / status (može se ručno izmeniti)', 'dtc_details', item.dtc_details || '') +
+        textArea('DTC opisi / status (može se ručno izmeniti)', 'dtc_details', (item.dtc_details || '').replace(/[ \t]*\[(?:Generic|OEM)\](?=[ \t]*$)/gim,'')) +
         textArea('Prijavljeni problem', 'complaint', item.complaint) +
         `<div class="field full"><label for="svcPick">Dodaj uslugu iz cenovnika (upisuje naziv u opis i dodaje cenu u „Naplaćeno“)</label><select id="svcPick"><option value="">— izaberite uslugu —</option>${PitWorkshop.orderedServices(state.services).map(x => `<option value="${x.id}">${esc(x.name)} — ${esc(fmt(x.price_amount))}</option>`).join('')}</select></div>` +
         `<div class="field full" id="pitOrderTemplates" hidden><label for="pitOrderTemplate">Šablon posla</label><select id="pitOrderTemplate"><option value="">— izaberite šablon —</option></select></div>` +
@@ -995,7 +996,7 @@ function orderForm(item = {}) {
         if(intake)await PitWorkshop.saveOrderIntake(createdOrderId,intake);
         await newOrderFiles.upload(saved);
         motionOrderId = saved?.id ?? item.id ?? null;
-        PitWorkshop.record(motionOrderId,b.status,!item.id?'created':item.status!==b.status?'status':'edited',item.pitQuoteId||'');
+        PitWorkshop.record(motionOrderId,b.status,!item.id?'created':item.status!==b.status?'status':'edited',item.pitQuoteId||'',item.pitAppointmentId||'');
         PitWorkshop.clearDraft(item);
         return saved;
     }, item.id ? "Izmene radnog naloga su sačuvane." : "Novi radni nalog je uspešno dodat.");
@@ -1046,7 +1047,7 @@ function orderForm(item = {}) {
             const rows = query ? DTC.search(db, make, query) : DTC.codes(dtcInput.value).map(c => DTC.lookup(db, make, c) || {code:c,description:'Nema opisa za izabranu marku',scope:'Nepoznat'});
             for (const r of rows) {
                 const b = document.createElement('button'); b.type = 'button'; b.className = 'secondary dtcResult';
-                b.textContent = r.code + ' · ' + r.scope + ' — ' + r.description;
+                b.textContent = r.code + ' — ' + r.description;
                 b.onclick = () => { const existing = DTC.codes(dtcInput.value); if (!existing.includes(r.code)) dtcInput.value = [dtcInput.value.trim(),r.code].filter(Boolean).join(', '); dtcSearch.value = ''; showDtc(); };
                 dtcResults.append(b);
             }
@@ -1055,8 +1056,8 @@ function orderForm(item = {}) {
     };
     $('#dtcFill').onclick = async () => {
         try { const db = await DTC.load(); if (!dtcForm.isConnected) return; const make = dtcMake();
-            const existing = dtcDetails.value.trim();
-            const newLines = DTC.codes(dtcInput.value).filter(c => !existing.split('\n').some(line => line.startsWith(c + ' '))).map(c => { const r = DTC.lookup(db,make,c); return c + ' — ' + (r ? r.description + ' [' + r.scope + ']' : 'opis nije dostupan'); });
+            const existing = dtcDetails.value.replace(/[ \t]*\[(?:Generic|OEM)\](?=[ \t]*$)/gim,'').trim();
+            const newLines = DTC.codes(dtcInput.value).filter(c => !existing.split('\n').some(line => line.startsWith(c + ' '))).map(c => { const r = DTC.lookup(db,make,c); return c + ' — ' + (r ? r.description : 'opis nije dostupan'); });
             dtcDetails.value = [existing,...newLines].filter(Boolean).join('\n');
             dtcDetails.dispatchEvent(new Event('input',{bubbles:true}));
         } catch(e) { toast('DTC baza nije dostupna.'); }
@@ -1119,16 +1120,16 @@ async function viewOrder(id) {
         const text = v => `<p style="white-space:pre-wrap">${esc(v)}</p>`;
         const codes = (o.dtc_codes || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
         modal('Radni nalog ' + o.order_number,
-            `<div class="summaryRow">` +
-            `<div><span class="muted">Datum</span><h3>${esc(fd(o.date))}</h3></div>` +
-            `<div><span class="muted">Klijent</span><h3>${esc(o.client_name)}</h3>${!pitClientModeOn() && o.client_phone ? `<small>${telLink(o.client_phone)}</small>` : ''}</div>` +
-            `<div><span class="muted">Vozilo</span><h3>${vehicleBrandLabel({ vehicle_name: o.vehicle_name, vehicle_make: o.vehicle_make, vehicle_model: o.vehicle_model })}</h3></div>` +
-            `<div><span class="muted">Status</span><select id="quickStatus" ${pitClientModeOn()?'disabled':''}>${Object.entries(STATUS).map(([k, [l]]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
+            `<div class="summaryRow ad-order-summary">` +
+            `<div class="ad-order-date"><span class="muted">Datum</span><h3>${esc(fd(o.date))}</h3><small>${/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')?esc(new Date(o.date+'T12:00:00').toLocaleDateString('sr-Latn-RS',{weekday:'long'})):''}</small></div>` +
+            `<div class="ad-order-client"><span class="muted">Klijent</span><h3>${esc(o.client_name)}</h3>${!pitClientModeOn() && o.client_phone ? `<div class="ad-order-client-phone">${telLink(o.client_phone)}</div>` : ''}</div>` +
+            `<div><span class="muted">Vozilo</span><button type="button" class="ad-vehicle-history" id="orderVehicleHistory" ${o.vehicle_id?'':'disabled'}>${vehicleBrandLabel({ vehicle_name: o.vehicle_name, vehicle_make: o.vehicle_make, vehicle_model: o.vehicle_model })}<small>Servisna istorija ›</small></button></div>` +
+            `<div class="ad-order-status"><span class="muted">Status naloga</span><select id="quickStatus" ${pitClientModeOn()?'disabled':''}>${Object.entries(STATUS).map(([k, [l]]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
             `</div>` + PitWorkshop.orderSection(o) +
             (o.mileage != null ? `<p class="subtle">Kilometraža pri prijemu: <b>${nf(o.mileage)} km</b></p>` : '') +
             (o.complaint ? `<h3>Prijavljeni problem</h3>${text(o.complaint)}` : '') +
             (codes.length ? `<h3>Kodovi grešaka</h3><p>${codes.map(c => `<span class="badge warn">${esc(c)}</span>`).join(' ')}</p>` : '') +
-            (o.dtc_details ? `<h3>DTC opisi / status</h3>${text(o.dtc_details)}` : '') +
+            (o.dtc_details ? `<h3>DTC opisi / status</h3>${text(o.dtc_details.replace(/[ \t]*\[(?:Generic|OEM)\](?=[ \t]*$)/gim,''))}` : '') +
             `<h3>Izvršeni posao</h3>${text(o.description)}` +
             (pitClientModeOn()?'':`<p class="subtle">${esc(o.notes || 'Bez napomene')}</p>`) +
             `<div class="moneyFields"><div class="summaryRow">` +
@@ -1142,7 +1143,6 @@ async function viewOrder(id) {
             (pitClientModeOn()?'':`<button class="danger" id="deleteOrder">Obriši nalog</button>`) +
             (o.photos.length ? `<label class="pdfPhotoChoice"><input type="checkbox" id="pdfPhotos" checked> Uključi fotografije u PDF</label>` : `<label class="pdfPhotoChoice" hidden><input type="checkbox" id="pdfPhotos" checked> Uključi fotografije u PDF</label>`) +
             (pitClientModeOn()?'':`<label class="pdfPhotoChoice"><input type="checkbox" id="pdfIntake"> Uključi potvrdu preuzimanja u PDF</label>`) + `<button class="secondary" id="orderPdf">PDF nalog</button>` +
-            (pitClientModeOn()?'':`<button class="secondary" id="dupOrder">Dupliraj</button>`) +
             (pitClientModeOn()?'':`<button class="secondary" id="editOrder">Izmeni nalog</button>`) +
             `<button class="primary" id="doneOrder">Zatvori</button></div>`
         );
@@ -1176,6 +1176,7 @@ async function viewOrder(id) {
         };
 
         drawPhotos();
+        $('#orderVehicleHistory').onclick=async()=>{if(!o.vehicle_id)return;if(!await PitPolish.allowLeave($('#modal')))return;await closeModal();await navigate('orders',false,false,{vehicle_id:String(o.vehicle_id)});};
         PitWorkshop.bindOrder(o);
 
         $('#quickStatus').onchange = async e => {
@@ -1229,7 +1230,6 @@ async function viewOrder(id) {
         };
 
         if ($('#editOrder')) $('#editOrder').onclick = () => orderForm(o);
-        if ($('#dupOrder')) $('#dupOrder').onclick = () => orderForm({ ...o, id: undefined, order_number: undefined, date: today(), status: 'done', mileage: null, complaint: '', dtc_codes: '', dtc_details: '', next_service_date: null, next_service_km: null });
         $('#doneOrder').onclick = closeModal;
     } catch (e) {
         toast(e.message);
@@ -1519,7 +1519,7 @@ async function openPitCommand(){
  const input=d.querySelector('input'), out=d.querySelector('.pitResults');let records=[], loading=true;
  function render(){const q=pitNorm(input.value.trim());const matches=(q?records:[]).filter(x=>pitNorm(x.label+' '+x.sub+' '+(x.extra||'')).includes(q)).slice(0,40);out.replaceChildren();for(const x of matches){const b=document.createElement('button');b.className='pitResult';b.innerHTML=`<strong>${esc(x.label)}</strong><small>${esc(x.sub)}</small>`;b.onclick=()=>{d.close();x.run();};out.append(b);}if(!matches.length||loading){const p=document.createElement('p');p.className='subtle';p.textContent=loading?'Učitavanje evidencije…':!q?'Unesite broj naloga, vozilo ili ime klijenta.':'Nema rezultata.';out.append(p);}}
  input.oninput=render;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();out.querySelector('button')?.click();}if(e.key==='ArrowDown'){e.preventDefault();out.querySelector('button')?.focus();}};render();input.focus();
- try{const [clients,vehicles,orders]=await Promise.all([api('/clients'),api('/vehicles'),api('/orders')]);records=[...clients.map(c=>({label:c.name,sub:'Klijent',extra:pitClientModeOn()?'':c.phone,run:()=>navigate('orders',false,false,{client_id:c.id})})),...vehicles.map(v=>({label:formatVehicle(v),sub:'Vozilo · '+(v.registration||''),extra:v.vin,run:()=>navigate('orders',false,false,{vehicle_id:v.id})})),...orders.map(o=>({label:o.order_number,sub:o.vehicle_name+' · '+o.client_name,extra:o.description,run:()=>viewOrder(o.id)}))];}catch{if(d.open)toast('Evidencija nije dostupna za pretragu.');}finally{loading=false;if(d.open)render();}
+ try{const [clients,vehicles,orders]=await Promise.all([api('/clients'),api('/vehicles'),api('/orders')]);records=[...clients.map(c=>({label:c.name,sub:'Klijent',extra:pitClientModeOn()?'':c.phone,run:()=>navigate('orders',false,false,{client_id:c.id})})),...vehicles.map(v=>({label:formatVehicle({...v,registration:''}),sub:['Vozilo',String(v.registration||'').trim()||String(v.vin||'').trim()].filter(Boolean).join(' · '),extra:[v.registration,v.vin].filter(Boolean).join(' '),run:()=>navigate('orders',false,false,{vehicle_id:v.id})})),...orders.map(o=>{const v=vehicles.find(v=>String(v.id)===String(o.vehicle_id));const registration=String(o.vehicle_registration||v?.registration||'').trim(),vin=String(o.vehicle_vin||v?.vin||'').trim();const name=[o.vehicle_make||v?.make,o.vehicle_model||v?.model].filter(Boolean).join(' ')||String(o.vehicle_name||'').split(' · ')[0];return {label:o.order_number,sub:[name,o.client_name,registration||vin].filter(Boolean).join(' · '),extra:[o.description,registration,vin].filter(Boolean).join(' '),run:()=>viewOrder(o.id)};})];}catch{if(d.open)toast('Evidencija nije dostupna za pretragu.');}finally{loading=false;if(d.open)render();}
 }
 function pitDashboardEntries(){return [['workflow','Tok radnih naloga','.pitWorkflow','Statusi aktivnih naloga'],['hero','Dnevni pregled','.hero','Dnevni promet i grafikon'],['kpis','Mesečni pokazatelji','.kpis','Finansije, vozila i klijenti'],['shortcuts','Brze prečice','.dashShortcutGrid','Direktan pristup funkcijama'],['calendar','Kalendar termina','.pit5-dash-calendar','Predstojeći zakazani termini'],['plan','Obaveštenja i nedavni nalozi','.pit5-dash-extra','Predstojeći termini, licence i poslednji pregledani nalozi']].filter(x=>!pitClientModeOn()||!['plan','calendar'].includes(x[0]));}
 function pitDashboardHidden(){try{const x=JSON.parse(localStorage.getItem('pitDashHidden')||'[]');return Array.isArray(x)?x:[];}catch{return [];}}

@@ -1,5 +1,6 @@
 'use strict';
 const VehicleSearch = (() => {
+  const srCount = (n, one, few, many) => { const v = Math.abs(Number(n)); return v % 100 >= 11 && v % 100 <= 14 ? many : v % 10 === 1 ? one : v % 10 >= 2 && v % 10 <= 4 ? few : many; };
   let pending, outsideMenuController;
   globalThis.addEventListener?.('autodesk-catalog-sync', () => {pending=null;});
   const collator=new Intl.Collator('sr-Latn',{numeric:true});
@@ -141,14 +142,14 @@ const VehicleSearch = (() => {
       info.textContent='Baza vozila nije dostupna. '+e.message;
       const retry=el('button','btn','Pokušaj ponovo');retry.type='button';retry.onclick=()=>{if(host.isConnected)render();};filters.append(retry);return;
     }
-    if(!host.isConnected)return;info.textContent=`${unique(rows,'Brand').length} marki · ${rows.length.toLocaleString('sr-Latn')} zapisa · baza vozila`;
+    if(!host.isConnected)return;info.textContent=`${unique(rows,'Brand').length} ${srCount(unique(rows,'Brand').length,'marka','marke','marki')} · ${rows.length.toLocaleString('sr-Latn')} ${srCount(rows.length,'zapis','zapisa','zapisa')} · baza vozila`;
     const tabs=el('div','vs-module-tabs'), search=el('input','vs-result-search'), searchLabel=el('label','vs-search-label','Pretraga ECU / TCM');
     search.type='search';search.id='vs-result-query';searchLabel.htmlFor=search.id;search.placeholder='Model ECU, oznaka motora, marka, model…';
     host.insertBefore(tabs,filters);host.insertBefore(searchLabel,filters);host.insertBefore(search,filters);
     let category='cars', type='ECU', brand=null, model=null, version=null, fuel=null, modelWrap,versionWrap;
     const categoryTabs=el('div','vs-category-tabs');host.insertBefore(categoryTabs,tabs);
     const categoryButtons=categories.map(([id,label])=>{const b=el('button','vs-module-tab',label);b.type='button';b.onclick=()=>{if(category===id)return;category=id;brand=model=version=fuel=null;modelWrap=versionWrap=null;filters.replaceChildren();updateCategories();setup();};categoryTabs.append(b);return b;});
-    function updateCategories(){categoryButtons.forEach((b,i)=>{const active=categories[i][0]===category;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});const scoped=rows.filter(r=>vehicleCategory(r)===category);info.textContent=`${unique(scoped,'Brand').length} marki · ${scoped.length.toLocaleString('sr-Latn')} zapisa · ${categories.find(c=>c[0]===category)[1]}`;}
+    function updateCategories(){categoryButtons.forEach((b,i)=>{const active=categories[i][0]===category;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});const scoped=rows.filter(r=>vehicleCategory(r)===category);info.textContent=`${unique(scoped,'Brand').length} ${srCount(unique(scoped,'Brand').length,'marka','marke','marki')} · ${scoped.length.toLocaleString('sr-Latn')} ${srCount(scoped.length,'zapis','zapisa','zapisa')} · ${categories.find(c=>c[0]===category)[1]}`;}
     updateCategories();
     const moduleTypes=['ECU','TCM','ACM','OTHER'];
     const buttons=moduleTypes.map(t=>{const b=el('button','vs-module-tab',t);b.type='button';b.onclick=()=>{if(type!==t){type=t;updateModuleTabs();refresh();}};tabs.append(b);return b;});
@@ -186,7 +187,7 @@ const VehicleSearch = (() => {
     document.addEventListener('pointerdown',e=>{if(!host.isConnected){outsideMenuController?.abort();return;}for(const wrap of filters.querySelectorAll('.vs-picker.is-open'))if(!wrap.contains(e.target))wrap.vsClose?.();},{signal:outsideMenuController.signal});
     function showResults(groups){
       results.replaceChildren();
-      const stats=el('div','vs-result-stats');stats.setAttribute('role','status');for(const [count,label] of [[groups.length,'Grupa računara'],[groups.reduce((n,g)=>n+g.variants.length,0),'Varijanti motora'],[groups.reduce((n,g)=>n+g.rows.length,0),'Zapisa']]){const stat=el('div','vs-result-stat');stat.append(el('strong','',count.toLocaleString('sr-Latn')),el('span','',label));stats.append(stat);}results.append(stats);
+      const stats=el('div','vs-result-stats');stats.setAttribute('role','status');for(const [count,label] of [[groups.length,srCount(groups.length,'Grupa računara','Grupe računara','Grupa računara')],[groups.reduce((n,g)=>n+g.variants.length,0),srCount(groups.reduce((n,g)=>n+g.variants.length,0),'Varijanta motora','Varijante motora','Varijanti motora')],[groups.reduce((n,g)=>n+g.rows.length,0),srCount(groups.reduce((n,g)=>n+g.rows.length,0),'Zapis','Zapisa','Zapisa')]]){const stat=el('div','vs-result-stat');stat.append(el('strong','',count.toLocaleString('sr-Latn')),el('span','',label));stats.append(stat);}results.append(stats);
       if(!groups.length){results.append(el('p','subtle','Nema rezultata za ovu pretragu.'));return;}
       // Prikazuje se samo prvih PAGE_SIZE kartica; ostale na zahtev (hiljade DOM kartica su usporavale prikaz).
       const list=el('div','vs-result-list');results.append(list);
@@ -210,7 +211,7 @@ const VehicleSearch = (() => {
         identity.append(el('span','vs-card-kicker',a.Brand||'Vozilo'),el('h4','',a.Model||'Model nije naveden'),el('span','vs-vehicle-generation',name(a.Version)));
         head.append(identity);
         const counts=el('div','vs-card-counts');
-        counts.append(el('span','vs-card-chip vs-card-chip-primary',`${g.variants.length} motor${g.variants.length===1?'':'a'} • ${g.modules.length} ${type.toLowerCase()} računara`));
+        counts.append(el('span','vs-card-chip vs-card-chip-primary',`${g.variants.length} ${srCount(g.variants.length,'varijanta motora','varijante motora','varijanti motora')} • ${g.modules.length} ${type.toLowerCase()} ${srCount(g.modules.length,'računar','računara','računara')}`));
         head.append(counts);
         card.append(head);
 
