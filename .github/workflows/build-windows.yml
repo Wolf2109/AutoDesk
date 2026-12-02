@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'downloads.html'
+      - 'docs/AutoDesk_Prirucnik.pdf'
       - 'manifest.json'
       - 'src/**'
       - 'config/**'
@@ -33,7 +35,7 @@ jobs:
         working-directory: desktop
         shell: bash
         run: |
-          npm version "2.2.${GITHUB_RUN_NUMBER}" --no-git-tag-version --allow-same-version
+          npm version "3.0.${GITHUB_RUN_NUMBER}" --no-git-tag-version --allow-same-version
           node -e 'const fs=require("fs"), p=require("./package.json"); const [owner,repo]=process.env.GITHUB_REPOSITORY.split("/"); p.build.publish=[{provider:"github",owner,repo}]; fs.writeFileSync("package.json",JSON.stringify(p,null,2));'
       - name: Install desktop dependencies
         working-directory: desktop
@@ -60,7 +62,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="v2.2.${GITHUB_RUN_NUMBER}"
+          tag="v3.0.${GITHUB_RUN_NUMBER}"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --title "AutoDesk Windows $tag" --notes "Windows update $tag" --draft
           gh release upload "$tag" desktop/dist/AutoDesk-Setup.exe desktop/dist/AutoDesk-Portable.exe desktop/dist/AutoDesk-Setup.exe.blockmap desktop/dist/latest.yml --clobber
           gh release edit "$tag" --draft=false --latest

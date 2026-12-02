@@ -1,7 +1,7 @@
 {
   "name": "autodesk-desktop",
   "productName": "AutoDesk",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "private": true,
   "main": "main.cjs",
   "scripts": {

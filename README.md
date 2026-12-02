@@ -269,3 +269,8 @@ ECU kategorije dostupne su i pri kreiranju naloga. Izabrani fajlovi ostaju u mem
 
 ### ECU arhiva — prikaz i keš
 Sortiranje ima širu kontrolu, a kartice fajlova odvojene nazive i veličine. Lista arhive se čuva u memoriji tokom sesije; izmene naloga ili fajlova i ručno osvežavanje poništavaju keš. Promene sa drugog uređaja zahtevaju Osveži.
+
+
+## AutoDesk 3.0 — Centar za preuzimanje
+
+Dostupan u meniju Sistem → Preuzimanje aplikacije, kao i sa ekrana prijave (`downloads.html`). PDF je originalni dostavljeni priručnik. Centar čita javne GitHub Releases metapodatke i nudi direktne linkove na Windows Installer, Portable i potpisani Android APK. Web konfiguracija je u `src/js/update-config.js` (pretpostavljeni repozitorijum `Wolf2109/AutoDesk`; proveriti naziv pre objave). Native build automatski koristi GITHUB_REPOSITORY. Privatni repozitorijum fotografija ostaje odvojen; ne koristiti ga za javne instalacije i ne objavljivati tokene. Windows build koristi 3.0.<broj pokretanja>, Android 3.0 sa rastućim versionCode. Za APK objavu potrebni su postojeći signing secrets. GitHub Actions mora uspešno završiti build i objavu pre nego što se izdanja pojave.

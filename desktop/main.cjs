@@ -1,5 +1,5 @@
 'use strict';
-const {app,BrowserWindow,dialog,session,ipcMain,safeStorage}=require('electron');
+const {app,BrowserWindow,dialog,session,ipcMain,safeStorage,shell}=require('electron');
 const path=require('node:path');
 const {setupUpdates}=require('./updates.cjs');
 const {start}=require('./server.cjs');
@@ -13,7 +13,7 @@ else {
     server=await start(path.join(__dirname,'www'));
     session.defaultSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
     app.on('web-contents-created',(_e,wc)=>{
-      wc.on('will-navigate',(e,url)=>{if(!url.startsWith(origin+'/')&&url!=='about:blank')e.preventDefault();});
+      wc.on('will-navigate',(e,url)=>{if(!url.startsWith(origin+'/')&&url!=='about:blank'){e.preventDefault();try{const u=new URL(url),cfg=require('./package.json').build.publish?.[0];if(cfg&&u.origin==='https://github.com'&&u.pathname.startsWith('/'+cfg.owner+'/'+cfg.repo+'/releases/')&&/\/(AutoDesk-Setup\.exe|AutoDesk-Portable\.exe|AutoDesk\.apk)$/.test(u.pathname))shell.openExternal(u.href).catch(()=>{});}catch{}}});
       wc.on('will-attach-webview',e=>e.preventDefault());
       wc.setWindowOpenHandler(({url})=>url==='about:blank'?{action:'allow',overrideBrowserWindowOptions:{webPreferences:prefs,autoHideMenuBar:true}}:{action:'deny'});
     });

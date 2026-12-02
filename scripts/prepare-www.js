@@ -15,12 +15,14 @@ const UA = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
-for (const f of ['index.html', 'manifest.json']) {
+for (const f of ['index.html', 'manifest.json', 'downloads.html']) {
   fs.copyFileSync(path.join(root, f), path.join(out, f));
 }
 for (const d of ['src', 'config', 'assets/images', 'assets/icons', 'brands', 'ecu-brands']) {
   fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true });
 }
+fs.mkdirSync(path.join(out,'docs'),{recursive:true});
+fs.copyFileSync(path.join(root,'docs','AutoDesk_Prirucnik.pdf'),path.join(out,'docs','AutoDesk_Prirucnik.pdf'));
 // Bundle all catalogs for offline fallback.
 fs.writeFileSync(path.join(out,'src/js/update-config.js'), 'globalThis.AUTODESK_REPOSITORY = '+JSON.stringify(process.env.GITHUB_REPOSITORY || '')+';\n');
 fs.mkdirSync(path.join(out, 'data'), { recursive: true });
@@ -95,5 +97,7 @@ async function get(url, headers = {}) {
     fs.writeFileSync(appPath, fs.readFileSync(appPath, 'utf8').replace("if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});", ''));
   }
   fs.writeFileSync(indexPath, html);
+  const downloadsPath=path.join(out,'downloads.html');
+  fs.writeFileSync(downloadsPath,fs.readFileSync(downloadsPath,'utf8').replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^"]*">/g,'<link rel="stylesheet" href="./vendor/fonts.css">')); 
   console.log('www/ spreman.');
 })().catch(e => { console.error(e); process.exit(1); });
