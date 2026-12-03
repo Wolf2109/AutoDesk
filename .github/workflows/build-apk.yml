@@ -106,6 +106,6 @@ jobs:
         run: |
           gh release view apk-latest >/dev/null 2>&1 || gh release create apk-latest --title "AutoDesk Android" --notes "Signed Android updates" --latest=false
           gh release upload apk-latest AutoDesk.apk --clobber
-          printf '{"versionCode":%s,"versionName":"3.0"}\n' "$GITHUB_RUN_NUMBER" > android-update.json
+          printf '{"versionCode":%s,"versionName":"3.1"}\n' "$GITHUB_RUN_NUMBER" > android-update.json
           gh release upload apk-latest android-update.json --clobber
-          gh release edit apk-latest --title "AutoDesk Android 3.0" --latest=false
+          gh release edit apk-latest --title "AutoDesk Android 3.1" --latest=false

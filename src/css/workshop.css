@@ -265,3 +265,27 @@ html details.pit5-order-extra[open] > summary::after { transform: rotate(225deg)
 
 /* Space between empty ECU file action and order details. */
 #pit5-empty-files-add:not([hidden]){margin-bottom:16px}
+
+
+/* 3.1.9 — better mid-width calendar/workshop layout */
+@media (max-width: 1180px) {
+  .pit5-calendar-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .pit5-calendar, .pit5-agenda { width: 100%; max-width: none; margin: 0; }
+  .pit5-calendar .toolbar, .pit5-agenda .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pit5-hero {
+    padding: 20px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .pit5-hero .pit5-actions { justify-content: flex-start; flex-wrap: wrap; width: 100%; }
+  .pit5-days { gap: 5px; }
+  .pit5-days .pit5-day { min-height: 38px; }
+  .pit5-record { flex-wrap: wrap; }
+  .pit5-record .pit5-actions { justify-content: flex-start; }
+}

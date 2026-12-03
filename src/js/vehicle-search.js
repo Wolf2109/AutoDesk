@@ -27,8 +27,9 @@ const VehicleSearch = (() => {
     return {ProductionStart:Math.min(...matches.map(r=>r.ProductionStart)),ProductionEnd:matches.some(r=>r.ProductionEnd==null)?null:Math.max(...matches.map(r=>r.ProductionEnd)),ProductionOngoing:null};
   }
   function generationOptions(rows){
-    const options=unique(rows,'Version'); const periods=new Map(options.map(v=>[v,generationPeriod(rows,v)]));
-    return options.sort((a,b)=>(periods.get(a).ProductionStart??Infinity)-(periods.get(b).ProductionStart??Infinity)||collator.compare(a,b));
+    const periods=new Map();
+    for(const r of rows){const v=r.Version||'';if(!periods.has(v))periods.set(v,Infinity);if(Number.isFinite(r.ProductionStart))periods.set(v,Math.min(periods.get(v),r.ProductionStart));}
+    return [...periods.keys()].sort((a,b)=>periods.get(a)-periods.get(b)||collator.compare(a,b));
   }
   const period = r => r.ProductionStart == null ? (r.ProductionEnd == null ? '' : `→ - ${r.ProductionEnd}`) : r.ProductionEnd == null || r.ProductionOngoing === true ? `${r.ProductionStart} →` : r.ProductionStart === r.ProductionEnd ? String(r.ProductionStart) : `${r.ProductionStart}–${r.ProductionEnd}`;
   const name = v => !v || /^-+$/.test(v) ? 'Nije navedena' : v;

@@ -87,11 +87,12 @@ tr.sum td{background:#EEF2F7;font-weight:800;border-bottom:0}
 footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#667085;font-size:9px}
 .toolbar{position:sticky;top:0;z-index:5;background:#fff;padding:10px 20px;text-align:center;box-shadow:0 2px 8px #0002}
 .toolbar button{background:linear-gradient(180deg,#2D3445,#1C2230);color:#fff;border:1px solid #394154;border-radius:999px;padding:10px 20px;cursor:pointer;font-size:13px}
+@media screen and (max-width:600px){main{padding:16px}header{padding:12px 16px;gap:10px;flex-wrap:wrap}header .doc{max-width:100%;text-align:left}.infoGrid{grid-template-columns:1fr}.metrics{flex-wrap:wrap}.metric{min-width:120px}.metric strong{white-space:normal}.photos{grid-template-columns:repeat(2,1fr)}}
 .page{max-width:${landscape ? 1122 : 794}px;margin:20px auto;background:#fff;box-shadow:0 18px 45px rgba(0,0,0,.22);border-radius:0;overflow:visible}
 @media print{
   body{background:#fff}.toolbar{display:none}.page{max-width:none;margin:0;box-shadow:none}
   header,th,.metric,.info,.total,.pill,tr.sum td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  thead{display:table-header-group}tr{break-inside:avoid}main{min-height:0}
+  thead{display:table-header-group}tfoot{display:table-footer-group}tr{break-inside:avoid}main{min-height:0;padding:18px 30px 24px}.info,.metric,.total{box-shadow:none}h2,h3{break-after:avoid}footer{break-inside:avoid}.metric strong{white-space:normal;overflow-wrap:anywhere}
 }`;
 
   function frame(ctx, { title, number, meta = [], body, landscape = false }) {

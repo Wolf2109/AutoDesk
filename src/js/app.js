@@ -139,6 +139,8 @@ const navStack = [];
 
 async function onPopState(e) {
     if (ui.ignorePop > 0) { ui.ignorePop--; ui.backResolve?.(); return; }
+    const vehiclePopup = document.querySelector('.ad31-profile-popup[open]');
+    if (vehiclePopup) { vehiclePopup.close(); history.pushState({page:state.page,modal:true},''); return; }
     if (ui.modal) { if (await closeModal(true) === false) history.pushState({page:state.page,modal:true},''); return; }
     if (ui.menu) { setMenuOpen(false, true); return; }
     const page = e.state?.page;
@@ -616,15 +618,26 @@ function entityColumns(type, rows) {
 
 function entityRows(type, rows, columns = entityColumns(type, rows)) {
     const cols = tableColumns[type];
+    const actionButton = (label, dataset, variant = 'secondary') => `<button class="${variant}" ${dataset}>${label}</button>`;
     return rows.map(x => {
         let vals = type === 'clients' ? [esc(x.name), x.phone ? telLink(x.phone) : '', esc(x.email)] :
                    type === 'vehicles' ? [`<span class="ad-vehicle-label">${VehicleBrandLogos.html(x.make)}<span>${esc([x.make, x.model].filter(Boolean).join(' '))}</span></span>`, esc(state.clients.find(c => c.id === x.client_id)?.name || ''), hasEntityValue(x.registration) ? esc(x.registration) : '', hasEntityValue(x.vin) ? esc(x.vin) : '', hasEntityValue(x.mileage) ? nf(x.mileage) : ''] :
                    [esc(x.name), esc(fmt(x.price_amount))];
 
-        return `<tr>${vals.map((v, i) => columns.includes(i) ? `<td${i === 0 ? ' class="cMain"' : !hasEntityValue(v) ? ' class="cEmpty"' : ''} data-label="${cols[i]}">${hasEntityValue(v) ? v : ''}</td>` : '').join('')}` +
-            `<td class="cAct">` + (pitClientModeOn()?'':`<button class="linkBtn" data-edit="${x.id}">Izmeni</button> <button class="linkBtn" data-delete="${x.id}" style="color:var(--red)">Obriši</button>`) +
-            `${type === 'clients' || type === 'vehicles' ? ` <button class="linkBtn" data-history="${x.id}">${type === 'vehicles' ? 'Istorija vozila' : 'Istorija'}</button>` : ''}` +
-            `${type==='vehicles'&&!pitClientModeOn()?` <button class="linkBtn" data-intake-vehicle="${x.id}">Prijem vozila</button>`:''}${type === 'vehicles' ? ` <button class="linkBtn" data-vpdf="${x.id}">PDF</button>` : ''}</td></tr>`;
+        let actions = '';
+        if (!pitClientModeOn()) {
+            if (type === 'vehicles') {
+                actions = `<div class="ad-entity-actions">${actionButton('Profil vozila', `type="button" data-history="${x.id}"`, 'secondary')}${actionButton('Obriši', `type="button" data-delete="${x.id}"`, 'danger')}</div>`;
+            } else if (type === 'clients') {
+                actions = `<div class="ad-entity-actions">${actionButton('Profil klijenta', `type="button" data-history="${x.id}"`, 'secondary')}${actionButton('Obriši', `type="button" data-delete="${x.id}"`, 'danger')}</div>`;
+            } else {
+                actions = `<div class="ad-entity-actions">${actionButton('Izmeni', `type="button" data-edit="${x.id}"`, 'secondary')}${actionButton('Obriši', `type="button" data-delete="${x.id}"`, 'danger')}</div>`;
+            }
+        } else if (type === 'clients' || type === 'vehicles') {
+            actions = `<div class="ad-entity-actions">${actionButton(type === 'vehicles' ? 'Profil vozila' : 'Profil klijenta', `type="button" data-history="${x.id}"`, 'secondary')}</div>`;
+        }
+
+        return `<tr>${vals.map((v, i) => columns.includes(i) ? `<td${i === 0 ? ' class="cMain"' : !hasEntityValue(v) ? ' class="cEmpty"' : ''} data-label="${cols[i]}">${hasEntityValue(v) ? v : ''}</td>` : '').join('')}<td class="cAct">${actions}</td></tr>`;
     }).join('');
 }
 
@@ -659,19 +672,23 @@ async function listPage(type, params = {}) {
         </div>` : '';
 
     let searchValue = params.search || '';
+    const boardAllowed=isOrder&&Workspace31.boardAllowed();
+    let boardMode=false;try{boardMode=boardAllowed&&localStorage.getItem('ad31OrderView')==='board';}catch{}
 
     let contentHtml = `
-        <div class="toolbar">
+        <div class="toolbar ${isOrder?'ad-order-toolbar':''}">
             <div class="search-wrapper">
                 <input class="search" id="searchInput" placeholder="Pretraži ${isOrder ? 'naloge, klijente, vozila, kodove grešaka' : ''}…" value="${esc(searchValue)}">
             </div>
-            <div style="display:flex; gap:8px;">
-                ${isOrder ? `<button class="secondary" id="toggleFiltersBtn">⚙️ Filteri ${hasActiveFilters ? '(aktivni)' : ''}</button>${pitClientModeOn()?'':`<button class="secondary" id="finishAllOrders">✓ Završi sve otvorene</button><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button>`}` : ''}
+            <div class="${isOrder?'ad-order-primary':''}" style="display:flex; gap:8px;">
+                ${isOrder ? `<button class="secondary" id="toggleFiltersBtn">⚙️ Filteri ${hasActiveFilters ? '(aktivni)' : ''}</button>` : ''}
                 ${pitClientModeOn()?'':`<button class="primary" id="addEntity">+ Dodaj ${name}</button>`}
             </div>
         </div>
-        ${!pitClientModeOn() && (isOrder || type==='services') ? `<div class="toolbar pit5-actions">${isOrder?'<button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Ponude</button>':'<button class="secondary" data-workspace="templates">Šabloni i omiljene usluge</button>'}</div>`:''}
+        ${isOrder&&!pitClientModeOn()?`<div class="ad-order-more"><button type="button" class="secondary ad-order-more-toggle" id="orderMoreToggle" aria-expanded="false" aria-controls="orderMoreActions">Više opcija <span aria-hidden="true">⌄</span></button><div class="toolbar pit5-actions ad-order-extra" id="orderMoreActions"><button class="secondary" id="finishAllOrders">✓ Završi sve otvorene</button><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button><button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Ponude</button></div></div>`:''}
+        ${!pitClientModeOn() && type==='services' ? `<div class="toolbar pit5-actions"><button class="secondary" data-workspace="templates">Šabloni i omiljene usluge</button></div>`:''}
         ${filtersHtml}
+        ${boardAllowed?`<div class="ad31-view-toggle toolbar" aria-label="Prikaz naloga"><button class="secondary" id="ad31Table" aria-pressed="${!boardMode}">Tabela</button><button class="secondary" id="ad31Board" aria-pressed="${boardMode}">Kanban</button></div>`:''}
         <section class="panel" id="tableContainer">
             <!-- Dinamički prikaz tabele u realnom vremenu -->
         </section>
@@ -681,6 +698,13 @@ async function listPage(type, params = {}) {
     $('#content').innerHTML = contentHtml;
     $('#content').querySelectorAll('[data-workspace]').forEach(b=>b.onclick=()=>navigate(b.dataset.workspace));
     if (isOrder && !pitClientModeOn()) {
+        const moreToggle=$('#orderMoreToggle');
+        moreToggle.onclick=()=>moreToggle.setAttribute('aria-expanded',String(moreToggle.getAttribute('aria-expanded')!=='true'));
+        const primary=$('.ad-order-primary'), extra=$('#orderMoreActions'), finish=$('#finishAllOrders'), archive=$('#pit5ArchiveToggle');
+        if(!matchMedia('(max-width:760px)').matches){primary.insertBefore(finish,$('#addEntity'));primary.insertBefore(archive,$('#addEntity'));}
+        const mobileLayout=matchMedia('(max-width:760px)');
+        const adjust=()=>{if(!moreToggle.isConnected){mobileLayout.removeEventListener('change',adjust);return;}if(mobileLayout.matches){extra.prepend(finish,archive);}else{primary.insertBefore(finish,$('#addEntity'));primary.insertBefore(archive,$('#addEntity'));}};
+        mobileLayout.addEventListener('change',adjust);
         $('#finishAllOrders').onclick = async () => {
             const btn = $('#finishAllOrders');
             const open = await api('/orders?status=active');
@@ -720,11 +744,12 @@ async function listPage(type, params = {}) {
 
         if (q) filtered = rows.filter(item => { const h = haystackOf(item); return h === null || h.includes(q); });
 
+        if(isOrder&&params.status) filtered=filtered.filter(o=>params.status==='active'?o.status!=='done':o.status===params.status);
         if(isOrder&&!pitClientModeOn()&&!includeArchived) filtered=filtered.filter(o=>!PitWorkshop.isArchived(o.id));
         const visible = filtered.slice(0, shown);
         const columns = isOrder ? [] : entityColumns(type, filtered);
         $('#tableContainer').innerHTML = (isOrder ?
-            ordersTable(visible) :
+            (boardMode ? Workspace31.board(visible,pitClientModeOn()) : ordersTable(visible)) :
             `<div class="tableWrap cards"><table class="entTbl"><thead><tr>${columns.map(i => `<th>${tableColumns[type][i]}</th>`).join('')}</tr></thead><tbody>${entityRows(type, visible, columns)}</tbody></table>${filtered.length ? '' : '<div class="empty">Nema unetih podataka.</div>'}</div>`) +
             (filtered.length > shown ? `<div class="loadMore"><button class="secondary" id="showMore">Prikaži još (${filtered.length - shown})</button></div>` : '');
         const more = $('#showMore');
@@ -732,17 +757,17 @@ async function listPage(type, params = {}) {
 
         if (isOrder) {
             wireOrderViews();
+            if(boardMode) Workspace31.bindBoard($('#tableContainer'), visible, async (o,status)=>{await send('/orders/'+o.id+'/status','PATCH',{status});o.status=status;PitWorkshop.record(o.id,status);syncStatus();renderTable(currentQ,false);toast('Status promenjen.');});
         } else {
             document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => entityForm(type, rows.find(x => x.id === +b.dataset.edit)));
             document.querySelectorAll('[data-delete]').forEach(b => b.onclick = () => removeEntity(type, +b.dataset.delete));
             document.querySelectorAll('[data-history]').forEach(b => b.onclick = () => {
-                navigate('orders',false,false,{[type==='vehicles'?'vehicle_id':'client_id']:b.dataset.history});
+                if(type==='vehicles') Workspace31.vehicleProfile(b.dataset.history); else Workspace31.clientProfile(b.dataset.history);
             });
-            document.querySelectorAll('[data-intake-vehicle]').forEach(b=>b.onclick=()=>PitWorkshop.vehicleIntake(state.vehicles.find(v=>String(v.id)===b.dataset.intakeVehicle)).catch(e=>toast(e.message)));
-            document.querySelectorAll('[data-vpdf]').forEach(b => b.onclick = () => download('/vehicles/' + b.dataset.vpdf + '/history.pdf', 'servisna-istorija.pdf'));
         }
     };
 
+    if(boardAllowed){for(const [id,mode] of [['ad31Table',false],['ad31Board',true]]) $('#'+id).onclick=()=>{boardMode=mode;try{localStorage.setItem('ad31OrderView',mode?'board':'table');}catch{} $('#ad31Table').setAttribute('aria-pressed',String(!mode));$('#ad31Board').setAttribute('aria-pressed',String(mode));renderTable(currentQ);};}
     renderTable(searchValue);
     if(isOrder&&!pitClientModeOn()){
       const toggle=$('#pit5ArchiveToggle');
@@ -787,6 +812,7 @@ function modal(title, body) {
     $('#modalTitle').textContent = title;
     $('#modalBody').innerHTML = body;
     const overlay = $('#modal');
+    overlay.classList.toggle('ad31-vehicle-modal', title === 'Profil vozila');
     overlay.getAnimations?.().forEach(a => a.cancel());
     overlay.querySelector('.dialog')?.getAnimations?.().forEach(a => a.cancel());
     const wasOpen = !overlay.classList.contains('hidden');
@@ -829,7 +855,7 @@ function selectField(label, name, items, value = '', placeholder = 'Izaberite') 
 }
 
 function textArea(label, name, value = '') {
-    return `<div class="field full"><label>${label}</label><textarea name="${name}">${esc(value)}</textarea></div>`;
+    return `<div class="field full"><label for="f_${name}">${label}</label><textarea id="f_${name}" name="${name}">${esc(value)}</textarea></div>`;
 }
 
 function formShell(body, callback, successMessage = "Uspešno sačuvano.") {
@@ -1114,16 +1140,16 @@ function openOrderPhoto(src, ids=[], current=null) {
     dlg.showModal();
 }
 
-async function viewOrder(id) {
+async function viewOrder(id, returnClient = null) {
     try {
         let o = await api('/orders/' + id);
         const text = v => `<p style="white-space:pre-wrap">${esc(v)}</p>`;
         const codes = (o.dtc_codes || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
         modal('Radni nalog ' + o.order_number,
-            `<div class="summaryRow ad-order-summary">` +
+            (returnClient == null ? '' : '<button type="button" class="secondary ad31-back" id="backClientOrder">← Nazad na profil klijenta</button>') + `<div class="summaryRow ad-order-summary">` +
             `<div class="ad-order-date"><span class="muted">Datum</span><h3>${esc(fd(o.date))}</h3><small>${/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')?esc(new Date(o.date+'T12:00:00').toLocaleDateString('sr-Latn-RS',{weekday:'long'})):''}</small></div>` +
             `<div class="ad-order-client"><span class="muted">Klijent</span><h3>${esc(o.client_name)}</h3>${!pitClientModeOn() && o.client_phone ? `<div class="ad-order-client-phone">${telLink(o.client_phone)}</div>` : ''}</div>` +
-            `<div><span class="muted">Vozilo</span><button type="button" class="ad-vehicle-history" id="orderVehicleHistory" ${o.vehicle_id?'':'disabled'}>${vehicleBrandLabel({ vehicle_name: o.vehicle_name, vehicle_make: o.vehicle_make, vehicle_model: o.vehicle_model })}<small>Servisna istorija ›</small></button></div>` +
+            `<div><span class="muted">Vozilo</span><button type="button" class="ad-vehicle-history" id="orderVehicleHistory" ${o.vehicle_id?'':'disabled'}>${vehicleBrandLabel({ vehicle_name: o.vehicle_name, vehicle_make: o.vehicle_make, vehicle_model: o.vehicle_model })}<small>Profil vozila ›</small></button></div>` +
             `<div class="ad-order-status"><span class="muted">Status naloga</span><select id="quickStatus" ${pitClientModeOn()?'disabled':''}>${Object.entries(STATUS).map(([k, [l]]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
             `</div>` + PitWorkshop.orderSection(o) +
             (o.mileage != null ? `<p class="subtle">Kilometraža pri prijemu: <b>${nf(o.mileage)} km</b></p>` : '') +
@@ -1176,7 +1202,8 @@ async function viewOrder(id) {
         };
 
         drawPhotos();
-        $('#orderVehicleHistory').onclick=async()=>{if(!o.vehicle_id)return;if(!await PitPolish.allowLeave($('#modal')))return;await closeModal();await navigate('orders',false,false,{vehicle_id:String(o.vehicle_id)});};
+        if ($('#backClientOrder')) $('#backClientOrder').onclick=async()=>{if(await PitPolish.allowLeave($('#modal'))) Workspace31.clientProfile(returnClient);};
+        $('#orderVehicleHistory').onclick=async()=>{if(!o.vehicle_id)return;await Workspace31.vehicleProfile(o.vehicle_id,true);};
         PitWorkshop.bindOrder(o);
 
         $('#quickStatus').onchange = async e => {
@@ -1208,7 +1235,7 @@ async function viewOrder(id) {
             try {
                 await api('/orders/' + id + '/photos', { method: 'POST', body: form });
                 toast('Fotografije su sačuvane.');
-                viewOrder(id);
+                viewOrder(id, returnClient);
             } catch (e) {
                 toast(e.message);
                 btn.disabled = false;
@@ -1501,7 +1528,7 @@ async function init() {
     LocalAPI.autoBackup().catch(e => console.warn('Automatska kopija nije napravljena:', e.message));
 
     // Povremena provera oblaka (jedno čitanje) i prikaz stanja veze.
-    setInterval(async () => { if (document.hidden || !navigator.onLine) return; try { await api('/settings'); } catch (e) { /* stanje se prikazuje ispod */ } syncStatus(); }, 60000);
+    setInterval(async () => { if (document.hidden || !navigator.onLine) return; try { if(LocalAPI.status().pending) await LocalAPI.refresh(); else await api('/settings'); } catch (e) { /* stanje se prikazuje ispod */ } syncStatus(); }, 60000);
     window.addEventListener('online', () => LocalAPI.refresh().then(syncStatus, syncStatus));
     window.addEventListener('offline', syncStatus);
     window.addEventListener('autodesk-private-sync', syncStatus);

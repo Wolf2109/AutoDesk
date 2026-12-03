@@ -42,6 +42,7 @@ const LocalAPI = (() => {
       t.objectStore('state').put(s, 'main');
       t.oncomplete = resolve;
       t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error || Error("Lokalno čuvanje je prekinuto."));
     });
   }
 
@@ -241,7 +242,18 @@ const LocalAPI = (() => {
     } catch(e) { offline = true; if(e.code === 'conflict') { try { await pull(); } catch(e) { console.warn(e.message); } } }
   }
 
-  const lock = fn => { const run = mutex.then(fn, fn); mutex = run.catch(() => {}); return run; };
+  // Serialize across browser tabs when Web Locks are available. Reload persisted
+  // pending state inside the lock so a stale tab cannot overwrite another tab.
+  const lock = fn => {
+    const work = () => navigator.locks?.request ? navigator.locks.request(DBNAME, async () => {
+      const previous = snapshot, previousVersion = version, previousBase = pendingBase;
+      hydrated = false;
+      await hydrate();
+      if (previousVersion !== version || !same(previous,snapshot) || !same(previousBase,pendingBase)) { lastCheck = 0; conflict = ''; }
+      return fn();
+    }) : fn();
+    const run = mutex.then(work, work); mutex = run.catch(() => {}); return run;
+  };
 
   /* ---------- fotografije ---------- */
   const photoCache = new Map();

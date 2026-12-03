@@ -17,7 +17,8 @@
     if (!validate(data)) throw Error('Neispravan format baze');
     return data;
   };
-  globalThis.loadAutoDeskCatalog = async (name, validate) => {
+  const inFlight = new Map();
+  const loadCatalog = async (name, validate) => {
     if (!names.includes(name)) throw Error('Nepoznata baza');
     const cache = await openCache();
     try {return await read(await cache?.match(remote(name)), validate);} catch (_) {}
@@ -28,11 +29,16 @@
     try {if (cache) await cache.put(remote(name), response);} catch (_) {}
     return data;
   };
+  globalThis.loadAutoDeskCatalog = (name, validate) => {
+    if (!inFlight.has(name)) inFlight.set(name, loadCatalog(name, validators[name]).finally(() => inFlight.delete(name)));
+    return inFlight.get(name).then(data=>{if(!validate(data))throw Error('Neispravan format baze');return data;});
+  };
   let busy = false;
   async function sync() {
     if (busy) throw Error('Sinhronizacija je već u toku.');
     busy = true;
     try {
+      await Promise.allSettled([...inFlight.values()]);
       const cache = await openCache();
       if (!cache) throw Error('Lokalni keš nije dostupan.');
       const results = [];
