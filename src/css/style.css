@@ -1343,3 +1343,6 @@ opacity:.95;filter:drop-shadow(0 0 10px rgba(255,186,8,.18))}
 /* Permanent license status */
 .tlCard.perm .tlExp strong { color:var(--green); display:inline-flex; align-items:center; gap:8px; }
 .tlCard.perm .tlExp svg { flex:none; }
+
+/* FoxFlash: inferred cross-brand catalog match */
+.vs-detail-card.vs-foxflash-unconfirmed dd { color: #ef4444 !important; }

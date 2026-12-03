@@ -4,9 +4,13 @@ const VehicleSearch = (() => {
   let pending, outsideMenuController;
   globalThis.addEventListener?.('autodesk-catalog-sync', () => {pending=null;});
   const collator=new Intl.Collator('sr-Latn',{numeric:true});
+  // Display order shared by Flex and FoxFlash; keep original mode labels.
+  const modeOrder=['OBD','OBD_FULL','BENCH','BOOT','BOOT_GLITCH','EMFI'];
+  const modeRank=m=>{const i=modeOrder.indexOf(m);return i<0?modeOrder.length:i;};
+  const orderedModes=value=>[...new Set(String(value||'').split(',').map(x=>x.trim().toUpperCase()).map(x=>x==='OBD2'?'OBD':x).filter(Boolean))].sort((a,b)=>modeRank(a)-modeRank(b)||collator.compare(a,b));
   const validCatalog = r=>Array.isArray(r)&&r.length>0&&!!r[0].brand_name;
   const year = v=>/^\d{4}$/.test(String(v??''))&&Number(v)>0?Number(v):null;
-  const normalizeRow = r=>({ ...r, Brand:r.brand_name, Model:r.model_name, Version:r.version_name, Type:r.vehicle_type, Engine:r.engine_model, 'Engine type':r.engine_code, Fuel:r.fuel, 'Power(PS)':r.engine_power_ps, 'Power(KW)':r.engine_power_kw, 'Ecu maker':r.ecu_maker, 'Ecu model':r.ecu_name, 'MCU Type':r.type_of_ecu, 'Connection mode':r.working_modes, ProductionStart:year(r.produced_from_year), ProductionEnd:year(r.produced_to_year), ProductionOngoing:null });
+  const normalizeRow = r=>({ ...r, Brand:r.brand_name, Model:r.model_name, Version:r.version_name, Type:r.vehicle_type, Engine:r.engine_model, 'Engine type':r.engine_code, Fuel:r.fuel, 'Power(PS)':r.engine_power_ps, 'Power(KW)':r.engine_power_kw, 'Ecu maker':r.ecu_maker, 'Ecu model':r.ecu_name, 'MCU Type':r.type_of_ecu, 'Connection mode':r.working_modes, 'FoxFlash mode':r.FoxFlash_Connection, 'FoxFlash confirmed':r.FoxFlash_Confirmed, ProductionStart:year(r.produced_from_year), ProductionEnd:year(r.produced_to_year), ProductionOngoing:null });
   const load = () => pending ||= (async () => {
     if(globalThis.loadAutoDeskCatalog) return (await globalThis.loadAutoDeskCatalog('vehicles-database.json', validCatalog)).map(normalizeRow);
     const url = globalThis.VEHICLE_DATABASE_URL;
@@ -65,9 +69,11 @@ const VehicleSearch = (() => {
       if(!groups.has(key))groups.set(key,{rows:[],map:new Map()});
       const g=groups.get(key);g.rows.push(row);
       // Merge engine codes only when the engine, power, fuel and support are identical.
-      const mode=String(row['Connection mode']||'').split(',').map(x=>x.trim()).filter(Boolean).sort().join(', ');
-      const sig=JSON.stringify([norm(mode),row.ProductionStart,row.ProductionEnd]);
-      if(!g.map.has(sig))g.map.set(sig,{row,codes:new Set(),support:[{mode}]});
+      const mode=orderedModes(row['Connection mode']).join(', ');
+      const foxMode=orderedModes(row['FoxFlash mode']).join(', ');
+      const foxConfirmed=row['FoxFlash confirmed'];
+       const sig=JSON.stringify([norm(mode),norm(foxMode),foxConfirmed,row.ProductionStart,row.ProductionEnd]);
+      if(!g.map.has(sig))g.map.set(sig,{row,codes:new Set(),support:[{mode,foxMode,foxConfirmed}]});
       const code=String(row['Engine type']||'').trim();if(known(engineCode(code))&&![...g.map.get(sig).codes].some(c=>engineCode(c)===engineCode(code)))g.map.get(sig).codes.add(code);
     }
     return [...groups.values()].map(g=>({rows:g.rows,engines:[...g.map.values()].map(e=>({...e,codes:[...e.codes].sort()}))}));
@@ -195,7 +201,7 @@ const VehicleSearch = (() => {
       let shown=0, more=null;
       function renderMore(){
         const fragment=document.createDocumentFragment();
-        groups.slice(shown,shown+PAGE_SIZE).forEach((g,i)=>{const card=groupCard(g);if(i<8){card.classList.add('vs-result-enter');card.style.setProperty('--vs-delay',`${i*24}ms`);}fragment.append(card);});list.append(fragment);
+        groups.slice(shown,shown+PAGE_SIZE).forEach((g)=>{const card=groupCard(g);fragment.append(card);});list.append(fragment);
         shown=Math.min(groups.length,shown+PAGE_SIZE);
         more?.remove();more=null;
         if(shown<groups.length){more=el('button','btn',`Prikaži još (${groups.length-shown})`);more.type='button';more.onclick=renderMore;results.append(more);}
@@ -271,16 +277,18 @@ const VehicleSearch = (() => {
             if(!matching)continue;
             for(const e of matching.engines){
               for(const support of e.support){
-                const modes=[...new Set(String(support.mode||'').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean))].sort();
-                const key=JSON.stringify(modes);
-                if(!connections.has(key))connections.set(key,{mode:modes.join(', '),variants:new Set()});
+                const modes=orderedModes(support.mode);
+                const foxModes=orderedModes(support.foxMode);
+                const key=JSON.stringify([modes,foxModes,support.foxConfirmed]);
+                if(!connections.has(key))connections.set(key,{mode:modes.join(', '),foxMode:foxModes.join(', '),foxConfirmed:support.foxConfirmed,variants:new Set()});
                 connections.get(key).variants.add([v.row.Engine||'Motor',v.row['Power(PS)']?v.row['Power(PS)']+' KS':'',period(e.row),e.codes.join(' / ')].filter(Boolean).join(' · '));
               }
             }
           }
           for(const connection of connections.values()){
             const grid=el('dl','vs-details vs-module-details');
-            detail(grid,'Modovi konekcije',connection.mode||'Nije navedeno','vs-icon-connection');
+            detail(grid,'Flex',connection.mode||'Nije navedeno','vs-icon-connection');
+            if(connection.foxMode)detail(grid,'FoxFlash',connection.foxMode,connection.foxConfirmed===false?'vs-icon-connection vs-foxflash-unconfirmed':'vs-icon-connection');
             if(connections.size>1)detail(grid,'Varijante motora',[...connection.variants].join(' | '),'vs-icon-list');
             body.append(grid);
           }
