@@ -527,13 +527,13 @@ function chart(data) {
         `</svg>${scale}${labels}</div><div class="pit5-chart-readout" aria-live="polite">Izaberite tačku grafikona za iznos.</div><div class="legend"><span><i class="dot gold"></i>Naplaćeno</span>${pitClientModeOn()?'':'<span><i class="dot red"></i>Potrošeno</span>'}<em>${esc(fd(data[0].date))} — ${esc(fd(data[data.length - 1].date))} · iznosi u ${esc(state.currency)}</em></div>`;
 }
 
-function ordersTable(rows) {
-    return `<div class="tableWrap cards"><table class="ordersTbl"><thead><tr>` +
-        `<th>Nalog</th><th>Klijent / Vozilo</th><th>Opis</th>${pitClientModeOn()?'':'<th>Potrošeno</th>'}<th>Naplaćeno</th>${pitClientModeOn()?'':'<th>Razlika</th>'}<th></th>` +
+function ordersTable(rows, readable = false) {
+    return `<div class="tableWrap cards${readable ? ' ad-readable-orders' : ''}"><table class="ordersTbl"><thead><tr>` +
+        `<th>Nalog</th><th>${readable?'Vozilo / Klijent':'Klijent / Vozilo'}</th><th>Opis</th>${pitClientModeOn()?'':'<th>Potrošeno</th>'}<th>Naplaćeno</th>${pitClientModeOn()?'':'<th>Razlika</th>'}<th></th>` +
         `</tr></thead><tbody>${rows.map(o => `<tr>` +
         `<td class="cNum"><strong>${esc(o.order_number)}</strong><small>${esc(fd(o.date))}</small>${badge(o.status)}</td>` +
-        `<td class="cWho">${esc(o.client_name)}<small>${esc(formatVehicle(o.vehicle_name))}</small></td>` +
-        `<td class="cDesc">${esc(o.description.length > 85 ? o.description.slice(0, 85) + '…' : o.description)}${o.dtc_codes ? `<small>${esc(o.dtc_codes)}</small>` : ''}</td>` +
+        `<td class="cWho">${readable ? `<span class="ad-order-car">${esc(formatVehicle(o.vehicle_name)||'—')}</span><small class="ad-order-owner">${esc(o.client_name||'—')}</small>` : `${esc(o.client_name)}<small>${esc(formatVehicle(o.vehicle_name))}</small>`}</td>` +
+        `<td class="cDesc">${readable ? `<div class="ad-order-description">${esc(o.description||'Bez opisa')}</div>${o.dtc_codes ? `<small class="ad-order-dtc">${esc(o.dtc_codes)}</small>` : ''}` : `${esc((o.description||'').length > 85 ? o.description.slice(0, 85) + '…' : o.description||'')}${o.dtc_codes ? `<small>${esc(o.dtc_codes)}</small>` : ''}`}</td>` +
         (pitClientModeOn()?'':`<td class="cSpent" data-label="Potrošeno">${fmt(o.spent_amount)}</td>`) +
         `<td class="cCharged" data-label="Naplaćeno">${fmt(o.charged_amount)}</td>` +
         (pitClientModeOn()?'':`<td class="cDiff ${o.difference < 0 ? 'negativeText' : 'positiveText'}" data-label="Razlika">${fmt(o.difference)}</td>`) +
@@ -749,7 +749,7 @@ async function listPage(type, params = {}) {
         const visible = filtered.slice(0, shown);
         const columns = isOrder ? [] : entityColumns(type, filtered);
         $('#tableContainer').innerHTML = (isOrder ?
-            (boardMode ? Workspace31.board(visible,pitClientModeOn()) : ordersTable(visible)) :
+            (boardMode ? Workspace31.board(visible,pitClientModeOn()) : ordersTable(visible, true)) :
             `<div class="tableWrap cards"><table class="entTbl"><thead><tr>${columns.map(i => `<th>${tableColumns[type][i]}</th>`).join('')}</tr></thead><tbody>${entityRows(type, visible, columns)}</tbody></table>${filtered.length ? '' : '<div class="empty">Nema unetih podataka.</div>'}</div>`) +
             (filtered.length > shown ? `<div class="loadMore"><button class="secondary" id="showMore">Prikaži još (${filtered.length - shown})</button></div>` : '');
         const more = $('#showMore');
@@ -813,9 +813,11 @@ function modal(title, body) {
     $('#modalBody').innerHTML = body;
     const overlay = $('#modal');
     overlay.classList.toggle('ad31-vehicle-modal', title === 'Profil vozila');
-    overlay.getAnimations?.().forEach(a => a.cancel());
-    overlay.querySelector('.dialog')?.getAnimations?.().forEach(a => a.cancel());
     const wasOpen = !overlay.classList.contains('hidden');
+    if (wasOpen) {
+        overlay.getAnimations?.().forEach(a => a.cancel());
+        overlay.querySelector('.dialog')?.getAnimations?.().forEach(a => a.cancel());
+    }
     overlay.classList.remove('ad-modal-out', 'hidden');
     if (wasOpen && !matchMedia('(prefers-reduced-motion: reduce)').matches)
         overlay.querySelector('.dialog')?.animate?.([{ opacity: 0, transform: 'translateY(14px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
@@ -1143,41 +1145,41 @@ function openOrderPhoto(src, ids=[], current=null) {
 async function viewOrder(id, returnClient = null) {
     try {
         let o = await api('/orders/' + id);
-        const text = v => `<p style="white-space:pre-wrap">${esc(v)}</p>`;
+        const text = v => `<p class="ad-order-copy">${esc(v)}</p>`;
+        const icons = {problem:'<path d="M12 3 2 20h20L12 3Z M12 9v5m0 3h.01"/>', diagnostic:'<path d="M3 12h4l3-7 4 14 3-7h4"/>', work:'<path d="m5 12 4 4L19 6"/>', finance:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4"/>', photos:'<rect x="3" y="6" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m3 18 6-5 4 3 4-5 4 4"/>'};
+        const section = (kind, title, content) => `<details open class="ad-order-block ad-order-${kind}"><summary><span class="ad-order-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[kind]||'<path d="M4 16a8 8 0 1 1 16 0M12 12l4-4"/>'}</svg></span>${title}</summary><div class="ad-order-block-body">${content}</div></details>`;
         const codes = (o.dtc_codes || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
         modal('Radni nalog ' + o.order_number,
-            (returnClient == null ? '' : '<button type="button" class="secondary ad31-back" id="backClientOrder">← Nazad na profil klijenta</button>') + `<div class="summaryRow ad-order-summary">` +
+            (returnClient == null ? '' : '<button type="button" class="secondary ad31-back" id="backClientOrder">← Nazad na profil klijenta</button>') + `<div class="ad-order-detail"><details open class="ad-order-block ad-order-overview"><summary>Osnovni podaci i status</summary><div class="ad-order-block-body"><div class="summaryRow ad-order-summary">` +
             `<div class="ad-order-date"><span class="muted">Datum</span><h3>${esc(fd(o.date))}</h3><small>${/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')?esc(new Date(o.date+'T12:00:00').toLocaleDateString('sr-Latn-RS',{weekday:'long'})):''}</small></div>` +
             `<div class="ad-order-client"><span class="muted">Klijent</span><h3>${esc(o.client_name)}</h3>${!pitClientModeOn() && o.client_phone ? `<div class="ad-order-client-phone">${telLink(o.client_phone)}</div>` : ''}</div>` +
             `<div><span class="muted">Vozilo</span><button type="button" class="ad-vehicle-history" id="orderVehicleHistory" ${o.vehicle_id?'':'disabled'}>${vehicleBrandLabel({ vehicle_name: o.vehicle_name, vehicle_make: o.vehicle_make, vehicle_model: o.vehicle_model })}<small>Profil vozila ›</small></button></div>` +
             `<div class="ad-order-status"><span class="muted">Status naloga</span><select id="quickStatus" ${pitClientModeOn()?'disabled':''}>${Object.entries(STATUS).map(([k, [l]]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
-            `</div>` + PitWorkshop.orderSection(o) +
-            (o.mileage != null ? `<p class="subtle">Kilometraža pri prijemu: <b>${nf(o.mileage)} km</b></p>` : '') +
-            (o.complaint ? `<h3>Prijavljeni problem</h3>${text(o.complaint)}` : '') +
-            (codes.length ? `<h3>Kodovi grešaka</h3><p>${codes.map(c => `<span class="badge warn">${esc(c)}</span>`).join(' ')}</p>` : '') +
-            (o.dtc_details ? `<h3>DTC opisi / status</h3>${text(o.dtc_details.replace(/[ \t]*\[(?:Generic|OEM)\](?=[ \t]*$)/gim,''))}` : '') +
-            `<h3>Izvršeni posao</h3>${text(o.description)}` +
-            (pitClientModeOn()?'':`<p class="subtle">${esc(o.notes || 'Bez napomene')}</p>`) +
-            `<div class="moneyFields"><div class="summaryRow">` +
+            `</div></div></details>` + PitWorkshop.orderSection(o) +
+            (o.mileage != null ? section('overview','Kilometraža pri prijemu',`<p class="ad-order-copy"><b>${nf(o.mileage)} km</b></p>`) : '') +
+            (o.complaint ? section('problem','Prijavljeni problem',text(o.complaint)) : '') +
+            (codes.length || o.dtc_details ? section('diagnostic','Dijagnostika',
+                (codes.length ? `<h4>Kodovi grešaka</h4><div class="ad-order-codes">${codes.map(c => `<span class="badge warn">${esc(c)}</span>`).join('')}</div>` : '') +
+                (o.dtc_details ? `<h4>DTC opisi / status</h4>${text(o.dtc_details.replace(/[ \t]*\[(?:Generic|OEM)\](?=[ \t]*$)/gim,''))}` : '')) : '') +
+            section('work','Izvršeni posao',text(o.description) + (pitClientModeOn()?'':`<div class="ad-order-note"><h4>Napomena</h4>${text(o.notes || 'Bez napomene')}</div>`)) +
+            section('finance','Finansijski pregled',`<div class="moneyFields"><div class="summaryRow">` +
             (pitClientModeOn()?'':`<div>Potrošeno<h3>${fmt(o.spent_amount)}</h3></div>`) +
             `<div>Naplaćeno<h3>${fmt(o.charged_amount)}</h3></div>` +
             (pitClientModeOn()?'':`<div>Razlika<h3 class="${o.difference < 0 ? 'negativeText' : 'positiveText'}">${fmt(o.difference)}</h3></div>`) +
-            `</div></div>` +
-            `<h3 style="margin-top:20px">Fotografije</h3><div class="photoGrid" id="photoGrid"></div>` +
-            (pitClientModeOn()?'':`<div style="margin-top:12px"><input type="file" id="photoInput" accept="image/*" multiple><button class="secondary" id="uploadPhotos" style="margin-top:8px">Dodaj fotografije</button></div>`) +
+            `</div></div>`) +
+            section('photos','Fotografije',`<div class="photoGrid" id="photoGrid"></div>` +
+            (pitClientModeOn()?'':`<details class="ad-order-upload-fold"><summary>Dodavanje fotografija</summary><div class="ad-order-photo-upload"><input type="file" id="photoInput" accept="image/*" multiple><button class="secondary" id="uploadPhotos">Dodaj fotografije</button></div></details>`)) +
             `<div class="formActions">` +
             (pitClientModeOn()?'':`<button class="danger" id="deleteOrder">Obriši nalog</button>`) +
-            (o.photos.length ? `<label class="pdfPhotoChoice"><input type="checkbox" id="pdfPhotos" checked> Uključi fotografije u PDF</label>` : `<label class="pdfPhotoChoice" hidden><input type="checkbox" id="pdfPhotos" checked> Uključi fotografije u PDF</label>`) +
-            (pitClientModeOn()?'':`<label class="pdfPhotoChoice"><input type="checkbox" id="pdfIntake"> Uključi potvrdu preuzimanja u PDF</label>`) + `<button class="secondary" id="orderPdf">PDF nalog</button>` +
+            `<button class="secondary" id="orderPdf">PDF nalog</button>` +
             (pitClientModeOn()?'':`<button class="secondary" id="editOrder">Izmeni nalog</button>`) +
-            `<button class="primary" id="doneOrder">Zatvori</button></div>`
+            `<button class="primary" id="doneOrder">Zatvori</button></div></div>`
         );
 
         let drawPhotos = () => {
-            $('#pdfPhotos').closest('label').hidden = !o.photos.length;
             $('#photoGrid').innerHTML = o.photos.map(p =>
                 `<div><button class="photoOpen" type="button" disabled aria-label="Otvori fotografiju"><img data-photo="${p.id}" alt="Fotografija naloga"><span>↗ Otvori</span></button>${pitClientModeOn()?'':`<button class="danger" data-removephoto="${p.id}">Ukloni</button>`}</div>`
-            ).join('');
+            ).join('') || '<p class="subtle ad-order-no-photos">Nema dodatih fotografija.</p>';
 
             document.querySelectorAll('[data-photo]').forEach(async img => {
                 try {
@@ -1222,7 +1224,7 @@ async function viewOrder(id, returnClient = null) {
             }
         };
 
-        $('#orderPdf').onclick = () => download('/orders/' + id + '/pdf?photos=' + ($('#pdfPhotos').checked ? '1' : '0')+(!pitClientModeOn()&&$('#pdfIntake')?.checked?'&intake=1':''), o.order_number.replace(/\//g, '-') + '.pdf');
+        $('#orderPdf').onclick = () => orderPdfOptions(o, id);
 
         if ($('#uploadPhotos')) $('#uploadPhotos').onclick = async () => {
             let files = $('#photoInput').files;
@@ -1311,6 +1313,15 @@ async function statsPage(range = null) {
     wirePeriod(statsPage);
     $('#exportCsv').onclick = () => download('/export.csv' + q, 'autodesk-izvestaj.csv');
     $('#exportPdf').onclick = () => download('/export.pdf' + q, 'autodesk-izvestaj.pdf');
+}
+
+function orderPdfOptions(o,id) {
+    const d=pitDialog('Podešavanja PDF dokumenta',`<div class="ad-pdf-options"><fieldset><legend>Sadržaj dokumenta</legend><label><input type="checkbox" data-pdf-descriptions checked> Uključi opise kodova grešaka</label><label><input type="checkbox" data-pdf-photos ${o.photos?.length?'checked':'disabled'}> Uključi fotografije</label><label><input type="checkbox" data-pdf-intake> Potvrda o preuzimanju vozila</label></fieldset><div class="formActions"><button type="button" class="secondary" data-pdf-cancel>Otkaži</button><button type="button" class="primary" data-pdf-generate>Generiši PDF</button></div></div>`);
+    d.querySelector('[data-pdf-cancel]').onclick=()=>d.close();
+    d.querySelector('[data-pdf-generate]').onclick=()=>{
+        const params=new URLSearchParams({descriptions:d.querySelector('[data-pdf-descriptions]').checked?'1':'0',photos:d.querySelector('[data-pdf-photos]').checked?'1':'0',intake:d.querySelector('[data-pdf-intake]').checked?'1':'0'});
+        d.close();download('/orders/'+id+'/pdf?'+params.toString(),o.order_number.replace(/\//g,'-')+'.pdf');
+    };
 }
 
 async function download(url, name) {

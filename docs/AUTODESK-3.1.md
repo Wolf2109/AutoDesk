@@ -56,3 +56,55 @@ Sačuvati postojeća Firebase pravila i konfiguraciju. U originalnoj arhivi nedo
 - Poboljšan prikaz pri srednjoj širini prozora (npr. pola ekrana).
 - Ranije aktiviranje off-canvas menija i rasterećen header.
 - Kalendar termina i radionica bolje se slažu na užim desktop širinama.
+
+### 3.1.11
+- Android: `versionName` se sada čita iz `package.json` (ranije je bio ručno upisan 3.1.8), isto i u `android-update.json`. Provera ažuriranja i dalje poredi samo `versionCode`, pa se ponašanje ažuriranja ne menja.
+- Service Worker: ako postoji keširana kopija a mreža ne odgovori u 4 s, aplikacija se odmah pokreće iz keša (keš se osvežava u pozadini). Na slaboj vezi nema dugog čekanja na belom ekranu.
+- Pristupačnost: glavni modal ima `role="dialog"`, `aria-modal` i `aria-labelledby`; dugme za zatvaranje ima oznaku „Zatvori".
+- Novi test `tests/release-consistency-smoke.cjs`: poklapanje verzija, postojanje svih fajlova iz Service Worker liste (jedan nepostojeći fajl obara ceo `addAll`) i referenci iz `index.html`.
+- Novi GitHub workflow `tests.yml` pokreće sve Node smoke testove pri svakom push-u i pull request-u.
+- Bez izmena funkcionalnosti, izgleda, Firebase konfiguracije ni formata podataka.
+
+### 3.1.12
+- Vizuelno sređivanje u novom fajlu `src/css/tidy.css` (učitava se poslednji): samo raspored, razmaci i poravnanja; boje, fontovi i funkcionalnost nisu menjani.
+- Bočni meni na računaru: nešto kompaktniji razmaci, pa staje cela navigacija na ekranu visine ~900 px; blagi prelaz na dnu ako ipak treba skrolovati.
+- Dashboard: uklonjen dupli red „AutoDesk / Radionica“ ispod zaglavlja; kartice pokazatelja imaju pun gornji pojas umesto isečenog jezička.
+- Radni nalozi: pretraga je šira (placeholder se više ne seče), glavne akcije su u istom redu, pomoćne akcije su uredan red ispod, a Tabela / Kanban je jedna povezana kontrola. Dugme „Detalji“ više nije isečeno, a dugi opis se lomi u svoj red umesto da se preliva u susednu kolonu.
+- Klijenti, vozila i druge liste: dugmad u redu („Profil klijenta“, „Obriši“) više se ne razvlače preko cele kolone.
+- Mobilni prikaz je nepromenjen, osim uklonjenog duplog reda na dashboardu.
+
+
+### 3.1.15
+- Sklopive sekcije detalja naloga; dodavanje fotografija zatvoreno pri otvaranju.
+- Uklonjena opcija potvrde preuzimanja iz radnog naloga i odgovarajući tekst iz PDF generatora. Prijem vozila ostaje.
+
+### 3.1.18
+- Skriveni vidljivi scrollbarovi; postojeće skrolovanje nije menjano.
+
+### 3.1.19
+- Shared UI styling and motion tokens for controls, cards, dialogs and accordions; reduced-motion support. No data or layout changes.
+
+### 3.1.20
+- Shared page entrance without stacked card animations; consistent card, table, dialog, menu and fold feedback. Chart drawing and functional status animations retained.
+
+### 3.1.21
+- Vraćen ulaz kartica i hover, zajednički izgled standardnih prozora i sklopive celine ponude.
+- Sačuvane funkcije i poštovanje prefers-reduced-motion.
+
+### 3.1.22
+- Compact appointment dialog with content-based height.
+- Shared red bottom hover accent for cards, preserving animations.
+
+### 3.1.23
+- Scheduling dialog sizes to its content, overriding the higher-specificity shared dialog shell; scrolls only when needed.
+
+### 3.1.24
+- Drag-and-drop fotografija, JSON uvoza i fotografija računa na desktopu; postojeći ECU upload ostaje nepromenjen. Izbor fajla i potvrde uvoza ostaju dostupni.
+- Redosled celina dashboarda menja se na samom dashboardu; podešavanja upravljaju samo vidljivošću. Raspored se pamti lokalno. Strelice omogućavaju alternativno pomeranje.
+
+### 3.1.25
+- Restored dashboard ordering controls in Settings from 3.1.23; retained saved preferences.
+- JSON imports use original file pickers only; image and ECU file drop remain available.
+
+### 3.1.26
+- Pregledniji termini na dashboardu: istaknuto vreme, vozilo, razlog, trajanje i oznake Danas/Sutra.

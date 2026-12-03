@@ -1,6 +1,7 @@
 'use strict';
-const CACHE = 'autodesk-ui-v3110-header';
-const FILES = ['./src/js/workspace31.js','./src/css/workspace31.css','./downloads.html','./src/js/downloads.js','./src/css/downloads.css','./docs/AutoDesk_Prirucnik.pdf','./', './index.html', './src/css/style.css?v=2', './src/css/overhaul.css?v=8', './src/css/light-theme.css', './src/js/theme.js', './src/css/site-theme.css', './src/css/motion.css?v=47', './config/firebase-config.js', './src/js/app.js', './src/js/workshop.js', './src/js/polish.js', './src/css/workshop.css?v=21', './src/js/dropdowns.js', './src/js/motion.js', './src/js/update-config.js', './src/js/updates.js', './src/js/catalog-updates.js', './src/js/dtc.js', './src/js/ecu-brand-logos.js', './src/js/vehicle-brand-logos.js', './src/js/vehicle-search.js?v=4', './src/js/ecu-search.js', './src/js/vehicle-search-config.js', './src/js/native-bridge.js', './src/js/print-docs.js?v=6', './src/js/local-api.js', './src/js/cloud-sync.js', './src/js/private-cache.js', './src/js/private-vehicles.js', './src/js/fuel-qr.js', './src/js/fuel.js', './src/js/tools.js?v=3', './manifest.json', './assets/icons/favicon.ico', './assets/images/logo.png', './assets/images/logo-mark.png', './assets/icons/icon-192.png', './assets/icons/icon-512.png', './ecu-brands/10.png', './ecu-brands/11.png', './ecu-brands/15.png', './ecu-brands/18.png', './ecu-brands/19.png', './ecu-brands/20.png', './ecu-brands/22.png', './ecu-brands/27.png', './ecu-brands/3.png', './ecu-brands/30.png', './ecu-brands/31.png', './ecu-brands/33.png', './ecu-brands/34.png', './ecu-brands/36.png', './ecu-brands/37.png', './ecu-brands/38.png', './ecu-brands/39.png', './ecu-brands/40.png', './ecu-brands/48.png', './ecu-brands/52.png', './ecu-brands/55.png', './ecu-brands/57.png', './ecu-brands/59.png', './ecu-brands/68.png', './ecu-brands/69.png', './ecu-brands/7.png', './ecu-brands/70.png', './ecu-brands/72.png', './ecu-brands/8.png', './ecu-brands/9.png'];
+const CACHE = 'autodesk-ui-v3126';
+const NET_TIMEOUT = 4000; // ms: na slaboj vezi posle toga se odmah koristi keširana kopija
+const FILES = ['./src/js/drag-ui.js','./src/css/consistent-ui.css?v=8','./src/js/workspace31.js','./src/css/workspace31.css','./src/css/tidy.css?v=3','./downloads.html','./src/js/downloads.js','./src/css/downloads.css','./docs/AutoDesk_Prirucnik.pdf','./', './index.html', './src/css/style.css?v=2', './src/css/overhaul.css?v=8', './src/css/light-theme.css', './src/js/theme.js', './src/css/site-theme.css', './src/css/motion.css?v=47', './config/firebase-config.js', './src/js/app.js', './src/js/workshop.js', './src/js/polish.js', './src/css/workshop.css?v=21', './src/js/dropdowns.js', './src/js/motion.js', './src/js/update-config.js', './src/js/updates.js', './src/js/catalog-updates.js', './src/js/dtc.js', './src/js/ecu-brand-logos.js', './src/js/vehicle-brand-logos.js', './src/js/vehicle-search.js?v=4', './src/js/ecu-search.js', './src/js/vehicle-search-config.js', './src/js/native-bridge.js', './src/js/print-docs.js?v=6', './src/js/local-api.js', './src/js/cloud-sync.js', './src/js/private-cache.js', './src/js/private-vehicles.js', './src/js/fuel-qr.js', './src/js/fuel.js', './src/js/tools.js?v=3', './manifest.json', './assets/icons/favicon.ico', './assets/images/logo.png', './assets/images/logo-mark.png', './assets/icons/icon-192.png', './assets/icons/icon-512.png', './ecu-brands/10.png', './ecu-brands/11.png', './ecu-brands/15.png', './ecu-brands/18.png', './ecu-brands/19.png', './ecu-brands/20.png', './ecu-brands/22.png', './ecu-brands/27.png', './ecu-brands/3.png', './ecu-brands/30.png', './ecu-brands/31.png', './ecu-brands/33.png', './ecu-brands/34.png', './ecu-brands/36.png', './ecu-brands/37.png', './ecu-brands/38.png', './ecu-brands/39.png', './ecu-brands/40.png', './ecu-brands/48.png', './ecu-brands/52.png', './ecu-brands/55.png', './ecu-brands/57.png', './ecu-brands/59.png', './ecu-brands/68.png', './ecu-brands/69.png', './ecu-brands/7.png', './ecu-brands/70.png', './ecu-brands/72.png', './ecu-brands/8.png', './ecu-brands/9.png'];
 const SDK = 'https://www.gstatic.com/firebasejs/';
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
@@ -41,8 +42,16 @@ self.addEventListener('fetch', e => {
   }
 
   // Fajlovi aplikacije (i config/firebase-config.js, da se prijava i pokretanje rade bez interneta): prvo mreža, a keš kada nema interneta.
-  e.respondWith(fetch(req).then(r => {
-    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-    return r;
-  }).catch(() => caches.match(req).then(r => r || Response.error())));
+  // Ako postoji keširana kopija a mreža ne odgovori u roku, odmah se prikazuje keš (mreža se i dalje dovršava i osvežava keš).
+  e.respondWith((async () => {
+    const net = fetch(req).then(r => {
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); }
+      return r;
+    });
+    const hit = await caches.match(req);
+    if (!hit) return net.catch(() => Response.error());
+    e.waitUntil(net.catch(() => {}));
+    const slow = new Promise(resolve => setTimeout(() => resolve(hit), NET_TIMEOUT));
+    return Promise.race([net.catch(() => hit), slow]);
+  })());
 });

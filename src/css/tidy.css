@@ -1,0 +1,104 @@
+/* AutoDesk 3.1.11 – vizuelno sređivanje (samo raspored, razmaci i poravnanja).
+   Učitava se poslednji; ne menja boje, fontove ni funkcionalnost. */
+
+/* ---------- Bočni meni: stane cela navigacija i na ekranu visine ~900 px ---------- */
+@media (min-width: 761px) {
+  #sidebar nav { gap: 1px; padding-block: 8px 12px; }
+  #sidebar nav button { min-height: 36px; padding-block: 7px; }
+  #sidebar nav { -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); }
+  #sidebar nav { padding-bottom: 26px; }
+}
+
+/* ---------- Naslov stranice: nema duplog „AutoDesk / Radionica“ ispod zaglavlja ---------- */
+.dashIntro > div > p:first-child { display: none; }
+.dashIntro h2 { margin-top: 0; }
+
+/* ---------- Alatna traka (pretraga + akcije) ---------- */
+@media (min-width: 761px) {
+  #content > .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  #content > .toolbar > .search-wrapper { flex: 1 1 360px; max-width: 640px; min-width: 240px; }
+  #content > .toolbar > .search-wrapper .search { width: 100%; max-width: none; }
+  #content > .toolbar > div:last-child { margin-left: auto; }
+
+  /* Radni nalozi: pretraga + glavne akcije u jednom redu */
+  #content > .ad-order-toolbar { margin-bottom: 8px; }
+  #content > .ad-order-toolbar > .ad-order-primary { display: flex !important; grid-template-columns: none; width: auto; gap: 8px !important; flex-wrap: wrap; justify-content: flex-end; }
+  #content > .ad-order-toolbar > .ad-order-primary button { min-height: 40px; padding-inline: 14px; white-space: nowrap; }
+
+  /* „Više opcija“ i prekidač Tabela / Kanban dele isti red */
+  #content .ad-order-more { margin-bottom: 0; }
+  #content .ad-order-more-toggle { display: none; }
+  #content .ad-order-more .ad-order-extra { display: flex !important; flex-wrap: wrap; gap: 8px; justify-content: flex-start; margin: 0 0 12px; }
+  #content .ad-order-more .ad-order-extra button { min-height: 34px; padding: 6px 12px; font-size: 12.5px; }
+}
+
+/* Prekidač Tabela / Kanban kao jedna povezana kontrola */
+.ad31-view-toggle { display: inline-flex !important; gap: 0 !important; width: auto !important; margin: 0 0 12px !important; padding: 3px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); }
+.ad31-view-toggle button { min-height: 32px; padding: 5px 16px; border: 0 !important; border-radius: 7px !important; background: transparent; box-shadow: none !important; }
+.ad31-view-toggle button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); }
+
+/* ---------- Tabele ---------- */
+@media (min-width: 761px) {
+  .tableWrap.cards table { width: 100%; }
+  .ordersTbl th, .ordersTbl td { padding-inline: 10px; }
+  .ordersTbl .cAct, .ordersTbl th:last-child { width: 1%; white-space: nowrap; }
+  .ordersTbl td.cDesc { min-width: 180px; max-width: 300px; white-space: normal; overflow-wrap: anywhere; }
+  .ordersTbl td.cDesc * { white-space: normal; }
+
+  /* Dugmad u redu entiteta (klijenti, vozila…) ne razvlače se preko cele kolone */
+  .entTbl td.cAct { text-align: right; white-space: nowrap; width: 1%; }
+  .ad-entity-actions { justify-content: flex-end; flex-wrap: nowrap; }
+  .ad-entity-actions .secondary { flex: 0 0 auto; padding-inline: 16px; }
+  .ad-entity-actions button { min-height: 36px; }
+}
+
+/* ---------- Kartice pokazatelja: pun gornji pojas umesto isečenog jezička ---------- */
+#content .kpis .stat { position: relative; padding-top: 22px; }
+#content .kpis .stat::before { left: 0; right: 0; top: 0; width: auto; height: 3px; border-radius: 0; }
+#content .kpis .stat:hover { transform: none; }
+
+/* ---------- Grafikon: nema preklapanja oznaka kada je mali broj tačaka ---------- */
+#content svg text { paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
+
+
+/* 3.1.13 — readable work-order list only; dashboard stays unchanged. */
+.ad-readable-orders { container-type: inline-size; }
+.ad-readable-orders .ordersTbl td { vertical-align: middle; line-height: 1.5; }
+.ad-readable-orders .cNum strong { display: block; font-size: 14px; font-weight: 700; }
+.ad-readable-orders .cNum small { margin: 3px 0 7px; }
+.ad-readable-orders .cNum .badge { display: inline-block; white-space: nowrap; }
+.ad-readable-orders .cWho { white-space: normal; overflow-wrap: anywhere; }
+.ad-readable-orders .ad-order-car { display: block; font-size: 15px; font-weight: 700; color: var(--text); }
+.ad-readable-orders .ad-order-owner { font-weight: 500; font-size: 12px; line-height: 1.45; }
+.ad-readable-orders .ad-order-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.55; color: var(--text); font-weight: 400; }
+.ad-readable-orders .ad-order-dtc { display: block; margin-top: 7px; font-size: 11px; line-height: 1.45; letter-spacing: .015em; overflow-wrap: anywhere; color: var(--muted); }
+.ad-readable-orders :is(.cSpent,.cCharged,.cDiff) { font-variant-numeric: tabular-nums; font-weight: 650; }
+.ad-readable-orders .cAct button { min-height: 36px; }
+@container (min-width: 761px) {
+  .ad-readable-orders .ordersTbl td { padding-block: 17px; }
+  .ad-readable-orders .ordersTbl :is(.cSpent,.cCharged,.cDiff), .ad-readable-orders .ordersTbl th:nth-last-child(2) { text-align: right; }
+  .ad-readable-orders .ordersTbl td.cDesc { min-width: 155px; max-width: 390px; }
+  .ad-readable-orders .ordersTbl .cWho { min-width: 125px; }
+}
+@container (max-width: 760px) {
+  .ad-readable-orders .ordersTbl, .ad-readable-orders .ordersTbl tbody { display: block; width: 100%; white-space: normal; }
+  .ad-readable-orders .ordersTbl thead { display: none; }
+  .ad-readable-orders .ordersTbl tbody tr { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px 8px; padding: 15px; margin: 0 0 12px; border: 1px solid var(--line-strong); background: var(--card-hi); border-radius: 12px; content-visibility: visible; }
+  .ad-readable-orders .ordersTbl tbody tr td { display: block; min-width: 0; max-width: none; padding: 0; border: 0; background: none; overflow-wrap: anywhere; }
+  .ad-readable-orders .ordersTbl .cNum { grid-column: 1 / 3; grid-row: 1; }
+  .ad-readable-orders .ordersTbl .cAct { grid-column: 3; grid-row: 1; justify-self: end; align-self: start; }
+  .ad-readable-orders .ordersTbl .cWho, .ad-readable-orders .ordersTbl .cDesc { grid-column: 1 / -1; }
+  .ad-readable-orders .ordersTbl .cWho { padding-top: 9px; border-top: 1px solid var(--line); }
+  .ad-readable-orders .ordersTbl .ad-order-car { font-size: 16px; }
+  .ad-readable-orders .ordersTbl .ad-order-description { -webkit-line-clamp: 4; font-size: 13px; }
+  .ad-readable-orders .ordersTbl :is(.cSpent,.cCharged,.cDiff) { padding-top: 10px; border-top: 1px solid var(--line); margin-top: 3px; font-size: 13px; }
+  .ad-readable-orders .ordersTbl td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: 11px; font-weight: 500; margin-bottom: 3px; }
+  .ad-readable-orders .ordersTbl tr:not(:has(.cSpent)) .cCharged { grid-column: 1 / -1; }
+}
+
+/* PDF options */
+html[data-theme] .pitDialog:has(.ad-pdf-options){width:min(460px,calc(100vw - 28px))}.ad-pdf-options{display:grid;gap:14px}.ad-pdf-options fieldset{display:grid;gap:10px;border:1px solid var(--line-strong);border-radius:12px;padding:14px;min-width:0}.ad-pdf-options legend{font-weight:700;padding:0 6px}.ad-pdf-options label{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer}.ad-pdf-options input{width:18px!important;height:18px!important;min-height:0!important;flex:none;accent-color:var(--accent)}.ad-pdf-options .subtle{margin:0}.ad-pdf-options .formActions{margin:0}
+
+/* Hide visual scrollbars without changing scrollable areas. */
+*, *::before, *::after { scrollbar-width: none !important; }
+*::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }

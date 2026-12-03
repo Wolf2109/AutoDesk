@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="./src/css/overhaul.css?v=8">
     <link rel="stylesheet" href="./src/css/workshop.css?v=21">
     <link rel="stylesheet" href="./src/css/workspace31.css">
+    <link rel="stylesheet" href="./src/css/tidy.css?v=3">
     <script src="./src/js/theme.js"></script>
     <!-- Originalni fontovi aplikacije: učitaj stilove pre prvog prikaza. -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&family=Public+Sans:wght@400..800&display=swap">
@@ -81,7 +82,7 @@
                 <img class="brandLogo" src="./assets/images/logo-mark.png" alt="">
                 <div>
                     <strong translate="no">Auto dijagnostika <em>Lazarević</em></strong>
-                    <small class="brand-meta">Evidencija <span id="appVersion" class="app-version">v3.1.10</span></small>
+                    <small class="brand-meta">Evidencija <span id="appVersion" class="app-version">v3.1.26</span></small>
                 </div>
             </div>
             <nav id="nav" aria-label="Glavna navigacija"></nav>
@@ -113,10 +114,10 @@
     <div id="toast" role="alert"></div>
     
     <div id="modal" class="modal hidden">
-        <div class="dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
             <div class="modalTop">
                 <h2 id="modalTitle"></h2>
-                <button id="closeModal" class="iconBtn">✕</button>
+                <button id="closeModal" class="iconBtn" type="button" aria-label="Zatvori">✕</button>
             </div>
             <div id="modalBody"></div>
         </div>
@@ -145,12 +146,14 @@
     <script src="./src/js/update-config.js"></script>
     <script src="./src/js/updates.js"></script>
     <link rel="stylesheet" href="./src/css/downloads.css">
+    <link rel="stylesheet" href="./src/css/consistent-ui.css?v=8">
     <script src="./src/js/downloads.js"></script>
     <script src="./src/js/motion.js" defer></script>
     <script src="./src/js/dropdowns.js" defer></script>
     <script src="./src/js/workshop.js" defer></script>
     <script src="./src/js/polish.js" defer></script>
     <script src="./src/js/workspace31.js" defer></script>
+    <script src="./src/js/drag-ui.js" defer></script>
     <script src="./src/js/app.js" defer></script>
 </body>
 </html>

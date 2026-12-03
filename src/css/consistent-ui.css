@@ -1,0 +1,191 @@
+/* Shared visual language. No layout, data, or dropdown positioning changes. */
+:root {
+  --ui-control-radius: 9px;
+  --ui-card-radius: 14px;
+  --ui-dialog-radius: 18px;
+  --ui-fast: 160ms;
+  --ui-motion: 240ms;
+  --ui-ease: cubic-bezier(.16,1,.3,1);
+  --ui-shadow: 0 20px 65px #0006;
+}
+html[data-theme=light] { --ui-shadow: 0 20px 65px #26324726; }
+:is(.primary,.secondary,.ghost,.danger,.iconBtn,.vs-toggle,.themeChoice) {
+  border-radius: var(--ui-control-radius);
+  font-family: var(--f-body);
+  transition: background-color var(--ui-fast) var(--ui-ease), color var(--ui-fast) var(--ui-ease), border-color var(--ui-fast) var(--ui-ease), box-shadow var(--ui-motion) var(--ui-ease), transform var(--ui-fast) var(--ui-ease);
+}
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea) {
+  font-family: var(--f-body);
+  transition: background-color var(--ui-fast) var(--ui-ease), border-color var(--ui-fast) var(--ui-ease), box-shadow var(--ui-fast) var(--ui-ease);
+}
+:is(button, input, select, textarea, summary, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(.panel,.stat,.vs-card,.ad31-related-card,.ad-order-block,.ad31-client-fold,.ad31-ecu-family,.pit5-order-extra) { border-radius: var(--ui-card-radius); }
+:is(.dialog,dialog.pitDialog,dialog.ad31-profile-popup,dialog.orderLightbox) { border-radius: var(--ui-dialog-radius); box-shadow: var(--ui-shadow); }
+html[data-theme] .pitDialog { border-radius: var(--ui-dialog-radius); box-shadow: var(--ui-shadow); }
+:is(.modalTop,.pitDialogHead,.ad31-popup-header) h2 { font-family: var(--f-body); font-style: normal; text-transform: none; letter-spacing: normal; }
+:is(.ad31-profile,.ad31-profile-popup) { font-family: var(--f-body); }
+:is(.ad31-profile,.ad31-profile-popup) :is(h2,h3,strong,button) { font-family: var(--f-body); }
+:is(.vs-options,.ad-pdf-options fieldset) { border-radius: var(--ui-control-radius); }
+:is(.ad-order-block,.ad31-client-fold,.ad31-ecu-family,.pit5-order-extra,.ad-order-upload-fold) > summary { font-family: var(--f-body); transition: background-color var(--ui-fast) var(--ui-ease), color var(--ui-fast) var(--ui-ease); }
+@media (hover:hover) {
+  :is(.primary,.secondary,.danger,.ghost,.dashShortcut,.heroNew):hover:not(:disabled):not(:active) { transform: translateY(-1px); filter: none; box-shadow: 0 5px 14px #0002; }
+  :is(.ad-order-block,.ad31-client-fold,.ad31-ecu-family,.pit5-order-extra,.ad-order-upload-fold)>summary:hover { background-color: var(--card-hi); }
+}
+:is(.primary,.secondary,.danger,.ghost,.dashShortcut,.heroNew):active:not(:disabled) { transform: scale(.98); }
+@media (prefers-reduced-motion:no-preference) {
+  .modal:not(.hidden) { animation: adFade var(--ui-fast) ease backwards; }
+  .modal:not(.hidden) .dialog, dialog:is(.pitDialog,.ad31-profile-popup,.orderLightbox)[open] { animation: uiDialogIn var(--ui-motion) var(--ui-ease) backwards; }
+  dialog:is(.pitDialog,.ad31-profile-popup,.orderLightbox)[open]::backdrop { animation: adFade var(--ui-fast) ease backwards; }
+  .vs-host .vs-options:not([hidden]) { animation: adFade var(--ui-fast) var(--ui-ease) backwards; }
+  details > summary::after, details > summary .tlChevron, details > summary .vs-module-chevron { transition: transform var(--ui-motion) var(--ui-ease); }
+  #toast { animation: adToast var(--ui-motion) var(--ui-ease) backwards; }
+  #content.page-enter > :not(.loader) { animation-duration: var(--ui-motion); }
+  @keyframes uiDialogIn { from { opacity:0; transform:translateY(6px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(button,input,select,textarea,summary,.dialog,.modal,dialog,.vs-options,#toast,#banner) { animation:none!important; transition:none!important; }
+  :is(.primary,.secondary,.danger,.ghost,.dashShortcut,.heroNew):is(:hover,:active) { transform:none!important; }
+}
+
+/* 3.1.20 — final cascade: same entrance for every screen, same feedback for
+   surfaces of the same kind. Keep chart drawing, loading and scanner feedback. */
+:root { --ui-surface-shadow: 0 5px 16px #0002; }
+html[data-theme] :is(.panel,.stat,.tlCard,.vs-card,.vs-result-stat,.ad31-order,.ad31-lane,.ad31-related-card,.ad-order-block,.ad31-client-fold,.ad31-ecu-family,.pit5-record,.pit5-subcard,.pit5-form-section,.pit5-order-extra,.themeChoice,.ad31-timeline article) {
+  border-radius:var(--ui-card-radius);
+  transition: background-color var(--ui-fast) var(--ui-ease), border-color var(--ui-fast) var(--ui-ease), box-shadow var(--ui-motion) var(--ui-ease), transform var(--ui-fast) var(--ui-ease);
+}
+/* Passive cards and table rows do not jump on hover. Actionable controls do. */
+@media (hover:hover) and (pointer:fine) {
+  html[data-theme] #content :is(.stat,.tlCard,.vs-card,.vs-result-stat,.ad31-order,.pit5-record,.pit5-subcard):hover,
+  html[data-theme] :is(.ad31-related-card,.ad31-timeline article,.themeChoice):hover {
+    transform:none; border-color:var(--line-strong); box-shadow:var(--ui-surface-shadow); filter:none;
+  }
+  html[data-theme] #content .kpis .stat:hover { transform:none; border-color:var(--line-strong); box-shadow:var(--ui-surface-shadow); }
+  html[data-theme] #content tbody tr:hover { transform:none; }
+  html[data-theme] .vs-host .vs-engine-card .vs-module-entry:hover { transform:none; border-color:var(--line-strong); box-shadow:var(--ui-surface-shadow); }
+  html[data-theme] .vs-engine-card .vs-module-summary:hover .vs-ecu-brand-logos { transform:none; }
+  html[data-theme] .vs-host .vs-engine-card .vs-module-summary:hover { background:var(--card-hi); }
+  html[data-theme] :is(.pit5-day,.pit5-tabs button,.primary,.secondary,.danger,.ghost,.dashShortcut,.heroNew,.iconBtn,.vs-toggle,.vs-module-tab):hover:not(:disabled):not(:active) { transform:translateY(-1px); filter:none; box-shadow:var(--ui-surface-shadow); }
+}
+html[data-theme] :is(button,.vs-option,.vs-module-summary,summary) { transition:background-color var(--ui-fast) var(--ui-ease),color var(--ui-fast) var(--ui-ease),border-color var(--ui-fast) var(--ui-ease),box-shadow var(--ui-motion) var(--ui-ease),transform var(--ui-fast) var(--ui-ease) !important; }
+html[data-theme] :is(.primary,.secondary,.danger,.ghost,.dashShortcut,.heroNew,.iconBtn,.vs-toggle,.vs-module-tab,.pit5-day,.pit5-tabs button):active:not(:disabled) { transform:scale(.98); }
+html[data-theme] tbody :is(tr,td) { transition:background-color var(--ui-fast) var(--ui-ease),border-color var(--ui-fast) var(--ui-ease),box-shadow var(--ui-motion) var(--ui-ease); }
+/* One screen entrance, not overlapping staggered child animations. */
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.ad-lite) #content.page-enter > :not(.loader) { animation:uiScreenIn var(--ui-motion) var(--ui-ease) backwards; animation-delay:0ms; }
+  
+  
+  html #content.filter-update > * { animation:none; }
+  html .modal:not(.hidden) .dialog, html dialog:is(.pitDialog,.ad31-profile-popup,.orderLightbox,.ad-confirm)[open] { animation:uiDialogIn var(--ui-motion) var(--ui-ease) backwards; }
+  html dialog:is(.pitDialog,.ad31-profile-popup,.orderLightbox,.ad-confirm)[open]::backdrop { animation:adFade var(--ui-fast) ease backwards; }
+  html .shared-select-portal .vs-options:not([hidden]) { animation:adMenuIn var(--ui-fast) var(--ui-ease) both !important; }
+  html .shared-select-portal.above .vs-options:not([hidden]) { animation-name:adMenuInUp !important; }
+  html #pitNoticePanel:not([hidden]) { animation:uiScreenIn var(--ui-motion) var(--ui-ease) backwards; }
+  html[data-theme] :is(.ad-order-block,.ad-order-upload-fold,.ad31-client-fold,.ad31-ecu-family,.pit5-order-extra,.vs-module-entry)[open] > :not(summary) { animation:uiScreenIn var(--ui-motion) var(--ui-ease) backwards; }
+  html #sidebar.open nav button { animation:none; }
+  @keyframes uiScreenIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-theme] :is(button,summary,.panel,.stat,.tlCard,.vs-card,.ad31-order,.ad31-related-card,.pit5-record,tbody tr,tbody td) { transition:none!important; animation:none!important; }
+  html[data-theme] :is(button,.stat,.tlCard,.vs-card,.ad31-order,.pit5-record,.themeChoice):is(:hover,:active) { transform:none!important; }
+  html .shared-select-portal .vs-options:not([hidden]) { animation:none!important; }
+}
+
+/* 3.1.21: common dialog shell and visible, bounded motion. */
+html[data-theme] :is(#modal:not(.fuQrModal) > .dialog,dialog.pitDialog,dialog.ad31-profile-popup) {
+  box-sizing:border-box; width:min(740px,calc(100vw - 28px)); max-width:740px;
+  max-height:calc(100dvh - 28px); height:auto; padding:22px; margin:auto;
+  border:1px solid var(--line-strong); border-radius:18px; background:var(--card);
+  color:var(--text); box-shadow:var(--ui-shadow); overflow:auto; overscroll-behavior:contain;
+}
+html[data-theme] :is(#modal:not(.fuQrModal) .modalTop,.pitDialogHead,.ad31-popup-header) {
+  position:static; display:flex; align-items:center; justify-content:space-between;
+  gap:12px; margin:0 0 18px; padding:0; background:transparent; border:0; min-height:0;
+}
+html[data-theme] :is(#modalTitle,.pitDialogHead h2,.ad31-popup-header h2) {
+  font:700 19px/1.3 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif !important;
+  letter-spacing:normal; text-transform:none; margin:0;
+}
+.pitDialogHead .pitEyebrow { display:none; }
+html[data-theme] :is(#closeModal,.pitClose,.ad31-popup-close) {
+  display:grid; place-items:center; width:40px; height:40px; min-width:40px; min-height:40px;
+  padding:4px; border:1px solid var(--line-strong); border-radius:8px;
+  background:var(--card-hi); color:var(--text); font:400 24px/1 system-ui,sans-serif;
+}
+html[data-theme] .pitDialogBody { padding:0; }
+.ad-quote-section { --section-tone:#8295ae; }
+.ad-quote-section.ad-order-finance { --section-tone:#c1a16a; }
+.ad-quote-section.ad-order-work { --section-tone:#4caf88; }
+html[data-theme] .ad-quote-section > summary { display:flex; align-items:center; gap:10px; cursor:pointer; list-style:none; padding:12px 15px; border-left:3px solid var(--section-tone); border-bottom:1px solid var(--line); background:var(--card-hi); font:700 15px/1.4 var(--f-body); }
+.ad-quote-section > summary::-webkit-details-marker { display:none; }
+.ad-quote-section > summary::after { content:''; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); flex:none; }
+.ad-quote-section[open] > summary::after { transform:rotate(225deg); }
+.ad-quote-section:not([open]) > summary { border-bottom:0; }
+.ad-quote-section > .formGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0; }
+@media(max-width:600px){html[data-theme] :is(#modal:not(.fuQrModal) > .dialog,dialog.pitDialog,dialog.ad31-profile-popup){padding:14px;} .ad-quote-section > .formGrid {grid-template-columns:minmax(0,1fr);} }
+@media(prefers-reduced-motion:no-preference){
+  html #content.page-enter > :not(.loader),html.ad-lite #content.page-enter > :not(.loader){animation:uiScreenIn 300ms var(--ui-ease) backwards!important;}
+  html #content.page-enter > :is(.statsGrid,.tlGrid,.kpis){animation:none!important;}
+  html #content.page-enter :is(.statsGrid,.tlGrid,.kpis,.ordersTbl tbody,.pit5-records,.ad31-board,.dashShortcutGrid) > :nth-child(-n+8){animation:uiScreenIn 300ms var(--ui-ease) backwards!important; animation-delay:0ms!important;}
+  html #content.page-enter :is(.statsGrid,.tlGrid,.kpis,.ordersTbl tbody,.pit5-records,.ad31-board,.dashShortcutGrid) > :nth-child(2){animation-delay:30ms!important;}
+  html #content.page-enter :is(.statsGrid,.tlGrid,.kpis,.ordersTbl tbody,.pit5-records,.ad31-board,.dashShortcutGrid) > :nth-child(3){animation-delay:60ms!important;}
+  html #content.page-enter :is(.statsGrid,.tlGrid,.kpis,.ordersTbl tbody,.pit5-records,.ad31-board,.dashShortcutGrid) > :nth-child(n+4):nth-child(-n+8){animation-delay:90ms!important;}
+  html #modal:not(.hidden):not(.fuQrModal) > .dialog,html dialog:is(.pitDialog,.ad31-profile-popup,.ad-confirm)[open]{animation:uiDialogIn 300ms var(--ui-ease) backwards;}
+  html :is(.ad-order-block,.ad-order-upload-fold,.ad31-client-fold,.ad31-ecu-family,.pit5-order-extra,.vs-module-entry,.tlAccordion)[open] > :not(summary){animation:uiScreenIn 240ms var(--ui-ease) backwards;}
+  @keyframes uiScreenIn {from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes uiDialogIn {from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ html[data-theme] #content :is(.stat,.tlCard,.vs-card,.vs-result-stat,.ad31-order,.pit5-record,.pit5-subcard):hover,html[data-theme] #content .kpis .stat:hover,html[data-theme] :is(.ad31-related-card,.ad31-timeline article,.themeChoice):hover{transform:translateY(-2px);border-color:var(--line-strong);box-shadow:var(--ui-surface-shadow);}
+}
+
+html[data-theme] .ad-quote-section > summary {font-style:normal;text-transform:none;letter-spacing:normal;}
+html[data-theme] :is(#modal:not(.fuQrModal) > .dialog,dialog.pitDialog,dialog.ad31-profile-popup) {border-radius:18px!important;}
+
+/* 3.1.22 — compact scheduling dialog; shared red hover accent. */
+html[data-theme] dialog.pitDialog.pit-appointment-dialog {
+  /* Scoped override: shared shell uses an ID inside :is(), so its specificity wins otherwise. */
+  width:min(740px,calc(100vw - 28px)) !important; max-width:740px !important;
+  height:max-content !important; min-height:0 !important; max-height:calc(100dvh - 40px) !important;
+  position:fixed; inset:0; margin:auto !important; overflow:auto;
+}
+html[data-theme] .pit-appointment-dialog .formGrid {gap:10px 14px;}
+html[data-theme] .pit-appointment-dialog textarea {min-height:64px;}
+html[data-theme] .pit-appointment-dialog .pit5-error:empty {display:none;}
+@media(max-width:600px){
+  html[data-theme] dialog.pitDialog.pit-appointment-dialog {max-height:calc(100dvh - 24px) !important;}
+}
+/* Inset accent does not change layout or intercept clicks. Preserve existing entrance motion. */
+@media(hover:hover) and (pointer:fine){
+  html[data-theme] #content :is(.stat,.tlCard,.vs-card,.vs-result-stat,.ad31-order,.pit5-record,.pit5-subcard,.dashShortcut):hover,
+  html[data-theme] #content .kpis .stat:hover,
+  html[data-theme] :is(.ad31-related-card,.ad31-timeline article,.themeChoice):hover {
+    border-color:var(--accent);
+    box-shadow:inset 0 -3px 0 var(--accent),0 5px 16px #0002;
+  }
+}
+/* File drop */
+.ad-file-drop{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:12px;min-width:0;border:1px dashed var(--line-strong);border-radius:12px;background:var(--card);transition:border-color 160ms,background 160ms,box-shadow 160ms;margin:8px 0;color:var(--muted)}
+.ad-file-drop small{overflow-wrap:anywhere}.ad-file-drop [role=status]{flex-basis:100%;text-align:center}.ad-file-drop [role=status]:empty{display:none}.ad-file-drop.is-dragging{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}.ad-drop-native{display:none!important}.ad-order-photo-upload .ad-file-drop{flex:1;min-width:min(100%,180px)}
+.ad-file-drop button[hidden]{display:none!important}
+
+/* 3.1.26 — dashboard appointment hierarchy, scoped to calendar preview. */
+html[data-theme] .pit5-dash-calendar .toolbar{align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.pit5-dash-cal-heading{display:flex;align-items:center;gap:12px;min-width:0}
+.pit5-dash-cal-heading h3{margin:0!important}
+.pit5-dash-cal-heading small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.pit5-dash-cal-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:10px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--line)}
+#pit5-dashboard-agenda{display:grid;gap:8px;min-width:0}
+html[data-theme] #pit5-dashboard-agenda .pit5-dash-appointment{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:16px;margin:0;padding:12px 16px;border-left:3px solid var(--line-strong);min-width:0;color:var(--text)}
+html[data-theme] #pit5-dashboard-agenda .pit5-dash-appointment.is-today{border-left-color:var(--accent)}
+.pit5-dash-time{display:grid;gap:3px;border-right:1px solid var(--line);padding-right:12px;min-width:0}
+.pit5-dash-time strong{font-size:24px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}
+.pit5-dash-time span,.pit5-dash-appointment-meta{font-size:12px;color:var(--muted)}
+.pit5-dash-appointment-info{min-width:0;overflow-wrap:anywhere}
+.pit5-dash-appointment-info strong{font-size:16px;line-height:1.35;color:var(--text)}
+html[data-theme] .pit5-dash-appointment-info p{margin:4px 0 0;font-size:13px;line-height:1.4}
+.pit5-dash-appointment-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.pit5-dash-day-label{display:inline-block;padding:5px 9px;border-radius:7px;background:var(--card);border:1px solid var(--line-strong);color:var(--text);font-weight:700}
+.is-today .pit5-dash-day-label{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
+.pit5-dash-cal-empty{padding:16px;border:1px dashed var(--line-strong);border-radius:12px;color:var(--muted)}
+@media(max-width:600px){html[data-theme] #pit5-dashboard-agenda .pit5-dash-appointment{grid-template-columns:88px minmax(0,1fr);gap:8px 12px;padding:12px}.pit5-dash-time{grid-row:span 2;padding-right:8px}.pit5-dash-time strong{font-size:22px}.pit5-dash-appointment-meta{grid-column:2;justify-content:flex-start}.pit5-dash-appointment-info strong{font-size:15px}}

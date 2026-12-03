@@ -1,0 +1,7 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+(async()=>{for(const q of ['','?intake=1','?descriptions=0&photos=0']){
+let html='',done;const completed=new Promise(r=>done=r);const doc={open(){html=''},write(s){html+=s},close(){if(html.includes('RADNI NALOG'))done()},get body(){return {set textContent(v){throw Error(v)}}}};
+const window={open:()=>({document:doc}),DTC:{load:async()=>({}),lookup:(_,m,c)=>({description:c==='P0300'?'Random/Multiple Cylinder Misfire Detected':'Unknown test description'})}};
+vm.runInNewContext(fs.readFileSync('src/js/print-docs.js','utf8'),{window,URLSearchParams,fetch:async()=>{throw Error('offline')},LocalAPI:{call:async url=>url==='/settings'?{}:{order_number:'RN-1/26',date:'2026-11-30',photos:[],description:'Test',status:'done',dtc_codes:'P0300, P1234',dtc_details:'P0300 — Random/Multiple Cylinder Misfire Detected\nRučna napomena'},photoData:async()=>''}});
+window.AutoDeskPrint.preview('/orders/1/pdf'+q);await Promise.race([completed,new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),1000))]);assert(html.includes('P0300'));assert.equal(html.includes('Random/Multiple Cylinder'),!q.includes('descriptions=0'));assert.equal(html.includes('Potvrda o preuzimanju vozila'),q.includes('intake=1'));assert.equal(html.includes('Ručna napomena'),!q.includes('descriptions=0'));
+}console.log('PDF content options OK');})().catch(e=>{console.error(e);process.exitCode=1});

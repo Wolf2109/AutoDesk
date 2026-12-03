@@ -7,7 +7,9 @@ echo "Java paket: $JAVA_DIR"
 cp android-plugin/MainActivity.java android-plugin/HtmlPrintPlugin.java android-plugin/AutoDeskUpdatePlugin.java android-plugin/AutoDeskCameraPermissionPlugin.java android-plugin/PhotoCredentialsPlugin.java "$JAVA_DIR/"
 
 RUN="${GITHUB_RUN_NUMBER:-1}"
-sed -i -E "s/versionCode [0-9]+/versionCode ${RUN}/; s/versionName \"[^\"]*\"/versionName \"3.1.8\"/" android/app/build.gradle
+# Verzija se čita iz package.json, da se ne razilazi sa web/Windows verzijom.
+VERSION="$(node -p "require('./package.json').version")"
+sed -i -E "s/versionCode [0-9]+/versionCode ${RUN}/; s/versionName \"[^\"]*\"/versionName \"${VERSION}\"/" android/app/build.gradle
 
 # Runtime camera access for QR scanner.
 if ! grep -q 'android.permission.CAMERA' android/app/src/main/AndroidManifest.xml; then

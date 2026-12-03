@@ -126,16 +126,27 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     return imgs.length ? `<div class="photos">${imgs.join('')}</div>` : '';
   }
 
-  async function orderDoc(ctx, id, includePhotos = true, includeIntake = false) {
+  async function dtcPrintDetails(o) {
+    const saved=String(o.dtc_details||'').replace(/[ \t]*\[(?:Generic|OEM)\](?=[ \t]*$)/gim,'');
+    let db=null;try{if(window.DTC)db=await window.DTC.load();}catch{}
+    const lines=saved.split('\n').filter(x=>x.trim()), used=new Set(), output=[];
+    for(const c of codes(o.dtc_codes)){
+      const match=lines.findIndex((l,i)=>!used.has(i)&&l.toUpperCase().startsWith(c+' '));
+      if(match>=0){used.add(match);output.push(lines[match]);}
+      else {const found=db&&window.DTC.lookup(db,o.vehicle_make,c);if(found)output.push(c+' — '+found.description);}
+    }
+    lines.forEach((l,i)=>{if(!used.has(i))output.push(l);});
+    return output.join('\n');
+  }
+
+  async function orderDoc(ctx, id, includePhotos = true, includeIntake = false, descriptions = true) {
     const o = await LocalAPI.call('/orders/' + id), d = ctx.date;
     const vehicle = [o.vehicle_make, o.vehicle_model].filter(Boolean).join(' ');
     const engine = [o.vehicle_engine, o.vehicle_power, o.vehicle_fuel].filter(Boolean).join(' · ');
     const km = o.mileage ?? o.vehicle_mileage;
     let intakeHtml='';
-    if(includeIntake&&!(typeof pitClientModeOn==='function'&&pitClientModeOn())){
-      if(o.status==='done'||o.status==='delivered') intakeHtml=section('Potvrda preuzimanja vozila',paragraph('Vozilo je evidentirano kao preuzeto.'));
-      else {let a=null;try{a=await PitWorkshop.intakeForPrint(id);}catch{} if(a)intakeHtml=section('Potvrda prijema vozila',paragraph(a.damage)+paragraph(a.equipment));}
-
+    if(includeIntake){
+      intakeHtml=section('Potvrda o preuzimanju vozila',paragraph('Potpisom potvrđujem da sam preuzeo/la vozilo.'));
     }
 
     const body =
@@ -144,12 +155,12 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
       card('Vozilo', field('Vozilo', vehicle) + field('Registracija', o.vehicle_registration) + field('VIN', o.vehicle_vin) + field('Godište', o.vehicle_year) + field('Motor', engine) + field('Kilometraža', km != null ? thousands(km) + ' km' : '')) +
       `</div>` +
       section('Prijavljeni problem', paragraph(o.complaint)) +
-      section('Dijagnostika – kodovi grešaka', pills(o.dtc_codes) + paragraph(String(o.dtc_details || '').replace(/[ \t]*\[(?:Generic|OEM)\](?=[ \t]*$)/gim, ''))) +
+      section('Dijagnostika – kodovi grešaka', pills(o.dtc_codes) + (descriptions ? paragraph(await dtcPrintDetails(o)) : '')) +
       section('Izvršeni radovi', paragraph(o.description)) +
       ((typeof pitClientModeOn==='function' && pitClientModeOn())?'':section('Napomena', paragraph(o.notes))) +
       `<div class="total"><div><small>Ukupno naplaćeno</small></div><strong>${esc(money(o.charged_amount, ctx.cur))}</strong></div>` +
       (includePhotos ? section('Fotografije', await photosHtml(o.photos)) : '') +
-      ((typeof pitClientModeOn==='function'&&pitClientModeOn())?'':intakeHtml) +
+      intakeHtml +
       `<div class="signs"><div>Predao (radionica)</div><div>Preuzeo (klijent)</div></div>` +
       `<p class="thanks">Hvala na poverenju.</p>`;
     return frame(ctx, { title: 'RADNI NALOG', number: o.order_number, meta: ['Datum: ' + d(o.date), 'Status: ' + (STATUS[o.status] || '')], body });
@@ -210,7 +221,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     const ctx = { shop: settings, name: settings.workshop_name || 'Auto Dijagnostika Lazarević', cur: settings.currency || 'RSD', date: makeDate(settings.date_format), logo: await logoData() };
     const order = url.match(/^\/orders\/(\d+)\/pdf(?:\?|$)/), history = url.match(/^\/vehicles\/(\d+)\/history\.pdf(?:\?|$)/);
     let html;
-    if (order) html = await orderDoc(ctx, Number(order[1]), new URLSearchParams(url.split('?')[1] || '').get('photos') !== '0', new URLSearchParams(url.split('?')[1] || '').get('intake') === '1');
+    if (order) html = await orderDoc(ctx, Number(order[1]), new URLSearchParams(url.split('?')[1] || '').get('photos') !== '0', new URLSearchParams(url.split('?')[1] || '').get('intake') === '1', new URLSearchParams(url.split('?')[1] || '').get('descriptions') !== '0');
     else if (history) html = await historyDoc(ctx, Number(history[1]));
     else if (url.startsWith('/export.pdf')) html = await reportDoc(ctx, url);
     else throw Error('Nepoznat dokument.');

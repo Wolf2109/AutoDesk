@@ -50,3 +50,28 @@
 #modal.ad31-vehicle-modal #modalTitle,dialog.ad31-profile-popup[aria-label="Profil vozila"] .ad31-popup-header h2{font:700 19px/1.3 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;letter-spacing:normal!important;text-transform:none!important;margin:0!important}
 #modal.ad31-vehicle-modal #closeModal,dialog.ad31-profile-popup[aria-label="Profil vozila"] .ad31-popup-close{display:grid!important;place-items:center!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:4px!important;border:1px solid var(--line-strong)!important;border-radius:8px!important;background:var(--card-hi)!important;color:var(--text)!important;font:400 24px/1 system-ui,sans-serif!important}
 @media(max-width:600px){#modal.ad31-vehicle-modal>.dialog,dialog.ad31-profile-popup[aria-label="Profil vozila"]{padding:14px!important}}
+
+/* 3.1.14 — visual hierarchy inside opened work orders only */
+.ad-order-detail{display:grid;gap:12px;min-width:0}
+.ad-order-detail>.summaryRow,.ad-order-detail>.pit5-flow,.ad-order-detail>.pit5-order-extra{margin:0}
+.ad-order-detail>.pit5-order-extra{border-left:3px solid var(--line-strong)}
+.ad-order-detail>.pit5-order-extra:has(.pit5-ecu-heading){border-left-color:#8a81c9}
+.ad-order-detail>.pit5-order-extra:has(#pit5-order-extra){border-left-color:#8799b0}
+.ad-order-block{--section-tone:#8295ae;min-width:0;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--card)}
+.ad-order-block.ad-order-problem{--section-tone:#e8a34e}.ad-order-block.ad-order-diagnostic{--section-tone:#83a8d8}.ad-order-block.ad-order-work{--section-tone:#4caf88}.ad-order-block.ad-order-finance{--section-tone:#c1a16a}.ad-order-block.ad-order-photos{--section-tone:#a495d0}
+#modal .ad-order-block>summary{display:flex;align-items:center;gap:10px;margin:0!important;padding:12px 15px;border-bottom:1px solid var(--line);border-left:3px solid var(--section-tone);background:var(--card-hi);font:700 15px/1.4 var(--f-body)!important;letter-spacing:normal!important;text-transform:none!important;font-style:normal!important}
+.ad-order-section-icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line-strong);border-radius:8px;color:var(--section-tone);flex:none;background:var(--card)}
+.ad-order-block-body{padding:14px 16px;display:grid;gap:10px;min-width:0}
+#modal .ad-order-block-body h4{font:600 12px/1.4 var(--f-body);color:var(--muted);margin:0;letter-spacing:.02em}
+.ad-order-copy{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:0!important;font-size:14px}
+.ad-order-note{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:5px;color:var(--muted)}
+.ad-order-codes{display:flex;flex-wrap:wrap;gap:6px}.ad-order-mileage{margin:0;padding:10px 13px;border-radius:8px;background:var(--card-hi);font-size:13px;color:var(--muted)}
+.ad-order-block .moneyFields,.ad-order-block .moneyFields .summaryRow{margin:0!important;min-width:0}.ad-order-block .moneyFields .summaryRow>div{min-width:0;overflow-wrap:anywhere}.ad-order-block .photoGrid{margin:0}.ad-order-no-photos{grid-column:1/-1;margin:0}.ad-order-photo-upload{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.ad-order-photo-upload input{flex:1 1 200px;min-width:0;max-width:100%}
+@media(max-width:600px){.ad-order-detail{gap:10px}.ad-order-block-body{padding:12px}.ad-order-photo-upload>*{width:100%}.ad-order-block .moneyFields .summaryRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:6px}.ad-order-block .moneyFields .summaryRow>div{padding:10px 7px}.ad-order-block .moneyFields h3{font-size:18px!important}}
+
+/* 3.1.15 — collapsible order details */
+#modal .ad-order-block>summary,.ad-order-upload-fold>summary,.ad-order-detail>.pit5-flow>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}
+#modal .ad-order-block>summary::-webkit-details-marker,.ad-order-upload-fold>summary::-webkit-details-marker,.ad-order-detail>.pit5-flow>summary::-webkit-details-marker{display:none}
+#modal .ad-order-block>summary::after,.ad-order-upload-fold>summary::after,.ad-order-detail>.pit5-flow>summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);flex:none}
+#modal .ad-order-block[open]>summary::after,.ad-order-upload-fold[open]>summary::after,.ad-order-detail>.pit5-flow[open]>summary::after{transform:rotate(225deg)}
+#modal .ad-order-block:not([open])>summary{border-bottom:0}.ad-order-overview .summaryRow{margin:0}.ad-order-upload-fold{border:1px solid var(--line);border-radius:9px}.ad-order-upload-fold>summary{padding:12px;font-weight:600}.ad-order-upload-fold[open]>.ad-order-photo-upload{padding:0 12px 12px}
