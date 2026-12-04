@@ -26,7 +26,7 @@ fs.copyFileSync(path.join(root,'docs','AutoDesk_Prirucnik.pdf'),path.join(out,'d
 // Bundle all catalogs for offline fallback.
 fs.writeFileSync(path.join(out,'src/js/update-config.js'), 'globalThis.AUTODESK_REPOSITORY = '+JSON.stringify(process.env.GITHUB_REPOSITORY || '')+';\n');
 fs.mkdirSync(path.join(out, 'data'), { recursive: true });
-for (const f of ['dtc-database.json', 'ecu_database.json', 'vehicles-database.json']) {
+for (const f of ['dtc-database.json', 'ecu_database.json', 'vehicles-database.json', 'vehicles_gain.json']) {
   fs.copyFileSync(path.join(root, 'data', f), path.join(out, 'data', f));
 }
 
