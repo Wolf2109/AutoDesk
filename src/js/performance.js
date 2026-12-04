@@ -3,6 +3,8 @@
 
 const PerformanceCatalog = (() => {
   let pending, menuController;
+  globalThis.addEventListener?.('autodesk-catalog-sync', () => { pending = null; });
+  const validCatalog = r => Array.isArray(r) && r.length > 0 && !!r[0]?.brand && !!r[0]?.model && 'stock_hp' in r[0];
 
   const collator = new Intl.Collator('sr-Latn', {numeric:true});
 
@@ -24,13 +26,15 @@ const PerformanceCatalog = (() => {
     [...new Set(rows.map(r => String(r[key] ?? '')).filter(Boolean))]
       .sort(collator.compare);
 
-  const load = () => pending ||= fetch('./data/vehicles_gain.json')
+  const load = () => pending ||= (globalThis.loadAutoDeskCatalog
+    ? globalThis.loadAutoDeskCatalog('vehicles_gain.json', validCatalog)
+    : fetch('./data/vehicles_gain.json')
     .then(r => {
       if (!r.ok) throw Error('HTTP ' + r.status);
       return r.json();
-    })
+    }))
     .then(rows => {
-      if (!Array.isArray(rows) || !rows.length)
+      if (!validCatalog(rows))
         throw Error('Neispravna baza');
       return rows;
     })

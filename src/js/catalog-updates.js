@@ -4,7 +4,8 @@
   const validators = {
     'vehicles-database.json': r => Array.isArray(r) && r.length > 0 && !!r[0].brand_name,
     'ecu_database.json': r => Array.isArray(r) && r.length > 0 && 'bosch_number' in r[0],
-    'dtc-database.json': r => !!r?.generic && !!r?.manufacturers
+    'dtc-database.json': r => !!r?.generic && !!r?.manufacturers,
+    'vehicles_gain.json': r => Array.isArray(r) && r.length > 0 && !!r[0]?.brand && !!r[0]?.model && 'stock_hp' in r[0]
   };
   const names = Object.keys(validators);
   const native = () => globalThis.Capacitor?.isNativePlatform?.() || location.hostname === '127.0.0.1';
@@ -58,14 +59,14 @@
     if (!root) return;
     const panel = document.createElement('section'); panel.className='panel';
     const h = document.createElement('h3'); h.textContent='Sinhronizacija baza';
-    const p = document.createElement('p'); p.className='subtle'; p.textContent='Baze vozila, ECU i DTC osvežavaju se samo na zahtev. Pretraga koristi lokalne podatke.';
+    const p = document.createElement('p'); p.className='subtle'; p.textContent='Baze vozila, ECU, DTC i performansi vozila (Vehicle Gain) osvežavaju se samo na zahtev. Pretraga koristi lokalne podatke.';
     const b = document.createElement('button'); b.type='button'; b.className='secondary'; b.textContent='Sinhronizuj baze';
     const status = document.createElement('p'); status.className='subtle'; status.setAttribute('role','status');
     b.onclick = async () => {
       b.disabled=true; status.textContent='Preuzimanje baza…';
       try {
         const results=await sync(); const failures=results.filter(r=>!r.ok);
-        status.textContent=failures.length ? `Osveženo ${results.length-failures.length}/${results.length} baza. Neuspešno: ${failures.map(r=>r.name).join(', ')}. Prethodne kopije su zadržane.` : 'Sve tri baze su uspešno sinhronizovane.';
+        status.textContent=failures.length ? `Osveženo ${results.length-failures.length}/${results.length} baza. Neuspešno: ${failures.map(r=>r.name).join(', ')}. Prethodne kopije su zadržane.` : 'Sve četiri baze su uspešno sinhronizovane.';
       } catch(e) {status.textContent=e.message;} finally {b.disabled=false;}
     };
     panel.append(h,p,b,status); root.prepend(panel);
