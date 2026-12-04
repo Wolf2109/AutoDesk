@@ -41,16 +41,30 @@ const VehicleSearch = (() => {
   function picker(parent,label,items,display,choose,initial=null,logoFor=null){
     const wrap=el('div','vs-picker field'), lab=el('label','',label), input=el('input'), list=el('div','vs-options'), toggle=el('button','vs-toggle');
     toggle.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-    const id='vs-'+label; input.id=id;lab.htmlFor=id;input.type='search';input.placeholder='Izaberi ili pretraži '+label.toLocaleLowerCase();input.autocomplete='off';input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls',id+'-options');input.setAttribute('aria-expanded','false');toggle.type='button';toggle.setAttribute('aria-label','Prikaži '+label);toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls',id+'-options');list.id=id+'-options';list.setAttribute('role','listbox');list.hidden=true;
+    const objectLabel=({Marka:'marku',Generacija:'generaciju'})[label]||label.toLocaleLowerCase();
+    const id='vs-'+label; input.id=id;lab.htmlFor=id;input.type='search';input.placeholder='Izaberi ili pretraži '+objectLabel;input.autocomplete='off';input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls',id+'-options');input.setAttribute('aria-expanded','false');toggle.type='button';toggle.setAttribute('aria-label','Prikaži '+objectLabel);toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls',id+'-options');list.id=id+'-options';list.setAttribute('role','listbox');list.hidden=true;
     const selectedLogo=el('span','vs-selected-logo');selectedLogo.hidden=true;
     function updateLogo(){selectedLogo.replaceChildren();const img=logoFor&&committed!==null?logoFor(committed):null;selectedLogo.hidden=!img;if(img)selectedLogo.append(img);}
     let active=-1, matches=[], committed=initial, open=false;
     const normalize=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
     function close(){open=false;wrap.classList.remove('is-open');input.setAttribute('aria-expanded','false');toggle.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');list.hidden=true;input.value=committed===null?'':display(committed);updateLogo();}
     function select(v){committed=v;close();if(wrap.contains(document.activeElement))document.activeElement.blur();choose(v);}
-    function show(q=''){for(const other of parent.querySelectorAll('.vs-picker.is-open'))if(other!==wrap)other.vsClose?.();matches=items.filter(v=>normalize(display(v)).includes(normalize(q)));active=-1;input.removeAttribute('aria-activedescendant');list.replaceChildren();for(const [i,v] of matches.entries()){const b=el('button','vs-option');const img=logoFor?.(v);if(img)b.append(img);b.append(el('span','',display(v)));b.id=id+'-option-'+i;b.type='button';b.tabIndex=-1;b.setAttribute('role','option');b.setAttribute('aria-selected',String(v===committed));b.onpointerdown=e=>{if(e.pointerType==='mouse')e.preventDefault();};b.onclick=()=>select(v);list.append(b);}if(!matches.length)list.append(el('p','subtle','Nema rezultata'));list.scrollTop=0;if(!open){open=true;list.hidden=false;wrap.classList.add('is-open');input.setAttribute('aria-expanded','true');toggle.setAttribute('aria-expanded','true');}const rect=wrap.getBoundingClientRect();wrap.classList.toggle('opens-up',window.innerHeight-rect.bottom<210&&rect.top>window.innerHeight-rect.bottom);list.style.setProperty('--vs-available',Math.max(90,Math.min(280,(wrap.classList.contains('opens-up')?rect.top:window.innerHeight-rect.bottom)-12))+'px');}
+    function show(q='',restoreSelection=true){for(const other of parent.querySelectorAll('.vs-picker.is-open'))if(other!==wrap)other.vsClose?.();matches=items.filter(v=>normalize(display(v)).includes(normalize(q)));active=-1;input.removeAttribute('aria-activedescendant');list.replaceChildren();for(const [i,v] of matches.entries()){const b=el('button','vs-option');const img=logoFor?.(v);if(img)b.append(img);b.append(el('span','',display(v)));b.id=id+'-option-'+i;b.type='button';b.tabIndex=-1;b.setAttribute('role','option');b.setAttribute('aria-selected',String(v===committed));b.onpointerdown=e=>{if(e.pointerType==='mouse')e.preventDefault();};b.onclick=()=>select(v);list.append(b);}if(!matches.length)list.append(el('p','subtle','Nema rezultata'));list.scrollTop=0;if(!open){open=true;list.hidden=false;wrap.classList.add('is-open');input.setAttribute('aria-expanded','true');toggle.setAttribute('aria-expanded','true');}const rect=wrap.getBoundingClientRect();wrap.classList.toggle('opens-up',window.innerHeight-rect.bottom<210&&rect.top>window.innerHeight-rect.bottom);list.style.setProperty('--vs-available',Math.max(90,Math.min(280,(wrap.classList.contains('opens-up')?rect.top:window.innerHeight-rect.bottom)-12))+'px');
+      // Restore the committed option only when opening the full list, not while filtering.
+      if(restoreSelection){
+        const index=matches.indexOf(committed);
+        const option=index>=0?list.children[index]:null;
+        if(option){
+          active=index;
+          option.classList.add('vs-active');
+          input.setAttribute('aria-activedescendant',option.id);
+          const bounds=list.getBoundingClientRect(), item=option.getBoundingClientRect();
+          list.scrollTop=Math.max(0,list.scrollTop+item.top-bounds.top-list.clientTop-(list.clientHeight-option.offsetHeight)/2);
+        }
+      }
+    }
     input.onfocus=()=>{if(!open)show('');if(committed!==null)input.select();};
-    input.onclick=()=>{if(!open)show('');};input.oninput=()=>show(input.value);
+    input.onclick=()=>{if(!open)show('');};input.oninput=()=>show(input.value,false);
     // The arrow opens only the list; it never focuses the text input.
     toggle.onpointerdown=e=>{if(e.pointerType==='mouse')e.preventDefault();};
     toggle.onclick=()=>{if(document.activeElement===input)input.blur();if(open)close();else show('');};
@@ -338,6 +352,6 @@ const VehicleSearch = (() => {
     }
     setup();
   }
-  return {render,normalizeRow,validCatalog,unique,period,generationOptions,generationPeriod,groupECU,groupEngines,groupModuleSets,moduleRows,searchRows,fuelGroup,vehicleCategory};
+  return {render,picker,normalizeRow,validCatalog,unique,period,generationOptions,generationPeriod,groupECU,groupEngines,groupModuleSets,moduleRows,searchRows,fuelGroup,vehicleCategory};
 })();
 if(typeof module!=='undefined')module.exports=VehicleSearch;

@@ -2,7 +2,7 @@
 'use strict';
 
 const PerformanceCatalog = (() => {
-  let pending;
+  let pending, menuController;
 
   const collator = new Intl.Collator('sr-Latn', {numeric:true});
 
@@ -108,7 +108,7 @@ const PerformanceCatalog = (() => {
   }
 
   async function render() {
-    const host = el('section', 'panel gain-host');
+    const host = el('section', 'panel vs-host gain-host');
 
     const info = el(
       'p',
@@ -117,11 +117,12 @@ const PerformanceCatalog = (() => {
     );
 
     host.append(
-      el('h3', '', 'Katalog performansi'),
+      el('h3', '', 'Povećanje performansi'),
       info
     );
 
     document.querySelector('#content').replaceChildren(host);
+    if (typeof prepareContentMotion === 'function') prepareContentMotion('performance');
 
     let rows;
 
@@ -150,32 +151,46 @@ const PerformanceCatalog = (() => {
       `${fmt(rows.length)} ${motorLabel(rows.length)} · ` +
       `${fmt(unique(rows, 'brand').length)} proizvođača · Lokalna baza`;
 
-    const fields = el('div', 'gain-fields');
-    const result = el('div', 'gain-result');
+    const fields = el('div', 'vs-filters gain-fields');
+    const result = el('div', 'vs-results gain-result');
 
     result.setAttribute('aria-live', 'polite');
 
-    const selects = ['Marka', 'Model', 'Generacija', 'Motor']
-      .map((label, i) => {
-        const field = el('div', 'field');
-        const select = el('select');
-
-        select.id = 'gain-select-' + i;
-
-        const lab = el('label', '', label);
-        lab.htmlFor = select.id;
-
-        field.append(lab, select);
-        fields.append(field);
-
-        return select;
+    const labels = ['Marka', 'Model', 'Generacija', 'Motor'];
+    const selects = labels.map(() => el('select'));
+    function logoFor(brand) {
+      const id = typeof VehicleBrandLogos !== 'undefined' && VehicleBrandLogos.lookup(brand);
+      if (!id) return null;
+      const img = el('img', 'vs-brand-logo');
+      img.src = './brands/' + id + '.png'; img.alt = ''; img.loading = 'lazy';
+      img.onerror = () => img.remove();
+      return img;
+    }
+    function syncPickers() {
+      fields.replaceChildren();
+      selects.forEach((select, i) => {
+        if (select.disabled) return;
+        const items = Array.from(select.options).filter(o => o.value !== '');
+        const names = new Map(items.map(o => [o.value, o.textContent]));
+        VehicleSearch.picker(fields, labels[i], items.map(o => o.value),
+          v => names.get(v), v => {
+            select.value = v;
+            if (i === 3) show(); else update(i + 1);
+            if (i === 3) syncPickers();
+          }, select.value || null, i === 0 ? logoFor : null);
       });
+    }
+    menuController?.abort();
+    const controller = menuController = new AbortController();
+    document.addEventListener('pointerdown', e => {
+      if (!host.isConnected) { controller.abort(); return; }
+      for (const wrap of fields.querySelectorAll('.vs-picker.is-open'))
+        if (!wrap.contains(e.target)) wrap.vsClose?.();
+    }, {signal: controller.signal});
 
-    const reset = el('button', 'secondary', 'Poništi izbor');
 
-    reset.type = 'button';
 
-    host.append(fields, reset, result);
+    host.append(fields, result);
 
     const keys = ['brand', 'model', 'generation'];
 
@@ -247,7 +262,23 @@ const PerformanceCatalog = (() => {
         }
       }
 
+      syncPickers();
       show();
+    }
+
+    function vehicleCard(r, label) {
+      const card = el('article', 'vs-card vs-engine-card gain-vehicle-card');
+      const header = el('div', 'vs-vehicle-header');
+      const logo = logoFor(r.brand);
+      if (logo) header.append(logo); else header.classList.add('gain-no-logo');
+      const identity = el('div', 'vs-vehicle-identity');
+      identity.append(el('span', 'vs-card-kicker', r.brand), el('h4', '', r.model), el('span', 'vs-vehicle-generation', r.generation));
+      const counts = el('div', 'vs-card-counts');
+      counts.append(el('span', 'vs-card-chip vs-card-chip-primary', label));
+      header.append(identity, counts);
+      const body = el('div', 'gain-card-body');
+      card.append(header, body); result.append(card);
+      return body;
     }
 
     function show() {
@@ -287,6 +318,7 @@ const PerformanceCatalog = (() => {
 
       back.onclick = () => {
         selects[3].value = 'all';
+        syncPickers();
         show();
 
         result.querySelector('.gain-engine-link')?.focus();
@@ -294,14 +326,8 @@ const PerformanceCatalog = (() => {
 
       result.append(back);
 
-      result.append(
-        el(
-          'h2',
-          '',
-          `${r.brand} ${r.model} — ${r.engine}`
-        ),
-        el('p', 'subtle', r.generation)
-      );
+      const body = vehicleCard(r, 'Stage 1 · procena');
+      body.append(el('h2', '', r.engine));
 
       const ecu = el('div', 'gain-ecu');
 
@@ -316,7 +342,7 @@ const PerformanceCatalog = (() => {
         )
       );
 
-      result.append(ecu);
+      body.append(ecu);
 
       const metrics = el('div', 'gain-metrics');
 
@@ -325,26 +351,23 @@ const PerformanceCatalog = (() => {
         metric('Obrtni moment', r.stock_nm, r.stage1_nm, 'Nm')
       );
 
-      result.append(metrics);
+      body.append(metrics);
+      const actions = el('div', 'gain-export-actions');
+      const pdf = el('button', 'primary gain-export-pdf', 'Izvoz PDF-a');
+      pdf.type = 'button';
+      pdf.onclick = () => {
+        try { window.AutoDeskPrint.previewPerformance(r); }
+        catch (e) { toast(e.message); }
+      };
+      actions.append(pdf);
+      body.append(actions);
     }
 
     function showAll() {
       if (!candidates.length) return;
 
-      result.append(
-        el(
-          'h2',
-          '',
-          `${candidates[0].brand} ${candidates[0].model} — Svi motori`
-        ),
-        el(
-          'p',
-          'subtle',
-          `${candidates[0].generation} · ` +
-          `${candidates.length} ${motorLabel(candidates.length)} · ` +
-          `Stage 1 (procena)`
-        )
-      );
+      const cardBody = vehicleCard(candidates[0], `${candidates.length} ${motorLabel(candidates.length)}`);
+      cardBody.append(el('h2', '', 'Svi motori'), el('p', 'subtle', 'Stage 1 (procena)'));
 
       const wrap = el('div', 'gain-table-wrap');
 
@@ -415,7 +438,7 @@ const PerformanceCatalog = (() => {
         sortDirection
       );
 
-      result.append(controls);
+      cardBody.append(controls);
 
       sortSelect.onchange = () => {
         sort = Number(sortSelect.value);
@@ -486,6 +509,7 @@ const PerformanceCatalog = (() => {
 
               b.onclick = () => {
                 selects[3].value = String(i);
+                syncPickers();
                 show();
               };
 
@@ -553,7 +577,7 @@ const PerformanceCatalog = (() => {
       head.append(hr);
       table.append(head, body);
       wrap.append(table);
-      result.append(wrap);
+      cardBody.append(wrap);
 
       fill();
     }
@@ -565,7 +589,6 @@ const PerformanceCatalog = (() => {
       );
     });
 
-    reset.onclick = () => update(0);
 
     update(0);
   }

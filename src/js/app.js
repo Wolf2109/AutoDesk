@@ -183,7 +183,7 @@ const navItems = [
     ['fuel', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16"/><path d="M4 21h12M7 8h6M15 10h2a2 2 0 012 2v4a1.5 1.5 0 003 0V9l-3-3"/></svg>', 'Gorivo'],
     ['tools', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.1L3.5 17.2a1.8 1.8 0 002.6 2.6l5.8-5.8a4 4 0 005.1-5.4l-2.4 2.4-2.1-.5-.5-2.1z"/></svg>', 'Alati'],
     ['downloads', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>', 'Preuzimanje aplikacije'],
-    ['settings', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>', 'Podešavanja']
+    ['settings', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.13 5.07L10.31 4.69L10.26 2.15L13.74 2.15L13.69 4.69L14.87 5.07L14.87 5.07L15.97 5.64L17.74 3.81L20.19 6.26L18.36 8.03L18.93 9.13L18.93 9.13L19.31 10.31L21.85 10.26L21.85 13.74L19.31 13.69L18.93 14.87L18.93 14.87L18.36 15.97L20.19 17.74L17.74 20.19L15.97 18.36L14.87 18.93L14.87 18.93L13.69 19.31L13.74 21.85L10.26 21.85L10.31 19.31L9.13 18.93L9.13 18.93L8.03 18.36L6.26 20.19L3.81 17.74L5.64 15.97L5.07 14.87L5.07 14.87L4.69 13.69L2.15 13.74L2.15 10.26L4.69 10.31L5.07 9.13L5.07 9.13L5.64 8.03L3.81 6.26L6.26 3.81L8.03 5.64L9.13 5.07Z"/><circle cx="12" cy="12" r="3.2"/></svg>', 'Podešavanja']
 ];
 
 const today = () => {
@@ -250,22 +250,58 @@ function pitClientModeOn(){try{return localStorage.getItem('pitClientMode')==='1
 function pitPageAllowed(id){return !pitClientModeOn()||!['private','fuel','tools','stats','workshop','appointments','quotes','payments','alerts','templates','activity','archive','ecu-archive'].includes(id);}
 function pitClientSettings(){return `<section class="panel pitDashSettings"><div class="pitEyebrow">PRIVATNOST PRIKAZA</div><h3>Klijent mod</h3><label class="pitDashChoice"><span><strong>Klijent mod ${pitClientModeOn()?'· Aktivan':''}</strong><small>Sakriva kontakt podatke klijenata, interne troškove, profit, napomene, statistiku, privatne sekcije i administraciju. Nalozi i evidencija su samo za pregled. Podaci se ne brišu.</small></span><input id="pitClientSwitch" type="checkbox" role="switch" ${pitClientModeOn()?'checked':''}><span class="pitSwitch" aria-hidden="true"></span></label><p class="subtle">Režim prikaza na ovom uređaju, nije zasebna korisnička dozvola.</p></section>`;}
 function bindPitClientSettings(){const b=$('#pitClientSwitch');if(b)b.onchange=async()=>{if(!await PitPolish.allowLeave(document.querySelector('#content'))){b.checked=pitClientModeOn();return;}try{localStorage.setItem('pitClientMode',b.checked?'1':'0');await navigate('settings',true);toast(pitClientModeOn()?'Klijent mod uključen.':'Klijent mod isključen.','success');}catch(e){toast(e.message);}};}
+const NAV_COLLAPSED_KEY = 'autodesk.nav.collapsed.v1';
+let collapsedNavSections = new Set();
+try {
+    const saved = JSON.parse(localStorage.getItem(NAV_COLLAPSED_KEY));
+    if (Array.isArray(saved)) collapsedNavSections = new Set(saved);
+} catch {}
+const NAV_COMPACT_KEY = 'autodesk.nav.compact.v1';
+function initCompactSidebar() {
+    const app = $('#app'), toggle = $('#sidebarCompactToggle');
+    if (!app || !toggle) return;
+    let compact = false;
+    try { compact = localStorage.getItem(NAV_COMPACT_KEY) === '1'; } catch {}
+    const apply = () => {
+        app.classList.toggle('sidebar-compact', compact);
+        toggle.setAttribute('aria-expanded', String(!compact));
+        const label = compact ? 'Proširi bočni meni' : 'Suzi bočni meni';
+        toggle.setAttribute('aria-label', label);
+        toggle.title = label;
+    };
+    toggle.onclick = () => {
+        compact = !compact;
+        try { localStorage.setItem(NAV_COMPACT_KEY, compact ? '1' : '0'); } catch {}
+        apply();
+    };
+    apply();
+}
 function renderNav() {
-    let n = $('#nav');
+    const n = $('#nav');
     if (!n) return;
     const sections = [
-        ['Radionica', ['dashboard', 'orders', 'ecu-archive', 'clients', 'vehicles', 'services', 'appointments', 'quotes']],
-        ['Dijagnostika', ['vehicle-search', 'ecu-search', 'performance']],
-        ['Evidencija i analiza', ['stats', 'private', 'fuel', 'tools']],
-        ['Sistem', ['downloads','settings']]
+        ['workshop', 'Radionica', ['dashboard', 'orders', 'ecu-archive', 'clients', 'vehicles', 'services', 'appointments', 'quotes']],
+        ['diagnostics', 'Dijagnostika', ['vehicle-search', 'ecu-search', 'performance']],
+        ['records', 'Evidencija i analiza', ['stats', 'private', 'fuel', 'tools']],
+        ['system', 'Sistem', ['downloads','settings']]
     ];
-    n.innerHTML = sections.map(([title, ids]) => [title,ids.filter(pitPageAllowed)]).filter(([,ids])=>ids.length).map(([title, ids]) =>
-        `<div class="navSection">${title}</div>` + ids.map(id => {
+    n.innerHTML = sections.map(([key,title,ids]) => [key,title,ids.filter(pitPageAllowed)]).filter(([, ,ids])=>ids.length).map(([key,title,ids]) => {
+        const collapsed = collapsedNavSections.has(key);
+        return `<div class="navSection navSectionStatic">${title}</div><button type="button" class="navSectionToggle" data-section-toggle="${key}" aria-expanded="${!collapsed}" aria-controls="nav-group-${key}">${title}<span class="navSectionChevron" aria-hidden="true"></span></button><div id="nav-group-${key}" style="--nav-count:${ids.length}" class="navSectionItems${collapsed?' is-collapsed':''}">` + ids.map(id => {
             const [, icon, label] = navItems.find(item => item[0] === id);
-            return `<button class="${state.page === id ? 'active' : ''}" data-nav="${id}"${state.page === id ? ' aria-current="page"' : ''}>${icon}<span>${label}</span></button>`;
-        }).join('')
-    ).join('');
-    n.querySelectorAll('button').forEach(b => b.onclick = () => navigate(b.dataset.nav));
+            return `<button class="${state.page === id ? 'active' : ''}" data-nav="${id}" aria-label="${esc(label)}" title="${esc(label)}"${state.page === id ? ' aria-current="page"' : ''}>${icon}<span>${label}</span></button>`;
+        }).join('') + '</div>';
+    }).join('');
+    n.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => navigate(b.dataset.nav));
+    n.querySelectorAll('[data-section-toggle]').forEach(b => b.onclick = () => {
+        const key = b.dataset.sectionToggle;
+        if (collapsedNavSections.has(key)) collapsedNavSections.delete(key);
+        else collapsedNavSections.add(key);
+        const collapsed = collapsedNavSections.has(key);
+        b.setAttribute('aria-expanded', String(!collapsed));
+        document.getElementById(`nav-group-${key}`).classList.toggle('is-collapsed', collapsed);
+        try { localStorage.setItem(NAV_COLLAPSED_KEY, JSON.stringify([...collapsedNavSections])); } catch {}
+    });
 }
 
 async function loadBase() {
@@ -556,6 +592,32 @@ function wireOrderViews() {
     document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => viewOrder(+b.dataset.view));
 }
 
+const DASH_SHORTCUT_DEFAULT = ['orders','vehicle-search','ecu-search','performance','fuel'];
+const DASH_SHORTCUT_KEY = 'pitDashShortcuts';
+function dashShortcutOptions(){
+    return navItems.filter(([id])=>id!=='dashboard' && pitPageAllowed(id));
+}
+function dashShortcutSelection(){
+    try { const saved=JSON.parse(localStorage.getItem(DASH_SHORTCUT_KEY)); if(Array.isArray(saved)) return [...new Set(saved)].filter(id=>navItems.some(x=>x[0]===id)&&id!=='dashboard'); } catch {}
+    return [...DASH_SHORTCUT_DEFAULT];
+}
+function renderDashShortcuts(){
+    const grid=$('#dashShortcutGrid'); if(!grid)return;
+    const options=dashShortcutOptions(), descriptions={orders:'Pregled evidencije','vehicle-search':'Katalog vozila','ecu-search':'ECU katalog',performance:'Katalog performansi',fuel:'Evidencija točenja'};
+    const selected=dashShortcutSelection().map(id=>options.find(x=>x[0]===id)).filter(Boolean);
+    grid.innerHTML=selected.map(([id,icon,title])=>`<button type="button" class="dashShortcut" data-shortcut="${id}">${icon}<span><strong>${esc(title)}</strong><small>${esc(descriptions[id]||'Otvori karticu')}</small></span><span class="arrow" aria-hidden="true">›</span></button>`).join('') || '<p class="subtle">Nema izabranih prečica. Dodajte ih u podešavanjima.</p>';
+    grid.querySelectorAll('[data-shortcut]').forEach(button=>button.onclick=()=>navigate(button.dataset.shortcut));
+}
+function openDashShortcutSettings(){
+    const options=dashShortcutOptions(), selected=dashShortcutSelection(), ordered=[...selected.map(id=>options.find(x=>x[0]===id)).filter(Boolean),...options.filter(([id])=>!selected.includes(id))];
+    const d=pitDialog('Podesi prečice',`<form class="dashShortcutForm"><p class="subtle">Izaberite kartice koje želite na početnom ekranu. Možete prikazati bilo koji broj, uključujući nijednu.</p><p class="subtle" data-count aria-live="polite"></p><div class="dashShortcutOptions">${ordered.map(([id,icon,title])=>`<label class="pitDashChoice"><span class="dashShortcutOptionLabel">${icon}<strong>${esc(title)}</strong></span><input type="checkbox" role="switch" value="${id}" ${selected.includes(id)?'checked':''}><span class="pitSwitch" aria-hidden="true"></span></label>`).join('')}</div><div class="formActions"><button type="button" class="secondary" data-default>Podrazumevano</button><button type="submit" class="primary">Sačuvaj prečice</button></div></form>`);
+    const form=d.querySelector('form'), inputs=[...form.querySelectorAll('input')];
+    const count=()=>form.querySelector('[data-count]').textContent=`Izabrano: ${inputs.filter(x=>x.checked).length} / ${inputs.length}`;
+    form.addEventListener('change',count);count();
+    form.querySelector('[data-default]').onclick=()=>{inputs.forEach(x=>x.checked=DASH_SHORTCUT_DEFAULT.includes(x.value));count();};
+    form.onsubmit=e=>{e.preventDefault();try{const allowed=options.map(x=>x[0]);const hidden=selected.filter(id=>!allowed.includes(id));localStorage.setItem(DASH_SHORTCUT_KEY,JSON.stringify([...inputs.filter(x=>x.checked).map(x=>x.value),...hidden]));renderDashShortcuts();d.close();toast('Prečice su sačuvane.','success');}catch{toast('Podešavanje nije moglo da se sačuva.');}};
+}
+
 async function dashboard() {
     if(!pitClientModeOn()) await PrivateCache.ensureFirst('tools');
     ToolsTracker.refreshBadge();
@@ -586,16 +648,14 @@ async function dashboard() {
         statCard('Vozila', mon.vehicles, '', 'u evidenciji') +
         statCard('Klijenata', mon.clients, '', 'u evidenciji') +
         `</div>` +
-        `<div class="dashShortcutGrid">${[
-            ['orders', 'Radni nalozi', 'Pregled evidencije'], ['vehicle-search', 'Pretraga vozila', 'Katalog vozila'],
-            ['ecu-search', 'Pretraga računara', 'ECU katalog'], ['performance', 'Povećanje performansi', 'Katalog performansi'], ['fuel', 'Gorivo', 'Evidencija točenja']
-        ].filter(([id])=>pitPageAllowed(id)).map(([id, title, desc]) => `<button type="button" class="dashShortcut" data-shortcut="${id}">${navItems.find(item => item[0] === id)[1]}<span><strong>${title}</strong><small>${desc}</small></span><span class="arrow" aria-hidden="true">›</span></button>`).join('')}</div>` +
+        `<section class="dashShortcutSection"><div class="dashShortcutHead"><h3>Brze prečice</h3><button type="button" class="secondary" id="dashShortcutSettings">Podesi prečice</button></div><div class="dashShortcutGrid" id="dashShortcutGrid"></div></section>` +
         (pitClientModeOn()?'':ToolsTracker.dashboardCard()) +
         PitWorkshop.dashboardCard(active) + PitWorkshop.dashboardCalendar() +
         (active.length ? `<section class="panel"><h3>Nalozi u toku (${active.length})</h3>${ordersTable(active.slice(0, 10))}</section>` : '') +
         `<section class="panel"><h3>Poslednji radni nalozi</h3>${ordersTable(mon.recent)}</section>`;
 
-    $('#content').querySelectorAll('[data-shortcut]').forEach(button => button.onclick = () => navigate(button.dataset.shortcut));
+    renderDashShortcuts();
+    $('#dashShortcutSettings').onclick = openDashShortcutSettings;
     $('#content').querySelectorAll('[data-workflow]').forEach(button => button.onclick = () => navigate('orders', false, false, {status:button.dataset.workflow}));
     const dashTools = $('#dashTools');
     if (dashTools) dashTools.onclick = () => navigate('tools');
@@ -1520,6 +1580,7 @@ async function init() {
     document.addEventListener('keydown',e=>{if(e.altKey&&e.key.toLowerCase()==='n'&&!pitClientModeOn()&&!document.querySelector('dialog[open]')&&$('#modal').classList.contains('hidden')&&state.renderedPage){e.preventDefault();$('#quickOrder').click();}});
 
     document.addEventListener('keydown', e => { if (!matchMedia('(max-width:760px)').matches && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !e.altKey && !document.querySelector('dialog[open]') && $('#modal').classList.contains('hidden') && state.renderedPage) { e.preventDefault(); openPitCommand(); } });
+    initCompactSidebar();
     const menuBtn = $('#menuBtn');
     const sidebar = $('#sidebar');
     const menuBackdrop = $('#menuBackdrop');
@@ -1565,7 +1626,7 @@ async function openPitCommand(){
  input.oninput=render;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();out.querySelector('button')?.click();}if(e.key==='ArrowDown'){e.preventDefault();out.querySelector('button')?.focus();}};render();input.focus();
  try{const [clients,vehicles,orders]=await Promise.all([api('/clients'),api('/vehicles'),api('/orders')]);records=[...clients.map(c=>({label:c.name,sub:'Klijent',extra:pitClientModeOn()?'':c.phone,run:()=>navigate('orders',false,false,{client_id:c.id})})),...vehicles.map(v=>({label:formatVehicle({...v,registration:''}),sub:['Vozilo',String(v.registration||'').trim()||String(v.vin||'').trim()].filter(Boolean).join(' · '),extra:[v.registration,v.vin].filter(Boolean).join(' '),run:()=>navigate('orders',false,false,{vehicle_id:v.id})})),...orders.map(o=>{const v=vehicles.find(v=>String(v.id)===String(o.vehicle_id));const registration=String(o.vehicle_registration||v?.registration||'').trim(),vin=String(o.vehicle_vin||v?.vin||'').trim();const name=[o.vehicle_make||v?.make,o.vehicle_model||v?.model].filter(Boolean).join(' ')||String(o.vehicle_name||'').split(' · ')[0];return {label:o.order_number,sub:[name,o.client_name,registration||vin].filter(Boolean).join(' · '),extra:[o.description,registration,vin].filter(Boolean).join(' '),run:()=>viewOrder(o.id)};})];}catch{if(d.open)toast('Evidencija nije dostupna za pretragu.');}finally{loading=false;if(d.open)render();}
 }
-function pitDashboardEntries(){return [['workflow','Tok radnih naloga','.pitWorkflow','Statusi aktivnih naloga'],['hero','Dnevni pregled','.hero','Dnevni promet i grafikon'],['kpis','Mesečni pokazatelji','.kpis','Finansije, vozila i klijenti'],['shortcuts','Brze prečice','.dashShortcutGrid','Direktan pristup funkcijama'],['calendar','Kalendar termina','.pit5-dash-calendar','Predstojeći zakazani termini'],['plan','Obaveštenja i nedavni nalozi','.pit5-dash-extra','Predstojeći termini, licence i poslednji pregledani nalozi']].filter(x=>!pitClientModeOn()||!['plan','calendar'].includes(x[0]));}
+function pitDashboardEntries(){return [['workflow','Tok radnih naloga','.pitWorkflow','Statusi aktivnih naloga'],['hero','Dnevni pregled','.hero','Dnevni promet i grafikon'],['kpis','Mesečni pokazatelji','.kpis','Finansije, vozila i klijenti'],['shortcuts','Brze prečice','.dashShortcutSection','Direktan pristup funkcijama'],['calendar','Kalendar termina','.pit5-dash-calendar','Predstojeći zakazani termini'],['plan','Obaveštenja i nedavni nalozi','.pit5-dash-extra','Predstojeći termini, licence i poslednji pregledani nalozi']].filter(x=>!pitClientModeOn()||!['plan','calendar'].includes(x[0]));}
 function pitDashboardHidden(){try{const x=JSON.parse(localStorage.getItem('pitDashHidden')||'[]');return Array.isArray(x)?x:[];}catch{return [];}}
 function pitDashboardOrder(){try{const x=JSON.parse(localStorage.getItem('pitDashOrder')||'[]');return Array.isArray(x)?x:[];}catch{return [];}}
 function orderedDashEntries(){const all=pitDashboardEntries(),ids=pitDashboardOrder();return [...ids.map(id=>all.find(x=>x[0]===id)).filter(Boolean),...all.filter(x=>!ids.includes(x[0]))];}

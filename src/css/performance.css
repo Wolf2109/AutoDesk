@@ -19,3 +19,20 @@
 .gain-table button.gain-engine-link{min-height:44px;padding:9px 10px;background:var(--bg)}.gain-engine-name{white-space:normal;overflow-wrap:anywhere}.gain-cell-value{min-width:0}.gain-back{min-height:44px}
 .gain-values>div{min-width:0}.gain-values strong{font-size:clamp(20px,6vw,30px);overflow-wrap:anywhere}
 }
+
+/* Shared vehicle-search layout; performance data and tables remain separate. */
+.gain-host.vs-host{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow:visible}
+.gain-host.vs-host .gain-fields{grid-template-columns:repeat(4,minmax(0,1fr));margin:8px 0 0;gap:14px}
+.gain-host .gain-result{border:0;padding-top:0;margin-top:8px;grid-template-columns:minmax(0,1fr)}
+.gain-host .gain-card-body{display:grid;gap:14px;padding:14px;min-width:0}
+.gain-host .gain-vehicle-card{padding:0;overflow:hidden;min-width:0}
+.gain-host .gain-no-logo{grid-template-columns:minmax(0,1fr) auto}
+.gain-host .gain-no-logo .vs-card-counts{grid-column:auto;grid-row:auto}
+.gain-host .gain-card-body h2{font:800 1.2rem/1.3 var(--f-display);overflow-wrap:anywhere}
+.gain-host .gain-metric,.gain-host .gain-ecu{border-color:var(--line);border-radius:8px;padding:12px}
+.gain-host .gain-track{border-radius:999px}
+.gain-host .gain-table-wrap{border-color:var(--line)}
+@media(max-width:1000px){.gain-host.vs-host .gain-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.gain-host.vs-host .gain-fields{grid-template-columns:minmax(0,1fr);gap:12px}.gain-host .gain-card-body{padding:10px}.gain-host .gain-no-logo{grid-template-columns:minmax(0,1fr)}.gain-host .gain-no-logo .vs-card-counts{justify-content:flex-start}}
+
+.gain-export-actions{display:flex;justify-content:flex-end;gap:10px}.gain-export-pdf{min-height:44px}@media(max-width:760px){.gain-export-pdf{width:100%}}

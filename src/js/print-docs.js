@@ -340,5 +340,39 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
       w.document.open();w.document.write(html);w.document.close();
     })().catch(e=>{w.document.open();w.document.write('<!doctype html><meta charset="utf-8"><p>'+esc(e.message)+'</p>');w.document.close();});
   }
-  return { preview, previewPrivate, previewWorkshop };
+  // Customer-facing estimate; use the existing print flow on desktop and Android.
+  function performanceDoc(ctx, r) {
+    const valid = n => Number.isFinite(n) && n >= 0;
+    const fmt = n => n.toLocaleString('sr-Latn-RS', {maximumFractionDigits:1});
+    const val = (n, unit) => valid(n) ? fmt(n) + ' ' + unit : '—';
+    const signed = n => (n > 0 ? '+' : '') + fmt(n);
+    const delta = (a,b,u) => valid(a) && valid(b) ? signed(b-a)+' '+u+(a>0?' · '+signed((b-a)/a*100)+'%':'') : '—';
+    const pairs = [['Snaga',r.stock_hp,r.stage1_hp,'KS'],['Obrtni moment',r.stock_nm,r.stage1_nm,'Nm']];
+    const comparison = pairs.map(([label,a,b,u]) => {
+      const max = Math.max(valid(a)?a:0,valid(b)?b:0,1);
+      const bars = [['Fabrički',a,'#65758b'],['Stage 1 – procena',b,'#b43b4d']].map(([name,n,color]) => `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(name)}</span><b>${esc(val(n,u))}</b></div><div style="height:9px;background:#e2e7ef;border-radius:5px;margin-top:5px"><div style="height:9px;width:${valid(n)?n/max*100:0}%;background:${color};border-radius:5px;print-color-adjust:exact;-webkit-print-color-adjust:exact"></div></div></div>`).join('');
+      return card(label,bars+metric('Procenjena razlika',delta(a,b,u),'navy'));
+    }).join('');
+    const body = card('Podaci o vozilu',field('Marka',r.brand)+field('Model',r.model)+field('Generacija',r.generation)+field('Motor',r.engine))+
+      section('Fabričke i procenjene performanse','<div class="infoGrid">'+comparison+'</div>')+
+      section('Važna napomena',paragraph('Prikazane Stage 1 vrednosti su informativne kataloške procene, a ne rezultat merenja konkretnog vozila. Stvarne vrednosti zavise od tehničkog stanja vozila i uslova merenja. Procena ne predstavlja garanciju rezultata.'));
+    return frame(ctx,{title:'PROCENA SNAGE',number:[r.brand,r.model].filter(Boolean).join(' '),meta:['Stage 1 · informativna procena'],body});
+  }
+
+  function previewPerformance(row) {
+    if (!row || typeof row !== 'object') throw Error('Izaberite motor za izvoz procene.');
+    const r = {...row};
+    const w = openTarget();
+    w.document.write('<!doctype html><meta charset="utf-8"><title>AutoDesk</title><body>Priprema dokumenta…</body>');
+    w.document.close();
+    (async()=>{
+      let shop = {};
+      try { shop = await LocalAPI.call('/settings') || {}; } catch { /* katalog radi i bez podešavanja */ }
+      const ctx = {shop,name:shop.workshop_name||'Auto Dijagnostika Lazarević',logo:await logoData()};
+      const html = performanceDoc(ctx,r);
+      w.document.open();w.document.write(html);w.document.close();
+    })().catch(e=>{w.document.body.textContent='Greška: '+e.message;});
+  }
+  return { preview, previewPrivate, previewWorkshop, previewPerformance };
+
 })();

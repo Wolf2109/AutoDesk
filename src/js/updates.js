@@ -3,13 +3,11 @@
  const cap=globalThis.Capacitor;
  const android=cap?.getPlatform?.()==='android';
  const repo=globalThis.AUTODESK_REPOSITORY;
- if(!android && !cap?.isNativePlatform?.() && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) && !(navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)) {
-   const label=document.getElementById('appVersion');if(label)label.hidden=true;
- }
+ const shortVersion=version=>String(version).split(".").slice(0,2).join(".");
  if(android){
    cap.Plugins.App.getInfo().then(info=>{
      const label=document.getElementById('appVersion');
-     if(label&&info.version){label.textContent='v'+info.version.replace(/^(\d+\.\d+)\.0$/,'$1');label.hidden=false;}
+     if(label&&info.version){label.textContent=shortVersion(info.version);label.hidden=false;}
    }).catch(e=>console.warn('App version:',e.message));
  }
  let busy=false,lastPrompt=0;
@@ -55,11 +53,11 @@
      if(meta.versionCode<=Number(app.build)){if(manual)notice('Imate najnoviju verziju','Nema dostupnih novih ažuriranja.');return;}
      if(!manual&&lastPrompt===meta.versionCode)return;
      lastPrompt=meta.versionCode;
-     popup('Nova verzija je dostupna',`Dostupna je verzija ${meta.versionName}.`,[['Kasnije',close],['Preuzmi',()=>download(base+'AutoDesk.apk')]]);
+     popup('Nova verzija je dostupna',`Dostupna je verzija ${shortVersion(meta.versionName)}.`,[['Kasnije',close],['Preuzmi',()=>download(base+'AutoDesk.apk')]]);
    }catch(e){if(manual)notice('Provera ažuriranja nije uspela',e.message);}
    finally{busy=false;}
  }
- function mount(root){if(!android||!repo||!root)return;const panel=document.createElement('section');panel.className='panel';const h=document.createElement('h3');h.textContent='Ažuriranje aplikacije';const p=document.createElement('p');p.className='subtle';cap.Plugins.App.getInfo().then(x=>p.textContent='Trenutna verzija: '+x.version).catch(()=>{});const b=document.createElement('button');b.className='secondary';b.textContent='Proveri ažuriranja';b.onclick=()=>check(true);panel.append(h,p,b);root.prepend(panel);}
+ function mount(root){if(!android||!repo||!root)return;const panel=document.createElement('section');panel.className='panel';const h=document.createElement('h3');h.textContent='Ažuriranje aplikacije';const p=document.createElement('p');p.className='subtle';cap.Plugins.App.getInfo().then(x=>p.textContent='Trenutna verzija: '+shortVersion(x.version)).catch(()=>{});const b=document.createElement('button');b.className='secondary';b.textContent='Proveri ažuriranja';b.onclick=()=>check(true);panel.append(h,p,b);root.prepend(panel);}
  globalThis.AutoDeskUpdates={mount};
  if(android&&repo){addEventListener('load',()=>check());setInterval(()=>check(),3600000);}
 })();

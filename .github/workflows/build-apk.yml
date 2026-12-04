@@ -17,6 +17,7 @@ on:
       - 'android/**'
       - 'capacitor.config.json'
       - 'package.json'
+      - 'sw.js'
       - 'package-lock.json'
       - 'scripts/patch-android.sh'
       - 'assets/icon-background.png'

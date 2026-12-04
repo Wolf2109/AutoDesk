@@ -6,7 +6,10 @@ const read = p => fs.readFileSync(p, 'utf8');
 
 const version = JSON.parse(read('package.json')).version;
 assert.equal(JSON.parse(read('desktop/package.json')).version, version, 'desktop/package.json verzija');
-assert.match(read('index.html'), new RegExp(`id="appVersion"[^>]*>v${version.replace(/\./g, '\\.')}<`), 'oznaka verzije u index.html');
+assert.match(read('index.html'), /id="appVersion"[^>]*\bhidden\b[^>]*><\/span>/, 'web verzija mora biti skrivena');
+assert.match(read('src/js/updates.js'), /shortVersion\(info.version\)/);
+assert.match(read('desktop/update-preload.cjs'), /shortVersion\(version\)/);
+assert.ok(!read('.github/workflows/build-windows.yml').includes('3.1.${GITHUB_RUN_NUMBER}'));
 assert.ok(!/versionName \\"3\.\d+\.\d+\\"/.test(read('scripts/patch-android.sh')), 'versionName ne sme biti ručno upisan u patch-android.sh');
 
 const sw = read('sw.js');
