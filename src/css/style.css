@@ -1346,3 +1346,8 @@ opacity:.95;filter:drop-shadow(0 0 10px rgba(255,186,8,.18))}
 
 /* FoxFlash: inferred cross-brand catalog match */
 .vs-detail-card.vs-foxflash-unconfirmed dd { color: #ef4444 !important; }
+
+.ecu-label-tools{margin:12px 0;min-width:0}.ecu-label-actions{display:flex;flex-wrap:wrap;gap:8px}.ecu-label-tools video{width:100%;max-height:320px;object-fit:contain;background:#111;border-radius:10px;margin-top:8px}.ecu-label-tools [hidden]{display:none!important}.ecu-label-tools p{margin:6px 0}
+
+/* Compact barcode search: icon controls share the input boundary. */
+.ecu-query-wrap{display:flex;align-items:center;gap:0;position:relative;min-width:0;width:100%}.ecu-query-wrap .vs-result-search{width:100%;min-width:0;padding-right:54px}.ecu-query-wrap:has(.ecu-photo-icon) .vs-result-search{padding-right:98px}.ecu-query-wrap button.ecu-scan-icon,.ecu-query-wrap button.ecu-photo-icon{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:42px;height:40px;min-height:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--accent);box-shadow:none}.ecu-query-wrap button.ecu-photo-icon{right:48px}.ecu-query-wrap button:hover,.ecu-query-wrap button[aria-pressed=true]{background:var(--accent-soft)}.ecu-label-tools{margin:0}.ecu-label-tools p:empty{display:none}.ecu-query-wrap input::-webkit-search-cancel-button{display:none}

@@ -289,3 +289,4 @@ html details.pit5-order-extra[open] > summary::after { transform: rotate(225deg)
   .pit5-record { flex-wrap: wrap; }
   .pit5-record .pit5-actions { justify-content: flex-start; }
 }
+.pit5-file-picker{display:grid;gap:6px;min-width:0}.pit5-file-picker input{width:100%;min-width:0}.pit5-file-picker small{color:var(--muted)}.pit5-ecu .pit5-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pit5-ecu .pit5-actions button{width:auto;min-height:40px}.pit5-ecu .pit5-file-row button{min-height:36px}

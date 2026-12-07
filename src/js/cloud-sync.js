@@ -250,7 +250,7 @@ const CloudSync = (() => {
   const workshopWrite = snapshot => workshopRequest('PUT',snapshot);
   // Opaque binary attachments, isolated from the calendar JSON and Firestore.
   async function orderFileRequest(order, method, entry, file) {
-    if (['PUT','DELETE'].includes(method) && !window.AutoDeskCredentials && (window.Capacitor?.isNativePlatform?.() || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1))) throw Error('Izmene fajlova su dostupne samo na računaru.');
+    if (method==='DELETE' && !window.AutoDeskCredentials && (window.Capacitor?.isNativePlatform?.() || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1))) throw Error('Izmene fajlova su dostupne samo na računaru.');
     if (localStorage.getItem('pitClientMode') === '1') throw Error('Klijent mod je samo za pregled.');
     const owner = user(), repo = window.AUTODESK_PHOTO_REPOSITORY || '';
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !/^\d+$/.test(String(order.id))) throw Error('Neispravan repozitorijum ili nalog.');

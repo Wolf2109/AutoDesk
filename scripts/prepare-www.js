@@ -88,8 +88,8 @@ async function get(url, headers = {}) {
     console.log('::warning::jsQR nije preuzet lokalno; QR skener će pri prvom očitavanju zahtevati internet. ' + e.message);
   }
 
+  try { fs.writeFileSync(path.join(out, 'vendor', 'zbar.mjs'), await get('https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.11.0/dist/inlined/index.mjs')); } catch(e) { console.warn('ZBar: '+e.message); }
   if (desktop) {
-    fs.writeFileSync(path.join(out, 'vendor', 'zbar.mjs'), await get('https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.11.0/dist/inlined/index.mjs'));
     // Additional desktop QR decoder, bundled for offline photo scanning.
     fs.writeFileSync(path.join(out, 'vendor', 'zxing.js'), await get('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'));
     // Desktop files are bundled; service worker is not needed.

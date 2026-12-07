@@ -11,6 +11,15 @@ with sync_playwright() as p:
   page.set_content('<style>'+css+'</style><main id="content"><div class="dashIntro">Dashboard</div><section class="panel" data-dash-block="a">A</section><section class="panel pitDashHidden" data-dash-block="b">B</section><section class="panel" data-dash-block="c">C</section></main><div id="uploads"></div>')
   page.add_script_tag(content="Object.defineProperty(window,'localStorage',{value:{data:{},setItem(k,v){this.data[k]=String(v)},getItem(k){return this.data[k]??null}}});"+js+"\ndocument.dispatchEvent(new Event('DOMContentLoaded'));")
   page.evaluate('''()=>{document.querySelector('#uploads').innerHTML='<input type="file" id="photoInput" accept="image/*" multiple><input type="file" id="importAll" accept=".json"><input type="file" id="pvFile" accept="application/json"><input type="file" id="fuFile" accept=".json"><div data-file-drop><input type="file"></div>';window.changes=0;document.querySelector('#photoInput').onchange=()=>window.changes++;}''')
+  if width==390:
+   page.wait_for_timeout(100)
+   assert page.locator('.ad-file-drop').count()==0
+   assert page.locator('#photoInput').is_visible()
+   page.locator('#photoInput').set_input_files({'name':'a.png','mimeType':'image/png','buffer':b'x'})
+   assert page.evaluate('window.changes')==1
+   print('Chromium mobile: native picker, no drag zone')
+   page.close()
+   continue
   page.locator('.ad-file-drop').first.wait_for()
   assert page.locator('.ad-file-drop').count()==1
   assert page.locator('.ad-dash-controls').count()==0

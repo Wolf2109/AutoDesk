@@ -74,8 +74,8 @@ const EcuSearch = (() => {
     let found=[], shown=0, timer;
     function next(){const fragment=document.createDocumentFragment();found.slice(shown,shown+80).forEach((row,i)=>{const item=card(row);if(i<8){item.classList.add('vs-result-enter');item.style.setProperty('--vs-delay',`${i*24}ms`);}fragment.append(item);});results.append(fragment);shown=Math.min(shown+80,found.length);more.hidden=shown>=found.length;more.textContent=`Prikaži još (${found.length-shown})`;}
     function refresh(){results.replaceChildren();shown=0;more.hidden=true;const q=normalize(input.value);if(!q){status.textContent='Unesi kataloški ili Bosch broj.';return;}found=groupResults(search(rows,q));status.textContent=found.length?`${found.length.toLocaleString('sr-Latn')} ${srCount(found.length,'pronađen računar','pronađena računara','pronađenih računara')}`:'Nema pronađenih računara.';next();}
-    input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(host.isConnected)refresh();},120);});more.onclick=next;refresh();
+    input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(host.isConnected)refresh();},120);});more.onclick=next;const tools=EcuLabel.controls(host,{rows,onResult:value=>{input.value=value;refresh();}});refresh();
   }
-  return {render, index, search, groupResults};
+  return {render, index, search, groupResults, lookup:async q=>search(await load(),q).filter(r=>normalize(r.bosch_number)===normalize(q))};
 })();
 if(typeof module !== 'undefined' && module.exports) module.exports=EcuSearch;

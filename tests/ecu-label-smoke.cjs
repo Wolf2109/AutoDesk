@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const label=require('../src/js/ecu-label');
+const search=require('../src/js/ecu-search');
+const rows=search.index(require('../data/ecu_database.json'));
+assert.equal(label.choose(['serial','0 281 010 001'],rows),'0281010001');
+assert.equal(label.choose(['0261201234'],rows),'0261201234');
+assert.equal(label.choose(['46472184'],rows),'46472184');
+assert.equal(label.choose(['random serial'],rows),'');
+assert.equal(label.bosch('028101000123'),'');
+console.log('ECU label smoke OK');

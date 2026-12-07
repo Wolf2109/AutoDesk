@@ -3,7 +3,9 @@ const AutoDeskDrag=(()=>{
  const isFile=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
  const targets={photoInput:'Fotografije naloga',fuQrFile:'Fotografija računa'};
  const matches=(f,accept)=>!accept||accept.split(',').some(raw=>{const a=raw.trim().toLowerCase();return a.startsWith('.')?f.name.toLowerCase().endsWith(a):a.endsWith('/*')?f.type.toLowerCase().startsWith(a.slice(0,-1)):f.type.toLowerCase()===a;});
+ const mobile=()=>!!window.Capacitor?.isNativePlatform?.()||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||matchMedia('(pointer: coarse)').matches;
  function enhance(input){
+  if(mobile())return;
   if(['importAll','pvFile','fuFile'].includes(input.id)||/json/i.test(input.accept)||input.dataset.adDropBound||input.closest('[data-file-drop]')||input.closest('.fuQrFullscreen')||input.hasAttribute('capture'))return;
   input.dataset.adDropBound='1';const zone=document.createElement('div');zone.className='ad-file-drop';zone.dataset.adDrop='';
   const button=document.createElement('button');button.type='button';button.className='secondary ad-drop-pick';button.textContent='Izaberi '+(targets[input.id]||'fajl');button.onclick=()=>{if(!input.disabled)input.click();};
