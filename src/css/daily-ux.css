@@ -1,0 +1,118 @@
+/* Daily workshop UI: additive, theme-aware, preserves existing feature styles. */
+#dailyNav { display:none; }
+#content .dashIntro h2 { font-family:var(--f-body); font-style:normal; font-size:clamp(22px,3vw,32px); text-transform:none; letter-spacing:-.035em; }
+#content .dashIntro { padding-block:12px; }
+#content .pitWorkflowHead h3,#content .pit5-dash-cal-heading h3,#content .dashShortcutHead h3 { font-family:var(--f-body); font-style:normal; text-transform:none; letter-spacing:-.02em; }
+#content .pit5-agenda .pit5-record { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:12px; }
+#content .pit5-agenda .pit5-record > div:first-child { min-width:0; width:100%; overflow-wrap:break-word; }
+#content .pit5-agenda .pit5-record h3 { font-family:var(--f-body); font-style:normal; text-transform:none; font-size:16px; line-height:1.4; }
+#content .pit5-agenda .pit5-record .pit5-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
+#content .pit5-agenda .pit5-actions > button { min-height:44px; width:100%; white-space:normal; }
+#content .pit5-agenda .pit5-actions > button.primary { grid-column:1/-1; }
+#content .ux-today { width:100%; margin-top:12px; min-height:42px; }
+#content .ux-count { font:600 12px/1 var(--f-body); color:var(--muted); padding:4px 7px; border:1px solid var(--line); border-radius:6px; display:inline-block; vertical-align:middle; }
+@media(max-width:1024px) {
+  #dailyNav { position:fixed; display:flex; align-items:stretch; gap:3px; bottom:0; left:0; right:0; z-index:90; padding:5px 8px calc(5px + env(safe-area-inset-bottom)); background:var(--card); border-top:1px solid var(--line-strong); box-shadow:0 -4px 18px #0002; }
+  #dailyNav button { flex:1 1 0; min-width:0; min-height:52px; padding:5px 2px; border:1px solid transparent; border-radius:9px; background:transparent; color:var(--muted); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:4px; font:600 11px/1.2 var(--f-body); box-shadow:none; text-transform:none; }
+  #dailyNav button.active { color:var(--text); background:var(--card-hi); border-color:var(--line-strong); }
+  #dailyNav button.active svg { color:var(--accent); }
+  #dailyNav button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  #main { padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+  body:has(#sidebar.open) #dailyNav,body:has(#modal:not(.hidden)) #dailyNav,body:has(dialog[open]) #dailyNav { visibility:hidden; }
+  #content .pit5-days .pit5-day { min-height:40px; }
+}
+@media(max-width:600px) {
+  #content .dashIntro { padding-block:4px; }
+  #content .dashIntro p { font-size:12px; }
+  #content .pit5-calendar-grid { gap:16px; }
+  #content .pit5-calendar .toolbar button { min-width:44px; min-height:44px; }
+  #content .pit5-agenda .toolbar { flex-wrap:wrap; }
+  #content .pit5-agenda .toolbar h3 { flex:1 1 145px; }
+  #content .pit5-agenda .toolbar .primary { min-height:44px; }
+}
+@media(max-width:1024px){
+  #dailyNav:empty { display:none; }
+  #toast { bottom:calc(76px + env(safe-area-inset-bottom)); }
+}
+
+/* Mobile navigation and breathing room for the calendar. */
+#dailyNav button::before,#dailyNav button::after { content:none !important; display:none !important; }
+#dailyNav button span { text-decoration:none !important; }
+.daily-nav-form { display:grid; gap:14px; }
+.daily-nav-form label { display:grid; gap:6px; }
+.daily-nav-form select { width:100%; min-height:44px; }
+@media(max-width:1024px) {
+  #main > header #menuBtn { display:none !important; }
+  #main > header > div:first-of-type { flex:1 1 0; min-width:0; }
+  #main > header #pageTitle { white-space:normal; overflow-wrap:anywhere; }
+  #dailyNav button { overflow:hidden; }
+  #dailyNav button span { max-width:100%; white-space:normal; overflow-wrap:normal; font-size:10px; }
+}
+@media(max-width:600px) {
+  #content { padding-inline:8px !important; }
+  #content .panel.pit5-calendar-grid { padding:10px !important; gap:20px; }
+  #content .pit5-days { gap:5px; }
+  #content .pit5-days > span { padding:10px 0; font-size:11px; }
+  #content .pit5-days .pit5-day { min-height:44px; aspect-ratio:auto; border-radius:8px; }
+  #content .pit5-days .pit5-day.active { outline-offset:-2px; }
+  #content .pit5-calendar .toolbar { margin-bottom:14px; }
+  #content .pit5-calendar .ux-today { margin-top:16px; }
+  #content .pit5-calendar-legend { gap:8px 12px; margin-top:16px; }
+}
+
+@media(max-width:600px) {
+  #main > header { flex-wrap:nowrap; align-items:center; height:auto; min-height:64px; gap:6px; padding-inline:10px; }
+  #main > header > div:first-of-type { flex:1 1 0; min-width:0; }
+  #main > header .headerRight { flex:0 0 auto; width:auto; margin-left:auto; justify-content:flex-end; align-items:center; flex-wrap:nowrap; gap:6px; }
+  #main > header #today { display:none; }
+}
+
+/* Global header actions share one baseline on every page. */
+#main > header .headerRight { align-items:center; }
+#main > header #quickOrder, #main > header #pitNotice { height:44px; min-height:44px; box-sizing:border-box; }
+@media(max-width:600px){
+ #main > header #pageTitle { font-size:clamp(17px,4.5vw,25px); line-height:1.1; }
+ #main > header #quickOrder { font-size:12px; padding-inline:9px; }
+ #main > header #pitNotice { width:40px; min-width:40px; }
+}
+
+/* Incremental workflow improvements: keep original theme and navigation. */
+.ad-detail-tabs,.ad-calendar-modes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.ad-detail-tabs button,.ad-calendar-modes button{flex:1 1 auto;min-height:38px;padding:8px 10px;white-space:nowrap}
+.ad-detail-tabs button[aria-pressed=true],.ad-calendar-modes button[aria-pressed=true]{border-color:#cf152b;box-shadow:inset 0 -2px #cf152b}
+.ad-detail-panel[hidden]{display:none!important}
+.ad-detail-panel{min-width:0;display:grid;gap:12px}
+.pit5-days.ad-single-day{grid-template-columns:1fr}
+.pit5-days .pit5-day.has-booked::after,.pit5-days .pit5-day.has-both::after{display:none}
+.pit5-days .pit5-day .ad-booked-count{position:absolute;bottom:2px;right:3px;line-height:1;font-size:10px;font-weight:700;color:#3984e5}
+.pit5-days .pit5-day.has-both .ad-booked-count{color:var(--green)}
+.pit5-days .pit5-day.is-off .ad-booked-count{color:#3984e5}
+@media(max-width:600px){.ad-detail-tabs button{flex:1 1 29%;font-size:12px}.ad-calendar-modes button{font-size:12px}.pit5-days .pit5-day .ad-booked-count{font-size:9px;bottom:3px;right:3px}}
+.ad-detail-panel>.pit5-flow,.ad-detail-panel>.pit5-order-extra{margin:0}
+.ad-detail-panel>.pit5-order-extra{border-left:3px solid var(--line-strong)}
+.pit5-days .pit5-day.has-both .ad-booked-count{color:#3984e5}
+.pit5-days .pit5-day.has-both::after{display:block;width:5px;height:5px;left:4px;bottom:4px;background:var(--green);box-shadow:none;transform:none}
+
+/* 3.3: mobile order wizard and consistently readable cards. */
+.ad-wizard-nav,.ad-wizard-prev,.ad-wizard-next{display:none!important}
+.ad-wizard-panel{display:contents}
+.ordersTbl tr.ad-order-changed > td{animation:none!important;background-color:transparent!important}
+.ordersTbl .cAct .linkBtn{width:100%;min-height:36px;box-sizing:border-box}
+.ad-order-finance .moneyFields .summaryRow>div{overflow-wrap:normal;word-break:normal;display:flex;flex-direction:column;justify-content:space-between;gap:5px;font-size:clamp(10px,3vw,14px)}
+.ad-order-finance .moneyFields .summaryRow>div h3{margin:0;overflow-wrap:normal;font-size:clamp(14px,4vw,18px)!important}
+.photoOpen img[hidden]{display:none!important}.photoOpen span{overflow-wrap:anywhere}
+@media(max-width:600px){
+ .ad-order-finance .ad-order-block-body{padding:8px}.ad-order-finance .moneyFields{padding:8px!important}.ad-order-finance .moneyFields .summaryRow{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.ad-order-finance .moneyFields .summaryRow>div{padding:7px 4px;font-size:clamp(9px,2.8vw,12px)}.ad-order-finance .moneyFields .summaryRow>div:only-child{grid-column:1/-1}
+ .ad-order-wizard .ad-wizard-nav{display:block!important;margin:0 0 12px}.ad-wizard-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ad-wizard-tabs button{font-size:12px;min-height:40px;padding:6px}.ad-wizard-tabs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+ .ad-order-wizard .ad-wizard-panel{display:none}.ad-order-wizard .ad-wizard-panel.ad-wizard-active{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr);gap:12px;background:var(--card-hi);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.ad-order-wizard .ad-wizard-panel>*{min-width:0;grid-column:1/-1}
+ .ad-order-wizard .ad-wizard-prev,.ad-order-wizard .ad-wizard-next{display:inline-flex!important;justify-content:center;align-items:center;min-height:44px}.ad-order-wizard[data-wizard-last=false] .formActions>[type=submit],.ad-order-wizard[data-wizard-last=true] .ad-wizard-next{display:none!important}
+}
+
+@media(min-width:601px){.ad-wizard-panel>*{order:var(--ad-form-order,0)}}
+
+/* 3.3.1: touch order cards must not retain a hover tint. */
+@media (hover:none), (pointer:coarse) {
+ html[data-theme] #content .tableWrap.cards .ordersTbl tbody tr:is(:hover,:active,:focus-within) { background:var(--card-hi); border-color:var(--line-strong); transform:none; }
+ html[data-theme] #content .tableWrap.cards .ordersTbl tbody tr:is(:hover,:active,:focus-within)>td { background:transparent!important; }
+ .ordersTbl tbody tr { -webkit-tap-highlight-color:transparent; }
+}

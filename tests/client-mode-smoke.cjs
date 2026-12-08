@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const src=fs.readFileSync('src/js/app.js','utf8');let enabled=true;
 const ctx=vm.createContext({localStorage:{getItem:()=>enabled?'1':'0'},state:{currency:'RSD'},nf:String,fmt:String,esc:String,fd:String,formatVehicle:String,badge:()=>''});
-vm.runInContext(src.slice(src.indexOf('function pitClientModeOn'),src.indexOf('function pitClientSettings'))+src.slice(src.indexOf('function chart(data)'),src.indexOf('let motionOrderId')),ctx);
-const order={id:1,order_number:'RN-1',date:'2026-11-30',client_name:'Test',vehicle_name:'Test',description:'Servis',spent_amount:987654,charged_amount:12345,difference:-975309};
+vm.runInContext(src.slice(src.indexOf('const STATUS ='),src.indexOf('const telLink'))+src.slice(src.indexOf('function pitClientModeOn'),src.indexOf('function pitClientSettings'))+src.slice(src.indexOf('function chart(data)'),src.indexOf('let motionOrderId')),ctx);
+const order={id:1,status:'received',order_number:'RN-1',date:'2026-11-30',client_name:'Test',vehicle_name:'Test',description:'Servis',spent_amount:987654,charged_amount:12345,difference:-975309};
 const table=()=>ctx.ordersTable([order]);const graph=()=>ctx.chart([{date:'2026-11-30',spent:987654,charged:12345}]);
 assert(!ctx.pitPageAllowed('private'));assert(!ctx.pitPageAllowed('fuel'));assert(!ctx.pitPageAllowed('tools'));assert(!ctx.pitPageAllowed('stats'));assert(ctx.pitPageAllowed('settings'));
-assert(!/987654|975309|Potrošeno|Razlika/.test(table()));assert(table().includes('12345'));assert(!graph().includes('stroke-dasharray="6 6"'));assert(!graph().includes('Potrošeno'));
+assert(!/987654|975309|Potrošeno|Razlika/.test(table()));assert(table().includes('12345'));assert(!table().includes('data-inline-status'));assert(!graph().includes('stroke-dasharray="6 6"'));assert(!graph().includes('Potrošeno'));
 const before=graph();order.spent_amount=123456789;assert.equal(before,graph());
-enabled=false;assert(ctx.pitPageAllowed('tools'));assert(table().includes('Potrošeno'));assert(graph().includes('Potrošeno'));
+enabled=false;assert(ctx.pitPageAllowed('tools'));assert(table().includes('Potrošeno'));assert(!table().includes('data-inline-status'));assert(graph().includes('Potrošeno'));
 assert(!src.includes('id="pitTimeline"'));assert(!src.includes('id="pitClientMode"'));
 console.log('Client mode: navigation, table, chart, normal mode restoration OK');

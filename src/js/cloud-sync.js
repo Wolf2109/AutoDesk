@@ -316,9 +316,9 @@ const CloudSync = (() => {
     const old = await request('GET');
     if (!old.ok && old.status !== 404) throw Error('GitHub: HTTP '+old.status);
     const existing = old.ok ? await old.json() : null;
-    if (method === 'GET') return existing ? {data:'data:image/jpeg;base64,'+existing.content.replace(/\s/g,'')} : null;
+    if (method === 'GET') return existing ? {data:(existing.content.replace(/\s/g,'').startsWith('JVBERi0')?'data:application/pdf;base64,':'data:image/jpeg;base64,')+existing.content.replace(/\s/g,'')} : null;
     if (method === 'DELETE' && !existing) return {ok:true};
-    if (method === 'PUT' && !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(body.data)) throw Error('Fotografija mora biti JPEG.');
+    if (method === 'PUT' && !/^data:(?:image\/jpeg|application\/pdf);base64,[A-Za-z0-9+/]+={0,2}$/.test(body.data)) throw Error('Prilog mora biti JPEG ili PDF.');
     const payload = method === 'PUT' ? {message:'Store photo '+id, content:body.data.split(',')[1], ...(existing ? {sha:existing.sha} : {})} : {message:'Remove photo '+id, sha:existing.sha};
     const result = await request(method,payload);
     if (!result.ok) throw Error('GitHub: HTTP '+result.status);
@@ -330,7 +330,7 @@ const CloudSync = (() => {
     return task;
   }
   async function putPhoto(id, dataUrl, orderId) {
-    if (String(dataUrl).length > PHOTO_MAX) throw Error('Fotografija je prevelika čak i posle smanjivanja.');
+    if (String(dataUrl).length > (String(dataUrl).startsWith('data:application/pdf;') ? 1050000 : PHOTO_MAX)) throw Error('Fotografija je prevelika čak i posle smanjivanja.');
     await photoRequest(id, 'PUT', {data:dataUrl, orderId});
   }
   async function getPhoto(id) {

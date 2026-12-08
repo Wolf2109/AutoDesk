@@ -11,7 +11,7 @@
   const optNorm = o => { const t = o.textContent; let c = textCache.get(o); if (!c || c.t !== t) { c = {t, n:norm(t)}; textCache.set(o, c); } return c.n; };
 
   function enhance(select) {
-    if (controls.has(select) || select.multiple || select.size > 1) return;
+    if (select.classList.contains('ad-inline-status') || controls.has(select) || select.multiple || select.size > 1) return;
     const wrap = el('div','vs-host shared-select'), picker = el('div','vs-picker'), line = el('div','vs-input');
     const input = el('input',''), toggle = el('button','vs-toggle'), portal = el('div','vs-host shared-select-portal'), list = el('div','vs-options');
     const id = `shared-select-${++counter}`;

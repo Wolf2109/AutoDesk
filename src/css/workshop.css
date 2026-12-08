@@ -290,3 +290,43 @@ html details.pit5-order-extra[open] > summary::after { transform: rotate(225deg)
   .pit5-record .pit5-actions { justify-content: flex-start; }
 }
 .pit5-file-picker{display:grid;gap:6px;min-width:0}.pit5-file-picker input{width:100%;min-width:0}.pit5-file-picker small{color:var(--muted)}.pit5-ecu .pit5-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pit5-ecu .pit5-actions button{width:auto;min-height:40px}.pit5-ecu .pit5-file-row button{min-height:36px}
+
+/* Calendar: blue appointments, red non-working dates, green completed orders. */
+.pit5-days .pit5-day.has-booked,.pit5-days .pit5-day.has-both{--day-status:#3984e5;background:color-mix(in srgb,#3984e5 17%,var(--card-hi));border-color:#3984e5;color:#3984e5}
+.pit5-days .pit5-day.is-off{background:color-mix(in srgb,var(--red) 16%,var(--card-hi));border-color:var(--red);color:var(--red)}
+.pit5-days .pit5-day.has-booked::after,.pit5-days .pit5-day.has-both::after,.pit5-days .pit5-day.is-off.has-done::after{content:"";position:absolute;bottom:4px;width:6px;height:6px;border-radius:50%;background:#3984e5}
+.pit5-days .pit5-day.has-both::after{box-shadow:8px 0 var(--green);transform:translateX(-4px)}
+.pit5-days .pit5-day.is-off.has-done::after{background:var(--green)}
+.pit5-calendar-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:12px}.pit5-calendar-legend .off,.pit5-holiday-name{color:var(--red)}.pit5-calendar-legend .booked{color:#3984e5}.pit5-calendar-legend .done{color:var(--green)}
+
+/* Calendar agenda: keep appointment details full-width on narrow screens. */
+@media (max-width: 700px) {
+  .pit5-agenda .pit5-record {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .pit5-agenda .pit5-record > div:first-child {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .pit5-agenda .pit5-record .pit5-actions {
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pit5-agenda .pit5-record .pit5-actions > button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    white-space: normal;
+  }
+  .pit5-agenda .pit5-record .pit5-actions > button.primary {
+    grid-column: 1 / -1;
+  }
+  .pit5-agenda .pit5-record > button { min-height: 44px; }
+}

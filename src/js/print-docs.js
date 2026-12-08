@@ -121,7 +121,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
   async function photosHtml(ids) {
     const imgs = [];
     for (const p of ids) {
-      try { imgs.push(`<div><img src="${await LocalAPI.photoData(p.id)}" alt=""></div>`); } catch { /* preskače se */ }
+      try { const data=await LocalAPI.photoData(p.id); if(data.startsWith('data:image/')) imgs.push(`<div><img src="${data}" alt=""></div>`); } catch { /* preskače se */ }
     }
     return imgs.length ? `<div class="photos">${imgs.join('')}</div>` : '';
   }

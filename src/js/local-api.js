@@ -132,14 +132,14 @@ const LocalAPI = (() => {
     for (const p of s.photos) {
       if (!p.blob && !p.data) continue;
       let data = p.data || await blobToDataURL(p.blob);
-      if (data.length > 750000) data = await compress(await (await fetch(data)).blob());
+      if (!data.startsWith('data:application/pdf;') && data.length > 750000) data = await compress(await (await fetch(data)).blob());
       await CloudSync.putPhoto(p.id, data, p.work_order_id);
       delete p.blob; delete p.data;
       changed = true;
     }
     if (s.backups && Object.keys(s.backups).length) {
       for (const [name, snap] of Object.entries(s.backups)) {
-        const copy = { ...snap, photos: (snap.photos || []).map(({ id, work_order_id }) => ({ id, work_order_id })) };
+        const copy = { ...snap, photos: (snap.photos || []).map(({ id, work_order_id, mime, name }) => ({ id, work_order_id, ...(mime?{mime,name}: {}) })) };
         delete copy.backups;
         await CloudSync.putBackup(name.replace(/\.json$/, ''), JSON.stringify(copy), 'manual');
       }
@@ -389,11 +389,11 @@ const LocalAPI = (() => {
       await CloudSync.putBackup(backupName('pre-restore'), await snapshotJson(current), 'pre-restore');
       const next = normalize(parsed);
       delete next.backups;
-      next.photos = (parsed.photos || []).map(p => ({ id: p.id, work_order_id: p.work_order_id }));
+      next.photos = (parsed.photos || []).map(p => ({ id: p.id, work_order_id: p.work_order_id, ...(p.mime?{mime:p.mime,name:p.name}: {}) }));
       for (const p of parsed.photos || []) {
         if (p.data) {
           let data = p.data;
-          if (data.length > 750000) data = await compress(await (await fetch(data)).blob());
+          if (!data.startsWith('data:application/pdf;') && data.length > 750000) data = await compress(await (await fetch(data)).blob());
           await CloudSync.putPhoto(p.id, data, p.work_order_id);
         }
       }
@@ -492,16 +492,18 @@ const LocalAPI = (() => {
       if (parts[2] === 'photos' && method === 'POST') {
         if (!s.orders.some(o => o.id === key)) err('Nalog nije pronađen.');
         const files = body.getAll('photos');
-        if (s.photos.filter(p => p.work_order_id === key).length + files.length > 12) err('Najviše 12 fotografija po nalogu.');
+        if (s.photos.filter(p => p.work_order_id === key).length + files.length > 12) err('Najviše 12 priloga po nalogu.');
         const added = [];
         try {
           for (const f of files) {
-            if (!f.type.startsWith('image/')) err('Dozvoljene su samo slike.');
+            const pdf = f.type === 'application/pdf' || (!f.type && /\.pdf$/i.test(f.name));
+            if (!pdf && !f.type.startsWith('image/')) err('Dozvoljene su slike i PDF dokumenti.');
+            if (pdf && (f.size > 750 * 1024 || await f.slice(0,5).text() !== '%PDF-')) err('PDF mora biti ispravan i do 750 KB.');
             if (f.size > 25 * 1024 * 1024) err('Fotografija je prevelika (najviše 25 MB).');
             const id = next('photos');
-            await CloudSync.putPhoto(id, await compress(f), key);
+            await CloudSync.putPhoto(id, pdf ? await blobToDataURL(new Blob([f],{type:'application/pdf'})) : await compress(f), key);
             added.push(id);
-            s.photos.push({ id, work_order_id: key });
+            s.photos.push({ id, work_order_id: key, ...(pdf?{mime:'application/pdf',name:f.name}: {}) });
           }
           return await save({ ok: true, added: added.length });
         } catch (e) {
@@ -513,7 +515,7 @@ const LocalAPI = (() => {
         if (key) {
           const o = s.orders.find(x => x.id === key);
           if (!o) err('Nalog nije pronađen.');
-          return { ...rich(s, o), photos: s.photos.filter(p => p.work_order_id === key).map(p => ({ id: p.id })) };
+          return { ...rich(s, o), photos: s.photos.filter(p => p.work_order_id === key).map(p => ({ id: p.id, mime:p.mime, name:p.name })) };
         }
         const st = q.get('status'), search = (q.get('search') || '').toLowerCase();
         let rows = s.orders.filter(o => {

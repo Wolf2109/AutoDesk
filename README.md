@@ -277,3 +277,19 @@ Dostupan u meniju Sistem → Preuzimanje aplikacije, kao i sa ekrana prijave (`d
 ## AutoDesk 3.1
 
 Pregled promena, ograničenja i testovi: [docs/AUTODESK-3.1.md](docs/AUTODESK-3.1.md).
+
+### Radni tok – dodatna revizija
+- Brza promena statusa u listi naloga koristi postojeći API i proveru opisa pri završavanju.
+- Detalji naloga organizovani su po sekcijama; ECU fajlovi i dodatna evidencija su pod „Dodatno“.
+- Kalendar: mesec, nedelja i dan, broj zakazanih termina, prevlačenje i potvrda za neradni dan.
+- Postojeći lokalni nacrt se ne prepisuje dok korisnik ne odluči da ga vrati ili odbaci. Fajlovi nisu deo nacrta.
+- Nema migracije baze ili promene postojećeg modela podataka.
+
+### 3.3.0
+- Mobilni formular novog naloga: pet kartica, dugmad Nazad/Dalje, ručni izbor i prevlačenje; postojeći unos ostaje u istom formularu.
+- Usklađen prikaz finansija, statusa i naziva vozila u listama.
+- Slike i PDF prilozi u detaljima naloga. PDF do 750 KB, ukupno 12 priloga. PDF se preuzima/deli, ne ugrađuje se u štampu naloga. Za PDF priloge koristiti verziju 3.3 na svim uređajima. Postojeća privatna GitHub lokacija i autorizacija ostaju iste.
+
+### 3.3.1
+- Uklonjena brza promena statusa iz liste naloga; status ostaje dostupan u detaljima.
+- Uklonjen hover efekat kartice naloga na ekranima osetljivim na dodir.
