@@ -4,7 +4,7 @@ set -euo pipefail
 
 JAVA_DIR="$(dirname "$(find android -name MainActivity.java | head -n 1)")"
 echo "Java paket: $JAVA_DIR"
-cp android-plugin/MainActivity.java android-plugin/HtmlPrintPlugin.java android-plugin/AutoDeskUpdatePlugin.java android-plugin/AutoDeskCameraPermissionPlugin.java android-plugin/PhotoCredentialsPlugin.java "$JAVA_DIR/"
+cp android-plugin/MainActivity.java android-plugin/HtmlPrintPlugin.java android-plugin/AutoDeskUpdatePlugin.java android-plugin/AutoDeskCameraPermissionPlugin.java android-plugin/PhotoCredentialsPlugin.java android-plugin/AutoDeskBarcodePlugin.java "$JAVA_DIR/"
 
 RUN="${GITHUB_RUN_NUMBER:-1}"
 # Verzija se čita iz package.json, da se ne razilazi sa web/Windows verzijom.
@@ -40,3 +40,9 @@ android {
 }
 GRADLE
 fi
+
+cat >> android/app/build.gradle <<'GRADLE'
+dependencies {
+    implementation 'com.google.zxing:core:3.5.3'
+}
+GRADLE

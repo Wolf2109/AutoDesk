@@ -89,9 +89,9 @@ async function get(url, headers = {}) {
   }
 
   try { fs.writeFileSync(path.join(out, 'vendor', 'zbar.mjs'), await get('https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.11.0/dist/inlined/index.mjs')); } catch(e) { console.warn('ZBar: '+e.message); }
+  // Bundle ZXing on Android as well as desktop.
+  fs.writeFileSync(path.join(out, 'vendor', 'zxing.js'), await get('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'));
   if (desktop) {
-    // Additional desktop QR decoder, bundled for offline photo scanning.
-    fs.writeFileSync(path.join(out, 'vendor', 'zxing.js'), await get('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'));
     // Desktop files are bundled; service worker is not needed.
     const appPath = path.join(out, 'src/js/app.js');
     fs.writeFileSync(appPath, fs.readFileSync(appPath, 'utf8').replace("if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});", ''));

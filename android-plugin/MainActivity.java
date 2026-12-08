@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PhotoCredentialsPlugin.class);
         registerPlugin(AutoDeskUpdatePlugin.class);
         registerPlugin(AutoDeskCameraPermissionPlugin.class);
+        registerPlugin(AutoDeskBarcodePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
