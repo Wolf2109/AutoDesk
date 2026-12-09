@@ -1048,8 +1048,9 @@ function orderForm(item = {}) {
         field('Registracija', 'nv_registration', item.pitQuoteVehicle?.registration || '') +
         field('Godište', 'nv_year', item.pitQuoteVehicle?.year || '', 'number') +
         field('Motor', 'nv_engine', item.pitQuoteVehicle?.engine || '') +
+        field('Snaga', 'nv_power', item.pitQuoteVehicle?.power || '') +
         field('Gorivo', 'nv_fuel', item.pitQuoteVehicle?.fuel || '') +
-        field('VIN', 'nv_vin', item.pitQuoteVehicle?.vin || '', 'text', false, 'full') +
+        field('VIN', 'nv_vin', item.pitQuoteVehicle?.vin || '') +
         `</div><p class="subtle">Kilometraža iz naloga se upisuje i na novo vozilo.</p></div>` +
         field('Kilometraža pri prijemu (km)', 'mileage', item.mileage, 'number') +
         field('Kodovi grešaka (odvojite zarezom)', 'dtc_codes', item.dtc_codes, 'text', false, 'full') +
@@ -1070,7 +1071,7 @@ function orderForm(item = {}) {
     if(!item.id) fields+=PitWorkshop.intakeFields();
     fields+=PitWorkshop.ecuFields(item);
     if(!item.id) fields+=PitWorkshop.newOrderFileFields();
-    let createdClientId = null, createdVehicleId = null, createdVehicleClient = null, createdOrderId=null;
+    let createdClientId = null, createdVehicleId = null, createdVehicleClient = null, createdOrderId=null, appointmentRecorded=false;
 
     formShell(fields, async b => {
         const intake=PitWorkshop.extractIntake(b);
@@ -1095,7 +1096,7 @@ function orderForm(item = {}) {
             if (!createdVehicleId || createdVehicleClient !== String(b.client_id)) {
                 const v = await send('/vehicles', 'POST', {
                     client_id: b.client_id, make: b.nv_make, model: b.nv_model, year: b.nv_year, engine: b.nv_engine,
-                    fuel: b.nv_fuel, registration: b.nv_registration, vin: b.nv_vin, mileage: b.mileage
+                    power: b.nv_power, fuel: b.nv_fuel, registration: b.nv_registration, vin: b.nv_vin, mileage: b.mileage
                 });
                 createdVehicleId = v.id;
                 createdVehicleClient = String(b.client_id);
@@ -1106,10 +1107,14 @@ function orderForm(item = {}) {
         for (const k of Object.keys(b)) if (k.startsWith('nc_') || k.startsWith('nv_')) delete b[k];
         const saved = await send('/orders' + ((item.id||createdOrderId) ? '/' + (item.id||createdOrderId) : ''), (item.id||createdOrderId) ? 'PUT' : 'POST', b);
         createdOrderId=saved?.id||createdOrderId||item.id;
+        if(item.pitAppointmentId&&!appointmentRecorded){
+            PitWorkshop.record(createdOrderId,b.status,'created','',item.pitAppointmentId);
+            appointmentRecorded=true;
+        }
         if(intake)await PitWorkshop.saveOrderIntake(createdOrderId,intake);
         await newOrderFiles.upload(saved);
         motionOrderId = saved?.id ?? item.id ?? null;
-        PitWorkshop.record(motionOrderId,b.status,!item.id?'created':item.status!==b.status?'status':'edited',item.pitQuoteId||'',item.pitAppointmentId||'');
+        if(!appointmentRecorded) PitWorkshop.record(motionOrderId,b.status,!item.id?'created':item.status!==b.status?'status':'edited',item.pitQuoteId||'',item.pitAppointmentId||'');
         PitWorkshop.clearDraft(item);
         return saved;
     }, item.id ? "Izmene radnog naloga su sačuvane." : "Novi radni nalog je uspešno dodat.");
@@ -1208,7 +1213,7 @@ function orderForm(item = {}) {
         for(const [name,value] of Object.entries(fields)){const el=dtcForm.elements[name];if(el&&name!=='client_id'&&name!=='vehicle_id'){if(el.type==='checkbox')el.checked=value==='1';else el.value=value;}}
         update();showDtc();
     });
-    if(!item.id) setupMobileOrderWizard(dtcForm);
+    setupMobileOrderWizard(dtcForm);
 }
 
 function setupMobileOrderWizard(form) {
