@@ -293,3 +293,8 @@ Pregled promena, ograničenja i testovi: [docs/AUTODESK-3.1.md](docs/AUTODESK-3.
 ### 3.3.1
 - Uklonjena brza promena statusa iz liste naloga; status ostaje dostupan u detaljima.
 - Uklonjen hover efekat kartice naloga na ekranima osetljivim na dodir.
+
+### 3.3.2
+- Flex statistika korišćenja ECU režima u kompaktnoj formi.
+- Windows: nakon uspešne objave novog stabilnog izdanja automatski se uklanjaju stariji stabilni Windows release-i sa instalacionim fajlom; git tagovi ostaju. Android zadržava kanal `apk-latest` i zamenjuje njegove fajlove.
+- Verzije Android i Windows aplikacije čitaju se iz glavnog package.json; Android versionCode i dalje raste prema broju workflow pokretanja.

@@ -1,6 +1,6 @@
 {
   "name": "autodesk-android",
-  "version": "3.3.1",
+  "version": "3.3.2",
   "private": true,
   "description": "AutoDesk – Android aplikacija (Capacitor omotač oko postojeće web aplikacije)",
   "scripts": {

@@ -9,6 +9,7 @@ on:
       - 'docs/AutoDesk_Prirucnik.pdf'
       - 'manifest.json'
       - 'src/**'
+      - 'data/**'
       - 'config/**'
       - 'assets/icons/**'
       - 'ecu-brands/mapping.json'
@@ -110,4 +111,4 @@ jobs:
           VERSION="$(node -p "require('./package.json').version")"
           printf '{"versionCode":%s,"versionName":"%s"}\n' "$GITHUB_RUN_NUMBER" "$VERSION" > android-update.json
           gh release upload apk-latest android-update.json --clobber
-          gh release edit apk-latest --title "AutoDesk Android" --latest=false
+          gh release edit apk-latest --title "AutoDesk Android $VERSION" --latest=false

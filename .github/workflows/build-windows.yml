@@ -8,6 +8,7 @@ on:
       - 'docs/AutoDesk_Prirucnik.pdf'
       - 'manifest.json'
       - 'src/**'
+      - 'data/**'
       - 'config/**'
       - 'assets/icons/**'
       - 'ecu-brands/mapping.json'
@@ -68,9 +69,15 @@ jobs:
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --title "AutoDesk Windows $tag" --notes "Windows update $tag" --draft
           gh release upload "$tag" desktop/dist/AutoDesk-Setup.exe desktop/dist/AutoDesk-Portable.exe desktop/dist/AutoDesk-Setup.exe.blockmap desktop/dist/latest.yml --clobber
           gh release edit "$tag" --draft=false --latest
-          # Remove only older Windows releases, after successful publication. Keep Android and unrelated releases.
+          # Keep the current release, Android channel and unrelated releases.
+          # Delete only older stable Windows releases with installer assets.
           gh release list --limit 1000 --json tagName,isDraft,isPrerelease --jq '.[] | select(.isDraft == false and .isPrerelease == false) | .tagName' | while IFS= read -r old; do
-            if [[ "$old" =~ ^v2\.0\.([0-9]+)$ ]] && (( 10#${BASH_REMATCH[1]} < GITHUB_RUN_NUMBER )); then
-              gh release delete "$old" --yes
+            if [[ "$old" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$old" != "$tag" ]]; then
+              if [[ "$(printf '%s\n' "$old" "$tag" | sort -V | head -n 1)" == "$old" ]]; then
+                assets="$(gh release view "$old" --json assets --jq '.assets[].name')"
+                if grep -Fxq 'AutoDesk-Setup.exe' <<< "$assets"; then
+                  gh release delete "$old" --yes
+                fi
+              fi
             fi
           done

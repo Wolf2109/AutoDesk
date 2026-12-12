@@ -38,6 +38,34 @@ const VehicleSearch = (() => {
   const period = r => r.ProductionStart == null ? (r.ProductionEnd == null ? '' : `→ - ${r.ProductionEnd}`) : r.ProductionEnd == null || r.ProductionOngoing === true ? `${r.ProductionStart} →` : r.ProductionStart === r.ProductionEnd ? String(r.ProductionStart) : `${r.ProductionStart}–${r.ProductionEnd}`;
   const name = v => !v || /^-+$/.test(v) ? 'Nije navedena' : v;
   const el = (tag,cls,txt) => {const n=document.createElement(tag); if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;};
+  // Optional Flex usage percentages; missing values are not zero.
+  function usageEntries(row){
+    const raw=row.usage_stats;
+    if(!raw||typeof raw!=='object')return [];
+    return ['OBD','BENCH','BOOT'].filter(m=>typeof raw[m]==='number'&&Number.isFinite(raw[m])&&raw[m]>=0&&raw[m]<=100).map(m=>[m,raw[m]]);
+  }
+  function showUsage(host, row, entries, trigger){
+    host.querySelector('.vs-usage-dialog')?.remove();
+    const dialog=el('dialog','pitDialog vs-usage-dialog');
+    dialog.setAttribute('aria-labelledby','vs-usage-title');
+    const head=el('div','pitDialogHead'), title=el('div');
+    const h=el('h2','','Statistika korišćenja');h.id='vs-usage-title';
+    title.append(el('span','vs-card-kicker','MAGICMOTORSPORT FLEX'),h);
+    const close=el('button','pitClose','×');close.type='button';close.setAttribute('aria-label','Zatvori statistiku');close.onclick=()=>dialog.close();
+    head.append(title,close);
+    const body=el('div','pitDialogBody vs-usage-body');
+    body.append(el('strong','vs-usage-ecu',[row['Ecu maker'],row['Ecu model']].filter(Boolean).join(' ')));
+    const format=n=>n.toLocaleString('sr-Latn',{maximumFractionDigits:2})+'%';
+    for(const [mode,value] of [...entries].sort((a,b)=>b[1]-a[1])){
+      const item=el('div','vs-usage-item'), label=el('div','vs-usage-label');
+      label.append(el('strong','',mode),el('strong','',format(value)));
+      const track=el('div','vs-usage-track'), fill=el('span','vs-usage-fill');fill.style.width=value+'%';track.setAttribute('aria-hidden','true');track.append(fill);item.append(label,track);body.append(item);
+    }
+    dialog.append(head,body);host.append(dialog);
+    dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus();});
+    dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+    dialog.showModal();close.focus();
+  }
   function picker(parent,label,items,display,choose,initial=null,logoFor=null){
     const wrap=el('div','vs-picker field'), lab=el('label','',label), input=el('input'), list=el('div','vs-options'), toggle=el('button','vs-toggle');
     toggle.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -86,8 +114,9 @@ const VehicleSearch = (() => {
       const mode=orderedModes(row['Connection mode']).join(', ');
       const foxMode=orderedModes(row['FoxFlash mode']).join(', ');
       const foxConfirmed=row['FoxFlash confirmed'];
-       const sig=JSON.stringify([norm(mode),norm(foxMode),foxConfirmed,row.ProductionStart,row.ProductionEnd]);
-      if(!g.map.has(sig))g.map.set(sig,{row,codes:new Set(),support:[{mode,foxMode,foxConfirmed}]});
+       const usage=usageEntries(row);
+      const sig=JSON.stringify([norm(mode),norm(foxMode),foxConfirmed,row.ProductionStart,row.ProductionEnd,usage.length?row.ecu_type_id:null,usage]);
+      if(!g.map.has(sig))g.map.set(sig,{row,codes:new Set(),support:[{mode,foxMode,foxConfirmed,usage,usageRow:row}]});
       const code=String(row['Engine type']||'').trim();if(known(engineCode(code))&&![...g.map.get(sig).codes].some(c=>engineCode(c)===engineCode(code)))g.map.get(sig).codes.add(code);
     }
     return [...groups.values()].map(g=>({rows:g.rows,engines:[...g.map.values()].map(e=>({...e,codes:[...e.codes].sort()}))}));
@@ -293,8 +322,8 @@ const VehicleSearch = (() => {
               for(const support of e.support){
                 const modes=orderedModes(support.mode);
                 const foxModes=orderedModes(support.foxMode);
-                const key=JSON.stringify([modes,foxModes,support.foxConfirmed]);
-                if(!connections.has(key))connections.set(key,{mode:modes.join(', '),foxMode:foxModes.join(', '),foxConfirmed:support.foxConfirmed,variants:new Set()});
+                const key=JSON.stringify([modes,foxModes,support.foxConfirmed,support.usage.length?support.usageRow.ecu_type_id:null,support.usage]);
+                if(!connections.has(key))connections.set(key,{mode:modes.join(', '),foxMode:foxModes.join(', '),foxConfirmed:support.foxConfirmed,usage:support.usage,usageRow:support.usageRow,variants:new Set()});
                 connections.get(key).variants.add([v.row.Engine||'Motor',v.row['Power(PS)']?v.row['Power(PS)']+' KS':'',period(e.row),e.codes.join(' / ')].filter(Boolean).join(' · '));
               }
             }
@@ -304,6 +333,14 @@ const VehicleSearch = (() => {
             detail(grid,'Flex',connection.mode||'Nije navedeno','vs-icon-connection');
             if(connection.foxMode)detail(grid,'FoxFlash',connection.foxMode,connection.foxConfirmed===false?'vs-icon-connection vs-foxflash-unconfirmed':'vs-icon-connection');
             if(connections.size>1)detail(grid,'Varijante motora',[...connection.variants].join(' | '),'vs-icon-list');
+            if(connection.usage.length){
+              const d=el('div','vs-detail-card vs-usage-action');
+              const b=el('button','vs-usage-button');b.type='button';b.setAttribute('aria-haspopup','dialog');
+              const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.innerHTML='<path d="M4 20V10m8 10V4m8 16v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+              b.append(svg,el('span','','Statistika korišćenja'),el('span','vs-usage-arrow','›'));
+              b.onclick=()=>showUsage(host,connection.usageRow,connection.usage,b);
+              const dd=el('dd');dd.append(b);d.append(el('dt','','Flex statistika'),dd);grid.append(d);
+            }
             body.append(grid);
           }
           block.append(body);modules.append(block);
@@ -352,6 +389,6 @@ const VehicleSearch = (() => {
     }
     setup();
   }
-  return {render,picker,normalizeRow,validCatalog,unique,period,generationOptions,generationPeriod,groupECU,groupEngines,groupModuleSets,moduleRows,searchRows,fuelGroup,vehicleCategory};
+  return {render,picker,usageEntries,normalizeRow,validCatalog,unique,period,generationOptions,generationPeriod,groupECU,groupEngines,groupModuleSets,moduleRows,searchRows,fuelGroup,vehicleCategory};
 })();
 if(typeof module!=='undefined')module.exports=VehicleSearch;

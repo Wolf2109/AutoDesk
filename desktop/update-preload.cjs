@@ -4,7 +4,7 @@ if(process.isMainFrame){
  contextBridge.exposeInMainWorld('AutoDeskCredentials', {get:key=>ipcRenderer.invoke('photo:credential','get',key),set:(key,value)=>ipcRenderer.invoke('photo:credential','set',key,value),remove:key=>ipcRenderer.invoke('photo:credential','remove',key)});
  let host, root, state={phase:'idle'}, hidden=false;
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
- const shortVersion=version=>String(version).replace(/^(\d+\.\d+)\.\d+$/, '$1');
+ const shortVersion=version=>String(version);
  const mb=n=>Number.isFinite(n)?(n/1048576).toFixed(1)+' MB':'—';
  function render(){
    if(!root)return;

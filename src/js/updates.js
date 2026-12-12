@@ -3,7 +3,7 @@
  const cap=globalThis.Capacitor;
  const android=cap?.getPlatform?.()==='android';
  const repo=globalThis.AUTODESK_REPOSITORY;
- const shortVersion=version=>String(version).replace(/^(\d+\.\d+)\.\d+$/, '$1');
+ const shortVersion=version=>String(version);
  if(android){
    cap.Plugins.App.getInfo().then(info=>{
      const label=document.getElementById('appVersion');
