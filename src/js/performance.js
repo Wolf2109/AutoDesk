@@ -180,6 +180,8 @@ const PerformanceCatalog = (() => {
           v => names.get(v), v => {
             select.value = v;
             if (i === 3) show(); else update(i + 1);
+            // Računar: posle marke i modela odmah se kuca u sledećem polju.
+            if (i < 2) fields.children[i + 1]?.vsType();
             if (i === 3) syncPickers();
           }, select.value || null, i === 0 ? logoFor : null);
       });

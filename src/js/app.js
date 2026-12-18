@@ -735,6 +735,19 @@ async function listPage(type, params = {}) {
     
     const qs = query.toString();
     let rows = await api(url + (qs ? '?' + qs : ''));
+    // Radne naloge sortiramo po numeričkom delu oznake (RN-000077/26),
+    // jer leksikografsko sortiranje / redosled API-ja može dati pogrešan raspored.
+    if (isOrder) {
+        const orderNumberValue = value => {
+            const match = String(value ?? '').match(/(\d+)/);
+            return match ? Number(match[1]) : -1;
+        };
+        rows = rows.slice().sort((a, b) =>
+            orderNumberValue(b.order_number) - orderNumberValue(a.order_number) ||
+            String(b.date || '').localeCompare(String(a.date || '')) ||
+            Number(b.id || 0) - Number(a.id || 0)
+        );
+    }
     state[type] = rows;
     if (isOrder) state.ordersParams = params;
 
@@ -935,10 +948,10 @@ function field(label, name, value = '', type = 'text', required = false, extra =
         `<input id="f_${name}" name="${name}" type="${type}" value="${esc(value ?? '')}" ${required ? 'required' : ''} ${type === 'number' ? 'min="0" step="any"' : ''}></div>`;
 }
 
-function selectField(label, name, items, value = '', placeholder = 'Izaberite') {
-    return `<div class="field"><label for="f_${name}">${label}</label>` +
+function selectField(label, name, items, value = '', placeholder = 'Izaberite', extra = '') {
+    return `<div class="field${extra ? ' ' + extra : ''}"><label for="f_${name}">${label}</label>` +
         `<select name="${name}" id="f_${name}" required><option value="">${placeholder}</option>` +
-        `${items.map(x => `<option value="${x.id}" ${String(value) === String(x.id) ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select></div>`;
+        `${items.map(x => `<option value="${x.id}"${optionData(x)} ${String(value) === String(x.id) ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select></div>`;
 }
 
 function textArea(label, name, value = '') {
@@ -1022,21 +1035,58 @@ async function removeEntity(type, id) {
     }
 }
 
+// Radni nalog: identitet vozila mora ostati vidljiv i kada su marka i model isti.
+function orderVehicleOptions(clientId, query = '') {
+    const normalize = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const compact = value => normalize(value).replace(/[^a-z0-9]/g, '');
+    const options = state.vehicles
+        .filter(v => !clientId || String(v.client_id) === String(clientId))
+        .map(v => {
+            const reg = String(v.registration || '').trim(), vin = String(v.vin || '').trim();
+            const name = [v.make, v.model].filter(Boolean).join(' ').trim() || 'Vozilo';
+            const owner = !clientId ? state.clients.find(c => String(c.id) === String(v.client_id))?.name : '';
+            // Registracija ima prednost, zatim VIN; bez oba ostaju samo vozilo, motor i snaga.
+            const title = [reg || (vin ? 'VIN ' + vin : ''), name].filter(Boolean).join(' · ');
+            const sub = [v.engine, v.power, owner].filter(Boolean).join(' · ');
+            return { id: v.id, make: v.make || '', title, sub, year: v.year, label: [title, sub].filter(Boolean).join(' · '), reg, vin };
+        });
+    // Godište i redni broj se dodaju samo kada dva vozila inače izgledaju isto.
+    const distinguish = extra => {
+        const counts = new Map();
+        for (const v of options) counts.set(normalize(v.label), (counts.get(normalize(v.label)) || 0) + 1);
+        for (const v of options.filter(v => counts.get(normalize(v.label)) > 1)) {
+            const add = extra(v);
+            if (!add) continue;
+            v.sub = [v.sub, add].filter(Boolean).join(' · ');
+            v.label = [v.title, v.sub].join(' · ');
+        }
+    };
+    distinguish(v => v.year);
+    distinguish(v => '#' + v.id);
+    const terms = normalize(query).split(/\s+/).filter(Boolean);
+    return options.filter(v => terms.every(term => normalize(v.label).includes(term)) ||
+        (compact(query) && [v.reg, v.vin].some(value => compact(value).includes(compact(query)))));
+}
+
+// Podaci za prikaz vozila sa znakom marke u padajućem meniju (dropdowns.js).
+function optionData(x) {
+    return x.make === undefined ? '' : ` data-make="${esc(x.make)}" data-title="${esc(x.title)}" data-sub="${esc(x.sub)}"`;
+}
+
 function orderForm(item = {}) {
     if (pitClientModeOn()) return toast('Klijent mod je samo za pregled.');
     modal(item.id ? 'Izmeni radni nalog' : 'Novi radni nalog', '');
     if (!item.client_id && state.clients.length === 1) item = { ...item, client_id: state.clients[0].id };
     const NEW = '__new__';
     let clients = [{ id: NEW, label: '➕ Novi klijent…' }, ...state.clients.map(x => ({ id: x.id, label: x.name }))];
-    let vehicles = [{ id: NEW, label: '➕ Novo vozilo…' }, ...state.vehicles.filter(x => !item.client_id || x.client_id === item.client_id)
-        .map(x => ({ id: x.id, label: formatVehicle(x) }))];
+    let vehicles = [{ id: NEW, label: '➕ Novo vozilo…' }, ...orderVehicleOptions(item.client_id)];
     let statuses = Object.entries(STATUS).map(([k, [l]]) => ({ id: k, label: l }));
 
     let fields = field('Datum', 'date', item.date || today(), 'date', true) +
         selectField('Status', 'status', statuses, item.status || 'received') +
         selectField('Klijent', 'client_id', clients, item.client_id) +
-        `<div class="field"><label for="vehFilter">Pronađi vozilo</label><input id="vehFilter" type="search" placeholder="Registracija ili marka…" autocomplete="off"></div>` +
-        selectField('Vozilo', 'vehicle_id', vehicles, item.vehicle_id) +
+        `<div class="field"><label for="vehFilter">Pronađi vozilo</label><input id="vehFilter" type="search" placeholder="Registracija, VIN ili marka…" autocomplete="off"></div>` +
+        selectField('Vozilo', 'vehicle_id', vehicles, item.vehicle_id, 'Izaberite vozilo', 'full') +
         `<div class="full moneyFields hidden" id="newClientBox"><h3>Novi klijent</h3><div class="formGrid">` +
         field('Ime i prezime', 'nc_name', item.pitQuoteCustomer?.name || '', 'text', true) +
         field('Telefon', 'nc_phone', item.pitQuoteCustomer?.phone || '') +
@@ -1133,14 +1183,14 @@ function orderForm(item = {}) {
     };
 
     const fillVehicles = () => {
-        const wanted = $('#f_vehicle_id').value, text = $('#vehFilter').value.trim().toLowerCase(), clientId = +$('#f_client_id').value;
-        const options = state.vehicles.filter(v => (!clientId || v.client_id === clientId) && (!text || formatVehicle(v).toLowerCase().includes(text) || String(v.vin || '').toLowerCase().includes(text)));
+        const wanted = $('#f_vehicle_id').value, text = $('#vehFilter').value, clientId = $('#f_client_id').value;
+        const options = orderVehicleOptions(clientId, text);
         $('#f_vehicle_id').innerHTML = '<option value="">Izaberite vozilo</option>' +
             `<option value="${NEW}" ${wanted === NEW ? 'selected' : ''}>➕ Novo vozilo…</option>` +
-            options.map(v => `<option value="${v.id}" ${String(v.id) === wanted ? 'selected' : ''}>${esc(formatVehicle(v))}</option>`).join('');
+            options.map(v => `<option value="${v.id}"${optionData(v)} ${String(v.id) === wanted ? 'selected' : ''}>${esc(v.label)}</option>`).join('');
     };
     $('#f_client_id').onchange = () => { fillVehicles(); toggleNew(); };
-    $('#vehFilter').oninput = fillVehicles;
+    $('#vehFilter').oninput = () => { fillVehicles(); toggleNew(); };
 
     $('#f_vehicle_id').onchange = e => {
         toggleNew();

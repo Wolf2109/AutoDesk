@@ -93,12 +93,27 @@ const VehicleSearch = (() => {
     }
     input.onfocus=()=>{if(!open)show('');if(committed!==null)input.select();};
     input.onclick=()=>{if(!open)show('');};input.oninput=()=>show(input.value,false);
-    // The arrow opens only the list; it never focuses the text input.
+    // Desktop: opening the list also activates typing. On touch/mobile keep the
+    // existing list-only arrow so opening it does not summon the keyboard.
+    const desktopTyping=()=>window.matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)').matches;
     toggle.onpointerdown=e=>{if(e.pointerType==='mouse')e.preventDefault();};
-    toggle.onclick=()=>{if(document.activeElement===input)input.blur();if(open)close();else show('');};
+    toggle.onclick=()=>{
+      if(open){if(document.activeElement===input)input.blur();close();return;}
+      if(desktopTyping()){
+        show('');
+        input.focus({preventScroll:true});
+        input.select();
+      }else{
+        if(document.activeElement===input)input.blur();
+        show('');
+      }
+    };
     wrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget))close();});
     wrap.addEventListener('pointerdown',()=>{for(const other of parent.querySelectorAll('.vs-picker.is-open'))if(other!==wrap)other.vsClose?.();});
-    wrap.vsClose=close;wrap.vsOpen=()=>show('');
+    wrap.vsClose=close;
+    // Sledeći korak: na računaru se odmah može kucati, na telefonu se samo otvara lista.
+    wrap.vsOpen=()=>{show('');if(desktopTyping())input.focus({preventScroll:true});};
+    wrap.vsType=()=>{if(desktopTyping())wrap.vsOpen();};
     input.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();close();return;}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!open)show('');if(!matches.length)return;active=active<0?(e.key==='ArrowDown'?0:matches.length-1):Math.max(0,Math.min(matches.length-1,active+(e.key==='ArrowDown'?1:-1)));[...list.children].forEach((b,i)=>b.classList.toggle('vs-active',i===active));input.setAttribute('aria-activedescendant',list.children[active].id);list.children[active]?.scrollIntoView({block:'nearest'});}if(e.key==='Enter'&&open){e.preventDefault();if(active>=0)select(matches[active]);else if(matches.length===1)select(matches[0]);}};
     const line=el('div','vs-input');line.append(selectedLogo,input,toggle);wrap.append(lab,line,list);parent.append(wrap);input.value=committed===null?'':display(committed);updateLogo();return wrap;
   }

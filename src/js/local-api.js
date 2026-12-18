@@ -318,7 +318,18 @@ const LocalAPI = (() => {
       difference: num(o.charged_amount) - num(o.spent_amount)
     };
   }
-  const sortOrders = rows => rows.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  // Radni nalozi se svuda (uključujući dashboard statistiku) sortiraju po
+  // numeričkom delu oznake RN, a ne po datumu ili leksikografskom tekstu.
+  const orderNumberValue = o => {
+    const value = typeof o === 'object' && o !== null ? (o.order_number ?? displayOrderNumber(o)) : o;
+    const match = String(value ?? '').match(/(\d+)/);
+    return match ? Number(match[1]) : -1;
+  };
+  const sortOrders = rows => rows.sort((a, b) =>
+    orderNumberValue(b) - orderNumberValue(a) ||
+    String(b.date || '').localeCompare(String(a.date || '')) ||
+    Number(b.id || 0) - Number(a.id || 0)
+  );
   const inRange = (o, q) => (!q.get('from') || o.date >= q.get('from')) && (!q.get('to') || o.date <= q.get('to'));
   const codesOf = o => [...new Set(String(o.dtc_codes || '').split(/[,;\n]+/).map(x => x.trim().split(/\s+/)[0]?.toUpperCase()).filter(Boolean))];
 

@@ -10,6 +10,12 @@
   // Normalizovan tekst opcije se računa jednom (ne pri svakom kucanju).
   const optNorm = o => { const t = o.textContent; let c = textCache.get(o); if (!c || c.t !== t) { c = {t, n:norm(t)}; textCache.set(o, c); } return c.n; };
 
+  // Znak marke za opcije vozila (imaju data-make).
+  function brandMark(option) {
+    if (option?.dataset?.make === undefined || typeof VehicleBrandLogos === 'undefined') return null;
+    const box = el('span','vs-car-logo'); box.innerHTML = VehicleBrandLogos.html(option.dataset.make); return box;
+  }
+
   function enhance(select) {
     if (select.classList.contains('ad-inline-status') || controls.has(select) || select.multiple || select.size > 1) return;
     const wrap = el('div','vs-host shared-select'), picker = el('div','vs-picker'), line = el('div','vs-input');
@@ -20,7 +26,7 @@
     input.setAttribute('aria-label',label); toggle.type='button'; toggle.setAttribute('aria-label','Prikaži: '+label); toggle.setAttribute('aria-controls',id+'-list');
     toggle.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     list.id=id+'-list'; list.setAttribute('role','listbox'); list.hidden=true; portal.append(list);
-    let matches=[], active=-1, rendered=0, compact=null;
+    let matches=[], active=-1, rendered=0, compact=null, mark=null, markMake;
 
     const sync = () => {
       input.disabled = toggle.disabled = select.disabled;
@@ -28,6 +34,8 @@
       const small = select.options.length <= COMPACT_MAX;
       if (small !== compact) { compact = small; input.readOnly = small; input.inputMode = small ? 'none' : ''; input.classList.toggle('is-compact', small); }
       if (current !== api) input.value = select.selectedOptions[0]?.textContent.trim() || '';
+      const make = select.selectedOptions[0]?.dataset?.make;
+      if (make !== markMake) { markMake = make; mark?.remove(); mark = brandMark(select.selectedOptions[0]); if (mark) line.prepend(mark); }
       if (select.disabled && current === api) close();
     };
     function close() {
@@ -53,7 +61,13 @@
       const fragment = document.createDocumentFragment();
       for (let i = rendered; i < n; i++) {
         const o = matches[i], b = el('button','vs-option');
-        b.type='button'; b.tabIndex=-1; b.id=id+'-option-'+i; b.dataset.i=i; b.setAttribute('role','option'); b.setAttribute('aria-selected',String(o.selected)); b.textContent=o.textContent;
+        b.type='button'; b.tabIndex=-1; b.id=id+'-option-'+i; b.dataset.i=i; b.setAttribute('role','option'); b.setAttribute('aria-selected',String(o.selected));
+        const logo = brandMark(o);
+        if (logo) {
+          const text = el('span','vs-car-text'), title = el('strong',''), sub = el('small','');
+          title.textContent = o.dataset.title; sub.textContent = o.dataset.sub; text.append(title, sub);
+          b.classList.add('vs-car-option'); b.append(logo, text);
+        } else b.textContent=o.textContent;
         fragment.append(b);
       }
       list.append(fragment); rendered = n;

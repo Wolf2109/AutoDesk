@@ -330,3 +330,12 @@ html details.pit5-order-extra[open] > summary::after { transform: rotate(225deg)
   }
   .pit5-agenda .pit5-record > button { min-height: 44px; }
 }
+
+/* Izbor vozila na radnom nalogu */
+.vs-host .vs-option.vs-car-option{display:flex;align-items:center;gap:10px;text-align:left}
+.vs-car-text{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.vs-car-text small{color:var(--muted);font-weight:400}
+.vs-car-text small:empty{display:none}
+.vs-car-logo{display:flex;flex:none}
+.vs-car-logo .ad-brand-mark{width:30px;height:30px}
+.shared-select .vs-input .vs-car-logo{align-self:center;margin-left:6px}
