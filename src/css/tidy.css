@@ -102,3 +102,9 @@ html[data-theme] .pitDialog:has(.ad-pdf-options){width:min(460px,calc(100vw - 28
 /* Hide visual scrollbars without changing scrollable areas. */
 *, *::before, *::after { scrollbar-width: none !important; }
 *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+
+/* Redosled prikaza (vozila / nalozi) */
+.ad-sort-row { display: flex; margin: 0 0 12px; }
+.ad-sort-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 14px; font-size: 13px; }
+.ad-sort-arrow { display: inline-block; font-size: 16px; line-height: 1; font-weight: 700; color: var(--accent, #d85767); transition: transform .2s ease; }
+@media (prefers-reduced-motion: reduce) { .ad-sort-arrow { transition: none; } }

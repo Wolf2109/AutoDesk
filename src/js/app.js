@@ -736,6 +736,31 @@ function entityRows(type, rows, columns = entityColumns(type, rows)) {
     }).join('');
 }
 
+// Redosled prikaza (vozila / radni nalozi): čuva se u localStorage.
+// 'desc' = najnovije prvo, 'asc' = najstarije prvo.
+function listSortDir(type) {
+    try { const v = localStorage.getItem('adSortDir_' + type); if (v === 'asc' || v === 'desc') return v; } catch {}
+    return type === 'orders' ? 'desc' : 'asc';
+}
+function saveListSortDir(type, dir) { try { localStorage.setItem('adSortDir_' + type, dir); } catch {} }
+function sortListRows(type, rows, dir) {
+    let out;
+    if (type === 'vehicles') out = sortVehiclesByInsertion(rows); // najstarije prvo
+    else {
+        const num = value => { const m = String(value ?? '').match(/(\d+)/); return m ? Number(m[1]) : -1; };
+        out = rows.slice().sort((a, b) =>
+            num(a.order_number) - num(b.order_number) ||
+            String(a.date || '').localeCompare(String(b.date || '')) ||
+            Number(a.id || 0) - Number(b.id || 0)); // najstarije prvo
+    }
+    return dir === 'desc' ? out.reverse() : out;
+}
+function sortButtonHtml(type, dir) {
+    const desc = dir === 'desc';
+    const what = type === 'vehicles' ? 'vozila' : 'naloga';
+    return `<div class="ad-sort-row"><button type="button" class="secondary ad-sort-btn" id="sortDirBtn" aria-label="Redosled ${what}: ${desc ? 'najnovije prvo' : 'najstarije prvo'}. Dodirni za promenu." title="Promeni redosled"><span class="ad-sort-arrow" aria-hidden="true">${desc ? '↓' : '↑'}</span><span>${desc ? 'Najnovije prvo' : 'Najstarije prvo'}</span></button></div>`;
+}
+
 async function listPage(type, params = {}) {
     let isOrder = type === 'orders',
         name = type === 'clients' ? 'klijenta' : type === 'vehicles' ? 'vozilo' : type === 'services' ? 'uslugu' : 'radni nalog';
@@ -745,20 +770,11 @@ async function listPage(type, params = {}) {
     
     const qs = query.toString();
     let rows = await api(url + (qs ? '?' + qs : ''));
-    // Radne naloge sortiramo po numeričkom delu oznake (RN-000077/26),
-    // jer leksikografsko sortiranje / redosled API-ja može dati pogrešan raspored.
-    if (type === 'vehicles') rows = sortVehiclesByInsertion(rows);
-    if (isOrder) {
-        const orderNumberValue = value => {
-            const match = String(value ?? '').match(/(\d+)/);
-            return match ? Number(match[1]) : -1;
-        };
-        rows = rows.slice().sort((a, b) =>
-            orderNumberValue(b.order_number) - orderNumberValue(a.order_number) ||
-            String(b.date || '').localeCompare(String(a.date || '')) ||
-            Number(b.id || 0) - Number(a.id || 0)
-        );
-    }
+    // Redosled (najnovije/najstarije prvo) za vozila i naloge; izbor se pamti.
+    const hasSort = type === 'vehicles' || isOrder;
+    const baseRows = rows;
+    let sortDir = hasSort ? listSortDir(type) : null;
+    if (hasSort) rows = sortListRows(type, baseRows, sortDir);
     state[type] = rows;
     if (isOrder) state.ordersParams = params;
 
@@ -797,6 +813,7 @@ async function listPage(type, params = {}) {
         ${isOrder&&!pitClientModeOn()?`<div class="ad-order-more"><button type="button" class="secondary ad-order-more-toggle" id="orderMoreToggle" aria-expanded="false" aria-controls="orderMoreActions">Više opcija <span aria-hidden="true">⌄</span></button><div class="toolbar pit5-actions ad-order-extra" id="orderMoreActions"><button class="secondary" id="finishAllOrders">✓ Završi sve otvorene</button><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button><button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Ponude</button></div></div>`:''}
         ${!pitClientModeOn() && type==='services' ? `<div class="toolbar pit5-actions"><button class="secondary" data-workspace="templates">Šabloni i omiljene usluge</button></div>`:''}
         ${filtersHtml}
+        ${hasSort?sortButtonHtml(type,sortDir):''}
         ${boardAllowed?`<div class="ad31-view-toggle toolbar" aria-label="Prikaz naloga"><button class="secondary" id="ad31Table" aria-pressed="${!boardMode}">Tabela</button><button class="secondary" id="ad31Board" aria-pressed="${boardMode}">Kanban</button></div>`:''}
         <section class="panel" id="tableContainer">
             <!-- Dinamički prikaz tabele u realnom vremenu -->
@@ -877,6 +894,20 @@ async function listPage(type, params = {}) {
     };
 
     if(boardAllowed){for(const [id,mode] of [['ad31Table',false],['ad31Board',true]]) $('#'+id).onclick=()=>{boardMode=mode;try{localStorage.setItem('ad31OrderView',mode?'board':'table');}catch{} $('#ad31Table').setAttribute('aria-pressed',String(!mode));$('#ad31Board').setAttribute('aria-pressed',String(mode));renderTable(currentQ);};}
+    if (hasSort) {
+        const sortBtn = $('#sortDirBtn');
+        sortBtn.onclick = () => {
+            sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+            saveListSortDir(type, sortDir);
+            rows = sortListRows(type, baseRows, sortDir);
+            state[type] = rows;
+            const desc = sortDir === 'desc';
+            sortBtn.querySelector('.ad-sort-arrow').textContent = desc ? '↓' : '↑';
+            sortBtn.lastElementChild.textContent = desc ? 'Najnovije prvo' : 'Najstarije prvo';
+            sortBtn.setAttribute('aria-label', `Redosled ${type === 'vehicles' ? 'vozila' : 'naloga'}: ${desc ? 'najnovije prvo' : 'najstarije prvo'}. Dodirni za promenu.`);
+            renderTable(currentQ);
+        };
+    }
     renderTable(searchValue);
     if(isOrder&&!pitClientModeOn()){
       const toggle=$('#pit5ArchiveToggle');
