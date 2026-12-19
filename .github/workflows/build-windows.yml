@@ -34,12 +34,10 @@ jobs:
           node-version: 22
       - name: Prepare desktop resources
         run: node scripts/prepare-www.js --desktop
-      - name: Set release version and repository
+      - name: Set release version
         working-directory: desktop
         shell: bash
-        run: |
-          npm version "$(node -p "require('../package.json').version")" --no-git-tag-version --allow-same-version
-          node -e 'const fs=require("fs"), p=require("./package.json"); const [owner,repo]=process.env.GITHUB_REPOSITORY.split("/"); p.build.publish=[{provider:"github",owner,repo}]; fs.writeFileSync("package.json",JSON.stringify(p,null,2));'
+        run: npm version "$(node -p "require('../package.json').version")" --no-git-tag-version --allow-same-version
       - name: Install desktop dependencies
         working-directory: desktop
         run: npm install --no-audit --no-fund

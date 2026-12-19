@@ -26,7 +26,9 @@ const PrivateCache = (() => {
     }
     function save() { localStorage.setItem(KEY, JSON.stringify(mem)); window.dispatchEvent(new Event('autodesk-private-sync')); }
 
-    const strip = d => { const { created, ...rest } = d.data(); return { id: d.id, ...rest }; };
+    // Keep creation metadata: vehicle tabs must retain the original insertion order
+    // after a Firebase sync/restart, including older records with Firestore Timestamps.
+    const strip = d => ({ id: d.id, ...d.data() });
 
     /** Povlači samo jednu grupu iz Firebase-a; druga ostaje netaknuta. */
     function sync(kind) {

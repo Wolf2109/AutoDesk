@@ -26,9 +26,29 @@ const PrivateVehicles = (() => {
     const km = n => (n || n === 0) ? new Intl.NumberFormat('sr-Latn-RS').format(n) + ' km' : '—';
     const byDate = (a, b) => (b.date || '').localeCompare(a.date || '') || (b.km || 0) - (a.km || 0);
 
+    // Firestore Timestamp, Date, numeric and ISO values are all supported.
+    // Missing legacy timestamps stay stable in their existing cache order.
+    const createdValue = value => {
+        if (value == null) return null;
+        if (typeof value.toMillis === 'function') return value.toMillis();
+        if (typeof value.toDate === 'function') return value.toDate().getTime();
+        if (value instanceof Date) return value.getTime();
+        if (typeof value === 'number') return value;
+        if (typeof value === 'string') { const n = Date.parse(value); return Number.isFinite(n) ? n : null; }
+        if (Number.isFinite(value.seconds)) return value.seconds * 1000 + (value.nanoseconds || 0) / 1e6;
+        return null;
+    };
+    function vehicleInsertionOrder(a, b) {
+        const at = createdValue(a.created), bt = createdValue(b.created);
+        if (at !== null && bt !== null && at !== bt) return at - bt;
+        // Firestore auto IDs are not chronological. Keep stable cache order for
+        // legacy records without a usable created field instead of alphabetizing.
+        return 0;
+    }
+
     async function load() {
         const c = PrivateCache.load();   // čita se samo lokalna kopija; Firebase tek na „Sinhronizuj“
-        pv.vehicles = c.vehicles.slice().sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        pv.vehicles = c.vehicles.slice().sort(vehicleInsertionOrder);
         pv.entries = c.entries.slice();
         if (!pv.vehicles.some(x => x.id === pv.selected)) pv.selected = pv.vehicles[0]?.id || '';
     }
@@ -154,7 +174,7 @@ const PrivateVehicles = (() => {
                 if (!name) throw Error('Unesite naziv vozila.');
                 const data = { name, registration: (b.registration || '').trim(), year: (b.year || '').trim(), vin: (b.vin || '').trim(), notes: (b.notes || '').trim() };
                 if (item.id) { PrivateCache.edit('vehicles', item.id, data); }
-                else { const ref = {id: PrivateCache.create('vehicles', data)}; pv.selected = ref.id; }
+                else { const ref = {id: PrivateCache.create('vehicles', { ...data, created: Date.now() })}; pv.selected = ref.id; }
             }
         );
     }
@@ -270,7 +290,7 @@ const PrivateVehicles = (() => {
                     const name = $('#f_newname').value.trim();
                     if (!name) throw Error('Unesite naziv novog vozila.');
                     id = (await vcol().add({ name, registration: '', year: '', vin: '', notes: '', created: CloudSync.privateStamp() })).id;
-                    PrivateCache.upsert('vehicles', { id, name, registration: '', year: '', vin: '', notes: '' });
+                    PrivateCache.upsert('vehicles', { id, name, registration: '', year: '', vin: '', notes: '', created: Date.now() });
                 }
                 const key = r => [r.date, r.km ?? '', r.title, r.amount].join('|');
                 const have = new Set(pv.entries.filter(x => x.vehicle_id === id).map(key));

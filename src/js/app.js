@@ -322,10 +322,20 @@ function renderNav() {
     });
 }
 
+function sortVehiclesByInsertion(rows) {
+    return rows.slice().sort((a, b) => {
+        const ai = Number(a.id), bi = Number(b.id);
+        if (Number.isFinite(ai) && Number.isFinite(bi) && ai !== bi) return ai - bi;
+        const at = a.created_at || a.created || '', bt = b.created_at || b.created || '';
+        return String(at).localeCompare(String(bt));
+    });
+}
+
 async function loadBase() {
     [state.clients, state.vehicles, state.services] = await Promise.all(
         ['/clients', '/vehicles', '/services'].map(api)
     );
+    state.vehicles = sortVehiclesByInsertion(state.vehicles);
 }
 
 const refresh = () => navigate(state.page, true);
@@ -737,6 +747,7 @@ async function listPage(type, params = {}) {
     let rows = await api(url + (qs ? '?' + qs : ''));
     // Radne naloge sortiramo po numeričkom delu oznake (RN-000077/26),
     // jer leksikografsko sortiranje / redosled API-ja može dati pogrešan raspored.
+    if (type === 'vehicles') rows = sortVehiclesByInsertion(rows);
     if (isOrder) {
         const orderNumberValue = value => {
             const match = String(value ?? '').match(/(\d+)/);

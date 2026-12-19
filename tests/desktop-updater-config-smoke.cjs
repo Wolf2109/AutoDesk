@@ -1,0 +1,11 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const pkg = require('../desktop/package.json');
+const workflow = fs.readFileSync('.github/workflows/build-windows.yml', 'utf8');
+assert.deepEqual(pkg.build.publish, [{provider:'github', owner:'Wolf2109', repo:'AutoDesk'}]);
+assert.match(workflow, /npm version .*require\('\.\.\/package\.json'\)\.version/);
+assert.match(workflow, /desktop\/dist\/latest\.yml/);
+assert.match(workflow, /gh release upload .*desktop\/dist\/latest\.yml/);
+assert.match(workflow, /AutoDesk-Setup\.exe\.blockmap/);
+console.log('Desktop GitHub update provider and release metadata configuration OK');

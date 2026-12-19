@@ -41,7 +41,14 @@
     },
     "portable": {
       "artifactName": "AutoDesk-Portable.exe"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Wolf2109",
+        "repo": "AutoDesk"
+      }
+    ]
   },
   "dependencies": {
     "electron-updater": "^6.6.2"
