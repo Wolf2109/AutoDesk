@@ -64,9 +64,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="v$(node -p "require('./package.json').version")"
-          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --title "AutoDesk Windows $tag" --notes "Windows update $tag" --draft
-          gh release upload "$tag" desktop/dist/AutoDesk-Setup.exe desktop/dist/AutoDesk-Portable.exe desktop/dist/AutoDesk-Setup.exe.blockmap desktop/dist/latest.yml --clobber
-          gh release edit "$tag" --draft=false --latest
+          # GitHub API povremeno vrati HTTP 5xx; svaki korak se ponavlja do 5 puta.
+          retry() {
+            local n=0
+            until "$@"; do
+              n=$((n + 1))
+              if [ "$n" -ge 5 ]; then echo "Korak nije uspeo ni posle $n pokušaja: $*"; return 1; fi
+              echo "Pokušaj $n nije uspeo, ponavljam za $((n * 20))s: $*"
+              sleep $((n * 20))
+            done
+          }
+          ensure_release() {
+            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --title "AutoDesk Windows $tag" --notes "Windows update $tag" --draft
+          }
+          retry ensure_release
+          retry gh release upload "$tag" desktop/dist/AutoDesk-Setup.exe desktop/dist/AutoDesk-Portable.exe desktop/dist/AutoDesk-Setup.exe.blockmap desktop/dist/latest.yml --clobber
+          retry gh release edit "$tag" --draft=false --latest
           # Keep the current release, Android channel and unrelated releases.
           # Delete only older stable Windows releases with installer assets.
           gh release list --limit 1000 --json tagName,isDraft,isPrerelease --jq '.[] | select(.isDraft == false and .isPrerelease == false) | .tagName' | while IFS= read -r old; do
@@ -74,7 +87,7 @@ jobs:
               if [[ "$(printf '%s\n' "$old" "$tag" | sort -V | head -n 1)" == "$old" ]]; then
                 assets="$(gh release view "$old" --json assets --jq '.assets[].name')"
                 if grep -Fxq 'AutoDesk-Setup.exe' <<< "$assets"; then
-                  gh release delete "$old" --yes
+                  retry gh release delete "$old" --yes || echo "Brisanje starog izdanja $old nije uspelo, preskačem."
                 fi
               fi
             fi
