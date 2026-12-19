@@ -339,3 +339,5 @@ html details.pit5-order-extra[open] > summary::after { transform: rotate(225deg)
 .vs-car-logo{display:flex;flex:none}
 .vs-car-logo .ad-brand-mark{width:30px;height:30px}
 .shared-select .vs-input .vs-car-logo{align-self:center;margin-left:6px}
+
+.pit-archive-vin{font-size:.85em;color:var(--muted);overflow-wrap:anywhere;user-select:all}
