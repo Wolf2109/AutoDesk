@@ -12,7 +12,7 @@ const state={clients:[{id:10,name:'Prvi'},{id:20,name:'Drugi'}],vehicles:[
   {id:5,client_id:10,make:'Audi',model:'A4'},
   {id:6,client_id:20,make:'Audi',model:'A4',registration:'NS 111-AA'}
 ]};
-const context=vm.createContext({state});
+const context=vm.createContext({state,PowerUnits:(()=>{const c={};vm.runInNewContext(fs.readFileSync('src/js/power.js','utf8'),c);return c.PowerUnits;})()});
 vm.runInContext(helper,context);
 const options=(...args)=>Array.from(context.orderVehicleOptions(...args));
 assert.equal(options(10).length,5);

@@ -453,6 +453,17 @@ const LocalAPI = (() => {
       if (method === 'GET') {
         const search = (q.get('search') || '').toLowerCase();
         let result = clone(a).sort((x, y) => y.id - x.id);
+        if (table === 'vehicles') {
+          // ID-evi su nasumični, pa se redosled dodavanja ne može čitati iz ID-a.
+          // Vozila bez created_at (stara) dobijaju procenu iz prvog naloga; _pos je mesto u lokalnoj evidenciji.
+          const first = new Map();
+          for (const o of s.orders) {
+            const t = String(o.created_at || o.date || '');
+            if (t && (!first.has(o.vehicle_id) || t < first.get(o.vehicle_id))) first.set(o.vehicle_id, t);
+          }
+          const pos = new Map(a.map((v, i) => [v.id, i]));
+          result = result.map(v => ({ ...v, added_at: v.created_at || first.get(v.id) || '', _pos: pos.get(v.id) }));
+        }
         if (search) result = result.filter(x => Object.values(x).some(v => String(v ?? '').toLowerCase().includes(search)));
         return result;
       }
@@ -465,7 +476,7 @@ const LocalAPI = (() => {
         return save({ ok: true });
       }
       const values = table === 'clients' ? cleanClient(body) : table === 'vehicles' ? cleanVehicle(body, s) : cleanService(body);
-      if (method === 'POST') { const record = { ...values, id: next(table) }; a.push(record); return save(clone(record)); }
+      if (method === 'POST') { const record = { ...values, id: next(table), ...(table === 'vehicles' ? { created_at: stamp() } : {}) }; a.push(record); return save(clone(record)); }
       if (method === 'PUT') {
         const i = a.findIndex(x => x.id === key);
         if (i < 0) err('Zapis nije pronađen.');

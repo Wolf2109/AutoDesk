@@ -142,7 +142,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
   async function orderDoc(ctx, id, includePhotos = true, includeIntake = false, descriptions = true) {
     const o = await LocalAPI.call('/orders/' + id), d = ctx.date;
     const vehicle = [o.vehicle_make, o.vehicle_model].filter(Boolean).join(' ');
-    const engine = [o.vehicle_engine, o.vehicle_power, o.vehicle_fuel].filter(Boolean).join(' · ');
+    const engine = [o.vehicle_engine, PowerUnits.format(o.vehicle_power), o.vehicle_fuel].filter(Boolean).join(' · ');
     const km = o.mileage ?? o.vehicle_mileage;
     let intakeHtml='';
     if(includeIntake){
@@ -175,7 +175,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
       `<td class="pre">${esc(o.description)}${o.dtc_codes ? `<span class="dtc">Kodovi: ${esc(o.dtc_codes)}</span>` : ''}</td><td class="r"><b>${esc(money(o.charged_amount, ctx.cur))}</b></td></tr>`).join('');
     const body =
       `<div class="infoGrid">` +
-      card('Vozilo', field('Vozilo', name) + field('Registracija', v.registration) + field('VIN', v.vin) + field('Godište', v.year) + field('Motor', [v.engine, v.power, v.fuel].filter(Boolean).join(' · ')) + field('Kilometraža', v.mileage != null ? thousands(v.mileage) + ' km' : '')) +
+      card('Vozilo', field('Vozilo', name) + field('Registracija', v.registration) + field('VIN', v.vin) + field('Godište', v.year) + field('Motor', [v.engine, PowerUnits.format(v.power), v.fuel].filter(Boolean).join(' · ')) + field('Kilometraža', v.mileage != null ? thousands(v.mileage) + ' km' : '')) +
       card('Vlasnik', field('Ime', c.name) + ((typeof pitClientModeOn==='function' && pitClientModeOn()) ? '' : field('Telefon', c.phone) + field('Email', c.email))) +
       `</div><h2>Izvršeni servisi</h2>` +
       (orders.length

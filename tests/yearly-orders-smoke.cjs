@@ -49,5 +49,15 @@ function boot(){const c=vm.createContext({window:{CloudSync},CloudSync,localStor
  assert.equal((await call('/orders/'+draft.id+'/status','PATCH',{status:'delivered'})).status,'done');
  assert.equal((await api.call('/orders/'+draft.id)).status,'done');
  assert((await api.call('/orders?status=done')).some(o=>o.id===draft.id));
+ // Vozila: novo vozilo dobija created_at, a lista nosi added_at/_pos za redosled dodavanja.
+ clientMode=false; navigator.onLine=true;
+ const veh=await call('/vehicles','POST',{client_id:1,make:'BMW',model:'320d'});
+ assert.ok(veh.created_at,'novo vozilo mora imati created_at');
+ const vlist=await api.call('/vehicles');
+ const bmw=vlist.find(v=>v.id===veh.id), old=vlist.find(v=>v.id===2);
+ assert.equal(bmw.added_at,veh.created_at);
+ assert.equal(old.added_at,year+'-01-01','staro vozilo: procena iz prvog naloga');
+ assert.ok(bmw.added_at>old.added_at);
+ assert.equal((await call('/vehicles/'+veh.id,'PUT',{client_id:1,make:'BMW',model:'320d xDrive'})).created_at,veh.created_at,'izmena ne menja created_at');
  console.log('Yearly orders and draft/read-only smoke OK');
 })().catch(e=>{console.error(e);process.exitCode=1});

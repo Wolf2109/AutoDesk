@@ -298,3 +298,20 @@ Pregled promena, ograničenja i testovi: [docs/AUTODESK-3.1.md](docs/AUTODESK-3.
 - Flex statistika korišćenja ECU režima u kompaktnoj formi.
 - Windows: nakon uspešne objave novog stabilnog izdanja automatski se uklanjaju stariji stabilni Windows release-i sa instalacionim fajlom; git tagovi ostaju. Android zadržava kanal `apk-latest` i zamenjuje njegove fajlove.
 - Verzije Android i Windows aplikacije čitaju se iz glavnog package.json; Android versionCode i dalje raste prema broju workflow pokretanja.
+
+### 3.3.3
+- Liste Vozila i Radni nalozi uvek se prikazuju od najnovijeg ka najstarijem.
+- Podignuta verzija Windows i Android aplikacije, kako bi instalirane aplikacije prepoznale novo izdanje i ponudile ažuriranje.
+
+### 3.3.4
+- Ispravljen redosled vozila: ID-evi su nasumični, pa se redosled nije mogao čitati iz njih. Nova vozila dobijaju `created_at`; stara se rangiraju prema datumu prvog naloga, a ona bez naloga prema mestu u evidenciji.
+
+### 3.3.5
+- Profil klijenta: kartica vozila prikazuje registraciju, VIN, motor i snagu samo ako su uneti; nema poruka „Bez registracije“ i „VIN nije unet“.
+
+### 3.3.6
+- Snaga motora: pri dodavanju vozila i u formi novog naloga (novo vozilo) bira se jedinica HP ili kW (podrazumevano HP). Čuva se kao tekst („150 HP“ ili „110 kW“), bez promene modela podataka.
+- Prikaz snage je svuda „HP (kW)“, uz automatsku konverziju, i za postojeća vozila („110“, „110 kW“ i „150 KS“ se prepoznaju). Nepoznat slobodan tekst ostaje nepromenjen.
+
+### 3.3.7
+- Lista vozila: ispod naziva vozila prikazuju se motor i snaga („HP (kW)“), kada su uneti; isto na telefonu. Pretraga vozila obuhvata i motor i snagu.

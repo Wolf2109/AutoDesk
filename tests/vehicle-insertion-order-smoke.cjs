@@ -14,6 +14,11 @@ const result = Array.from(context.sortVehiclesByInsertion([
   {id: 18, make:'C'}, {id: 3, make:'A'}, {id: 11, make:'B'}
 ]));
 assert.deepEqual(result.map(x => x.id), [3, 11, 18]);
+// Nasumični ID-evi: odlučuje datum dodavanja, pa mesto u evidenciji.
+const byDate = Array.from(context.sortVehiclesByInsertion([
+  {id: 5, added_at: '2026-12-18T10:00:00Z'}, {id: 900, added_at: '2026-01-02'}, {id: 40, added_at: ''}, {id: 7, added_at: '2026-12-01', _pos: 1}
+]));
+assert.deepEqual(byDate.map(x => x.id), [40, 900, 7, 5]);
 assert.match(cache, /const strip = d => \(\{ id: d\.id, \.\.\.d\.data\(\) \}\)/, 'cache keeps creation timestamp from Firestore');
 assert.match(personal, /pv\.vehicles = c\.vehicles\.slice\(\)\.sort\(vehicleInsertionOrder\)/, 'personal vehicles use insertion ordering');
 assert.match(personal, /created: Date\.now\(\)/, 'new personal vehicles receive a stable creation timestamp');

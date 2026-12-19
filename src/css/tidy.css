@@ -103,8 +103,16 @@ html[data-theme] .pitDialog:has(.ad-pdf-options){width:min(460px,calc(100vw - 28
 *, *::before, *::after { scrollbar-width: none !important; }
 *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
 
-/* Redosled prikaza (vozila / nalozi) */
-.ad-sort-row { display: flex; margin: 0 0 12px; }
-.ad-sort-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 14px; font-size: 13px; }
-.ad-sort-arrow { display: inline-block; font-size: 16px; line-height: 1; font-weight: 700; color: var(--accent, #d85767); transition: transform .2s ease; }
-@media (prefers-reduced-motion: reduce) { .ad-sort-arrow { transition: none; } }
+/* Snaga motora: broj + izbor HP / kW */
+.ad-power { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.ad-power > input[type="number"] { flex: 1 1 auto; min-width: 0; }
+.ad-power-unit { display: inline-flex; flex: none; padding: 3px; gap: 2px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card-hi); }
+.ad-power-unit label { position: relative; display: inline-flex; margin: 0; cursor: pointer; }
+.ad-power-unit input[type="radio"] { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; opacity: 0 !important; cursor: pointer; border: 0 !important; box-shadow: none !important; }
+.ad-power-unit span { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; min-height: 36px; padding: 0 14px; border-radius: 7px; font-weight: 700; font-size: 14px; color: var(--muted, #9da4b2); transition: background .15s, color .15s; }
+.ad-power-unit input:checked + span { background: var(--accent-soft, rgba(216, 87, 103, .18)); color: var(--text, #fff); box-shadow: inset 0 -2px var(--accent, #d85767); }
+.ad-power-unit input:focus-visible + span { outline: 2px solid var(--accent, #d85767); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ad-power-unit span { transition: none; } }
+
+/* Lista vozila: motor i snaga ispod naziva vozila */
+.ad-vehicle-spec { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; line-height: 1.35; letter-spacing: 0; text-transform: none; color: var(--muted, #9da4b2); overflow-wrap: anywhere; }

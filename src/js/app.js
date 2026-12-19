@@ -323,11 +323,14 @@ function renderNav() {
 }
 
 function sortVehiclesByInsertion(rows) {
+    // Najstarije prvo. Ključ: datum dodavanja (created_at, a za stara vozila procena iz prvog naloga),
+    // zatim mesto u evidenciji, zatim ID. ID-evi su nasumični pa sami ne određuju redosled.
     return rows.slice().sort((a, b) => {
+        const at = String(a.added_at || a.created_at || a.created || ''), bt = String(b.added_at || b.created_at || b.created || '');
+        if (at !== bt) return at < bt ? -1 : 1;
+        if (Number.isFinite(a._pos) && Number.isFinite(b._pos) && a._pos !== b._pos) return a._pos - b._pos;
         const ai = Number(a.id), bi = Number(b.id);
-        if (Number.isFinite(ai) && Number.isFinite(bi) && ai !== bi) return ai - bi;
-        const at = a.created_at || a.created || '', bt = b.created_at || b.created || '';
-        return String(at).localeCompare(String(bt));
+        return Number.isFinite(ai) && Number.isFinite(bi) && ai !== bi ? ai - bi : 0;
     });
 }
 
@@ -716,7 +719,7 @@ function entityRows(type, rows, columns = entityColumns(type, rows)) {
     const actionButton = (label, dataset, variant = 'secondary') => `<button class="${variant}" ${dataset}>${label}</button>`;
     return rows.map(x => {
         let vals = type === 'clients' ? [esc(x.name), x.phone ? telLink(x.phone) : '', esc(x.email)] :
-                   type === 'vehicles' ? [`<span class="ad-vehicle-label">${VehicleBrandLogos.html(x.make)}<span>${esc([x.make, x.model].filter(Boolean).join(' '))}</span></span>`, esc(state.clients.find(c => c.id === x.client_id)?.name || ''), hasEntityValue(x.registration) ? esc(x.registration) : '', hasEntityValue(x.vin) ? esc(x.vin) : '', hasEntityValue(x.mileage) ? nf(x.mileage) : ''] :
+                   type === 'vehicles' ? [`<span class="ad-vehicle-label">${VehicleBrandLogos.html(x.make)}<span>${esc([x.make, x.model].filter(Boolean).join(' '))}${(spec => spec ? `<small class="ad-vehicle-spec">${esc(spec)}</small>` : '')([x.engine, PowerUnits.format(x.power)].map(v => String(v ?? '').trim()).filter(Boolean).join(' · '))}</span></span>`, esc(state.clients.find(c => c.id === x.client_id)?.name || ''), hasEntityValue(x.registration) ? esc(x.registration) : '', hasEntityValue(x.vin) ? esc(x.vin) : '', hasEntityValue(x.mileage) ? nf(x.mileage) : ''] :
                    [esc(x.name), esc(fmt(x.price_amount))];
 
         let actions = '';
@@ -736,31 +739,6 @@ function entityRows(type, rows, columns = entityColumns(type, rows)) {
     }).join('');
 }
 
-// Redosled prikaza (vozila / radni nalozi): čuva se u localStorage.
-// 'desc' = najnovije prvo, 'asc' = najstarije prvo.
-function listSortDir(type) {
-    try { const v = localStorage.getItem('adSortDir_' + type); if (v === 'asc' || v === 'desc') return v; } catch {}
-    return type === 'orders' ? 'desc' : 'asc';
-}
-function saveListSortDir(type, dir) { try { localStorage.setItem('adSortDir_' + type, dir); } catch {} }
-function sortListRows(type, rows, dir) {
-    let out;
-    if (type === 'vehicles') out = sortVehiclesByInsertion(rows); // najstarije prvo
-    else {
-        const num = value => { const m = String(value ?? '').match(/(\d+)/); return m ? Number(m[1]) : -1; };
-        out = rows.slice().sort((a, b) =>
-            num(a.order_number) - num(b.order_number) ||
-            String(a.date || '').localeCompare(String(b.date || '')) ||
-            Number(a.id || 0) - Number(b.id || 0)); // najstarije prvo
-    }
-    return dir === 'desc' ? out.reverse() : out;
-}
-function sortButtonHtml(type, dir) {
-    const desc = dir === 'desc';
-    const what = type === 'vehicles' ? 'vozila' : 'naloga';
-    return `<div class="ad-sort-row"><button type="button" class="secondary ad-sort-btn" id="sortDirBtn" aria-label="Redosled ${what}: ${desc ? 'najnovije prvo' : 'najstarije prvo'}. Dodirni za promenu." title="Promeni redosled"><span class="ad-sort-arrow" aria-hidden="true">${desc ? '↓' : '↑'}</span><span>${desc ? 'Najnovije prvo' : 'Najstarije prvo'}</span></button></div>`;
-}
-
 async function listPage(type, params = {}) {
     let isOrder = type === 'orders',
         name = type === 'clients' ? 'klijenta' : type === 'vehicles' ? 'vozilo' : type === 'services' ? 'uslugu' : 'radni nalog';
@@ -770,11 +748,21 @@ async function listPage(type, params = {}) {
     
     const qs = query.toString();
     let rows = await api(url + (qs ? '?' + qs : ''));
-    // Redosled (najnovije/najstarije prvo) za vozila i naloge; izbor se pamti.
-    const hasSort = type === 'vehicles' || isOrder;
-    const baseRows = rows;
-    let sortDir = hasSort ? listSortDir(type) : null;
-    if (hasSort) rows = sortListRows(type, baseRows, sortDir);
+    // Radne naloge sortiramo po numeričkom delu oznake (RN-000077/26),
+    // jer leksikografsko sortiranje / redosled API-ja može dati pogrešan raspored.
+    // Vozila: uvek od najnovijeg do najstarijeg (poslednje dodato prvo).
+    if (type === 'vehicles') rows = sortVehiclesByInsertion(rows).reverse();
+    if (isOrder) {
+        const orderNumberValue = value => {
+            const match = String(value ?? '').match(/(\d+)/);
+            return match ? Number(match[1]) : -1;
+        };
+        rows = rows.slice().sort((a, b) =>
+            orderNumberValue(b.order_number) - orderNumberValue(a.order_number) ||
+            String(b.date || '').localeCompare(String(a.date || '')) ||
+            Number(b.id || 0) - Number(a.id || 0)
+        );
+    }
     state[type] = rows;
     if (isOrder) state.ordersParams = params;
 
@@ -813,7 +801,6 @@ async function listPage(type, params = {}) {
         ${isOrder&&!pitClientModeOn()?`<div class="ad-order-more"><button type="button" class="secondary ad-order-more-toggle" id="orderMoreToggle" aria-expanded="false" aria-controls="orderMoreActions">Više opcija <span aria-hidden="true">⌄</span></button><div class="toolbar pit5-actions ad-order-extra" id="orderMoreActions"><button class="secondary" id="finishAllOrders">✓ Završi sve otvorene</button><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button><button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Ponude</button></div></div>`:''}
         ${!pitClientModeOn() && type==='services' ? `<div class="toolbar pit5-actions"><button class="secondary" data-workspace="templates">Šabloni i omiljene usluge</button></div>`:''}
         ${filtersHtml}
-        ${hasSort?sortButtonHtml(type,sortDir):''}
         ${boardAllowed?`<div class="ad31-view-toggle toolbar" aria-label="Prikaz naloga"><button class="secondary" id="ad31Table" aria-pressed="${!boardMode}">Tabela</button><button class="secondary" id="ad31Board" aria-pressed="${boardMode}">Kanban</button></div>`:''}
         <section class="panel" id="tableContainer">
             <!-- Dinamički prikaz tabele u realnom vremenu -->
@@ -855,7 +842,7 @@ async function listPage(type, params = {}) {
         if (h === undefined) {
             const parts = isOrder ? [item.order_number, item.client_name, item.vehicle_name, item.description, pitClientModeOn()?'':item.notes, item.complaint, item.dtc_codes]
                 : type === 'clients' ? (pitClientModeOn() ? [item.name] : [item.name, item.phone, item.email])
-                : type === 'vehicles' ? [item.make, item.model, item.registration, item.vin, clientNames.get(item.client_id)]
+                : type === 'vehicles' ? [item.make, item.model, item.registration, item.vin, item.engine, item.power, clientNames.get(item.client_id)]
                 : type === 'services' ? [item.name] : null;
             h = parts ? parts.map(v => v ? String(v).toLowerCase() : '').join('\u0001') : null;
             haystacks.set(item, h);
@@ -894,20 +881,6 @@ async function listPage(type, params = {}) {
     };
 
     if(boardAllowed){for(const [id,mode] of [['ad31Table',false],['ad31Board',true]]) $('#'+id).onclick=()=>{boardMode=mode;try{localStorage.setItem('ad31OrderView',mode?'board':'table');}catch{} $('#ad31Table').setAttribute('aria-pressed',String(!mode));$('#ad31Board').setAttribute('aria-pressed',String(mode));renderTable(currentQ);};}
-    if (hasSort) {
-        const sortBtn = $('#sortDirBtn');
-        sortBtn.onclick = () => {
-            sortDir = sortDir === 'desc' ? 'asc' : 'desc';
-            saveListSortDir(type, sortDir);
-            rows = sortListRows(type, baseRows, sortDir);
-            state[type] = rows;
-            const desc = sortDir === 'desc';
-            sortBtn.querySelector('.ad-sort-arrow').textContent = desc ? '↓' : '↑';
-            sortBtn.lastElementChild.textContent = desc ? 'Najnovije prvo' : 'Najstarije prvo';
-            sortBtn.setAttribute('aria-label', `Redosled ${type === 'vehicles' ? 'vozila' : 'naloga'}: ${desc ? 'najnovije prvo' : 'najstarije prvo'}. Dodirni za promenu.`);
-            renderTable(currentQ);
-        };
-    }
     renderTable(searchValue);
     if(isOrder&&!pitClientModeOn()){
       const toggle=$('#pit5ArchiveToggle');
@@ -1041,7 +1014,7 @@ function entityForm(type, item = {}) {
                  field('Model', 'model', item.model, 'text', true) +
                  field('Godište', 'year', item.year, 'number') +
                  field('Motor', 'engine', item.engine) +
-                 field('Snaga', 'power', item.power) +
+                 PowerUnits.fieldHtml('Snaga', 'power', item.power) +
                  field('Gorivo', 'fuel', item.fuel) +
                  field('Registracija', 'registration', item.registration) +
                  field('VIN', 'vin', item.vin) +
@@ -1060,6 +1033,7 @@ function entityForm(type, item = {}) {
         if(intake)await PitWorkshop.ensureIntakeReady();
         if(pitClientModeOn() && type!=='services') b.notes=item.notes||'';
         if (type === 'services') b.price_amount = Math.round(Number(b.price_amount || 0) * 100);
+        if (type === 'vehicles') PowerUnits.pack(b, 'power');
         const saved=await send('/'+type+((item.id||savedVehicle)?'/'+(item.id||savedVehicle):''),(item.id||savedVehicle)?'PUT':'POST',b);
         if(type==='vehicles'){savedVehicle=saved?.id||savedVehicle||item.id;if(intake)await PitWorkshop.saveVehicleIntake(savedVehicle,intake);}
         return saved;
@@ -1089,7 +1063,7 @@ function orderVehicleOptions(clientId, query = '') {
             const owner = !clientId ? state.clients.find(c => String(c.id) === String(v.client_id))?.name : '';
             // Registracija ima prednost, zatim VIN; bez oba ostaju samo vozilo, motor i snaga.
             const title = [reg || (vin ? 'VIN ' + vin : ''), name].filter(Boolean).join(' · ');
-            const sub = [v.engine, v.power, owner].filter(Boolean).join(' · ');
+            const sub = [v.engine, PowerUnits.format(v.power), owner].filter(Boolean).join(' · ');
             return { id: v.id, make: v.make || '', title, sub, year: v.year, label: [title, sub].filter(Boolean).join(' · '), reg, vin };
         });
     // Godište i redni broj se dodaju samo kada dva vozila inače izgledaju isto.
@@ -1140,7 +1114,7 @@ function orderForm(item = {}) {
         field('Registracija', 'nv_registration', item.pitQuoteVehicle?.registration || '') +
         field('Godište', 'nv_year', item.pitQuoteVehicle?.year || '', 'number') +
         field('Motor', 'nv_engine', item.pitQuoteVehicle?.engine || '') +
-        field('Snaga', 'nv_power', item.pitQuoteVehicle?.power || '') +
+        PowerUnits.fieldHtml('Snaga', 'nv_power', item.pitQuoteVehicle?.power || '') +
         field('Gorivo', 'nv_fuel', item.pitQuoteVehicle?.fuel || '') +
         field('VIN', 'nv_vin', item.pitQuoteVehicle?.vin || '') +
         `</div><p class="subtle">Kilometraža iz naloga se upisuje i na novo vozilo.</p></div>` +
@@ -1168,6 +1142,7 @@ function orderForm(item = {}) {
     formShell(fields, async b => {
         const intake=PitWorkshop.extractIntake(b);
         if(intake)await PitWorkshop.ensureIntakeReady();
+        PowerUnits.pack(b, 'nv_power');
         b.status = b.status || 'received';
         if (['done','delivered'].includes(b.status) && !String(b.description || '').trim()) throw Error('Unesite opis izvršenog posla pre završavanja naloga.');
         if(pitClientModeOn()){b.spent_amount=item.id?(item.spent_amount||0):0;b.notes=item.id?(item.notes||''):'';}else b.spent_amount = Math.round(Number(b.spent_amount || 0) * 100);
