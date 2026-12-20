@@ -1,0 +1,94 @@
+/* 3.5.0 — novi dizajn lista (aktivan kada je html.ad-cards; inače važi tabela): nalozi i vozila/klijenti kao kartice u mreži (isti HTML, drugačiji raspored). */
+html.ad-cards #content .tableWrap.cards:has(.ordersTbl), html.ad-cards #content .tableWrap.cards:has(.ent-vehicles), html.ad-cards #content .tableWrap.cards:has(.ent-clients) { overflow: visible; container-type: normal; }
+html.ad-cards #content .ordersTbl, html.ad-cards #content .ent-vehicles, html.ad-cards #content .ent-clients { display: block; width: 100%; border: 0; background: none; white-space: normal; }
+html.ad-cards #content .ordersTbl thead, html.ad-cards #content .ent-vehicles thead, html.ad-cards #content .ent-clients thead { display: none; }
+html.ad-cards #content .ordersTbl tbody, html.ad-cards #content .ent-vehicles tbody, html.ad-cards #content .ent-clients tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); gap: 16px; align-items: stretch; width: 100%; }
+html.ad-cards #content .ordersTbl tbody tr, html.ad-cards #content .ent-vehicles tbody tr, html.ad-cards #content .ent-clients tbody tr { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 12px 10px; margin: 0; padding: 16px 16px 14px; background: var(--card, #17181c); border: 1px solid var(--line-strong, #34363c); border-top: 4px solid var(--line-strong, #34363c); border-radius: 14px; box-shadow: 0 1px 0 rgba(255,255,255,.03) inset; content-visibility: visible; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+html.ad-cards #content .ordersTbl tbody tr > td, html.ad-cards #content .ent-vehicles tbody tr > td, html.ad-cards #content .ent-clients tbody tr > td { display: block; min-width: 0; max-width: none; padding: 0; border: 0; background: none !important; box-shadow: none !important; text-align: left; overflow-wrap: anywhere; }
+@media (hover: hover) { html.ad-cards #content .ordersTbl tbody tr:hover, html.ad-cards #content .ent-vehicles tbody tr:hover, html.ad-cards #content .ent-clients tbody tr:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,.28); border-color: var(--accent, #e3212b); background: var(--card-hi, #1d1f24); } }
+html.ad-cards #content .ordersTbl tbody tr:focus-within { border-color: var(--accent, #e3212b); }
+
+/* ---- Nalozi ---- */
+html.ad-cards #content .ordersTbl tbody tr.st-received { border-top-color: #6CB6FF; }
+html.ad-cards #content .ordersTbl tbody tr.st-in_progress { border-top-color: var(--gold, #ffba08); }
+html.ad-cards #content .ordersTbl tbody tr.st-waiting { border-top-color: var(--orange, #f48c06); }
+html.ad-cards #content .ordersTbl tbody tr.st-done { border-top-color: var(--green, #42e86b); }
+html.ad-cards #content .ordersTbl .cNum { grid-column: 1 / 3; grid-row: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+html.ad-cards #content .ordersTbl .cNum strong { font: 800 22px/1 var(--f-display, inherit); letter-spacing: .02em; }
+html.ad-cards #content .ordersTbl .cNum small { margin: 0; flex-basis: 100%; order: 3; color: var(--muted); font-size: 12px; }
+html.ad-cards #content .ordersTbl .cNum .badge { margin: 0; order: 2; }
+html.ad-cards #content .ordersTbl .cAct { grid-column: 3; grid-row: 1; justify-self: end; align-self: start; }
+html.ad-cards #content .ordersTbl .cAct .linkBtn { width: auto; min-height: 34px; padding: 0 14px; }
+html.ad-cards #content .ordersTbl .cWho { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(128,128,128,.07) !important; font-weight: 400; }
+html.ad-cards #content .ordersTbl .cWho .ad-brand-mark { width: 48px; height: 48px; flex: none; border-radius: 10px; }
+html.ad-cards #content .ad-who-text { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+html.ad-cards #content .ordersTbl .ad-order-car { display: block; font-size: 17px; font-weight: 800; line-height: 1.25; }
+html.ad-cards #content .ordersTbl .ad-order-spec { margin: 0; }
+html.ad-cards #content .ordersTbl .ad-order-owner { margin-top: 2px; font-size: 13px; }
+html.ad-cards #content .ordersTbl .cDesc { grid-column: 1 / -1; grid-row: 3; }
+html.ad-cards #content .ordersTbl .ad-order-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; font-size: 14px; line-height: 1.55; color: var(--text); }
+html.ad-cards #content .ordersTbl .ad-order-dtc { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft, rgba(227,33,43,.14)); color: var(--accent-hi, #ff5157); font: 600 11px/1.6 ui-monospace, Menlo, Consolas, monospace; }
+html.ad-cards #content .ordersTbl :is(.cSpent, .cCharged, .cDiff) { grid-row: 4; margin: 0; padding: 12px 0 0; border-top: 1px dashed var(--line-strong); text-align: left; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+html.ad-cards #content .ordersTbl .cSpent { grid-column: 1; } html.ad-cards #content .ordersTbl .cCharged { grid-column: 2; } html.ad-cards #content .ordersTbl .cDiff { grid-column: 3; }
+html.pitClientActive.ad-cards #content .ordersTbl .cCharged { grid-column: 1 / -1; }
+html.ad-cards #content .ordersTbl td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 3px; color: var(--muted); font: 600 10px/1 var(--f-body, inherit); letter-spacing: .08em; text-transform: uppercase; }
+
+/* ---- Registarska pločica ---- */
+.ad-plate { display: inline-flex; align-items: stretch; gap: 0; margin: 2px 0 0; padding: 0 11px 0 0; background: #fff; color: #111; border: 2px solid #111; border-radius: 6px; overflow: hidden; font: 800 16px/1.7 var(--f-display, system-ui); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+
+/* ---- Vozila i klijenti ---- */
+html.ad-cards #content .ent-vehicles tbody tr, html.ad-cards #content .ent-clients tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top-color: var(--accent, #e3212b); }
+html.ad-cards #content :is(.ent-vehicles, .ent-clients) td.cEmpty, html.ad-cards #content :is(.ent-vehicles, .ent-clients) td:empty { display: none; }
+html.ad-cards #content :is(.ent-vehicles, .ent-clients) td.cMain { grid-column: 1 / -1; font: 800 19px/1.25 var(--f-display, inherit); letter-spacing: .01em; }
+html.ad-cards #content :is(.ent-vehicles, .ent-clients) td.cMain::before { display: none; }
+html.ad-cards #content .ent-vehicles td.cMain .ad-vehicle-label { gap: 12px; flex-wrap: nowrap; }
+html.ad-cards #content .ent-vehicles td.cMain .ad-brand-mark { width: 52px; height: 52px; flex: none; border-radius: 10px; }
+html.ad-cards #content .ent-vehicles td.cMain .ad-vehicle-spec { margin-top: 3px; font: 500 12px/1.4 var(--f-body, inherit); }
+html.ad-cards #content .ent-vehicles td[data-label="Registracija"] { grid-column: 1; align-self: center; }
+html.ad-cards #content .ent-vehicles td[data-label="Registracija"]::before { display: none; }
+html.ad-cards #content .ent-vehicles td[data-label="Km"] { grid-column: 2; align-self: center; text-align: right; font: 700 16px/1 var(--f-body, inherit); font-variant-numeric: tabular-nums; }
+html.ad-cards #content .ent-vehicles td[data-label="Km"]::before { display: none; }
+html.ad-cards #content .ent-vehicles td[data-label="VIN"] { grid-column: 1 / -1; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .06em; padding: 8px 10px; border-radius: 8px; background: rgba(128,128,128,.08) !important; }
+html.ad-cards #content .ent-vehicles td[data-label="VIN"]::before { display: inline-block; margin: 0 10px 0 0; font: 700 10px/1 var(--f-body, inherit); letter-spacing: .1em; color: var(--muted); }
+html.ad-cards #content .ent-vehicles td[data-label="Klijent"] { grid-column: 1 / -1; font-size: 14px; }
+html.ad-cards #content .ent-vehicles td[data-label="Klijent"]::before { display: inline; margin: 0 8px 0 0; font: 700 10px/1 var(--f-body, inherit); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+html.ad-cards #content .ent-clients td[data-label] { grid-column: 1 / -1; font-size: 14px; }
+html.ad-cards #content .ent-clients td[data-label]::before { content: attr(data-label); display: inline-block; min-width: 64px; margin-right: 8px; font: 700 10px/1 var(--f-body, inherit); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+html.ad-cards #content :is(.ent-vehicles, .ent-clients) .cAct { grid-column: 1 / -1; margin-top: 4px; padding-top: 12px; border-top: 1px dashed var(--line-strong); }
+html.ad-cards #content :is(.ent-vehicles, .ent-clients) .ad-entity-actions { display: flex; gap: 8px; justify-content: stretch; flex-wrap: nowrap; }
+html.ad-cards #content :is(.ent-vehicles, .ent-clients) .ad-entity-actions button { flex: 1 1 0; min-height: 38px; padding-inline: 10px; }
+html.ad-cards #content .ordersTbl .ad-ref-client::before { content: none; }
+.vin-invalid { text-shadow: none; }
+
+/* ---- Ispravke rasporeda ---- */
+html.ad-cards #content .ordersTbl .cNum { grid-column: 1 / -1; padding-right: 92px; }
+html.ad-cards #content .ordersTbl .cAct { position: absolute; top: 14px; right: 14px; grid-column: auto; grid-row: auto; margin: 0; }
+html.ad-cards #content .ordersTbl :is(.cSpent, .cCharged, .cDiff) { font-size: 14px; white-space: normal; }
+html.ad-cards #content .ent-vehicles tbody tr > td.cMain { grid-row: 1; }
+html.ad-cards #content .ent-vehicles td[data-label="Registracija"] { grid-row: 2; }
+html.ad-cards #content .ent-vehicles td[data-label="Km"] { grid-row: 2; }
+html.ad-cards #content .ent-vehicles td[data-label="VIN"] { grid-row: 3; }
+html.ad-cards #content .ent-vehicles td[data-label="Klijent"] { grid-row: 4; }
+html.ad-cards #content .ent-vehicles .cAct { grid-row: 5; }
+html.ad-cards #content .ent-vehicles td[data-label="Registracija"]:empty ~ td[data-label="Km"], html.ad-cards #content .ent-vehicles td.cEmpty[data-label="Registracija"] ~ td[data-label="Km"] { grid-column: 1 / -1; text-align: left; }
+html.ad-cards #content :is(.ent-vehicles, .ent-clients) .cAct { display: block; }
+html.ad-cards #content :is(.ent-vehicles, .ent-clients) .cAct:empty { display: none; }
+html.ad-cards #content .ordersTbl td.cAct, html.ad-cards #content :is(.ent-vehicles, .ent-clients) td.cAct { width: auto; white-space: normal; }
+html.ad-cards #content :is(.ent-vehicles, .ent-clients) td.cAct { text-align: left; }
+html.ad-cards #content .ordersTbl .cAct .linkBtn { width: auto; white-space: nowrap; }
+
+/* Tabela: logo marke ne ide u tabelu naloga. */
+html:not(.ad-cards) #content .ordersTbl .cWho .ad-brand-mark { display: none; }
+html:not(.ad-cards) #content .ordersTbl .ad-who-text { display: block; }
+html:not(.ad-cards) #content .ordersTbl .ad-who-text > .ad-plate { display: inline-flex; margin: 4px 0; }
+
+.ad-plate.ad-plate-plain { padding: 0 11px; align-items: center; }
+.ad-plate-srb { flex: none; display: flex; align-items: flex-end; justify-content: center; box-sizing: border-box; width: 20px; padding: 0 0 3px; background: #1f7ae0; color: #fff; font: 700 6.5px/1 system-ui, sans-serif; letter-spacing: 0; }
+.ad-plate-body { display: inline-flex; align-items: center; gap: 6px; padding-left: 8px; }
+.ad-plate-mid { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1; }
+.ad-plate-mid .ad-plate-grb { width: 13px; height: 15px; }
+.ad-plate-mid b { font: 800 8px/1 system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+@media (max-width: 760px) {
+  #content > .toolbar.ad31-view-toggle { flex-direction: row; align-items: center; flex-wrap: nowrap; width: 100% !important; box-sizing: border-box; }
+  #content > .toolbar.ad31-view-toggle button { flex: 1 1 0; min-width: 0; }
+}

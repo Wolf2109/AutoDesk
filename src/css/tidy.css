@@ -124,3 +124,37 @@ html[data-theme] .pitDialog:has(.ad-pdf-options){width:min(460px,calc(100vw - 28
 /* 3.4.1 — neispravan VIN (nije 17 karaktera) crveno u listi, profilu i formi. */
 .vin-invalid { color: var(--red, #ff5252); font-weight: 700; }
 input.vin-invalid-input { border-color: var(--red, #ff5252) !important; color: var(--red, #ff5252); box-shadow: 0 0 0 1px var(--red, #ff5252) inset; }
+
+/* 3.4.2 — pregledniji nalozi i vozila: pločica registracije, klikabilna imena, traka statusa. */
+.ad-plate { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--card-hi); color: var(--text); font: 700 12px/1.6 var(--f-body, system-ui); letter-spacing: .05em; white-space: nowrap; vertical-align: middle; text-transform: uppercase; }
+.ad-ref-link { all: unset; box-sizing: border-box; cursor: pointer; color: inherit; font: inherit; text-align: left; border-radius: 3px; }
+.ad-ref-link:hover { color: var(--accent-hi, var(--accent)); text-decoration: underline; text-underline-offset: 3px; }
+.ad-ref-link:focus-visible { outline: 2px solid var(--accent, #d85767); outline-offset: 2px; }
+.ad-ref-client { color: var(--muted); font-weight: 500; }
+.ad-ref-client::before { content: "Klijent: "; opacity: .7; }
+.entTbl .ad-ref-client::before { content: none; }
+.ad-readable-orders .ad-order-car { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
+.ad-readable-orders .ad-order-car .ad-ref-link { font-weight: 700; }
+tr.ad-row-open { cursor: pointer; }
+.ordersTbl td.num, .entTbl td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.entTbl td[data-label="VIN"] { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .03em; font-size: 13px; }
+.entTbl td[data-label="VIN"]::before { font-family: var(--f-body, system-ui); letter-spacing: 0; }
+.entTbl td .ad-plate { margin-left: 0; }
+@media (min-width: 761px) {
+  .ordersTbl tbody tr > td:first-child, .entTbl tbody tr > td:first-child { box-shadow: inset 3px 0 0 transparent; }
+  .ordersTbl tbody tr.st-received > td:first-child { box-shadow: inset 3px 0 0 #6CB6FF; }
+  .ordersTbl tbody tr.st-in_progress > td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+  .ordersTbl tbody tr.st-waiting > td:first-child { box-shadow: inset 3px 0 0 var(--orange); }
+  .ordersTbl tbody tr.st-done > td:first-child { box-shadow: inset 3px 0 0 var(--green); }
+  .entTbl thead th, .ordersTbl thead th { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; color: var(--muted); }
+  .ordersTbl th.num { text-align: right; }
+  .entTbl tbody tr:nth-child(even):not(:hover) { background: rgba(128,128,128,.045); }
+  .entTbl td { vertical-align: middle; }
+}
+@media (max-width: 760px) {
+  .ordersTbl tbody tr.st-received, .ordersTbl tbody tr.st-in_progress, .ordersTbl tbody tr.st-waiting, .ordersTbl tbody tr.st-done { border-left-width: 4px; }
+  .ordersTbl tbody tr.st-received { border-left-color: #6CB6FF; } .ordersTbl tbody tr.st-in_progress { border-left-color: var(--gold); }
+  .ordersTbl tbody tr.st-waiting { border-left-color: var(--orange); } .ordersTbl tbody tr.st-done { border-left-color: var(--green); }
+}
+.ad-readable-orders .ad-order-car { column-gap: 8px; }
+.ad-readable-orders .ad-order-car .ad-plate { margin-left: 0; }

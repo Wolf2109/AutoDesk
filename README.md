@@ -326,3 +326,20 @@ Pregled promena, ograničenja i testovi: [docs/AUTODESK-3.1.md](docs/AUTODESK-3.
 ### 3.4.1
 - Validacija VIN broja vozila: ako je upisan, mora imati tačno 17 karaktera (slova i cifre). Provera važi pri unosu i izmeni vozila, kod novog vozila u radnom nalogu i u lokalnom API-ju. Razmaci i crtice se uklanjaju, a slova pretvaraju u velika.
 - Postojeća vozila sa neispravnim VIN-om prikazuju se crveno u listi vozila i u profilu vozila.
+
+### 3.4.2
+- Navigacija: iz profila vozila otvoren nalog sada ima dugme „← Nazad na profil vozila“ (i dalje „Nazad na profil klijenta“ kada se došlo preko klijenta). Profil vozila otvoren iz naloga ima „← Nazad na nalog“.
+- Liste naloga: naziv vozila i klijenta su klikabilni (otvaraju profil), registracija je posebna pločica, a boja trake sa leve strane pokazuje status naloga. Klik na red otvara nalog.
+- Lista vozila: registracija kao pločica, VIN u fiksnom fontu, kilometraža sa „km“, klik na red ili ime klijenta otvara profil.
+
+### 3.5.0
+- Novi dizajn lista: radni nalozi, vozila i klijenti sada su kartice u mreži umesto tabele (na telefonu jedna kolona).
+- Nalog: broj i status gore, traka u boji statusa, blok vozila sa logom marke i registarskom pločicom, opis, DTC kodovi kao oznake i iznosi u dnu kartice.
+- Vozilo: logo, naziv i motor, registarska pločica, kilometraža, VIN i vlasnik; neispravan VIN ostaje crven.
+
+### 3.5.1
+- Kanban prikaz je potpuno uklonjen (kod i stilovi).
+- Liste naloga, vozila i klijenata imaju prekidač **Tabela / Kartice**. Izbor se pamti na uređaju i važi i za naloge na kontrolnoj tabli. Podrazumevano su kartice.
+
+### 3.5.2
+- Registarska pločica: umesto oznake „RS“ prikazuje se grb Srbije, a registracija je u formatu AA-XXXX-AA (2 slova, 3 ili 4 cifre, 2 slova). Registracije koje ne prate taj format prikazuju se onako kako su upisane.

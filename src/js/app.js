@@ -605,16 +605,40 @@ function orderVehicleSpec(o) {
     return [o.vehicle_engine, power].map(x => String(x ?? '').trim()).filter(Boolean).join(' · ');
 }
 
+function orderCarName(o) {
+    const own = [o.vehicle_make, o.vehicle_model].map(x => String(x ?? '').trim()).filter(Boolean).join(' ');
+    return own || String(o.vehicle_name || '').split(' · ')[0].trim() || '—';
+}
+// Registracija se prikazuje kao AA-XXXX-AA (2 slova, 3 ili 4 cifre, 2 slova); ostali formati ostaju kako su upisani.
+const formatPlate = reg => {
+    const raw = String(reg ?? '').trim();
+    const m = raw.toUpperCase().replace(/[\s.\-]+/g, '').match(/^([A-ZŠĐČĆŽ]{2})(\d{3,4})([A-ZŠĐČĆŽ]{2})$/);
+    return m ? `${m[1]}-${m[2]}-${m[3]}` : raw;
+};
+// Srpska tablica: plavi pojas SRB, oznaka grada, grb sa ćiriličnom oznakom grada i broj.
+const PLATE_GRB = '<svg class="ad-plate-grb" viewBox="0 0 24 28" aria-hidden="true" focusable="false"><path fill="#c6363c" stroke="#6a6a6a" stroke-width="1" d="M1.500 1.500h21v13.500c0 6-5.200 10.200-10.500 12C6.700 25.200 1.500 21 1.500 15z"/><path fill="#fff" d="M10.600 3h2.800v6.300H19.500v2.800h-6.100V24h-2.800V12.100H4.500V9.300h6.100z"/><g fill="none" stroke="#fff" stroke-width="1.200" stroke-linecap="round"><path transform="matrix(-1 0 0 1 15 0)" d="M8.800 4.600a2.200 2.200 0 1 0 0 3.600"/><path transform="matrix(-1 0 0 1 33 0)" d="M15.200 4.600a2.200 2.200 0 1 1 0 3.600"/><path transform="matrix(-1 0 0 1 15 0)" d="M8.800 14.400a2.200 2.200 0 1 0 0 3.600"/><path transform="matrix(-1 0 0 1 33 0)" d="M15.200 14.400a2.200 2.200 0 1 1 0 3.600"/></g></svg>';
+const CYR = {A:'А',B:'Б',C:'Ц',Č:'Ч',Ć:'Ћ',D:'Д',Đ:'Ђ',E:'Е',F:'Ф',G:'Г',H:'Х',I:'И',J:'Ј',K:'К',L:'Л',M:'М',N:'Н',O:'О',P:'П',R:'Р',S:'С',Š:'Ш',T:'Т',U:'У',V:'В',Z:'З',Ž:'Ж'};
+const plateChip = reg => {
+    const text = formatPlate(reg);
+    if (String(reg ?? '').trim() === '') return '';
+    const m = text.match(/^([A-ZŠĐČĆŽ]{2})-(\d{3,4}-[A-ZŠĐČĆŽ]{2})$/);
+    if (!m) return `<span class="ad-plate ad-plate-plain">${esc(text)}</span>`;
+    const cyr = [...m[1]].map(ch => CYR[ch] || ch).join('');
+    return `<span class="ad-plate" aria-label="${esc(text)}"><span class="ad-plate-srb" aria-hidden="true">SRB</span><span class="ad-plate-body"><span>${m[1]}</span><span class="ad-plate-mid">${PLATE_GRB}<b>${cyr}</b></span><span>${m[2]}</span></span></span>`;
+};
+
 function ordersTable(rows, readable = true) {
+    const carLink = o => o.vehicle_id ? `<button type="button" class="ad-ref-link" data-open-vehicle="${o.vehicle_id}" title="Otvori profil vozila">${esc(orderCarName(o))}</button>` : esc(orderCarName(o));
+    const ownerLink = o => o.client_id ? `<button type="button" class="ad-ref-link ad-ref-client" data-open-client="${o.client_id}" title="Otvori profil klijenta">${esc(o.client_name || '—')}</button>` : esc(o.client_name || '—');
     return `<div class="tableWrap cards${readable ? ' ad-readable-orders' : ''}"><table class="ordersTbl"><thead><tr>` +
-        `<th>Nalog</th><th>${readable?'Vozilo / Klijent':'Klijent / Vozilo'}</th><th>Opis</th>${pitClientModeOn()?'':'<th>Potrošeno</th>'}<th>Naplaćeno</th>${pitClientModeOn()?'':'<th>Razlika</th>'}<th></th>` +
-        `</tr></thead><tbody>${rows.map(o => `<tr>` +
+        `<th>Nalog</th><th>${readable?'Vozilo / Klijent':'Klijent / Vozilo'}</th><th>Opis</th>${pitClientModeOn()?'':'<th class="num">Potrošeno</th>'}<th class="num">Naplaćeno</th>${pitClientModeOn()?'':'<th class="num">Razlika</th>'}<th></th>` +
+        `</tr></thead><tbody>${rows.map(o => `<tr class="ad-row-open st-${esc(o.status)}" data-row-view="${o.id}">` +
         `<td class="cNum"><strong>${esc(o.order_number)}</strong><small>${esc(fd(o.date))}</small>${badge(o.status)}</td>` +
-        `<td class="cWho">${readable ? `<span class="ad-order-car">${esc(formatVehicle(o.vehicle_name)||'—')}</span>${orderVehicleSpec(o) ? `<small class="ad-order-spec">${esc(orderVehicleSpec(o))}</small>` : ''}<small class="ad-order-owner">${esc(o.client_name||'—')}</small>` : `${esc(o.client_name)}<small>${esc(formatVehicle(o.vehicle_name))}</small>${orderVehicleSpec(o) ? `<small class="ad-order-spec">${esc(orderVehicleSpec(o))}</small>` : ''}`}</td>` +
-        `<td class="cDesc">${readable ? `<div class="ad-order-description">${esc(o.description||'Bez opisa')}</div>${o.dtc_codes ? `<small class="ad-order-dtc">${esc(o.dtc_codes)}</small>` : ''}` : `${esc((o.description||'').length > 85 ? o.description.slice(0, 85) + '…' : o.description||'')}${o.dtc_codes ? `<small>${esc(o.dtc_codes)}</small>` : ''}`}</td>` +
-        (pitClientModeOn()?'':`<td class="cSpent" data-label="Potrošeno">${fmt(o.spent_amount)}</td>`) +
-        `<td class="cCharged" data-label="Naplaćeno">${fmt(o.charged_amount)}</td>` +
-        (pitClientModeOn()?'':`<td class="cDiff ${o.difference < 0 ? 'negativeText' : 'positiveText'}" data-label="Razlika">${fmt(o.difference)}</td>`) +
+        `<td class="cWho">${typeof VehicleBrandLogos !== 'undefined' ? VehicleBrandLogos.html(o.vehicle_make || orderCarName(o).split(' ')[0]) : ''}<div class="ad-who-text"><span class="ad-order-car">${carLink(o)}</span>${orderVehicleSpec(o) ? `<small class="ad-order-spec">${esc(orderVehicleSpec(o))}</small>` : ''}${plateChip(o.vehicle_registration)}<small class="ad-order-owner">${ownerLink(o)}</small></div></td>` +
+        `<td class="cDesc"><div class="ad-order-description">${esc(o.description||'Bez opisa')}</div>${o.dtc_codes ? `<small class="ad-order-dtc">${esc(o.dtc_codes)}</small>` : ''}</td>` +
+        (pitClientModeOn()?'':`<td class="cSpent num" data-label="Potrošeno">${fmt(o.spent_amount)}</td>`) +
+        `<td class="cCharged num" data-label="Naplaćeno">${fmt(o.charged_amount)}</td>` +
+        (pitClientModeOn()?'':`<td class="cDiff num ${o.difference < 0 ? 'negativeText' : 'positiveText'}" data-label="Razlika">${fmt(o.difference)}</td>`) +
         `<td class="cAct"><button class="linkBtn" data-view="${o.id}">Detalji</button></td>` +
         `</tr>`).join('')}</tbody></table>${rows.length ? '' : '<div class="empty">Nema radnih naloga.</div>'}</div>`;
 }
@@ -625,7 +649,13 @@ function wireOrderViews() {
         const row = [...document.querySelectorAll('.ordersTbl [data-view]')].find(b => b.dataset.view === String(motionOrderId))?.closest('tr');
         if (row) { row.classList.add('ad-order-changed'); motionOrderId = null; }
     }
-    document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => viewOrder(+b.dataset.view));
+    document.querySelectorAll('[data-view]').forEach(b => b.onclick = e => { e.stopPropagation(); viewOrder(+b.dataset.view); });
+    document.querySelectorAll('[data-open-vehicle]').forEach(b => b.onclick = e => { e.stopPropagation(); Workspace31.vehicleProfile(b.dataset.openVehicle); });
+    document.querySelectorAll('[data-open-client]').forEach(b => b.onclick = e => { e.stopPropagation(); Workspace31.clientProfile(b.dataset.openClient); });
+    document.querySelectorAll('tr[data-row-view]').forEach(tr => tr.onclick = e => {
+        if (e.target.closest('a, button, input, select, textarea, summary') || window.getSelection?.().toString()) return;
+        viewOrder(+tr.dataset.rowView);
+    });
 
 }
 
@@ -709,6 +739,17 @@ const tableColumns = {
     services: ['Usluga', 'Cena', '']
 };
 
+// Način prikaza lista (nalozi, vozila, klijenti): kartice (podrazumevano) ili tabela. Pamti se na uređaju.
+const LIST_VIEW_KEY = 'adListView';
+function currentListView() {
+    try { return localStorage.getItem(LIST_VIEW_KEY) === 'table' ? 'table' : 'cards'; } catch { return 'cards'; }
+}
+function setListView(mode) {
+    try { localStorage.setItem(LIST_VIEW_KEY, mode); } catch {}
+    document.documentElement.classList.toggle('ad-cards', mode === 'cards');
+}
+document.documentElement.classList.toggle('ad-cards', currentListView() === 'cards');
+
 const hasEntityValue = v => v != null && String(v).trim() !== "";
 
 // VIN mora imati tačno 17 slova/cifara. Prazan VIN nije greška (nije obavezan), ali upisan a neispravan jeste.
@@ -732,7 +773,7 @@ function entityRows(type, rows, columns = entityColumns(type, rows)) {
     const actionButton = (label, dataset, variant = 'secondary') => `<button class="${variant}" ${dataset}>${label}</button>`;
     return rows.map(x => {
         let vals = type === 'clients' ? [esc(x.name), x.phone ? telLink(x.phone) : '', esc(x.email)] :
-                   type === 'vehicles' ? [`<span class="ad-vehicle-label">${VehicleBrandLogos.html(x.make)}<span>${esc([x.make, x.model].filter(Boolean).join(' '))}${(spec => spec ? `<small class="ad-vehicle-spec">${esc(spec)}</small>` : '')([x.engine, PowerUnits.format(x.power)].map(v => String(v ?? '').trim()).filter(Boolean).join(' · '))}</span></span>`, esc(state.clients.find(c => c.id === x.client_id)?.name || ''), hasEntityValue(x.registration) ? esc(x.registration) : '', vinCell(x.vin), hasEntityValue(x.mileage) ? nf(x.mileage) : ''] :
+                   type === 'vehicles' ? [`<span class="ad-vehicle-label">${VehicleBrandLogos.html(x.make)}<span>${esc([x.make, x.model].filter(Boolean).join(' '))}${(spec => spec ? `<small class="ad-vehicle-spec">${esc(spec)}</small>` : '')([x.engine, PowerUnits.format(x.power)].map(v => String(v ?? '').trim()).filter(Boolean).join(' · '))}</span></span>`, (cn => cn ? `<button type="button" class="ad-ref-link ad-ref-client" data-open-client="${x.client_id}" title="Otvori profil klijenta">${esc(cn)}</button>` : '')(state.clients.find(c => c.id === x.client_id)?.name || ''), plateChip(x.registration), vinCell(x.vin), hasEntityValue(x.mileage) ? `${nf(x.mileage)} km` : ''] :
                    [esc(x.name), esc(fmt(x.price_amount))];
 
         let actions = '';
@@ -748,7 +789,7 @@ function entityRows(type, rows, columns = entityColumns(type, rows)) {
             actions = `<div class="ad-entity-actions">${actionButton(type === 'vehicles' ? 'Profil vozila' : 'Profil klijenta', `type="button" data-history="${x.id}"`, 'secondary')}</div>`;
         }
 
-        return `<tr>${vals.map((v, i) => columns.includes(i) ? `<td${i === 0 ? ' class="cMain"' : !hasEntityValue(v) ? ' class="cEmpty"' : ''} data-label="${cols[i]}">${hasEntityValue(v) ? v : ''}</td>` : '').join('')}<td class="cAct">${actions}</td></tr>`;
+        return `<tr${type !== 'services' ? ` class="ad-row-open" data-row-history="${x.id}"` : ''}>${vals.map((v, i) => columns.includes(i) ? `<td${i === 0 ? ' class="cMain"' : !hasEntityValue(v) ? ' class="cEmpty"' : ''} data-label="${cols[i]}">${hasEntityValue(v) ? v : ''}</td>` : '').join('')}<td class="cAct">${actions}</td></tr>`;
     }).join('');
 }
 
@@ -798,8 +839,8 @@ async function listPage(type, params = {}) {
         </div>` : '';
 
     let searchValue = params.search || '';
-    const boardAllowed=isOrder&&Workspace31.boardAllowed();
-    let boardMode=false;try{boardMode=boardAllowed&&localStorage.getItem('ad31OrderView')==='board';}catch{}
+    const viewToggleAllowed = type !== 'services';
+    const listView = currentListView();
 
     let contentHtml = `
         <div class="toolbar ${isOrder?'ad-order-toolbar':''}">
@@ -814,7 +855,7 @@ async function listPage(type, params = {}) {
         ${isOrder&&!pitClientModeOn()?`<div class="ad-order-more"><button type="button" class="secondary ad-order-more-toggle" id="orderMoreToggle" aria-expanded="false" aria-controls="orderMoreActions">Više opcija <span aria-hidden="true">⌄</span></button><div class="toolbar pit5-actions ad-order-extra" id="orderMoreActions"><button class="secondary" id="finishAllOrders">✓ Završi sve otvorene</button><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button><button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Ponude</button></div></div>`:''}
         ${!pitClientModeOn() && type==='services' ? `<div class="toolbar pit5-actions"><button class="secondary" data-workspace="templates">Šabloni i omiljene usluge</button></div>`:''}
         ${filtersHtml}
-        ${boardAllowed?`<div class="ad31-view-toggle toolbar" aria-label="Prikaz naloga"><button class="secondary" id="ad31Table" aria-pressed="${!boardMode}">Tabela</button><button class="secondary" id="ad31Board" aria-pressed="${boardMode}">Kanban</button></div>`:''}
+        ${viewToggleAllowed?`<div class="ad31-view-toggle toolbar" role="group" aria-label="Način prikaza"><button type="button" class="secondary" id="adViewTable" aria-pressed="${listView==='table'}">Tabela</button><button type="button" class="secondary" id="adViewCards" aria-pressed="${listView==='cards'}">Kartice</button></div>`:''}
         <section class="panel" id="tableContainer">
             <!-- Dinamički prikaz tabele u realnom vremenu -->
         </section>
@@ -875,25 +916,32 @@ async function listPage(type, params = {}) {
         const visible = filtered.slice(0, shown);
         const columns = isOrder ? [] : entityColumns(type, filtered);
         $('#tableContainer').innerHTML = (isOrder ?
-            (boardMode ? Workspace31.board(visible,pitClientModeOn()) : ordersTable(visible, true)) :
-            `<div class="tableWrap cards"><table class="entTbl"><thead><tr>${columns.map(i => `<th>${tableColumns[type][i]}</th>`).join('')}</tr></thead><tbody>${entityRows(type, visible, columns)}</tbody></table>${filtered.length ? '' : '<div class="empty">Nema unetih podataka.</div>'}</div>`) +
+            ordersTable(visible, true) :
+            `<div class="tableWrap cards"><table class="entTbl ent-${type}"><thead><tr>${columns.map(i => `<th>${tableColumns[type][i]}</th>`).join('')}</tr></thead><tbody>${entityRows(type, visible, columns)}</tbody></table>${filtered.length ? '' : '<div class="empty">Nema unetih podataka.</div>'}</div>`) +
             (filtered.length > shown ? `<div class="loadMore"><button class="secondary" id="showMore">Prikaži još (${filtered.length - shown})</button></div>` : '');
         const more = $('#showMore');
         if (more) more.onclick = () => { shown += 100; renderTable(currentQ, false); };
 
         if (isOrder) {
             wireOrderViews();
-            if(boardMode) Workspace31.bindBoard($('#tableContainer'), visible, async (o,status)=>{await send('/orders/'+o.id+'/status','PATCH',{status});o.status=status;PitWorkshop.record(o.id,status);syncStatus();renderTable(currentQ,false);toast('Status promenjen.');});
         } else {
             document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => entityForm(type, rows.find(x => x.id === +b.dataset.edit)));
             document.querySelectorAll('[data-delete]').forEach(b => b.onclick = () => removeEntity(type, +b.dataset.delete));
-            document.querySelectorAll('[data-history]').forEach(b => b.onclick = () => {
-                if(type==='vehicles') Workspace31.vehicleProfile(b.dataset.history); else Workspace31.clientProfile(b.dataset.history);
+            const openProfile = id => { if(type==='vehicles') Workspace31.vehicleProfile(id); else Workspace31.clientProfile(id); };
+            document.querySelectorAll('[data-history]').forEach(b => b.onclick = e => { e.stopPropagation(); openProfile(b.dataset.history); });
+            document.querySelectorAll('[data-open-client]').forEach(b => b.onclick = e => { e.stopPropagation(); Workspace31.clientProfile(b.dataset.openClient); });
+            document.querySelectorAll('tr[data-row-history]').forEach(tr => tr.onclick = e => {
+                if (e.target.closest('a, button, input, select, textarea') || window.getSelection?.().toString()) return;
+                openProfile(tr.dataset.rowHistory);
             });
         }
     };
 
-    if(boardAllowed){for(const [id,mode] of [['ad31Table',false],['ad31Board',true]]) $('#'+id).onclick=()=>{boardMode=mode;try{localStorage.setItem('ad31OrderView',mode?'board':'table');}catch{} $('#ad31Table').setAttribute('aria-pressed',String(!mode));$('#ad31Board').setAttribute('aria-pressed',String(mode));renderTable(currentQ);};}
+    if (viewToggleAllowed) for (const [btnId, mode] of [['adViewTable', 'table'], ['adViewCards', 'cards']]) $('#' + btnId).onclick = () => {
+        setListView(mode);
+        $('#adViewTable').setAttribute('aria-pressed', String(mode === 'table'));
+        $('#adViewCards').setAttribute('aria-pressed', String(mode === 'cards'));
+    };
     renderTable(searchValue);
     if(isOrder&&!pitClientModeOn()){
       const toggle=$('#pit5ArchiveToggle');
@@ -1357,7 +1405,7 @@ function setupOrderDetailTabs() {
     root.prepend(tabs);activate('overview');
 }
 
-async function viewOrder(id, returnClient = null) {
+async function viewOrder(id, returnClient = null, returnVehicle = null) {
     try {
         let o = await api('/orders/' + id);
         const text = v => `<p class="ad-order-copy">${esc(v)}</p>`;
@@ -1365,7 +1413,7 @@ async function viewOrder(id, returnClient = null) {
         const section = (kind, title, content) => `<details open class="ad-order-block ad-order-${kind}"><summary><span class="ad-order-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[kind]||'<path d="M4 16a8 8 0 1 1 16 0M12 12l4-4"/>'}</svg></span>${title}</summary><div class="ad-order-block-body">${content}</div></details>`;
         const codes = (o.dtc_codes || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
         modal('Radni nalog ' + o.order_number,
-            (returnClient == null ? '' : '<button type="button" class="secondary ad31-back" id="backClientOrder">← Nazad na profil klijenta</button>') + `<div class="ad-order-detail"><details open class="ad-order-block ad-order-overview"><summary>Osnovni podaci i status</summary><div class="ad-order-block-body"><div class="summaryRow ad-order-summary">` +
+            (returnVehicle == null ? '' : '<button type="button" class="secondary ad31-back" id="backVehicleOrder">← Nazad na profil vozila</button>') + (returnClient == null ? '' : '<button type="button" class="secondary ad31-back" id="backClientOrder">← Nazad na profil klijenta</button>') + `<div class="ad-order-detail"><details open class="ad-order-block ad-order-overview"><summary>Osnovni podaci i status</summary><div class="ad-order-block-body"><div class="summaryRow ad-order-summary">` +
             `<div class="ad-order-date"><span class="muted">Datum</span><h3>${esc(fd(o.date))}</h3><small>${/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')?esc(new Date(o.date+'T12:00:00').toLocaleDateString('sr-Latn-RS',{weekday:'long'})):''}</small></div>` +
             `<div class="ad-order-client"><span class="muted">Klijent</span><h3>${esc(o.client_name)}</h3>${!pitClientModeOn() && o.client_phone ? `<div class="ad-order-client-phone">${telLink(o.client_phone)}</div>` : ''}</div>` +
             `<div><span class="muted">Vozilo</span><button type="button" class="ad-vehicle-history" id="orderVehicleHistory" ${o.vehicle_id?'':'disabled'}>${vehicleBrandLabel({ vehicle_name: o.vehicle_name, vehicle_make: o.vehicle_make, vehicle_model: o.vehicle_model })}${orderVehicleSpec(o) ? `<small class="ad-order-spec">${esc(orderVehicleSpec(o))}</small>` : ''}<small>Profil vozila ›</small></button></div>` +
@@ -1422,7 +1470,8 @@ async function viewOrder(id, returnClient = null) {
 
         drawPhotos();
         if ($('#backClientOrder')) $('#backClientOrder').onclick=async()=>{if(await PitPolish.allowLeave($('#modal'))) Workspace31.clientProfile(returnClient);};
-        $('#orderVehicleHistory').onclick=async()=>{if(!o.vehicle_id)return;await Workspace31.vehicleProfile(o.vehicle_id,true);};
+        if ($('#backVehicleOrder')) $('#backVehicleOrder').onclick=async()=>{if(await PitPolish.allowLeave($('#modal'))) Workspace31.vehicleProfile(returnVehicle,false,returnClient);};
+        $('#orderVehicleHistory').onclick=async()=>{if(!o.vehicle_id)return;await Workspace31.vehicleProfile(o.vehicle_id,true,returnClient,id);};
         PitWorkshop.bindOrder(o);
         setupOrderDetailTabs();
 
@@ -1455,7 +1504,7 @@ async function viewOrder(id, returnClient = null) {
             try {
                 await api('/orders/' + id + '/photos', { method: 'POST', body: form });
                 toast('Prilozi su sačuvani.');
-                viewOrder(id, returnClient);
+                viewOrder(id, returnClient, returnVehicle);
             } catch (e) {
                 toast(e.message);
                 btn.disabled = false;

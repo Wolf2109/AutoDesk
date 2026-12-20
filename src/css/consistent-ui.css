@@ -50,13 +50,13 @@ html[data-theme] .pitDialog { border-radius: var(--ui-dialog-radius); box-shadow
 /* 3.1.20 — final cascade: same entrance for every screen, same feedback for
    surfaces of the same kind. Keep chart drawing, loading and scanner feedback. */
 :root { --ui-surface-shadow: 0 5px 16px #0002; }
-html[data-theme] :is(.panel,.stat,.tlCard,.vs-card,.vs-result-stat,.ad31-order,.ad31-lane,.ad31-related-card,.ad-order-block,.ad31-client-fold,.ad31-ecu-family,.pit5-record,.pit5-subcard,.pit5-form-section,.pit5-order-extra,.themeChoice,.ad31-timeline article) {
+html[data-theme] :is(.panel,.stat,.tlCard,.vs-card,.vs-result-stat, .ad31-related-card,.ad-order-block,.ad31-client-fold,.ad31-ecu-family,.pit5-record,.pit5-subcard,.pit5-form-section,.pit5-order-extra,.themeChoice,.ad31-timeline article) {
   border-radius:var(--ui-card-radius);
   transition: background-color var(--ui-fast) var(--ui-ease), border-color var(--ui-fast) var(--ui-ease), box-shadow var(--ui-motion) var(--ui-ease), transform var(--ui-fast) var(--ui-ease);
 }
 /* Passive cards and table rows do not jump on hover. Actionable controls do. */
 @media (hover:hover) and (pointer:fine) {
-  html[data-theme] #content :is(.stat,.tlCard,.vs-card,.vs-result-stat,.ad31-order,.pit5-record,.pit5-subcard):hover,
+  html[data-theme] #content :is(.stat,.tlCard,.vs-card,.vs-result-stat,.pit5-record,.pit5-subcard):hover,
   html[data-theme] :is(.ad31-related-card,.ad31-timeline article,.themeChoice):hover {
     transform:none; border-color:var(--line-strong); box-shadow:var(--ui-surface-shadow); filter:none;
   }
@@ -86,8 +86,8 @@ html[data-theme] tbody :is(tr,td) { transition:background-color var(--ui-fast) v
   @keyframes uiScreenIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
 }
 @media (prefers-reduced-motion:reduce) {
-  html[data-theme] :is(button,summary,.panel,.stat,.tlCard,.vs-card,.ad31-order,.ad31-related-card,.pit5-record,tbody tr,tbody td) { transition:none!important; animation:none!important; }
-  html[data-theme] :is(button,.stat,.tlCard,.vs-card,.ad31-order,.pit5-record,.themeChoice):is(:hover,:active) { transform:none!important; }
+  html[data-theme] :is(button,summary,.panel,.stat,.tlCard,.vs-card,.ad31-related-card,.pit5-record,tbody tr,tbody td) { transition:none!important; animation:none!important; }
+  html[data-theme] :is(button,.stat,.tlCard,.vs-card,.pit5-record,.themeChoice):is(:hover,:active) { transform:none!important; }
   html .shared-select-portal .vs-options:not([hidden]) { animation:none!important; }
 }
 
@@ -126,17 +126,17 @@ html[data-theme] .ad-quote-section > summary { display:flex; align-items:center;
 @media(prefers-reduced-motion:no-preference){
   html #content.page-enter > :not(.loader),html.ad-lite #content.page-enter > :not(.loader){animation:uiScreenIn 300ms var(--ui-ease) backwards!important;}
   html #content.page-enter > :is(.statsGrid,.tlGrid,.kpis){animation:none!important;}
-  html #content.page-enter :is(.statsGrid,.tlGrid,.kpis,.ordersTbl tbody,.pit5-records,.ad31-board,.dashShortcutGrid) > :nth-child(-n+8){animation:uiScreenIn 300ms var(--ui-ease) backwards!important; animation-delay:0ms!important;}
-  html #content.page-enter :is(.statsGrid,.tlGrid,.kpis,.ordersTbl tbody,.pit5-records,.ad31-board,.dashShortcutGrid) > :nth-child(2){animation-delay:30ms!important;}
-  html #content.page-enter :is(.statsGrid,.tlGrid,.kpis,.ordersTbl tbody,.pit5-records,.ad31-board,.dashShortcutGrid) > :nth-child(3){animation-delay:60ms!important;}
-  html #content.page-enter :is(.statsGrid,.tlGrid,.kpis,.ordersTbl tbody,.pit5-records,.ad31-board,.dashShortcutGrid) > :nth-child(n+4):nth-child(-n+8){animation-delay:90ms!important;}
+  html #content.page-enter :is(.statsGrid,.tlGrid,.kpis,.ordersTbl tbody,.pit5-records,.dashShortcutGrid) > :nth-child(-n+8){animation:uiScreenIn 300ms var(--ui-ease) backwards!important; animation-delay:0ms!important;}
+  html #content.page-enter :is(.statsGrid,.tlGrid,.kpis,.ordersTbl tbody,.pit5-records,.dashShortcutGrid) > :nth-child(2){animation-delay:30ms!important;}
+  html #content.page-enter :is(.statsGrid,.tlGrid,.kpis,.ordersTbl tbody,.pit5-records,.dashShortcutGrid) > :nth-child(3){animation-delay:60ms!important;}
+  html #content.page-enter :is(.statsGrid,.tlGrid,.kpis,.ordersTbl tbody,.pit5-records,.dashShortcutGrid) > :nth-child(n+4):nth-child(-n+8){animation-delay:90ms!important;}
   html #modal:not(.hidden):not(.fuQrModal) > .dialog,html dialog:is(.pitDialog,.ad31-profile-popup,.ad-confirm)[open]{animation:uiDialogIn 300ms var(--ui-ease) backwards;}
   html :is(.ad-order-block,.ad-order-upload-fold,.ad31-client-fold,.ad31-ecu-family,.pit5-order-extra,.vs-module-entry,.tlAccordion)[open] > :not(summary){animation:uiScreenIn 240ms var(--ui-ease) backwards;}
   @keyframes uiScreenIn {from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @keyframes uiDialogIn {from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- html[data-theme] #content :is(.stat,.tlCard,.vs-card,.vs-result-stat,.ad31-order,.pit5-record,.pit5-subcard):hover,html[data-theme] #content .kpis .stat:hover,html[data-theme] :is(.ad31-related-card,.ad31-timeline article,.themeChoice):hover{transform:translateY(-2px);border-color:var(--line-strong);box-shadow:var(--ui-surface-shadow);}
+ html[data-theme] #content :is(.stat,.tlCard,.vs-card,.vs-result-stat,.pit5-record,.pit5-subcard):hover,html[data-theme] #content .kpis .stat:hover,html[data-theme] :is(.ad31-related-card,.ad31-timeline article,.themeChoice):hover{transform:translateY(-2px);border-color:var(--line-strong);box-shadow:var(--ui-surface-shadow);}
 }
 
 html[data-theme] .ad-quote-section > summary {font-style:normal;text-transform:none;letter-spacing:normal;}
@@ -157,7 +157,7 @@ html[data-theme] .pit-appointment-dialog .pit5-error:empty {display:none;}
 }
 /* Inset accent does not change layout or intercept clicks. Preserve existing entrance motion. */
 @media(hover:hover) and (pointer:fine){
-  html[data-theme] #content :is(.stat,.tlCard,.vs-card,.vs-result-stat,.ad31-order,.pit5-record,.pit5-subcard,.dashShortcut):hover,
+  html[data-theme] #content :is(.stat,.tlCard,.vs-card,.vs-result-stat,.pit5-record,.pit5-subcard,.dashShortcut):hover,
   html[data-theme] #content .kpis .stat:hover,
   html[data-theme] :is(.ad31-related-card,.ad31-timeline article,.themeChoice):hover {
     border-color:var(--accent);

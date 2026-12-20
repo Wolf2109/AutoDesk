@@ -1,13 +1,6 @@
 'use strict';
 // Presentation module; existing API and record formats remain unchanged.
 const Workspace31 = (() => {
-  const stages = ['received','in_progress','waiting','done'];
-  let boardCollapsed=false;
-  const collapsedLanes=new Set();
-  function boardAllowed() {
-    if(window.AutoDeskCredentials)return true;
-    return !window.Capacitor?.isNativePlatform?.() && !/Android|iPhone|iPod|Mobile|iPad/i.test(navigator.userAgent) && !(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  }
   async function bindVehicleFiles(root, orders) {
     const section=root.querySelector('[data-profile-files]');if(!section)return;
     const list=section.querySelector('[data-files-list]'), status=section.querySelector('[data-files-status]'), count=section.querySelector('[data-files-count]'), refresh=section.querySelector('[data-files-refresh]');
@@ -44,30 +37,6 @@ const Workspace31 = (() => {
     }
     refresh.onclick=load;section.addEventListener('toggle',()=>{if(section.open&&!loaded)load();});if(section.open)load();
   }
-  function board(rows, readonly=false) {
-    return `<div class="ad31-board-shell"><button type="button" class="secondary ad31-board-toggle" aria-expanded="${!boardCollapsed}">${boardCollapsed?'Prikaži Kanban':'Sklopi Kanban'} · ${rows.length} naloga</button><div class="ad31-board" ${boardCollapsed?'hidden':''} aria-label="Kanban radnih naloga">${stages.map((status,i)=>{
-      const items=rows.filter(o=>o.status===status);
-      return `<section class="ad31-lane" data-lane="${status}" data-stage="${i}" ${items.length?'':'hidden data-empty-lane'}><h3><button type="button" class="ad31-lane-toggle" aria-expanded="${!collapsedLanes.has(status)}">${STATUS[status][0]} <span>${items.length} ${collapsedLanes.has(status)?'▸':'▾'}</span></button></h3><div class="ad31-lane-items" ${collapsedLanes.has(status)?'hidden':''}>${items.map(o=>`<article class="ad31-order" data-card="${o.id}" draggable="${!readonly}"><button type="button" class="ad31-order-open" data-view="${o.id}"><small>${esc(o.order_number)} · ${esc(fd(o.date))}</small><strong>${esc(formatVehicle(o.vehicle_name))}</strong><span>${esc(o.client_name)}</span><p>${esc(String(o.description||'').slice(0,120))}</p></button>${readonly?'':`<label class="ad31-status-label">Status<select data-move-order="${o.id}" aria-label="Status naloga ${esc(o.order_number)}">${stages.map(s=>`<option value="${s}" ${s===status?'selected':''}>${STATUS[s][0]}</option>`).join('')}</select></label>`}</article>`).join('')||'<p class="subtle ad31-empty">Nema naloga</p>'}</div></section>`;
-    }).join('')}${rows.length?'':'<p class="subtle ad31-board-empty">Nema naloga za prikaz.</p>'}</div></div>`;
-  }
-  function bindBoard(root, rows, change) {
-    let busy=false, dragging=null;
-    const panel=root.querySelector('.ad31-board'), toggle=root.querySelector('.ad31-board-toggle');
-    toggle.onclick=()=>{boardCollapsed=!boardCollapsed;panel.hidden=boardCollapsed;toggle.setAttribute('aria-expanded',String(!boardCollapsed));toggle.textContent=(boardCollapsed?'Prikaži Kanban':'Sklopi Kanban')+' · '+rows.length+' naloga';};
-    root.querySelectorAll('.ad31-lane-toggle').forEach(b=>b.onclick=()=>{const lane=b.closest('[data-lane]'), status=lane.dataset.lane;const closed=!collapsedLanes.has(status);if(closed)collapsedLanes.add(status);else collapsedLanes.delete(status);lane.querySelector('.ad31-lane-items').hidden=closed;b.setAttribute('aria-expanded',String(!closed));b.querySelector('span').textContent=rows.filter(o=>o.status===status).length+(closed?' ▸':' ▾');});
-    const showTargets=show=>root.querySelectorAll('[data-empty-lane]').forEach(el=>el.hidden=!show);
-    const move=async(id,status)=>{
-      const o=rows.find(x=>String(x.id)===String(id));
-      if(!o||o.status===status||busy)return;
-      busy=true;root.setAttribute('aria-busy','true');
-      root.querySelectorAll('[data-move-order]').forEach(el=>el.disabled=true);
-      try{await change(o,status);}catch(e){toast(e.message);}finally{busy=false;root.removeAttribute('aria-busy');root.querySelectorAll('[data-move-order]').forEach(el=>{el.disabled=false;el.value=rows.find(x=>String(x.id)===el.dataset.moveOrder)?.status||el.value;});}
-    };
-    root.querySelectorAll('[data-move-order]').forEach(el=>el.onchange=()=>move(el.dataset.moveOrder,el.value));
-    root.querySelectorAll('[draggable="true"]').forEach(el=>{el.ondragstart=e=>{dragging=el.dataset.card;showTargets(true);e.dataTransfer.setData('text/plain',dragging);e.dataTransfer.effectAllowed='move';};el.ondragend=()=>{dragging=null;showTargets(false);root.querySelectorAll('.ad31-drop').forEach(x=>x.classList.remove('ad31-drop'));};});
-    root.querySelectorAll('[data-lane]').forEach(el=>{el.ondragover=e=>{if(dragging&&!busy){e.preventDefault();el.classList.add('ad31-drop');}};el.ondragleave=e=>{if(!el.contains(e.relatedTarget))el.classList.remove('ad31-drop');};el.ondrop=e=>{if(!dragging)return;e.preventDefault();el.classList.remove('ad31-drop');const id=dragging;dragging=null;showTargets(false);move(id,el.dataset.lane);};});
-  }
-
   async function clientProfile(id, stacked=false) {
     try{
       const client=state.clients.find(x=>String(x.id)===String(id)) || (await api('/clients')).find(x=>String(x.id)===String(id));
@@ -97,13 +66,13 @@ const Workspace31 = (() => {
     }catch(e){toast(e.message);}
   }
 
-  async function vehicleProfile(id, stacked=false, returnClient=null) {
+  async function vehicleProfile(id, stacked=false, returnClient=null, returnOrder=null) {
     try{
     const v=state.vehicles.find(x=>String(x.id)===String(id)) || (await api('/vehicles')).find(x=>String(x.id)===String(id));if(!v){toast('Vozilo nije pronađeno.');return;}
       const orders=await api('/orders?vehicle_id='+encodeURIComponent(id));
       const readonly=pitClientModeOn();
       const field=(label,value)=>`<div><small>${esc(label)}</small><strong>${esc(value??'—')||'—'}</strong></div>`;
-      const body=`<section class="ad31-profile">${returnClient==null?'':'<button type="button" class="secondary ad31-back" data-back-client>← Nazad na profil klijenta</button>'}<div class="ad31-profile-head">${VehicleBrandLogos.html(v.make)}<div><h2>${esc([v.make,v.model].join(' '))}</h2><p>${esc([v.year,v.engine,PowerUnits.format(v.power),v.fuel].filter(Boolean).join(' · '))}</p><span class="ad31-registration">${esc(v.registration||'Bez registracije')}</span></div></div><div class="ad31-profile-grid">${field('Vlasnik',state.clients.find(c=>c.id===v.client_id)?.name)}${(vin=>`<div><small>VIN</small><strong${/^[A-Za-z0-9]{17}$/.test(String(vin).replace(/[\s-]+/g,''))||!String(vin).trim()?'':' class="vin-invalid" title="VIN mora imati tačno 17 karaktera."'}>${esc(vin||'—')}</strong></div>`)(v.vin??'')}${field('Kilometraža',v.mileage==null?null:nf(v.mileage)+' km')}${field('Broj naloga',orders.length)}${field('Naplaćeno',fmt(orders.reduce((n,o)=>n+Number(o.charged_amount||0),0)))}${readonly?'':field('Razlika',fmt(orders.reduce((n,o)=>n+Number(o.difference||0),0)))}</div>${!readonly&&v.notes?`<p class="ad31-notes">${esc(v.notes)}</p>`:''}<div class="ad31-actions"><button class="secondary" id="ad31History">Svi nalozi</button><button class="secondary" id="ad31VehiclePdf">Servisna istorija PDF</button>${readonly?'':'<button class="secondary" id="ad31VehicleEdit">Izmeni vozilo</button>'}</div><h3 class="ad31-history-title">Servisna istorija <span>${orders.length}</span></h3><div class="ad31-timeline">${orders.map(o=>`<article><small>${esc(fd(o.date))} · ${esc(o.order_number)}</small>${badge(o.status)}<strong>${esc(o.description||'Bez opisa')}</strong><p>${esc(o.dtc_codes||'')}${o.mileage==null?'':` · ${esc(nf(o.mileage))} km`}</p><button class="linkBtn" data-profile-order="${o.id}">Detalji naloga / fotografije</button></article>`).join('')||'<p class="subtle">Nema servisnih naloga.</p>'}</div>${readonly?'':`<details class="ad31-profile-files" data-profile-files><summary>ECU fajlovi <span data-files-count></span></summary><div class="ad31-files-body"><div class="ad31-files-toolbar"><p class="subtle" data-files-status>Otvorite za pregled fajlova svih naloga ovog vozila.</p><button type="button" class="secondary" data-files-refresh>Osveži</button></div><div data-files-list></div></div></details>`}</section>`;
+      const body=`<section class="ad31-profile">${returnOrder==null?'':'<button type="button" class="secondary ad31-back" data-back-order>← Nazad na nalog</button>'}${returnClient==null?'':'<button type="button" class="secondary ad31-back" data-back-client>← Nazad na profil klijenta</button>'}<div class="ad31-profile-head">${VehicleBrandLogos.html(v.make)}<div><h2>${esc([v.make,v.model].join(' '))}</h2><p>${esc([v.year,v.engine,PowerUnits.format(v.power),v.fuel].filter(Boolean).join(' · '))}</p><span class="ad31-registration">${esc(v.registration||'Bez registracije')}</span></div></div><div class="ad31-profile-grid">${field('Vlasnik',state.clients.find(c=>c.id===v.client_id)?.name)}${(vin=>`<div><small>VIN</small><strong${/^[A-Za-z0-9]{17}$/.test(String(vin).replace(/[\s-]+/g,''))||!String(vin).trim()?'':' class="vin-invalid" title="VIN mora imati tačno 17 karaktera."'}>${esc(vin||'—')}</strong></div>`)(v.vin??'')}${field('Kilometraža',v.mileage==null?null:nf(v.mileage)+' km')}${field('Broj naloga',orders.length)}${field('Naplaćeno',fmt(orders.reduce((n,o)=>n+Number(o.charged_amount||0),0)))}${readonly?'':field('Razlika',fmt(orders.reduce((n,o)=>n+Number(o.difference||0),0)))}</div>${!readonly&&v.notes?`<p class="ad31-notes">${esc(v.notes)}</p>`:''}<div class="ad31-actions"><button class="secondary" id="ad31History">Svi nalozi</button><button class="secondary" id="ad31VehiclePdf">Servisna istorija PDF</button>${readonly?'':'<button class="secondary" id="ad31VehicleEdit">Izmeni vozilo</button>'}</div><h3 class="ad31-history-title">Servisna istorija <span>${orders.length}</span></h3><div class="ad31-timeline">${orders.map(o=>`<article><small>${esc(fd(o.date))} · ${esc(o.order_number)}</small>${badge(o.status)}<strong>${esc(o.description||'Bez opisa')}</strong><p>${esc(o.dtc_codes||'')}${o.mileage==null?'':` · ${esc(nf(o.mileage))} km`}</p><button class="linkBtn" data-profile-order="${o.id}">Detalji naloga / fotografije</button></article>`).join('')||'<p class="subtle">Nema servisnih naloga.</p>'}</div>${readonly?'':`<details class="ad31-profile-files" data-profile-files><summary>ECU fajlovi <span data-files-count></span></summary><div class="ad31-files-body"><div class="ad31-files-toolbar"><p class="subtle" data-files-status>Otvorite za pregled fajlova svih naloga ovog vozila.</p><button type="button" class="secondary" data-files-refresh>Osveži</button></div><div data-files-list></div></div></details>`}</section>`;
       let root, popup;
       if(stacked){
         if(document.querySelector('.ad31-profile-popup[open]'))return;
@@ -115,12 +84,13 @@ const Workspace31 = (() => {
       const find=sel=>root.querySelector(sel);
       const leave=()=>{if(popup)popup.close();};
       const canReplace=async()=>!stacked||await PitPolish.allowLeave($('#modal'));
+      if(find('[data-back-order]'))find('[data-back-order]').onclick=()=>leave();
       if(find('[data-back-client]'))find('[data-back-client]').onclick=async()=>{if(await canReplace()){leave();clientProfile(returnClient);}};
       find('#ad31History').onclick=async()=>{leave();if(await closeModal()===false)return;navigate('orders',false,false,{vehicle_id:id});};
       find('#ad31VehiclePdf').onclick=()=>download('/vehicles/'+id+'/history.pdf','servisna-istorija.pdf');
       if(find('#ad31VehicleEdit'))find('#ad31VehicleEdit').onclick=async()=>{if(!await canReplace())return;leave();entityForm('vehicles',v);};
-      root.querySelectorAll('[data-profile-order]').forEach(b=>b.onclick=async()=>{if(!await canReplace())return;leave();viewOrder(+b.dataset.profileOrder,returnClient);});
+      root.querySelectorAll('[data-profile-order]').forEach(b=>b.onclick=async()=>{if(!await canReplace())return;leave();viewOrder(+b.dataset.profileOrder,returnClient,id);});
     }catch(e){toast(e.message);}
   }
-  return {board,bindBoard,vehicleProfile,clientProfile,boardAllowed};
+  return {vehicleProfile,clientProfile};
 })();
