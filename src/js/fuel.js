@@ -13,6 +13,10 @@ const FuelTracker = (() => {
     const n2 = n => new Intl.NumberFormat('sr-Latn-RS', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0);
     const rsd = n => new Intl.NumberFormat('sr-Latn-RS', { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)) + ' RSD';
     const fdate = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : (iso || ''); };
+    const normalizeProduct = value => {
+        const product = String(value || '').trim().toUpperCase().replace(/\\s+/g, ' ');
+        return /^(?:EBMB100\\s+GDRIVE100|G-DRIVE\\s+BENZIN)$/.test(product) ? 'G-DRIVE BENZIN' : product;
+    };
     const sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
     const ppl = e => e.liters > 0 ? e.price / e.liters : 0;
     const byTime = (a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || ''));
@@ -24,7 +28,7 @@ const FuelTracker = (() => {
     };
 
     async function load() {
-        st.all = PrivateCache.load().fuel.slice().sort(byTime);   // samo lokalna kopija; Firebase tek na „Sinhronizuj“
+        st.all = PrivateCache.load().fuel.map(e => ({ ...e, product: normalizeProduct(e.product) })).slice().sort(byTime);   // samo lokalna kopija; Firebase tek na „Sinhronizuj“
         const years = [...new Set(st.all.map(e => e.date.slice(0, 4)))];
         if (st.year && !years.includes(st.year)) st.year = '';
     }
@@ -169,7 +173,7 @@ const FuelTracker = (() => {
 
     function entryForm(item = {}) {
         modal(item.id ? 'Izmena unosa goriva' : 'Novi unos goriva', '');
-        const known = [...new Set([...products(), 'EVRO DIZEL', 'EVRO PREMIJUM BMB-95', 'G-DRIVE DIZEL'])];
+        const known = [...new Set([...products(), 'EVRO DIZEL', 'EVRO PREMIJUM BMB-95', 'G-DRIVE DIZEL', 'G-DRIVE BENZIN'])];
         const prod = `<div class="field full"><label for="f_product">Vrsta goriva</label><input id="f_product" name="product" list="fuProducts" value="${esc(item.product || products()[0] || 'EVRO DIZEL')}" required><datalist id="fuProducts">${known.map(p => `<option value="${esc(p)}">`).join('')}</datalist></div>`;
         const now = new Date(), hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
         formShell(
@@ -183,7 +187,7 @@ const FuelTracker = (() => {
                 const liters = Number(b.liters), price = Number(b.price);
                 if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date || '')) throw Error('Unesite ispravan datum.');
                 if (!(liters > 0) || !(price > 0)) throw Error('Litara i iznos moraju biti veći od nule.');
-                const data = { date: b.date, time: b.time || '', product: (b.product || '').trim().toUpperCase() || 'GORIVO', liters: Math.round(liters * 100) / 100, price: Math.round(price * 100) / 100, points: b.points === '' ? null : Math.round(Number(b.points)) };
+                const data = { date: b.date, time: b.time || '', product: normalizeProduct(b.product) || 'GORIVO', liters: Math.round(liters * 100) / 100, price: Math.round(price * 100) / 100, points: b.points === '' ? null : Math.round(Number(b.points)) };
                 if (item.id) { PrivateCache.edit('fuel', item.id, data); }
                 else { const ref = {id: PrivateCache.create('fuel', data)}; }
             }
@@ -206,7 +210,7 @@ const FuelTracker = (() => {
             if (m) date = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
             const pts = r['Bodovi'];
             return {
-                date, time: String(r['Vreme'] || '').slice(0, 5), product: String(r['Naziv proizvoda'] || '').trim(),
+                date, time: String(r['Vreme'] || '').slice(0, 5), product: normalizeProduct(r['Naziv proizvoda']),
                 liters: Math.round(Number(r['Litara']) * 100) / 100, price: Math.round(Number(r['Cena']) * 100) / 100,
                 points: typeof pts === 'number' && pts >= 0 ? Math.round(pts) : null
             };

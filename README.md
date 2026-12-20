@@ -315,3 +315,14 @@ Pregled promena, ograničenja i testovi: [docs/AUTODESK-3.1.md](docs/AUTODESK-3.
 
 ### 3.3.7
 - Lista vozila: ispod naziva vozila prikazuju se motor i snaga („HP (kW)“), kada su uneti; isto na telefonu. Pretraga vozila obuhvata i motor i snagu.
+
+
+### 3.4.0
+- Radni nalozi u listama i na dashboardu prikazuju motor i snagu vozila radi lakšeg razlikovanja istih modela.
+- U detaljima radnog naloga prikazani su motor i snaga uz podatke o vozilu.
+- Nazivi goriva „EBMB100 GDRIVE100“ i „G-DRIVE BENZIN“ objedinjuju se pod nazivom „G-DRIVE BENZIN“, uključujući postojeće zapise pri prikazu i nove unose/uvoz.
+- Na ekranima osetljivim na dodir uklonjeni su hover i tap vizuelni efekti koji su mogli da ostave karticu obojenu nakon klika.
+
+### 3.4.1
+- Validacija VIN broja vozila: ako je upisan, mora imati tačno 17 karaktera (slova i cifre). Provera važi pri unosu i izmeni vozila, kod novog vozila u radnom nalogu i u lokalnom API-ju. Razmaci i crtice se uklanjaju, a slova pretvaraju u velika.
+- Postojeća vozila sa neispravnim VIN-om prikazuju se crveno u listi vozila i u profilu vozila.

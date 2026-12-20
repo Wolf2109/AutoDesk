@@ -276,9 +276,11 @@ const LocalAPI = (() => {
     if (!s.clients.some(c => c.id === client_id)) err('Klijent ne postoji.');
     const make = text(b.make, 60), model = text(b.model, 60);
     if (!make || !model) err('Marka i model su obavezni.');
+    const vin = text(b.vin, 25).replace(/[\s-]+/g, '').toUpperCase();
+    if (vin && !/^[A-Z0-9]{17}$/.test(vin)) err('VIN mora imati tačno 17 karaktera (slova i cifre).');
     return {
       client_id, make, model, year: intOrNull(b.year, 'godište'), engine: text(b.engine, 60), power: text(b.power, 40), fuel: text(b.fuel, 40),
-      registration: text(b.registration, 20).toUpperCase(), vin: text(b.vin, 25).toUpperCase(), mileage: intOrNull(b.mileage, 'kilometraža'), notes: text(b.notes, 2000)
+      registration: text(b.registration, 20).toUpperCase(), vin, mileage: intOrNull(b.mileage, 'kilometraža'), notes: text(b.notes, 2000)
     };
   };
   const cleanService = b => {

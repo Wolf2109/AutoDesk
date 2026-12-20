@@ -116,3 +116,11 @@ html[data-theme] .pitDialog:has(.ad-pdf-options){width:min(460px,calc(100vw - 28
 
 /* Lista vozila: motor i snaga ispod naziva vozila */
 .ad-vehicle-spec { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; line-height: 1.35; letter-spacing: 0; text-transform: none; color: var(--muted, #9da4b2); overflow-wrap: anywhere; }
+
+/* 3.4.0 — additional vehicle identification in work-order lists. */
+.ad-order-spec { display:block; margin-top:2px; color:var(--muted); font-size:11px; line-height:1.4; font-weight:500; }
+.ad-vehicle-history .ad-order-spec { margin:3px 0; }
+
+/* 3.4.1 — neispravan VIN (nije 17 karaktera) crveno u listi, profilu i formi. */
+.vin-invalid { color: var(--red, #ff5252); font-weight: 700; }
+input.vin-invalid-input { border-color: var(--red, #ff5252) !important; color: var(--red, #ff5252); box-shadow: 0 0 0 1px var(--red, #ff5252) inset; }

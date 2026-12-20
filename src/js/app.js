@@ -600,12 +600,17 @@ function chart(data) {
         `</svg>${scale}${labels}</div><div class="pit5-chart-readout" aria-live="polite">Izaberite tačku grafikona za iznos.</div><div class="legend"><span><i class="dot gold"></i>Naplaćeno</span>${pitClientModeOn()?'':'<span><i class="dot red"></i>Potrošeno</span>'}<em>${esc(fd(data[0].date))} — ${esc(fd(data[data.length - 1].date))} · iznosi u ${esc(state.currency)}</em></div>`;
 }
 
+function orderVehicleSpec(o) {
+    const power = typeof PowerUnits !== 'undefined' ? PowerUnits.format(o.vehicle_power) : String(o.vehicle_power || '');
+    return [o.vehicle_engine, power].map(x => String(x ?? '').trim()).filter(Boolean).join(' · ');
+}
+
 function ordersTable(rows, readable = true) {
     return `<div class="tableWrap cards${readable ? ' ad-readable-orders' : ''}"><table class="ordersTbl"><thead><tr>` +
         `<th>Nalog</th><th>${readable?'Vozilo / Klijent':'Klijent / Vozilo'}</th><th>Opis</th>${pitClientModeOn()?'':'<th>Potrošeno</th>'}<th>Naplaćeno</th>${pitClientModeOn()?'':'<th>Razlika</th>'}<th></th>` +
         `</tr></thead><tbody>${rows.map(o => `<tr>` +
         `<td class="cNum"><strong>${esc(o.order_number)}</strong><small>${esc(fd(o.date))}</small>${badge(o.status)}</td>` +
-        `<td class="cWho">${readable ? `<span class="ad-order-car">${esc(formatVehicle(o.vehicle_name)||'—')}</span><small class="ad-order-owner">${esc(o.client_name||'—')}</small>` : `${esc(o.client_name)}<small>${esc(formatVehicle(o.vehicle_name))}</small>`}</td>` +
+        `<td class="cWho">${readable ? `<span class="ad-order-car">${esc(formatVehicle(o.vehicle_name)||'—')}</span>${orderVehicleSpec(o) ? `<small class="ad-order-spec">${esc(orderVehicleSpec(o))}</small>` : ''}<small class="ad-order-owner">${esc(o.client_name||'—')}</small>` : `${esc(o.client_name)}<small>${esc(formatVehicle(o.vehicle_name))}</small>${orderVehicleSpec(o) ? `<small class="ad-order-spec">${esc(orderVehicleSpec(o))}</small>` : ''}`}</td>` +
         `<td class="cDesc">${readable ? `<div class="ad-order-description">${esc(o.description||'Bez opisa')}</div>${o.dtc_codes ? `<small class="ad-order-dtc">${esc(o.dtc_codes)}</small>` : ''}` : `${esc((o.description||'').length > 85 ? o.description.slice(0, 85) + '…' : o.description||'')}${o.dtc_codes ? `<small>${esc(o.dtc_codes)}</small>` : ''}`}</td>` +
         (pitClientModeOn()?'':`<td class="cSpent" data-label="Potrošeno">${fmt(o.spent_amount)}</td>`) +
         `<td class="cCharged" data-label="Naplaćeno">${fmt(o.charged_amount)}</td>` +
@@ -706,6 +711,14 @@ const tableColumns = {
 
 const hasEntityValue = v => v != null && String(v).trim() !== "";
 
+// VIN mora imati tačno 17 slova/cifara. Prazan VIN nije greška (nije obavezan), ali upisan a neispravan jeste.
+const VIN_MSG = 'VIN mora imati tačno 17 karaktera (slova i cifre).';
+const vinClean = v => String(v ?? '').replace(/[\s-]+/g, '').toUpperCase();
+const vinInvalid = v => hasEntityValue(v) && !/^[A-Z0-9]{17}$/.test(vinClean(v));
+const vinCell = v => hasEntityValue(v)
+    ? (vinInvalid(v) ? `<span class="vin-invalid" title="${esc(VIN_MSG)} Upisano: ${String(vinClean(v)).length}.">${esc(v)}</span>` : esc(v))
+    : '';
+
 function entityColumns(type, rows) {
     return tableColumns[type].map((_, i) => i).filter(i => {
         if (type === "clients" && pitClientModeOn() && (i === 1 || i === 2)) return false;
@@ -719,7 +732,7 @@ function entityRows(type, rows, columns = entityColumns(type, rows)) {
     const actionButton = (label, dataset, variant = 'secondary') => `<button class="${variant}" ${dataset}>${label}</button>`;
     return rows.map(x => {
         let vals = type === 'clients' ? [esc(x.name), x.phone ? telLink(x.phone) : '', esc(x.email)] :
-                   type === 'vehicles' ? [`<span class="ad-vehicle-label">${VehicleBrandLogos.html(x.make)}<span>${esc([x.make, x.model].filter(Boolean).join(' '))}${(spec => spec ? `<small class="ad-vehicle-spec">${esc(spec)}</small>` : '')([x.engine, PowerUnits.format(x.power)].map(v => String(v ?? '').trim()).filter(Boolean).join(' · '))}</span></span>`, esc(state.clients.find(c => c.id === x.client_id)?.name || ''), hasEntityValue(x.registration) ? esc(x.registration) : '', hasEntityValue(x.vin) ? esc(x.vin) : '', hasEntityValue(x.mileage) ? nf(x.mileage) : ''] :
+                   type === 'vehicles' ? [`<span class="ad-vehicle-label">${VehicleBrandLogos.html(x.make)}<span>${esc([x.make, x.model].filter(Boolean).join(' '))}${(spec => spec ? `<small class="ad-vehicle-spec">${esc(spec)}</small>` : '')([x.engine, PowerUnits.format(x.power)].map(v => String(v ?? '').trim()).filter(Boolean).join(' · '))}</span></span>`, esc(state.clients.find(c => c.id === x.client_id)?.name || ''), hasEntityValue(x.registration) ? esc(x.registration) : '', vinCell(x.vin), hasEntityValue(x.mileage) ? nf(x.mileage) : ''] :
                    [esc(x.name), esc(fmt(x.price_amount))];
 
         let actions = '';
@@ -958,9 +971,9 @@ async function closeModal(fromPop) {
 
 $('#closeModal').onclick = closeModal;
 
-function field(label, name, value = '', type = 'text', required = false, extra = '') {
+function field(label, name, value = '', type = 'text', required = false, extra = '', attrs = '') {
     return `<div class="field ${extra}"><label for="f_${name}">${label}</label>` +
-        `<input id="f_${name}" name="${name}" type="${type}" value="${esc(value ?? '')}" ${required ? 'required' : ''} ${type === 'number' ? 'min="0" step="any"' : ''}></div>`;
+        `<input id="f_${name}" name="${name}" type="${type}" value="${esc(value ?? '')}" ${required ? 'required' : ''} ${type === 'number' ? 'min="0" step="any"' : ''} ${attrs}></div>`;
 }
 
 function selectField(label, name, items, value = '', placeholder = 'Izaberite', extra = '') {
@@ -1017,7 +1030,7 @@ function entityForm(type, item = {}) {
                  PowerUnits.fieldHtml('Snaga', 'power', item.power) +
                  field('Gorivo', 'fuel', item.fuel) +
                  field('Registracija', 'registration', item.registration) +
-                 field('VIN', 'vin', item.vin) +
+                 field('VIN', 'vin', item.vin, 'text', false, '', 'maxlength="25" autocapitalize="characters" spellcheck="false" data-vin') +
                  field('Kilometraža', 'mileage', item.mileage, 'number') +
                  (pitClientModeOn()?'':textArea('Napomena', 'notes', item.notes));
     }
@@ -1033,7 +1046,7 @@ function entityForm(type, item = {}) {
         if(intake)await PitWorkshop.ensureIntakeReady();
         if(pitClientModeOn() && type!=='services') b.notes=item.notes||'';
         if (type === 'services') b.price_amount = Math.round(Number(b.price_amount || 0) * 100);
-        if (type === 'vehicles') PowerUnits.pack(b, 'power');
+        if (type === 'vehicles') { if (vinInvalid(b.vin)) throw Error(VIN_MSG); b.vin = vinClean(b.vin); PowerUnits.pack(b, 'power'); }
         const saved=await send('/'+type+((item.id||savedVehicle)?'/'+(item.id||savedVehicle):''),(item.id||savedVehicle)?'PUT':'POST',b);
         if(type==='vehicles'){savedVehicle=saved?.id||savedVehicle||item.id;if(intake)await PitWorkshop.saveVehicleIntake(savedVehicle,intake);}
         return saved;
@@ -1160,10 +1173,11 @@ function orderForm(item = {}) {
 
         if (newClient || b.vehicle_id === NEW) {
             if (!(b.nv_make || '').trim() || !(b.nv_model || '').trim()) throw Error('Marka i model novog vozila su obavezni.');
+            if (vinInvalid(b.nv_vin)) throw Error(VIN_MSG);
             if (!createdVehicleId || createdVehicleClient !== String(b.client_id)) {
                 const v = await send('/vehicles', 'POST', {
                     client_id: b.client_id, make: b.nv_make, model: b.nv_model, year: b.nv_year, engine: b.nv_engine,
-                    power: b.nv_power, fuel: b.nv_fuel, registration: b.nv_registration, vin: b.nv_vin, mileage: b.mileage
+                    power: b.nv_power, fuel: b.nv_fuel, registration: b.nv_registration, vin: vinClean(b.nv_vin), mileage: b.mileage
                 });
                 createdVehicleId = v.id;
                 createdVehicleClient = String(b.client_id);
@@ -1354,7 +1368,7 @@ async function viewOrder(id, returnClient = null) {
             (returnClient == null ? '' : '<button type="button" class="secondary ad31-back" id="backClientOrder">← Nazad na profil klijenta</button>') + `<div class="ad-order-detail"><details open class="ad-order-block ad-order-overview"><summary>Osnovni podaci i status</summary><div class="ad-order-block-body"><div class="summaryRow ad-order-summary">` +
             `<div class="ad-order-date"><span class="muted">Datum</span><h3>${esc(fd(o.date))}</h3><small>${/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')?esc(new Date(o.date+'T12:00:00').toLocaleDateString('sr-Latn-RS',{weekday:'long'})):''}</small></div>` +
             `<div class="ad-order-client"><span class="muted">Klijent</span><h3>${esc(o.client_name)}</h3>${!pitClientModeOn() && o.client_phone ? `<div class="ad-order-client-phone">${telLink(o.client_phone)}</div>` : ''}</div>` +
-            `<div><span class="muted">Vozilo</span><button type="button" class="ad-vehicle-history" id="orderVehicleHistory" ${o.vehicle_id?'':'disabled'}>${vehicleBrandLabel({ vehicle_name: o.vehicle_name, vehicle_make: o.vehicle_make, vehicle_model: o.vehicle_model })}<small>Profil vozila ›</small></button></div>` +
+            `<div><span class="muted">Vozilo</span><button type="button" class="ad-vehicle-history" id="orderVehicleHistory" ${o.vehicle_id?'':'disabled'}>${vehicleBrandLabel({ vehicle_name: o.vehicle_name, vehicle_make: o.vehicle_make, vehicle_model: o.vehicle_model })}${orderVehicleSpec(o) ? `<small class="ad-order-spec">${esc(orderVehicleSpec(o))}</small>` : ''}<small>Profil vozila ›</small></button></div>` +
             `<div class="ad-order-status"><span class="muted">Status naloga</span><select id="quickStatus" ${pitClientModeOn()?'disabled':''}>${Object.entries(STATUS).map(([k, [l]]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
             `</div></div></details>` + PitWorkshop.orderSection(o) +
             (o.mileage != null ? section('overview','Kilometraža pri prijemu',`<p class="ad-order-copy"><b>${nf(o.mileage)} km</b></p>`) : '') +
@@ -1789,3 +1803,13 @@ function setupPitDashboard(){const hidden=pitDashboardHidden(),root=$('#content'
 function pitDashboardSettings(){const hidden=pitDashboardHidden();return `<section class="panel pitDashSettings"><div class="pitEyebrow">PERSONALIZACIJA</div><h3>Prikaz dashboarda</h3><p class="subtle">Izaberite i rasporedite celine početnog ekrana. Izbor se pamti na ovom uređaju.</p><form id="pitDashForm"><div class="pitDashGrid">${orderedDashEntries().map(([id,label,,desc])=>`<div class="pit5-dash-option" data-dash-id="${id}" draggable="true"><label class="pitDashChoice"><span><strong>${label}</strong><small>${desc}</small></span><input type="checkbox" role="switch" value="${id}" ${hidden.includes(id)?'':'checked'}><span class="pitSwitch" aria-hidden="true"></span></label><div class="pit5-reorder"><button type="button" class="ghost" data-move="-1" aria-label="Pomeri gore">↑</button><button type="button" class="ghost" data-move="1" aria-label="Pomeri dole">↓</button></div></div>`).join('')}</div><div class="formActions"><button type="button" class="secondary" id="pitDashReset">Vrati podrazumevano</button><button class="primary" type="submit">Sačuvaj prikaz</button></div></form></section>`;}
 function bindPitDashboardSettings(){const form=$('#pitDashForm');if(!form)return;const grid=form.querySelector('.pitDashGrid');let dragged=null;grid.querySelectorAll('[data-dash-id]').forEach(row=>{row.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const other=Number(b.dataset.move)<0?row.previousElementSibling:row.nextElementSibling;if(other)Number(b.dataset.move)<0?other.before(row):other.after(row);});row.ondragstart=e=>{if(e.target!==row){e.preventDefault();return;}dragged=row;e.dataTransfer.setData('text/plain',row.dataset.dashId);};row.ondragend=()=>dragged=null;row.ondragover=e=>{if(dragged)e.preventDefault();};row.ondrop=e=>{e.preventDefault();if(!dragged||dragged===row)return;const r=row.getBoundingClientRect();e.clientY<r.top+r.height/2?row.before(dragged):row.after(dragged);dragged=null;};});form.onsubmit=e=>{e.preventDefault();try{const ids=[...grid.children].map(x=>x.dataset.dashId);const hidden=pitDashboardHidden().filter(x=>!ids.includes(x));localStorage.setItem('pitDashHidden',JSON.stringify([...hidden,...[...form.querySelectorAll('input:not(:checked)')].map(x=>x.value)]));localStorage.setItem('pitDashOrder',JSON.stringify([...ids,...pitDashboardOrder().filter(x=>!ids.includes(x))]));PitPolish.saved(form);toast('Prikaz dashboarda je sačuvan.','success');}catch{toast('Podešavanje nije moglo da se sačuva.');}};$('#pitDashReset').onclick=()=>{form.querySelectorAll('input').forEach(x=>x.checked=true);for(const [id] of pitDashboardEntries()){const row=[...grid.children].find(x=>x.dataset.dashId===id);if(row)grid.append(row);}form.requestSubmit();};}
 
+
+// Uživo označi neispravan VIN u formama (vozila i novo vozilo u radnom nalogu).
+document.addEventListener('input', e => {
+    const el = e.target;
+    if (!el?.matches?.('input[name="vin"], input[name="nv_vin"], input[data-vin]')) return;
+    const bad = vinInvalid(el.value);
+    el.classList.toggle('vin-invalid-input', bad);
+    el.setCustomValidity(bad ? VIN_MSG : '');
+    el.title = bad ? VIN_MSG + ' Upisano: ' + vinClean(el.value).length + '.' : '';
+});
