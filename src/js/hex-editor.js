@@ -8,7 +8,7 @@
   const hexN = (n, d) => n.toString(16).toUpperCase().padStart(d, '0');
   const asc = b => (b < 32 || b > 126) ? '.' : b === 38 ? '&amp;' : b === 60 ? '&lt;' : b === 62 ? '&gt;' : String.fromCharCode(b);
 
-  const DEFAULTS = { fmt: 'hex', afmt: 'hex', unit: 1, endian: 'lo', cols: 0, ascii: true };
+  const DEFAULTS = { fmt: 'hex', afmt: 'hex', unit: 1, type: 'uint', endian: 'lo', cols: 0, ascii: true };
   function loadPrefs() {
     const p = { ...DEFAULTS };
     try {
@@ -16,7 +16,8 @@
       if (s && typeof s === 'object') {
         if (s.fmt === 'hex' || s.fmt === 'dec') p.fmt = s.fmt;
         if (s.afmt === 'hex' || s.afmt === 'dec') p.afmt = s.afmt;
-        if (s.unit === 1 || s.unit === 2) p.unit = s.unit;
+        if ([1,2,4].includes(s.unit)) p.unit = s.unit;
+        if(p.unit===4 && ['signed','float'].includes(s.type)) p.type=s.type;
         if (s.endian === 'lo' || s.endian === 'hi') p.endian = s.endian;
         if (Number.isInteger(s.cols) && s.cols >= 0 && s.cols <= 128) p.cols = s.cols;
         if (typeof s.ascii === 'boolean') p.ascii = s.ascii;
@@ -26,27 +27,25 @@
   }
 
   // Niz vrednosti -> bajtovi u redosledu u fajlu. 8 bit: svaka vrednost je bajt; 16 bit: svaka vrednost je reč (po izabranom LO HI / HI LO).
-  function parseValues(s, fmt, unit, endian) {
-    const t = String(s).replace(/0x/gi, ' ').trim();
-    if (!t) return null;
-    let tok = t.split(/[\s,;:-]+/).filter(Boolean), vals;
-    const max = unit === 2 ? 65535 : 255, nd = unit * 2;
-    if (fmt === 'hex') {
-      if (tok.some(x => /[^0-9a-f]/i.test(x))) return null;
-      if (tok.length === 1 && tok[0].length > nd) { if (tok[0].length % nd) return null; tok = tok[0].match(new RegExp('.{' + nd + '}', 'g')); }
-      vals = tok.map(x => x.length > nd ? NaN : parseInt(x, 16));
-    } else {
-      if (tok.some(x => !/^\d{1,5}$/.test(x))) return null;
-      vals = tok.map(Number);
-    }
-    if (!vals.length || vals.some(v => !Number.isInteger(v) || v < 0 || v > max)) return null;
-    const out = new Uint8Array(vals.length * unit);
-    vals.forEach((v, k) => {
-      if (unit === 1) { out[k] = v; return; }
-      const lo = v & 255, hi = v >> 8;
-      out[k * 2] = endian === 'lo' ? lo : hi; out[k * 2 + 1] = endian === 'lo' ? hi : lo;
-    });
-    return out;
+  const width = mode => mode === 'float' || mode === 'signed' ? 4 : Number(mode);
+  const rawRead = (bytes,i,n,e) => { let v=0; for(let k=0;k<n;k++) v=v*256+bytes[i+(e==='lo'?n-1-k:k)]; return v; };
+  function numeric(bytes,i,n,e,type) {
+    if(n!==4 || type==='uint') return rawRead(bytes,i,n,e);
+    const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    return type==='float'?d.getFloat32(i,e==='lo'):d.getInt32(i,e==='lo');
+  }
+  function parseValues(s, fmt, unit, endian, type='uint') {
+    const t=String(s).trim(); if(!t)return null;
+    let tok=t.split(/[\s,;]+/), nd=unit*2;
+    if(fmt==='hex') {tok=tok.map(x=>x.replace(/^0x/i,''));if(tok.length===1&&tok[0].length>nd&&tok[0].length%nd===0)tok=tok[0].match(new RegExp('.{'+nd+'}','g'));}
+    const out=new Uint8Array(tok.length*unit), d=new DataView(out.buffer);
+    for(let k=0;k<tok.length;k++){
+      const x=tok[k], v=fmt==='hex'?parseInt(x,16):Number(x), float=fmt!=='hex'&&unit===4&&type==='float', signed=fmt!=='hex'&&unit===4&&type==='signed';
+      if(!(fmt==='hex'?new RegExp('^[0-9a-f]{1,'+nd+'}$','i').test(x):/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(x))||!Number.isFinite(v))return null;
+      if(float){if(!Number.isFinite(Math.fround(v)))return null;d.setFloat32(k*unit,v,endian==='lo');continue;}
+      if(!Number.isInteger(v)||v<(signed?-2147483648:0)||v>(signed?2147483647:2**(8*unit)-1))return null;
+      for(let j=0;j<unit;j++)out[k*unit+(endian==='lo'?j:unit-1-j)]=(v>>> (8*j))&255;
+    }return out;
   }
   function parseAddr(s, afmt) {
     const t = String(s).trim();
@@ -61,7 +60,10 @@
     let bpr = 16, cols = 16, cur = 0, nib = 0, decBuf = '', match = null, armed = false, loaded = false, loading = false, group = 0, offW = 6, chW = 7.8, savedF = 0, tipTimer = 0;
     let anchor = 0, range = null, selecting = false;
     const selected = i => range ? i >= range[0] && i <= range[1] : i === cur;
-    const mod = new Set(), undo = [], redo = [];
+    let mod = new Set(), undo = [], redo = [], marks = new Set();
+    const tabs=[]; let active=-1, recoveryTimer, physicalMap=null;
+    let searchGeneration=0, savedMaps=[];
+    let showChanges = false, rangeStart = null, markKey = null, markGeneration = 0, changePage = 0, findKey = null;
     const prevFocus = embedded ? null : document.activeElement, prevOverflow = embedded ? '' : document.body.style.overflow;
 
     const ov = document.createElement('div');
@@ -79,9 +81,9 @@
         <button type="button" class="secondary" data-a="save" hidden>Sačuvaj u nalog</button>
         <button type="button" class="secondary hx-fullscreen-btn" data-a="fullscreen" aria-pressed="false" title="Prikaži editor preko celog ekrana">⛶ Ceo ekran</button>
         <button type="button" class="danger" data-a="close">${embedded ? 'Zatvori fajl' : 'Zatvori'}</button></div>
-      <div class="hx-opts">
+      <div class="hx-tabs" data-o="tabs"></div><div class="hx-opts">
         ${seg('Vrednosti', 'fmt', [['hex', 'HEX'], ['dec', 'DEC']])}
-        ${seg('Širina', 'unit', [['1', '8 bit'], ['2', '16 bit']])}
+        ${seg('Širina', 'unit', [['1', '8 bit'], ['2', '16 bit'], ['4', '32 bit'], ['signed','Int32'], ['float','Float32']])}
         ${seg('Bajtovi', 'endian', [['lo', 'LO HI', 'LO HI: prvi u fajlu je niži bajt (Intel, little-endian)'], ['hi', 'HI LO', 'HI LO: prvi u fajlu je viši bajt (Motorola, big-endian)']], ' data-seg="endian"')}
         ${seg('Adrese', 'afmt', [['hex', 'HEX'], ['dec', 'DEC']])}
         <div class="hx-seg" role="group" aria-label="Broj kolona"><span class="hx-lab">Kolone</span>
@@ -92,23 +94,24 @@
       <div class="hx-tools">
         <label>Adresa <input data-i="goto" inputmode="text" autocomplete="off" spellcheck="false" placeholder="1A2B"></label><button type="button" class="secondary" data-a="goto">Idi</button>
         <label>Traži <input data-i="find" autocomplete="off" spellcheck="false" placeholder="DE AD BE EF"></label>
-        <select data-i="mode" aria-label="Tip pretrage"><option value="hex">Hex</option><option value="dec">Dec</option><option value="text">Tekst</option></select>
-        <button type="button" class="secondary" data-a="prev" aria-label="Prethodni">‹</button><button type="button" class="secondary" data-a="next" aria-label="Sledeći">›</button></div>
+        <select data-i="mode" aria-label="Tip pretrage"><option value="hex">Hex</option><option value="dec">Dec</option><option value="text">Tekst</option><option value="wild">HEX ??</option></select>
+        <button type="button" class="secondary" data-a="prev" aria-label="Prethodni">‹</button><button type="button" class="secondary" data-a="next" aria-label="Sledeći">›</button><button type="button" class="secondary" data-a="all">Svi rezultati</button></div>
       <div class="hx-modes" role="group" aria-label="Prikaz fajla"><button type="button" class="secondary" data-graph="hex" aria-pressed="true">HEX</button><button type="button" class="secondary" data-graph="2d" aria-pressed="false">2D</button><button type="button" class="secondary" data-graph="3d" aria-pressed="false">3D</button><button type="button" class="secondary" data-map-open aria-pressed="false">Map Finder</button><button type="button" class="secondary" data-compare-open aria-pressed="false">Komparator</button></div>
       <div class="hx-wrap"><div class="hx-view"><div class="hx-space"><div class="hx-rows"></div></div></div>
         <div class="hx-graph" hidden><div class="hx-graph-tools"><button type="button" class="secondary" data-g="out">−</button><button type="button" class="secondary" data-g="in">+</button><button type="button" class="secondary" data-g="prev">‹</button><button type="button" class="secondary" data-g="next">›</button><label class="hx-dim">X <input type="number" min="2" max="64" value="16" data-dim="x"></label><label class="hx-dim">Y <input type="number" min="2" max="64" value="16" data-dim="y"></label><label><input type="checkbox" data-original> Original</label></div><canvas aria-label="Grafički prikaz vrednosti"></canvas><small class="hx-graph-label"></small></div>
-        <div class="hx-map" hidden><div class="hx-map-tools"><button type="button" class="secondary" data-map-scan>Brzo skeniranje</button><button type="button" class="secondary" data-map-detail>Detaljno</button><button type="button" class="secondary" data-map-stop>Stop</button><button type="button" class="secondary" data-map-close>Zatvori</button></div><small data-map-status role="status">Potencijalne mape — heuristička procena, ne potvrđene ECU mape.</small><label>Minimalna ocena <select data-map-filter><option>72</option><option>80</option><option>90</option></select></label><div class="hx-map-results"></div></div><div class="hx-compare" hidden><div class="hx-compare-tools"><button type="button" class="secondary" data-c="pick">Otvori drugi fajl</button><button type="button" class="secondary" data-c="repo">Iz repozitorijuma</button><button type="button" class="secondary" data-c="original">Uporedi sa originalom</button><button type="button" class="secondary" data-c="refresh">Osveži</button><label><input type="checkbox" data-c="only"> Samo razlike</label><button type="button" class="secondary" data-c="close">Zatvori</button><input type="file" hidden data-c="file" data-no-drop></div><small data-c="summary" role="status"></small><div class="hx-compare-tools"><span data-c="position"></span><label><span data-c="addressLabel">Adresa</span> <input data-c="addr" placeholder="0"></label><button type="button" class="secondary" data-c="goto">Idi</button></div><div class="hx-compare-scroll"><div class="hx-compare-space"><table><thead><tr><th>Adresa</th><th>Trenutni fajl</th><th>Drugi fajl</th></tr></thead><tbody></tbody></table></div></div></div><div class="hx-tip" aria-hidden="true"></div>
+        <div class="hx-map" hidden><div class="hx-map-tools"><button type="button" class="secondary" data-map-scan>Brzo skeniranje</button><button type="button" class="secondary" data-map-detail>Detaljno</button><button type="button" class="secondary" data-map-stop>Stop</button><button type="button" class="secondary" data-map-close>Zatvori</button></div><small data-map-status role="status">Potencijalne mape — heuristička procena, ne potvrđene ECU mape.</small><label>Minimalna ocena <select data-map-filter><option>72</option><option>80</option><option>90</option></select></label><div class="hx-map-results"></div></div><div class="hx-compare" hidden><div class="hx-compare-tools"><button type="button" class="secondary" data-c="tabs" hidden>Uporedi otvorene fajlove</button><button type="button" class="secondary" data-c="split" aria-pressed="false">Podeljeni editor</button><span data-c="choices"></span><button type="button" class="secondary" data-c="pick">Otvori drugi fajl</button><button type="button" class="secondary" data-c="repo">Iz repozitorijuma</button><button type="button" class="secondary" data-c="original">Uporedi sa originalom</button><button type="button" class="secondary" data-c="refresh">Osveži</button><label><input type="checkbox" data-c="only"> Samo razlike</label><button type="button" class="secondary" data-c="close">Zatvori</button><input type="file" hidden data-c="file" data-no-drop></div><small data-c="summary" role="status"></small><div class="hx-compare-tools"><span data-c="position"></span><label><span data-c="addressLabel">Adresa</span> <input data-c="addr" placeholder="0"></label><button type="button" class="secondary" data-c="goto">Idi</button></div><div class="hx-compare-scroll"><div class="hx-compare-space"><table><thead><tr><th>Adresa</th><th data-c="leftname">Trenutni fajl</th><th data-c="rightname">Drugi fajl</th></tr></thead><tbody></tbody></table></div></div></div><div class="hx-tip" aria-hidden="true"></div>
         <div class="hx-empty"><p>Nije otvoren ECU fajl. Izaberite „Otvori fajl“ iz gornje trake.</p></div></div>
       <div class="hx-navrow"><button type="button" class="secondary" data-a="top" title="Početak fajla (Ctrl+Home)" aria-label="Početak fajla">⤒</button>
         <input type="range" class="hx-nav" data-i="nav" min="0" max="0" step="1" value="0" aria-label="Pozicija u fajlu">
         <button type="button" class="secondary" data-a="end" title="Kraj fajla (Ctrl+End)" aria-label="Kraj fajla">⤓</button><span class="hx-navlab"></span></div>
-      <div class="hx-edit"><label>Upiši vrednosti od izabrane adrese <input title="Za više vrednosti: prevucite mišem ili Shift+klik; jedna vrednost popunjava ceo izbor." data-i="write" autocomplete="off" spellcheck="false" placeholder="npr. 00 FF 1A"></label><button type="button" class="secondary" data-a="write">Upiši</button></div>
+      <div class="hx-edit"><label>Upiši vrednosti od izabrane adrese <input title="Za više vrednosti: prevucite mišem ili Shift+klik; jedna vrednost popunjava ceo izbor." data-i="write" autocomplete="off" spellcheck="false" placeholder="npr. 00 FF 1A"></label><button type="button" class="secondary" data-a="write">Upiši</button><button type="button" class="secondary hx-key-toggle" data-a="keypad">HEX tastatura</button><div class="hx-keypad" hidden>${[..."0123456789ABCDEF", "⌫", "Razmak", "Obriši", "Upiši"].map(k=>`<button type="button" class="secondary" data-hx-key="${k}">${k}</button>`).join("")}</div></div>
+      <details class="hx-extra"><summary>Data Inspector / izmene / oznake</summary><div class="hx-inspector" data-o="inspector"></div><details><summary>Informacije o fajlu / kontrolne sume</summary><button type="button" class="secondary" data-a="fileinfo">Izračunaj</button><pre data-o="fileinfo" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details><div data-o="searchresults"></div><div class="hx-extra-actions"><button type="button" class="secondary" data-a="mapExport">Izvezi mape</button><button type="button" class="secondary" data-a="mapImport">Uvezi mape</button><input type="file" hidden accept=".json,application/json" data-i="mapImport" data-no-drop></div><button type="button" class="secondary" data-a="manualMap">Ručno definiši mapu</button><div data-o="savedmaps"></div><pre data-o="mapValues" style="white-space:pre;overflow:auto;max-height:280px"></pre><div class="hx-extra-actions"><button type="button" class="secondary" data-a="mark">Dodaj oznaku</button><button type="button" class="secondary" data-a="changes">Prikaži izmene</button><button type="button" class="secondary" data-a="range">Označi opseg</button></div><div data-o="marks"></div><div data-o="changes"></div></details>
       <div class="hx-foot"><span class="hx-info"></span><span class="hx-status" role="status"></span></div>
       <div class="hx-repo" hidden aria-hidden="true">
         <div class="hx-repo-card" role="dialog" aria-modal="true" aria-labelledby="hxRepoTitle">
           <div class="hx-repo-head"><div><strong id="hxRepoTitle">Otvori iz repozitorijuma</strong><small>Izaberi vozilo, zatim ECU fajl</small></div><button type="button" class="secondary hx-repo-close" data-a="repoClose" aria-label="Zatvori izbor fajla">✕</button></div>
           <div class="hx-repo-picker">
-            <label class="hx-repo-field"><span>Vozilo</span><select data-i="repoVehicle" aria-label="Izaberi vozilo"><option value="">Izaberi vozilo…</option></select></label>
+            <label class="hx-repo-field"><span>Vozilo</span><input data-i="repoSearch" type="search" placeholder="Pretraži vozila…" aria-label="Pretraži vozila"><select data-compact-select data-i="repoVehicle" aria-label="Izaberi vozilo"><option value="">Izaberi vozilo…</option></select></label>
             <button type="button" class="secondary hx-repo-refresh" data-a="repoRefresh">Osveži</button>
           </div>
           <div class="hx-repo-section-head"><span>Fajlovi</span><small data-o="repoStatus" role="status"></small></div>
@@ -119,6 +122,7 @@
     const $ = s => ov.querySelector(s), $$ = s => [...ov.querySelectorAll(s)];
     const view = $('.hx-view'), space = $('.hx-space'), rowsEl = $('.hx-rows'), info = $('.hx-info'), status = $('.hx-status'), tip = $('.hx-tip'), emptyEl = $('.hx-empty'), nav = $('[data-i=nav]'), navLab = $('.hx-navlab'), findMode = $('[data-i=mode]');
     const repoEl = $('.hx-repo'), repoList = $('[data-o=repoList]'), repoStatus = $('[data-o=repoStatus]'), repoVehicle = $('[data-i=repoVehicle]');
+    let repoError = "";
     let repoRows = [], repoBusy = false, repoTarget = "main", repoSession = 0;
     $('.hx-title').textContent = embedded ? 'Hex editor' : name;
     if (opts.onSave) $('[data-a=save]').hidden = false;
@@ -126,7 +130,7 @@
     const say = (t, bad) => { status.textContent = t || ''; status.classList.toggle('hx-bad', !!bad); };
 
     // ---- geometrija i mapiranje skrola (za velike fajlove visina se ograničava) ----
-    const digs = () => P.fmt === 'hex' ? P.unit * 2 : (P.unit === 1 ? 3 : 5);
+    const digs = () => P.fmt === 'hex' ? P.unit * 2 : (P.unit === 1 ? 3 : P.unit===2?5:P.type==='float'?24:11);
     const gs = () => P.unit === 1 ? 4 : 2;
     const rowCount = () => Math.max(1, Math.ceil(data.length / bpr));
     const viewH = () => view.clientHeight || 400, viewRows = () => viewH() / RH;
@@ -142,14 +146,10 @@
       return Math.min(ms, r / span * ms);
     }
     const offText = o => P.afmt === 'hex' ? hexN(o, offW) : String(o).padStart(offW, '0');
-    const cellSize = i => (P.unit === 2 && i + 1 < data.length) ? 2 : 1;
-    const readCell = (i, sz = cellSize(i)) => sz === 2 ? (P.endian === 'lo' ? data[i] | data[i + 1] << 8 : data[i] << 8 | data[i + 1]) : data[i];
-    function writeCell(i, v, g) {
-      if (cellSize(i) === 2) { const lo = v & 255, hi = (v >> 8) & 255; put(i, P.endian === 'lo' ? lo : hi, g); put(i + 1, P.endian === 'lo' ? hi : lo, g); }
-      else put(i, v & 255, g);
-    }
-    const cellText = (i, sz) => { const v = readCell(i, sz); return P.fmt === 'hex' ? hexN(v, sz * 2) : String(v); };
-
+    const cellSize = i => Math.min(P.unit,data.length-i);
+    const readCell = (i,sz=cellSize(i)) => numeric(data,i,sz,P.endian,P.type);
+    function writeCell(i,v,g) {const n=cellSize(i);for(let k=0;k<n;k++)put(i+k,(v >>> (8*(P.endian==='lo'?k:n-1-k)))&255,g);}
+    const cellText=(i,sz)=>P.fmt==='hex'?hexN(rawRead(data,i,sz,P.endian),sz*2):String(readCell(i,sz));
     function measure() {
       const s = document.createElement('span'); s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'; s.textContent = '0'.repeat(20);
       rowsEl.append(s); const w = s.getBoundingClientRect().width / 20; s.remove(); if (w > 2) chW = w;
@@ -169,14 +169,14 @@
       cols = P.cols || autoCols(); const oldBpr = bpr; bpr = cols * P.unit;
       space.style.height = spaceH() + 'px';
       rowsEl.dataset.f = P.fmt; rowsEl.style.setProperty('--d', digs());
-      ov.classList.toggle('hx-u2', P.unit === 2); ov.classList.toggle('hx-noasc', !P.ascii);
+      ov.classList.toggle('hx-u2', P.unit > 1); ov.classList.toggle('hx-noasc', !P.ascii);
       if (comparePanel.hidden) nav.max = Math.max(0, rowCount() - 1);
       if (loaded && bpr !== oldBpr) view.scrollTop = scrollForRow(Math.floor(oldTop / bpr));
       syncOpts();
     }
     function syncOpts() {
       for (const b of $$('[data-p]')) {
-        const p = b.dataset.p, on = p === 'ascii' ? P.ascii : p === 'cols' ? P.cols === 0 : String(P[p]) === b.dataset.v;
+        const p = b.dataset.p, on = p === 'ascii' ? P.ascii : p === 'cols' ? P.cols === 0 : String(p==='unit'&&P.unit===4&&P.type!=='uint'?P.type:P[p]) === b.dataset.v;
         b.setAttribute('aria-pressed', String(on));
       }
       $$('[data-seg=endian] button').forEach(b => { b.disabled = P.unit === 1; });
@@ -187,58 +187,68 @@
       w.placeholder = 'npr. ' + (P.fmt === 'hex' ? (two ? '00FF 1A2B' : '00 FF 1A') : (two ? '255 6699' : '0 255 26'));
       if (findMode.value !== 'text') f.placeholder = findMode.value === 'hex' ? (two ? 'DEAD BEEF' : 'DE AD BE EF') : (two ? '57005 48879' : '222 173 190');
       else f.placeholder = 'tekst';
+      if(P.unit===4){w.placeholder=P.fmt==='hex'?'3F800000 FFFFFFFF':P.type==='float'?'1.25 -2.5':P.type==='signed'?'-100 200':'4294967295 100';if(findMode.value==='dec')f.placeholder=w.placeholder;else if(findMode.value==='hex')f.placeholder='3F800000';}
+      if(findMode.value==='wild') f.placeholder='AA ?? FF';
+      if(P.fmt!=='hex') $('.hx-keypad').hidden=true;
+      $('[data-a=keypad]').disabled=P.fmt!=='hex';
     }
 
     let graphMode = 'hex', graphStart = 0, span = 256, angle = -.65, tilt = .65, zoom = 1, points = [], lastCur = -1;
     const graph = $('.hx-graph'), canvas = graph.querySelector('canvas'), ctx = canvas.getContext('2d');
     const dim = k => Math.max(2, Math.min(64, Math.round(+graph.querySelector(`[data-dim=${k}]`).value || 16)));
     const count = () => graphMode === '3d' ? dim('x') * dim('y') : span;
-    const originalValue = i => cellSize(i) === 2 ? (P.endian === 'lo' ? orig[i] | orig[i+1]<<8 : orig[i]<<8 | orig[i+1]) : orig[i];
+    const originalValue=i=>numeric(orig,i,cellSize(i),P.endian,P.type);
     function drawGraph() {
       if (graphMode === 'hex' || !ctx) return;
       if (cur !== lastCur) { if (cur < graphStart || cur >= graphStart + count()*P.unit) graphStart = cur; lastCur = cur; }
       graphStart = Math.max(0, Math.min(graphStart, Math.max(0,data.length-P.unit))); graphStart -= graphStart % P.unit;
       const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1); canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
-      ctx.clearRect(0,0,w,h); points = []; const max = P.unit===2?65535:255, n = Math.min(count(),Math.ceil((data.length-graphStart)/P.unit));
+      ctx.clearRect(0,0,w,h); points = []; const n = Math.min(count(),Math.ceil((data.length-graphStart)/P.unit));
       const fg = getComputedStyle(ov).color; ctx.font='11px monospace'; ctx.fillStyle=fg;
       if (!n) { ctx.fillText('Otvorite ECU fajl.',12,24); return; }
       const val = j => readCell(graphStart+j*P.unit), addr = j => graphStart+j*P.unit;
-      const changed = j => mod.has(addr(j)) || (P.unit===2 && mod.has(addr(j)+1));
-      const original = graph.querySelector('[data-original]').checked;
+      const changed = j => Array.from({length:cellSize(addr(j))},(_,k)=>mod.has(addr(j)+k)).some(Boolean);
+      const original = graph.querySelector('[data-original]').checked; const values=Array.from({length:n},(_,j)=>val(j)); if(original)for(let j=0;j<n;j++)values.push(originalValue(addr(j))); if(values.some(v=>!Number.isFinite(v))){ctx.fillText('Grafik sadrži NaN/Infinity.',12,24);return;} const min=Math.min(0,...values), max=Math.max(1,...values), scaleValue=v=>(v-min)/(max-min);
       if (graphMode==='2d') {
-        const x=j=>40+j/Math.max(1,n-1)*(w-54), y=v=>h-25-v/max*(h-45);
-        for(let k=0;k<=4;k++){const v=max*k/4;ctx.strokeStyle='#7775';ctx.beginPath();ctx.moveTo(40,y(v));ctx.lineTo(w-14,y(v));ctx.stroke();ctx.fillStyle=fg;ctx.fillText(String(Math.round(v)),2,y(v)+3);}
+        const pm=physicalMap&&physicalMap.a===graphStart&&physicalMap.u===P.unit&&physicalMap.e===P.endian?physicalMap:null;const x=j=>40+j/Math.max(1,n-1)*(w-54), y=v=>h-25-scaleValue(v)*(h-45);
+        for(let k=0;k<=4;k++){const v=min+(max-min)*k/4;ctx.strokeStyle='#7775';ctx.beginPath();ctx.moveTo(40,y(v));ctx.lineTo(w-14,y(v));ctx.stroke();ctx.fillStyle=fg;ctx.fillText(String(Number((pm?v*(pm.factor??1)+(pm.offset??0):v).toPrecision(5))),2,y(v)+3);}
         const line=(get,color)=>{ctx.strokeStyle=color;ctx.beginPath();for(let j=0;j<n;j++){const a=x(j),b=y(get(j));j?ctx.lineTo(a,b):ctx.moveTo(a,b);}ctx.stroke();};
         if(original)line(j=>originalValue(addr(j)),'#9ca3af');line(val,'#38bdf8');
         for(let j=0;j<n;j++){points.push({x:x(j),y:y(val(j)),j});if(changed(j)||addr(j)===cur){ctx.fillStyle=addr(j)===cur?'#facc15':'#ef4444';ctx.fillRect(x(j)-2,y(val(j))-2,5,5);}}
       } else {
         const nx=dim('x'),ny=dim('y'), scale=Math.min(w*.65,h*.65)*zoom;
-        const project=(j,v)=>{const a=(j%nx)/(nx-1)-.5,b=Math.floor(j/nx)/(ny-1)-.5;const rx=a*Math.cos(angle)-b*Math.sin(angle),ry=a*Math.sin(angle)+b*Math.cos(angle);return {x:w/2+rx*scale,y:h*.58+ry*scale*tilt-v/max*scale*.65,j,depth:ry};};
+        const project=(j,v)=>{const a=(j%nx)/(nx-1)-.5,b=Math.floor(j/nx)/(ny-1)-.5;const rx=a*Math.cos(angle)-b*Math.sin(angle),ry=a*Math.sin(angle)+b*Math.cos(angle);return {x:w/2+rx*scale,y:h*.58+ry*scale*tilt-scaleValue(v)*scale*.65,j,depth:ry};};
         points=Array.from({length:n},(_,j)=>project(j,val(j)));const faces=[];
         for(let j=0;j<n;j++)if(j%nx<nx-1&&j+nx+1<n)faces.push([j,j+1,j+nx+1,j+nx]);
         faces.sort((a,b)=>a.reduce((t,j)=>t+points[j].depth,0)-b.reduce((t,j)=>t+points[j].depth,0));
-        for(const f of faces){ctx.beginPath();f.forEach((j,k)=>k?ctx.lineTo(points[j].x,points[j].y):ctx.moveTo(points[j].x,points[j].y));ctx.closePath();ctx.fillStyle=`hsla(${220-220*f.reduce((t,j)=>t+val(j),0)/(4*max)},80%,50%,.78)`;ctx.fill();ctx.strokeStyle='#17202b88';ctx.stroke();}
+        for(const f of faces){ctx.beginPath();f.forEach((j,k)=>k?ctx.lineTo(points[j].x,points[j].y):ctx.moveTo(points[j].x,points[j].y));ctx.closePath();ctx.fillStyle=`hsla(${220-220*f.reduce((t,j)=>t+scaleValue(val(j)),0)/4},80%,50%,.78)`;ctx.fill();ctx.strokeStyle='#17202b88';ctx.stroke();}
         if(original){ctx.strokeStyle='#a3a3a3';for(let j=0;j<n;j++){const a=project(j,originalValue(addr(j)));for(const k of [j%nx<nx-1?j+1:n,j+nx])if(k<n){const b=project(k,originalValue(addr(k)));ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}}
         for(const p of points)if(changed(p.j)||addr(p.j)===cur||!faces.length){ctx.fillStyle=addr(p.j)===cur?'#facc15':changed(p.j)?'#ef4444':'#38bdf8';ctx.fillRect(p.x-2,p.y-2,5,5);}
       }
-      $('.hx-graph-label').textContent=`0x${hexN(graphStart,1)} – 0x${hexN(addr(n-1),1)} · ${n} vrednosti · žuto: izbor, crveno: izmena`;
+      $('.hx-graph-label').textContent=`0x${hexN(graphStart,1)} – 0x${hexN(addr(n-1),1)} · ${n} vrednosti · žuto: izbor, crveno: izmena${physicalMap&&graphMode==='2d'&&physicalMap.a===graphStart?' · '+(physicalMap.unitLabel||'fizička skala'):''}`;
     }
     const mapPanel=$('.hx-map'), mapStatus=$('[data-map-status]'), mapList=$('.hx-map-results');
     let mapWorker=null,mapResults=[];
     function stopMap(){if(mapWorker){mapWorker.terminate();mapWorker=null;mapStatus.textContent='Skeniranje zaustavljeno.';}}
     function resetMap(){stopMap();mapResults=[];mapList.replaceChildren();mapStatus.textContent='Pokrenite skeniranje učitanog fajla.';}
-    function showMaps(){mapList.replaceChildren();for(const m of mapResults.filter(m=>m.score>=+$('[data-map-filter]').value)){const row=document.createElement('div');row.className='hx-map-row';const preview=document.createElement('canvas');preview.width=80;preview.height=48;const c=preview.getContext('2d');const vals=Array.from({length:m.x*m.y},(_,j)=>{const i=m.a+j*m.u;return m.u===1?data[i]:m.e==='lo'?data[i]+256*data[i+1]:256*data[i]+data[i+1];});const lo=Math.min(...vals),hi=Math.max(...vals);vals.forEach((v,j)=>{c.fillStyle=`hsl(${220-220*(v-lo)/Math.max(1,hi-lo)},75%,50%)`;c.fillRect(j%m.x*80/m.x,Math.floor(j/m.x)*48/m.y,Math.ceil(80/m.x),Math.ceil(48/m.y));});row.append(preview);const label=document.createElement('span');label.textContent=`0x${hexN(m.a,6)} · ${m.x}×${m.y} · ${m.u*8} bit ${m.u===2?(m.e==='lo'?'LO HI':'HI LO'):''} · ocena ${m.score}/100`;row.append(label);for(const mode of ['hex','2d','3d']){const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent=mode.toUpperCase();btn.onclick=()=>{mapPanel.hidden=true;P.unit=m.u;P.endian=m.e;layout();graph.querySelector('[data-dim=x]').value=m.x;graph.querySelector('[data-dim=y]').value=m.y;span=m.x*m.y;setCur(m.a,true);switchGraph(mode);};row.append(btn);}mapList.append(row);}}
+    function showMaps(){mapList.replaceChildren();for(const m of mapResults.filter(m=>m.score>=+$('[data-map-filter]').value)){const row=document.createElement('div');row.className='hx-map-row';const preview=document.createElement('canvas');preview.width=80;preview.height=48;const c=preview.getContext('2d');const vals=Array.from({length:m.x*m.y},(_,j)=>{const i=m.a+j*m.u;return numeric(data,i,m.u,m.e,m.type||'uint');});const lo=Math.min(...vals),hi=Math.max(...vals);vals.forEach((v,j)=>{c.fillStyle=`hsl(${220-220*(v-lo)/Math.max(1,hi-lo)},75%,50%)`;c.fillRect(j%m.x*80/m.x,Math.floor(j/m.x)*48/m.y,Math.ceil(80/m.x),Math.ceil(48/m.y));});row.append(preview);const label=document.createElement('span');label.textContent=`0x${hexN(m.a,6)} · ${m.x}×${m.y} · ${m.u*8} bit ${m.u===2?(m.e==='lo'?'LO HI':'HI LO'):''} · ocena ${m.score}/100${m.axes?` · moguće ose X: 0x${hexN(m.axes.x,6)}, Y: 0x${hexN(m.axes.y,6)}`:""}`;row.append(label);const save=document.createElement('button');save.type='button';save.className='secondary';save.textContent='Sačuvaj mapu';save.onclick=()=>{const title=prompt('Naziv kandidata za mapu', 'Mapa '+hexN(m.a,6));if(!title?.trim())return;savedMaps=savedMaps.filter(x=>!(x.a===m.a&&x.u===m.u&&(x.type||'uint')===(m.type||'uint')&&x.e===m.e&&x.x===m.x&&x.y===m.y));savedMaps.push({...m,title:title.trim().slice(0,120)});persistMaps();drawSavedMaps();};row.append(save);for(const mode of ['hex','2d','3d']){const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent=mode.toUpperCase();btn.onclick=()=>{mapPanel.hidden=true;P.unit=m.u;P.type=m.type||'uint';P.endian=m.e;layout();graph.querySelector('[data-dim=x]').value=m.x;graph.querySelector('[data-dim=y]').value=m.y;span=m.x*m.y;setCur(m.a,true);switchGraph(mode);};row.append(btn);}mapList.append(row);}}
     function scanMaps(detailed){if(mobileViews.matches)return;resetMap();if(!data.length){mapStatus.textContent='Prvo otvorite fajl.';return;}try{const worker=new Worker(new URL('./src/js/map-finder-worker.js',document.baseURI));mapWorker=worker;worker.onmessage=({data:m})=>{if(mapWorker!==worker)return;mapStatus.textContent=`Skeniranje: ${m.progress}%`;if(m.results){mapResults=m.results;showMaps();mapStatus.textContent=`${mapResults.length} kandidata (najviše 300). Ocena nije verovatnoća; proverite ručno.`;worker.terminate();mapWorker=null;}};worker.onerror=()=>{stopMap();mapStatus.textContent='Skeniranje nije uspelo.';};const copy=data.slice();worker.postMessage({buffer:copy.buffer,detailed},[copy.buffer]);}catch(e){mapStatus.textContent='Web Worker nije dostupan: '+e.message;}}
     const mobileViews=window.matchMedia('(max-width:640px), (hover:none) and (pointer:coarse) and (max-width:950px)');
     const comparePanel=$('.hx-compare'), C=k=>comparePanel.querySelector(`[data-c="${k}"]`);
     let other=null, otherName='', diffRows=[], compareToken=0, compareBusy=false, compareBpr=0;
     const compareScroll=comparePanel.querySelector('.hx-compare-scroll'), compareSpace=comparePanel.querySelector('.hx-compare-space'), compareTable=comparePanel.querySelector('table'), CRH=30, CH=30;
-    function closeCompare(){comparePanel.hidden=true;syncMapMode();render();}
+    let splitCompare=false;
+    function setSplit(value){splitCompare=value;comparePanel.classList.toggle('hx-split',value);C('split').setAttribute('aria-pressed',String(value));drawCompare();}
+    C('split').onclick=()=>setSplit(!splitCompare);
+    function compareTab(i){if(mobileViews.matches||loading||i===active||!tabs[i])return;stash();switchGraph('hex');other=tabs[i].data;otherName=tabs[i].name;comparePanel.hidden=false;C('choices').replaceChildren();C('only').checked=false;setSplit(true);syncMapMode();scanCompare();}
+    function chooseCompareTab(){const choices=C('choices');choices.replaceChildren();const candidates=tabs.map((t,i)=>({t,i})).filter(x=>x.i!==active);if(candidates.length===1)return compareTab(candidates[0].i);for(const {t,i} of candidates){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=t.name;b.onclick=()=>compareTab(i);choices.append(b);}}
+    C('tabs').onclick=chooseCompareTab;
+    function closeCompare(){C('choices').replaceChildren();comparePanel.hidden=true;syncMapMode();render();}
     function resetCompare(){compareToken++;compareBusy=false;other=null;diffRows=[];compareScroll.scrollTop=0;compareSpace.style.height='0px';C('summary').textContent='Otvorite drugi fajl za poređenje.';C('position').textContent='';comparePanel.querySelector('tbody').replaceChildren();closeCompare();}
     function compareGeometry(){const total=C('only').checked?diffRows.length:Math.ceil(Math.max(data.length,other?.length||0)/bpr), h=compareScroll.clientHeight||400, height=Math.min(MAXH,total*CRH+CH), maxScroll=Math.max(0,height-h), maxRow=Math.max(0,total-Math.max(1,(h-CH)/CRH));return {total,h,height,maxScroll,maxRow};}
     function syncCompareNav(g,first){nav.max=Math.max(0,Math.ceil(g.maxRow));nav.value=Math.min(+nav.max,first);const a=(C('only').checked?diffRows[first]??0:first)*bpr;navLab.textContent=g.total?(P.afmt==='hex'?'0x'+hexN(a,offW):String(a)):'';}
-    function drawCompare(){if(compareBusy||!other||comparePanel.hidden)return; if(compareBpr!==bpr){scanCompare();return;}const only=C('only').checked,g=compareGeometry();compareSpace.style.height=g.height+'px';const top=compareScroll.scrollTop, f=g.maxScroll?top/g.maxScroll*g.maxRow:0, first=Math.floor(f+1e-8), count=Math.ceil(g.h/CRH)+2;compareTable.style.top=Math.max(0,top-(f-first)*CRH)+'px';syncCompareNav(g,first);C('position').textContent=`${P.fmt.toUpperCase()} · ${P.unit*8} bit${P.unit===2?' · '+(P.endian==='lo'?'LO HI':'HI LO'):''} · red ${g.total?first+1:0} / ${g.total}`;C('addressLabel').textContent=P.afmt.toUpperCase()+' adresa';const body=compareTable.querySelector('tbody');body.replaceChildren();const frag=document.createDocumentFragment();for(let j=first;j<Math.min(g.total,first+count);j++){const a=(only?diffRows[j]:j)*bpr,tr=document.createElement('tr'),addr=document.createElement('td'),link=document.createElement('button');link.className='secondary';link.textContent=offText(a);link.onclick=()=>{switchGraph('hex');setCur(Math.min(a,data.length-1),true);};link.disabled=a>=data.length;addr.append(link);tr.append(addr);for(const bytes of [data,other]){const td=document.createElement('td');for(let i=a;i<Math.min(a+bpr,Math.max(data.length,other.length));i+=P.unit){const cell=document.createElement('span'),sz=Math.min(P.unit,bytes.length-i);let v=sz===2?(P.endian==='lo'?bytes[i]|bytes[i+1]<<8:bytes[i]<<8|bytes[i+1]):bytes[i];cell.textContent=sz<=0?'--':P.fmt==='hex'?hexN(v,sz*2):String(v);cell.style.minWidth=(P.fmt==='hex'?P.unit*2:P.unit===2?5:3)+'ch';for(let k=0;k<P.unit;k++)if(data[i+k]!==other[i+k])cell.className='hx-diff';td.append(cell);}tr.append(td);}frag.append(tr);}body.append(frag);}
+    function drawCompare(){if(compareBusy||!other||comparePanel.hidden)return; if(compareBpr!==bpr){scanCompare();return;}C('leftname').textContent=name;C('rightname').textContent=otherName;const only=C('only').checked,g=compareGeometry();compareSpace.style.height=g.height+'px';const top=compareScroll.scrollTop, f=g.maxScroll?top/g.maxScroll*g.maxRow:0, first=Math.floor(f+1e-8), count=Math.ceil(g.h/CRH)+2;compareTable.style.top=Math.max(0,top-(f-first)*CRH)+'px';syncCompareNav(g,first);C('position').textContent=`${P.fmt.toUpperCase()} · ${P.type==='float'?'Float32':P.type==='signed'?'Int32':P.unit*8+' bit'}${P.unit>1?' · '+(P.endian==='lo'?'LO HI':'HI LO'):''} · red ${g.total?first+1:0} / ${g.total}`;C('addressLabel').textContent=P.afmt.toUpperCase()+' adresa';const body=compareTable.querySelector('tbody');body.replaceChildren();const frag=document.createDocumentFragment();for(let j=first;j<Math.min(g.total,first+count);j++){const a=(only?diffRows[j]:j)*bpr,tr=document.createElement('tr'),addr=document.createElement('td'),link=document.createElement('button');link.className='secondary';link.textContent=offText(a);link.onclick=()=>{switchGraph('hex');setCur(Math.min(a,data.length-1),true);};link.disabled=a>=data.length;addr.append(link);tr.append(addr);for(const bytes of [data,other]){const td=document.createElement('td');if(splitCompare){const offset=document.createElement('span');offset.className='hx-split-offset';offset.textContent=offText(a);td.append(offset);}for(let i=a;i<Math.min(a+bpr,Math.max(data.length,other.length));i+=P.unit){const cell=document.createElement('span'),sz=Math.min(P.unit,bytes.length-i);let v=sz>0?numeric(bytes,i,sz,P.endian,P.type):0;cell.textContent=sz<=0?'--':P.fmt==='hex'?hexN(rawRead(bytes,i,sz,P.endian),sz*2):String(v);cell.style.minWidth=digs()+'ch';for(let k=0;k<P.unit;k++)if(data[i+k]!==other[i+k])cell.className='hx-diff';td.append(cell);}tr.append(td);}frag.append(tr);}body.append(frag);}
     compareScroll.addEventListener('scroll',drawCompare,{passive:true});
     async function scanCompare(){if(!loaded||!other)return;const token=++compareToken, stride=bpr;compareBpr=stride;compareBusy=true;diffRows=[];nav.max=0;nav.value=0;navLab.textContent="";compareScroll.scrollTop=0;comparePanel.querySelector('tbody').replaceChildren();C('position').textContent='';let changed=0,added=0,missing=0;const n=Math.max(data.length,other.length);for(let a=0;a<n;a+=stride){let different=false;for(let i=a;i<Math.min(a+stride,n);i++){if(data[i]!==other[i]){different=true;if(i>=data.length)added++;else if(i>=other.length)missing++;else changed++;}}if(different)diffRows.push(a/stride);if(a%262144<stride){C('summary').textContent=`Poređenje ${Math.floor(a/Math.max(1,n)*100)}%`;await new Promise(r=>setTimeout(r,0));if(token!==compareToken)return;}}compareBusy=false;if(stride!==bpr){scanCompare();return;}C('summary').textContent=`${name} (${data.length} B) ↔ ${otherName} (${other.length} B) · ${changed} različitih bajtova · ${added} samo u drugom · ${missing} samo u trenutnom`;drawCompare();}
     $('[data-compare-open]').onclick=()=>{if(mobileViews.matches)return;if(!comparePanel.hidden)return closeCompare();if(!loaded)return say('Prvo otvorite fajl.',true);switchGraph('hex');comparePanel.hidden=false;syncMapMode();if(other)scanCompare();else {nav.max=0;nav.value=0;navLab.textContent="";C('summary').textContent='Otvorite drugi fajl za poređenje.';}};
@@ -267,7 +277,7 @@
           const i = o + c * u;
           if (i >= data.length) { hx += `<i class="p">${'0'.repeat(dg)}</i>`; continue; }
           const sz = cellSize(i); let cls = '';
-          if (mod.has(i) || (sz === 2 && mod.has(i + 1))) cls += ' m';
+          if (Array.from({length:sz},(_,k)=>mod.has(i+k)).some(Boolean)) cls += ' m';
           if (match && i < match.start + match.len && i + sz > match.start) cls += ' f';
           if (selected(i)) cls += ' c';
           hx += `<i data-i="${i}"${cls ? ` class="${cls.trim()}"` : ''}>${cellText(i, sz)}</i>`;
@@ -300,12 +310,38 @@
       }
       render();
     }
+    function refreshExtra() {
+      const out = $('[data-o=inspector]'), list = $('[data-o=changes]');
+      out.textContent = ''; list.replaceChildren();
+      if (!data.length) return;
+      const dv = new DataView(data.buffer, data.byteOffset, data.byteLength), le = P.endian === 'lo';
+      const parts = ['0x'+hexN(cur, 1), 'U8: '+dv.getUint8(cur), 'I8: '+dv.getInt8(cur)];
+      if (cur+2<=data.length) parts.push('U16: '+dv.getUint16(cur,le), 'I16: '+dv.getInt16(cur,le));
+      if (cur+4<=data.length) parts.push('U32: '+dv.getUint32(cur,le), 'I32: '+dv.getInt32(cur,le), 'Float32: '+dv.getFloat32(cur,le));
+      out.textContent = parts.join(' · ');
+      if (showChanges) {
+        const addresses=Array.from(mod).sort((a,b)=>a-b), pages=Math.max(1,Math.ceil(addresses.length/50));
+        changePage=Math.min(changePage,pages-1);
+        const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.onclick=fn;return b;};
+        list.append(document.createTextNode(`${addresses.length} izmenjenih bajtova · ${changePage+1}/${pages} `));
+        if(changePage>0) list.append(button('‹',()=>{changePage--;refreshExtra();}));
+        if(changePage+1<pages) list.append(button('›',()=>{changePage++;refreshExtra();}));
+        for(const i of addresses.slice(changePage*50,changePage*50+50)){
+          const row=document.createElement('div');row.className='hx-change-row';
+          row.append(button('0x'+hexN(i,1)+' '+hexN(orig[i],2)+' → '+hexN(data[i],2),()=>setCur(i,true)),button('Vrati',()=>{put(i,orig[i],++group);setCur(i,true);render();refreshInfo();}));list.append(row);
+        }
+      }
+    }
+    function saveMarks(){if(!markKey)return;try{localStorage.setItem(markKey,JSON.stringify([...marks]));}catch{say('Oznake nije moguće trajno sačuvati.',true);}}
+    async function restoreMarks(){const token=++markGeneration;markKey=null;try{const digest=await crypto.subtle.digest('SHA-256',orig);if(token!==markGeneration)return;markKey='autodesk.hex.marks.'+Array.from(new Uint8Array(digest),b=>hexN(b,2)).join('');const saved=JSON.parse(localStorage.getItem(markKey)||'[]');if(Array.isArray(saved))for(const i of saved)if(Number.isInteger(i)&&i>=0&&i<data.length)marks.add(i);drawMarks();saveMarks();try{const items=JSON.parse(localStorage.getItem(markKey+'.maps')||'[]');if(Array.isArray(items))savedMaps=[...savedMaps,...items.filter(validMap).filter(m=>!savedMaps.some(x=>x.a===m.a&&x.u===m.u&&(x.type||'uint')===(m.type||'uint')&&x.e===m.e&&x.x===m.x&&x.y===m.y))];}catch{}drawSavedMaps();persistMaps();}catch{if(token===markGeneration)say('Trajne oznake nisu dostupne u ovom okruženju.',true);}}
+    function drawMarks() { const list=$('[data-o=marks]'); list.replaceChildren(); for(const i of [...marks].sort((a,b)=>a-b)){ const b=document.createElement('button'); b.type='button'; b.className='secondary'; b.textContent='0x'+hexN(i,1); b.onclick=()=>setCur(i,true); const x=document.createElement('button'); x.type='button'; x.className='secondary'; x.textContent='×'; x.setAttribute('aria-label','Ukloni oznaku '+b.textContent); x.onclick=()=>{marks.delete(i);drawMarks();saveMarks();}; list.append(b,x); } }
+
     function refreshInfo() {
+      refreshExtra();
       $('[data-a=undo]').disabled = !undo.length; $('[data-a=redo]').disabled = !redo.length;
       if (!data.length) { info.textContent = ''; return; }
       const sz = cellSize(cur); let val;
-      if (sz === 2) { const v = readCell(cur, 2); val = `16 bit ${P.endian === 'lo' ? 'LO HI' : 'HI LO'}: ${hexN(v, 4)} = ${v} (bajtovi ${hexN(data[cur], 2)} ${hexN(data[cur + 1], 2)})`; }
-      else val = `8 bit: ${hexN(data[cur], 2)} = ${data[cur]}`;
+      val = `${sz*8} bit: ${hexN(rawRead(data,cur,sz,P.endian),sz*2)} = ${readCell(cur,sz)}`;
       info.textContent = (range ? `Izabrano ${(range[1]-range[0])/P.unit+1} vrednosti · 0x${hexN(range[0],1)}–0x${hexN(range[1],1)} · ` : "") + `Pozicija 0x${hexN(cur, 1)} (${cur}) · ${val} · ukupno ${data.length.toLocaleString('sr-RS')} B · izmenjeno ${mod.size}`;
     }
     function setCur(i, center, extend = false) {
@@ -323,21 +359,21 @@
     function put(i, v, g) {
       if (data[i] === v) return;
       undo.push({ i, o: data[i], n: v, g }); if (undo.length > MAX_UNDO) { const oldest=undo[0].g; while(undo.length && undo[0].g===oldest) undo.shift(); } redo.length = 0;
-      data[i] = v; data[i] !== orig[i] ? mod.add(i) : mod.delete(i); armed = false;
+      data[i] = v; if(!recoveryTimer){invalidateSearch();queueRecovery();} data[i] !== orig[i] ? mod.add(i) : mod.delete(i); armed = false;
     }
     function step(from, to) {
-      const e = from.pop(); if (!e) return;
+      const e = from.pop(); if (!e) return; invalidateSearch();
       const g = e.g; let x = e;
       for (;;) {
         const val = from === undo ? x.o : x.n; data[x.i] = val; data[x.i] !== orig[x.i] ? mod.add(x.i) : mod.delete(x.i); to.push(x);
         const nx = from[from.length - 1]; if (g == null || !nx || nx.g !== g) break; x = from.pop();
       }
-      setCur(x.i); say('');
+      setCur(x.i); queueRecovery(); say('');
     }
     function writeBytes() {
       if (!data.length) return say('Prvo otvorite fajl.', true);
-      const b = parseValues($('[data-i=write]').value, P.fmt, P.unit, P.endian);
-      if (!b) return say(P.fmt === 'hex' ? 'Unesite vrednosti u hex formatu, ' + $('[data-i=write]').placeholder + '.' : 'Unesite decimalne vrednosti (0–' + (P.unit === 2 ? 65535 : 255) + ') razdvojene razmakom.', true);
+      const b = parseValues($('[data-i=write]').value, P.fmt, P.unit, P.endian, P.type);
+      if (!b) return say(P.fmt === 'hex' ? 'Unesite vrednosti u hex formatu, ' + $('[data-i=write]').placeholder + '.' : 'Unesite validne decimalne vrednosti za izabrani format.', true);
       if (range && range[0] !== range[1]) {
         const [lo, hi] = range, len = hi-lo+P.unit;
         if (hi+P.unit > data.length) return say('Izbor sadrži nepotpunu vrednost.', true);
@@ -346,6 +382,7 @@
         const g = ++group; for(let k=0;k<len;k++) put(lo+k,b[k%b.length],g);
         render(); refreshInfo(); return say(`Upisano ${len/P.unit} vrednosti.`);
       }
+      if (b.length > MAX_UNDO) return say('Previše bajtova za jednu izmenu.', true);
       if (cur + b.length > data.length) return say('Upis prelazi kraj fajla.', true);
       const g = ++group; b.forEach((v, k) => put(cur + k, v, g));
       setCur(cur + b.length - 1); render(); say(`Upisano ${b.length} B.`);
@@ -353,19 +390,61 @@
     function find(dir) {
       if (!data.length) return say('Prvo otvorite fajl.', true);
       const raw = $('[data-i=find]').value; if (!raw.trim()) return say('Unesite šta se traži.', true);
-      const mode = findMode.value, pat = mode === 'text' ? new TextEncoder().encode(raw) : parseValues(raw, mode, P.unit, P.endian);
+      const mode = findMode.value, key=JSON.stringify([raw,mode,P.unit,P.endian,P.type]); if(key!==findKey){match=null;findKey=key;}
+      const wild=mode==='wild'?raw.trim().split(/\s+/):null;
+      const pat = wild ? (wild.every(x=>/^(?:[0-9a-f]{2}|\?\?)$/i.test(x))&&wild.some(x=>x!=='??')?wild.map(x=>x==='??'?-1:parseInt(x,16)):null) : mode === 'text' ? new TextEncoder().encode(raw) : parseValues(raw, mode, P.unit, P.endian, P.type);
       if (!pat || !pat.length) return say('Neispravan niz vrednosti.', true);
       const n = data.length, m = pat.length; let from = match ? (dir > 0 ? match.start + 1 : match.start - 1) : (dir > 0 ? cur : cur - 1);
-      const at = i => { for (let k = 1; k < m; k++) if (data[i + k] !== pat[k]) return false; return true; };
+      const at = i => { for (let k = 0; k < m; k++) if (pat[k]!==-1 && data[i + k] !== pat[k]) return false; return true; };
       let found = -1;
       for (let pass = 0; pass < 2 && found < 0; pass++) {
-        if (dir > 0) { let i = from < 0 ? 0 : from; while ((i = data.indexOf(pat[0], i)) !== -1 && i + m <= n) { if (at(i)) { found = i; break; } i++; } }
+        if(wild){for(let i=dir>0?Math.max(0,from):Math.min(from,n-m);i>=0&&i<=n-m;i+=dir){if(at(i)){found=i;break;}}}
+        else if (dir > 0) { let i = from < 0 ? 0 : from; while ((i = data.indexOf(pat[0], i)) !== -1 && i + m <= n) { if (at(i)) { found = i; break; } i++; } }
         else { let i = Math.min(from, n - m); while (i >= 0 && (i = data.lastIndexOf(pat[0], i)) !== -1) { if (i + m <= n && at(i)) { found = i; break; } i--; } }
         from = dir > 0 ? 0 : n - m;
       }
       if (found < 0) { match = null; render(); return say('Nije pronađeno.', true); }
       match = { start: found, len: m }; setCur(found, true); say(`Pronađeno na 0x${hexN(found, 1)} (${found}).`);
     }
+
+    function invalidateSearch(){$('[data-o=mapValues]').textContent="";searchGeneration++;$('[data-o=searchresults]').replaceChildren();$('[data-o=fileinfo]').textContent='';}
+    function clearAnalysis(){$('[data-o=mapValues]').textContent="";invalidateSearch();savedMaps=[];drawSavedMaps();}
+    function validMap(m){return m&&typeof m.title==='string'&&Number.isInteger(m.a)&&m.a>=0&&[1,2,4].includes(m.u)&&(!m.type||m.type==='uint'||(m.u===4&&['float','signed'].includes(m.type)))&&['lo','hi'].includes(m.e)&&[m.x,m.y].every(n=>Number.isInteger(n)&&n>=2&&n<=64)&&m.a+m.x*m.y*m.u<=data.length;}
+    function persistMaps(){if(!markKey)return;try{localStorage.setItem(markKey+'.maps',JSON.stringify(savedMaps));}catch{say('Mape nisu trajno sačuvane.',true);}}
+    function exportMaps(){if(!markKey||!savedMaps.length)return say('Nema mapa za izvoz.',true);const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,fileKey:markKey,maps:savedMaps},null,2)],{type:'application/json'}));a.href=url;a.download=name+'.maps.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);}
+    $('[data-i=mapImport]').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!markKey)return say('Prvo otvorite ECU fajl.',true);const key=markKey;try{if(f.size>1048576)throw Error('JSON je prevelik.');const j=JSON.parse(await f.text());if(key!==markKey)return;if(j.version!==1||j.fileKey!==key||!Array.isArray(j.maps)||j.maps.length>1000||!j.maps.every(validMap))throw Error('Mape nisu kompatibilne sa ovim fajlom.');for(const m of j.maps){if(!savedMaps.some(x=>x.a===m.a&&x.u===m.u&&(x.type||'uint')===(m.type||'uint')&&x.e===m.e&&x.x===m.x&&x.y===m.y))savedMaps.push({a:m.a,u:m.u,type:m.type||'uint',e:m.e,x:m.x,y:m.y,title:m.title.slice(0,120),factor:Number.isFinite(m.factor)?m.factor:1,offset:Number.isFinite(m.offset)?m.offset:0,unitLabel:String(m.unitLabel||'').slice(0,40)});}persistMaps();drawSavedMaps();say('Mape uvezene.');}catch(err){say(err.message,true);}};
+    function manualMap(){
+      if(!loaded||!data.length)return say('Prvo otvorite fajl.',true);
+      const title=prompt('Naziv mape','Mapa '+hexN(cur,6));if(!title?.trim())return;
+      const addr=prompt('Početna adresa (HEX)',hexN(cur,6));if(addr===null)return;
+      const dims=prompt('Dimenzije X Y (2–64)','16 16');if(dims===null)return;
+      const [x,y,...rest]=dims.trim().split(/\s+/).map(Number);
+      const m={title:title.trim().slice(0,120),a:parseAddr(addr,'hex'),x,y,u:P.unit,type:P.type,e:P.endian,factor:1,offset:0,unitLabel:''};
+      if(rest.length||!validMap(m))return say('Neispravna adresa ili dimenzije mape.',true);
+      if(savedMaps.some(v=>v.a===m.a&&v.x===x&&v.y===y&&v.u===m.u&&(v.type||'uint')===(m.type||'uint')&&v.e===m.e))return say('Mapa već postoji.',true);
+      savedMaps.push(m);persistMaps();drawSavedMaps();
+    }
+    function showPhysical(m){
+      if(!validMap(m))return;
+      const dv=new DataView(data.buffer,data.byteOffset,data.byteLength), lines=[m.title+' · '+(m.unitLabel||'bez jedinice')+' · nepotvrđena interpretacija'];
+      for(let y=0;y<m.y;y++){const row=[];for(let x=0;x<m.x;x++){const a=m.a+(y*m.x+x)*m.u;const raw=numeric(data,a,m.u,m.e,m.type||'uint');const v=raw*(m.factor??1)+(m.offset??0);row.push((Number.isFinite(v)?String(Number(v.toPrecision(8))):'—').padStart(12));}lines.push(row.join(' '));}
+      $('[data-o=mapValues]').textContent=lines.join('\n');
+    }
+    function mapRaw(m,j){const dv=new DataView(data.buffer,data.byteOffset,data.byteLength);return numeric(data,m.a+j*m.u,m.u,m.e,m.type||'uint');}
+    function mapCSV(m){if(!validMap(m))return;const lines=[];for(let y=0;y<m.y;y++)lines.push(Array.from({length:m.x},(_,x)=>mapRaw(m,y*m.x+x)*(m.factor??1)+(m.offset??0)).join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='map-'+hexN(m.a,6)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+    function bulkMap(m){if(!validMap(m))return;const input=prompt('Promena svih RAW vrednosti u procentima (npr. 5 ili -5)');if(input===null||!input.trim())return;const pct=Number(input);if(!Number.isFinite(pct))return say('Neispravna vrednost.',true);const vals=Array.from({length:m.x*m.y},(_,j)=>{const v=mapRaw(m,j)*(1+pct/100);return m.type==='float'?v:Math.round(v);});const bytes=parseValues(vals.join(' '),'dec',m.u,m.e,m.type||'uint');if(!bytes)return say('Vrednost van opsega; ništa nije izmenjeno.',true);if(!confirm('Izmeniti '+vals.length+' vrednosti?'))return;const g=++group;bytes.forEach((v,j)=>put(m.a+j,v,g));render();refreshInfo();queueRecovery();}
+    function drawSavedMaps(){$('[data-o=mapValues]').textContent="";const el=$('[data-o=savedmaps]');el.replaceChildren();if(!savedMaps.length)return;el.append(document.createTextNode('Sačuvani kandidati za mape:'));for(const m of savedMaps){const row=document.createElement('div');row.className='hx-change-row';const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=`${m.title} · 0x${hexN(m.a,6)} · ${m.x}×${m.y}`;b.onclick=()=>{switchGraph('hex');setPref('unit',m.type&&m.type!=='uint'?m.type:String(m.u));setPref('endian',m.e);setCur(m.a,true);};const x=document.createElement('button');x.type='button';x.className='secondary';x.textContent='Ukloni';x.onclick=()=>{savedMaps=savedMaps.filter(v=>v!==m);persistMaps();drawSavedMaps();};const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Parametri';edit.onclick=()=>{const f=prompt('Faktor',String(m.factor??1));if(f===null)return;const o=prompt('Offset',String(m.offset??0));if(o===null)return;const u=prompt('Merna jedinica',m.unitLabel||'');if(u===null)return;if(!f.trim()||!o.trim()||!Number.isFinite(Number(f))||!Number.isFinite(Number(o)))return say('Neispravni parametri.',true);m.factor=Number(f);m.offset=Number(o);m.unitLabel=u.slice(0,40);persistMaps();drawSavedMaps();};const info=document.createElement('small');info.textContent=`raw × ${m.factor??1} + ${m.offset??0} ${m.unitLabel||''}`;const values=document.createElement("button");values.type="button";values.className="secondary";values.textContent="Vrednosti";values.onclick=()=>showPhysical(m);const csv=document.createElement("button");csv.className="secondary";csv.textContent="CSV";csv.onclick=()=>mapCSV(m);const bulk=document.createElement("button");bulk.className="secondary";bulk.textContent="Grupna izmena";bulk.onclick=()=>bulkMap(m);const plot=document.createElement("button");plot.className="secondary";plot.textContent="Fizički 2D";plot.hidden=mobileViews.matches;plot.onclick=()=>{if(mobileViews.matches)return;setPref("unit",String(m.u));setPref("endian",m.e);setCur(m.a,true);span=m.x*m.y;physicalMap=m;switchGraph("2d");};row.append(b,edit,values,csv,bulk,plot,x,info);el.append(row);}}
+    async function findAll(){
+      if(!data.length)return say('Prvo otvorite fajl.',true);
+      const raw=$('[data-i=find]').value, mode=findMode.value;
+      const wild=raw.trim().split(/\s+/);const pat=mode==='wild'?(wild.every(x=>/^(?:[0-9a-f]{2}|\?\?)$/i.test(x))&&wild.some(x=>x!=='??')?wild.map(x=>x==='??'?-1:parseInt(x,16)):null):mode==='text'?new TextEncoder().encode(raw):parseValues(raw,mode,P.unit,P.endian,P.type);
+      if(!pat?.length||pat.length>4096)return say('Neispravan niz ili više od 4096 bajtova.',true);
+      const token=++searchGeneration, el=$('[data-o=searchresults]');$('.hx-extra').open=true;el.textContent='Pretraga…';const hits=[];let count=0;
+      for(let i=0;i<=data.length-pat.length;i++){let k=0;while(k<pat.length&&(pat[k]===-1||pat[k]===data[i+k]))k++;if(k===pat.length){count++;if(hits.length<1000)hits.push(i);}if(i%16384===0){await new Promise(r=>setTimeout(r,0));if(token!==searchGeneration)return;}}
+      el.textContent=`${count} rezultata · prikazano ${hits.length}`;for(const i of hits){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='0x'+hexN(i,6);b.onclick=()=>{match={start:i,len:pat.length};setCur(i,true);};el.append(b);}
+    }
+    function ecuIds(bytes){const found=new Set();let run='';const flush=()=>{for(const m of run.matchAll(/(?:HW|SW)[ :_=-]{0,3}[A-Z0-9][A-Z0-9._-]{4,24}|\b0[0-9]{9}\b/gi)){if(found.size<30)found.add(m[0]);}run='';};for(const b of bytes){if(b>=32&&b<=126){run+=String.fromCharCode(b);if(run.length>=256)flush();}else if(run)flush();if(found.size>=30)break;}if(run)flush();return [...found];}
+    async function fileInfo(){if(!data.length)return say('Prvo otvorite fajl.',true);const el=$('[data-o=fileinfo]'),snapshot=data.slice(),token=searchGeneration;el.textContent='Računanje…';let crc=0xffffffff,sum=0;for(let i=0;i<snapshot.length;i++){const b=snapshot[i];sum=(sum+b)>>>0;crc^=b;for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);if(i%262144===0){await new Promise(r=>setTimeout(r,0));if(token!==searchGeneration)return;}}let sha='Nedostupan';try{sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',snapshot)),b=>hexN(b,2)).join('');}catch{}if(token!==searchGeneration)return;el.textContent=[name,`${snapshot.length} B`,`CRC32: ${hexN((crc^0xffffffff)>>>0,8)}`,`SUM32: ${hexN(sum,8)}`,`SHA-256: ${sha}`,'Mogući HW/SW tekstualni identifikatori: '+ecuIds(snapshot).join(', '),'Opšte kontrolne sume; ne potvrđuju ECU checksum niti bezbednost upisa.'].join('\n');}
 
     // ---- fajl ----
     const currentBlob = () => new Blob([data], { type: 'application/octet-stream' });
@@ -387,15 +466,24 @@
       catch (e) { say(e.message || 'Čuvanje nije uspelo.', true); }
       finally { btn.disabled = false; }
     }
+    function snapshot(){return {data,orig,name,mod,undo,redo,marks,savedMaps,markKey,cur,group};}
+    function stash(){if(active>=0)tabs[active]=snapshot();}
+    function drawTabs(){C('tabs').hidden=tabs.length<2;const el=$('[data-o=tabs]');el.replaceChildren();tabs.forEach((t,i)=>{const b=document.createElement('button');b.className='secondary';b.textContent=t.name+(t.mod.size?' *':'');b.setAttribute('aria-pressed',String(i===active));b.onclick=()=>activate(i);el.append(b);});if(tabs.length>1){const b=document.createElement('button');b.type='button';b.className='secondary hx-tab-compare';b.textContent='Podeljeni editor';b.onclick=()=>{if(mobileViews.matches)return;if(!loaded)return;switchGraph('hex');comparePanel.hidden=false;syncMapMode();chooseCompareTab();};el.append(b);}if(embedded){const b=document.createElement('button');b.className='secondary';b.textContent='Vrati sesiju';b.onclick=restoreSession;el.append(b);}}
+    function activate(i){if(i===active||loading||!tabs[i])return;stash();markGeneration++;invalidateSearch();resetCompare();resetMap();switchGraph('hex');physicalMap=null;active=i;({data,orig,name,mod,undo,redo,marks,savedMaps,markKey,cur,group}=tabs[i]);loaded=true;range=null;match=null;anchor=cur;nib=0;decBuf='';rangeStart=null;armed=false;$('.hx-title').textContent=name;layout();drawMarks();drawSavedMaps();setCur(cur,true);if(!markKey)restoreMarks();drawTabs();queueRecovery();}
+    function sessionDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('autodesk-hex-session',1);r.onupgradeneeded=()=>r.result.createObjectStore('sessions');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+    async function saveSession(){if(!embedded)return;stash();const db=await sessionDB();try{await new Promise((resolve,reject)=>{const tx=db.transaction('sessions','readwrite');tx.objectStore('sessions').put({tabs,active},'current');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}finally{db.close();}}
+    function queueRecovery(){if(!embedded)return;clearTimeout(recoveryTimer);recoveryTimer=setTimeout(()=>{recoveryTimer=null;drawTabs();saveSession().catch(()=>say('Radna sesija nije sačuvana.',true));},350);}
+    async function restoreSession(){if(tabs.length)return say('Zatvorite otvorene fajlove pre oporavka.',true);try{const db=await sessionDB();const saved=await new Promise((resolve,reject)=>{const r=db.transaction('sessions').objectStore('sessions').get('current');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});db.close();if(!saved?.tabs?.length)return say('Nema sačuvane sesije.');tabs.push(...saved.tabs);active=-1;activate(Math.max(0,Math.min(tabs.length-1,saved.active)));}catch(e){say('Oporavak nije uspeo: '+e.message,true);}}
+    function canOpen(){stash();return !embedded||tabs.length<4&&tabs.reduce((n,t)=>n+t.data.length,0)<64*1024*1024;}
     function setData(buf, nm) {
       if (buf.byteLength > MAX_BYTES) { say('Fajl je veći od 32 MB.', true); return false; }
-      resetCompare(); resetMap(); data = new Uint8Array(buf); orig = data.slice(); mod.clear(); undo.length = 0; redo.length = 0; match = null; range = null; anchor = 0; cur = 0; nib = 0; decBuf = ''; armed = false; loaded = true; loading = false;
+      if(embedded){stash();if(tabs.length>=4||tabs.reduce((n,t)=>n+t.data.length,0)+buf.byteLength>64*1024*1024){loading=false;say("Najviše 4 fajla / 64 MB ukupno.",true);return false;}mod=new Set();undo=[];redo=[];marks=new Set();} physicalMap=null; clearAnalysis(); markGeneration++; markKey=null; marks.clear(); drawMarks(); rangeStart=null; changePage=0; findKey=null; resetCompare(); resetMap(); data = new Uint8Array(buf); orig = data.slice(); mod.clear(); undo.length = 0; redo.length = 0; match = null; range = null; anchor = 0; cur = 0; nib = 0; decBuf = ''; armed = false; loaded = true; loading = false;
       if (nm) { name = nm; $('.hx-title').textContent = nm; }
-      graphStart = 0; lastCur = -1; view.scrollTop = 0; layout(); render(); refreshInfo(); say(data.length ? '' : 'Fajl je prazan.'); return true;
+      graphStart = 0; lastCur = -1; view.scrollTop = 0; layout(); render(); refreshInfo(); say(data.length ? '' : 'Fajl je prazan.'); if(data.length)restoreMarks(); if(embedded){active=tabs.length;tabs.push(snapshot());drawTabs();queueRecovery();} return true;
     }
     async function loadFile(f) {
       if (!f) return;
-      if (mod.size && !armed) { armed = true; return say('Postoje nesačuvane izmene. Izaberite fajl ponovo za odbacivanje.', true); }
+      if (!embedded && mod.size && !armed) { armed = true; return say('Postoje nesačuvane izmene. Izaberite fajl ponovo za odbacivanje.', true); }
       if (f.size > MAX_BYTES) return say('Fajl je veći od 32 MB.', true);
       loading = true; say('Učitavanje…'); try { setData(await f.arrayBuffer(), f.name); } catch (e) { loading = false; say(e.message || 'Fajl nije moguće učitati.', true); }
     }
@@ -403,11 +491,12 @@
     const repoCategory = x => String(x?.name || '').split('--')[0] || '';
     const repoOrderLabel = o => o?.order_number ? String(o.order_number) : 'Nalog ' + String(o?.id || '');
     const repoVehicleLabel = o => [o?.vehicle_make, o?.vehicle_model, o?.vehicle_engine].filter(Boolean).join(' ') || 'Vozilo';
-    function closeRepo() { repoSession++; repoEl.hidden = true; repoEl.setAttribute('aria-hidden', 'true'); }
+    function closeRepo() { document.dispatchEvent(new Event("hex-repo-close")); repoSession++; repoEl.hidden = true; repoEl.setAttribute('aria-hidden', 'true'); }
     const repoVehicleKey = o => String(o?.vehicle_id || o?.vehicle_vin || [o?.vehicle_make, o?.vehicle_model, o?.vehicle_engine, o?.registration].filter(Boolean).join('|') || o?.id || 'vehicle');
     function fillRepoVehicles() {
       if (!repoVehicle) return;
       const previous = repoVehicle.value;
+      const query = $('[data-i=repoSearch]').value.trim().toLocaleLowerCase();
       const vehicles = new Map();
       for (const { o } of repoRows) {
         const key = repoVehicleKey(o);
@@ -420,10 +509,12 @@
         const opt = document.createElement('option'); opt.value = key;
         const plate = v.o?.registration ? ' · ' + v.o.registration : '';
         opt.textContent = repoVehicleLabel(v.o) + plate + ' (' + v.count + ')';
-        repoVehicle.append(opt);
+        opt.dataset.make=v.o?.vehicle_make || ''; opt.dataset.title=repoVehicleLabel(v.o); opt.dataset.sub=[v.o?.registration, v.count+' fajlova'].filter(Boolean).join(' · ');
+        if (!query || (opt.textContent + " " + (v.o?.vehicle_vin || "")).toLocaleLowerCase().includes(query)) repoVehicle.append(opt);
       });
-      if (previous && vehicles.has(previous)) repoVehicle.value = previous;
-      else if (vehicles.size === 1) repoVehicle.value = vehicles.keys().next().value;
+      if (previous && [...repoVehicle.options].some(o => o.value === previous)) repoVehicle.value = previous;
+      else if (repoVehicle.options.length === 2) repoVehicle.selectedIndex = 1;
+      repoVehicle.dispatchEvent(new Event("change", {bubbles:true}));
     }
     function drawRepo() {
       if (!repoList) return;
@@ -433,6 +524,7 @@
       if (!matches.length) {
         const p = document.createElement('div'); p.className = 'hx-repo-empty';
         if (repoBusy) p.textContent = 'Učitavanje repozitorijuma…';
+        else if (repoError) p.textContent = repoError;
         else if (!repoRows.length) p.textContent = 'Nema ECU fajlova u repozitorijumu.';
         else p.innerHTML = '<strong>Izaberi vozilo</strong><span>Fajlovi za izabrano vozilo će se pojaviti ovde.</span>';
         repoList.append(p);
@@ -452,7 +544,7 @@
         row.addEventListener('click', async () => {
           if (repoBusy) return;
           const target = repoTarget, session = repoSession, token = compareToken;
-          if (target !== "compare" && mod.size && !armed) { armed = true; closeRepo(); return say('Postoje nesačuvane izmene. Ponovo izaberite fajl iz repozitorijuma za odbacivanje.', true); }
+          if (!embedded && target !== "compare" && mod.size && !armed) { armed = true; closeRepo(); return say('Postoje nesačuvane izmene. Ponovo izaberite fajl iz repozitorijuma za odbacivanje.', true); }
           repoBusy = true; row.disabled = true; repoStatus.textContent = 'Učitavanje fajla…';
           try {
             const blob = await CloudSync.orderFileRequest(o, 'GET', x);
@@ -462,7 +554,8 @@
             if (target === 'compare') {
               if (!loaded || comparePanel.hidden || token !== compareToken) { closeRepo(); return; }
               other = new Uint8Array(buf); otherName = repoFilename(x); closeRepo(); scanCompare();
-            } else { setData(buf, repoFilename(x)); closeRepo(); say('Učitan fajl iz repozitorijuma.'); }
+            } else { if(!setData(buf, repoFilename(x)))return; closeRepo(); say('Učitan fajl iz repozitorijuma.');
+              if(!mobileViews.matches && repoCategory(x).toLowerCase().startsWith('mod')){const candidates=repoRows.filter(r=>String(r.o.id)===String(o.id)&&repoCategory(r.x).toLowerCase().startsWith('ori')&&Number(r.x.size)===buf.byteLength);if(candidates.length===1){const candidate=candidates[0];const activeData=data;const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Uporedi sa ORI kandidatom: '+repoFilename(candidate.x);$('[data-o=searchresults]').append(b);$('.hx-extra').open=true;b.onclick=async()=>{if(mobileViews.matches||data!==activeData)return;b.disabled=true;try{const blob=await CloudSync.orderFileRequest(candidate.o,'GET',candidate.x);if(blob.size!==activeData.length)throw Error('Veličine fajlova se razlikuju.');const bytes=new Uint8Array(await blob.arrayBuffer());if(data!==activeData||mobileViews.matches)return;switchGraph('hex');comparePanel.hidden=false;other=bytes;otherName=repoFilename(candidate.x);syncMapMode();scanCompare();}catch(err){say(err.message,true);}finally{b.disabled=false;}};}} }
           } catch (e) { repoStatus.textContent = e.message || 'Fajl nije moguće učitati.'; }
           finally { repoBusy = false; row.disabled = false; }
         });
@@ -475,8 +568,8 @@
       repoTarget = target; repoSession++;
       $('#hxRepoTitle').textContent = target === 'compare' ? 'Izaberi drugi fajl za poređenje' : 'Otvori iz repozitorijuma';
       repoEl.hidden = false; repoEl.setAttribute('aria-hidden', 'false'); repoStatus.textContent = '';
-      if (repoRows.length && !force) { fillRepoVehicles(); drawRepo(); requestAnimationFrame(() => repoVehicle?.focus()); return; }
-      repoBusy = true; repoStatus.textContent = 'Učitavanje GitHub arhive…'; drawRepo();
+      if (repoRows.length && !force) { fillRepoVehicles(); drawRepo();  return; }
+      repoError = ''; repoBusy = true; repoStatus.textContent = 'Učitavanje GitHub arhive…'; drawRepo();
       try {
         if (typeof pitClientModeOn === 'function' && pitClientModeOn()) throw Error('Repozitorijum nije dostupan u Klijent modu.');
         const orders = await api('/orders'), rows = [];
@@ -492,18 +585,19 @@
         }
         repoRows = rows.sort((a, b) => String(b.o?.date || '').localeCompare(String(a.o?.date || '')));
         repoStatus.textContent = repoRows.length ? repoRows.length + ' fajlova' : '';
-      } catch (e) { repoRows = []; repoStatus.textContent = e.message || 'Repozitorijum nije moguće učitati.'; }
-      finally { repoBusy = false; fillRepoVehicles(); drawRepo(); requestAnimationFrame(() => repoVehicle?.focus()); }
+      } catch (e) { repoRows = []; repoError = e.message || 'Repozitorijum nije moguće učitati.'; }
+      finally { repoBusy = false; fillRepoVehicles(); drawRepo(); } 
     }
     function unload() {
+      clearAnalysis(); markGeneration++; markKey=null; marks.clear(); drawMarks(); rangeStart=null; changePage=0; findKey=null;
       resetCompare(); resetMap();
       data = new Uint8Array(0); orig = data; mod.clear(); undo.length = 0; redo.length = 0; match = null; range = null; anchor = 0; cur = 0; nib = 0; decBuf = ''; armed = false; loaded = false; name = 'fajl.bin';
       $('.hx-title').textContent = 'Hex editor'; graphStart = 0; lastCur = -1; view.scrollTop = 0; layout(); render(); refreshInfo(); say('');
     }
     function close() {
       if (mod.size && !armed) { armed = true; return say(embedded ? 'Postoje nesačuvane izmene. Pritisnite Zatvori fajl ponovo za odbacivanje.' : 'Postoje nesačuvane izmene. Pritisnite Zatvori ponovo za odbacivanje.', true); }
-      if (embedded) { if (data.length) unload(); return; }
-      compareToken++; stopMap(); cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('keydown', onKey, true); document.removeEventListener('fullscreenchange', syncFullscreen); window.removeEventListener('resize', fit);
+      if (embedded) { if(active>=0){tabs.splice(active,1);active=-1; if(tabs.length)activate(tabs.length-1);else{unload();drawTabs();queueRecovery();}} return; }
+      clearAnalysis(); markGeneration++; compareToken++; stopMap(); cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('keydown', onKey, true); document.removeEventListener('fullscreenchange', syncFullscreen); window.removeEventListener('resize', fit);
       if (document.fullscreenElement === ov) document.exitFullscreen().catch(() => {});
       ov.remove(); document.body.style.overflow = prevOverflow; try { prevFocus?.focus?.(); } catch {}
     }
@@ -511,7 +605,7 @@
     // ---- podešavanja prikaza ----
     function setPref(p, v) {
       if (p === 'ascii') P.ascii = !P.ascii;
-      else if (p === 'unit') P.unit = +v === 2 ? 2 : 1;
+      else if (p === 'unit') { P.unit=width(v); P.type=['signed','float'].includes(v)?v:'uint'; if(P.type!=='uint'){P.fmt='dec';findMode.value='dec';} }
       else if (p === 'cols') P.cols = Math.max(0, Math.min(128, (+v) | 0));
       else if (p === 'endian') P.endian = v === 'hi' ? 'hi' : 'lo';
       else P[p] = v === 'dec' ? 'dec' : 'hex';
@@ -523,9 +617,10 @@
     findMode.addEventListener('change', syncOpts);
 
     const actions = {
-      file: () => $('[data-i=pick]').click(), repo: () => loadRepo(false), repoClose: closeRepo, repoRefresh: () => loadRepo(true, repoTarget), undo: () => step(undo, redo), redo: () => step(redo, undo), dl: () => download().catch(e => say(e.message, true)),
+      manualMap: manualMap, mapExport: exportMaps, mapImport: () => $('[data-i=mapImport]').click(), file: () => $('[data-i=pick]').click(), repo: () => loadRepo(false), repoClose: closeRepo, repoRefresh: () => loadRepo(true, repoTarget), undo: () => step(undo, redo), redo: () => step(redo, undo), dl: () => download().catch(e => say(e.message, true)),
       fullscreen: async () => { if (!embedded) return; try { if (document.fullscreenElement === ov) await document.exitFullscreen(); else if (ov.requestFullscreen) await ov.requestFullscreen(); else return say('Ceo ekran nije podržan u ovom pregledaču.', true); } catch { say('Nije moguće aktivirati prikaz preko celog ekrana.', true); } },
-      save: saveToOrder, close, write: writeBytes, prev: () => find(-1), next: () => find(1),
+      mark: () => { if(data.length){marks.add(cur);drawMarks();saveMarks();} }, changes: () => {showChanges=!showChanges;refreshExtra();}, range: () => {if(!data.length)return; if(rangeStart===null){rangeStart=cur;say('Izaberite kraj opsega i ponovo pritisnite Označi opseg.');}else{anchor=rangeStart;rangeStart=null;setCur(cur,false,true);say('Opseg označen.');}},
+      all:findAll, fileinfo:fileInfo, keypad:()=>{const k=$('.hx-keypad');k.hidden=!k.hidden;}, save: saveToOrder, close, write: writeBytes, prev: () => find(-1), next: () => find(1),
       top: () => setCur(0), end: () => setCur(data.length - 1),
       colsDec: () => setPref('cols', Math.max(1, cols - 1)), colsInc: () => setPref('cols', Math.min(128, cols + 1)),
       goto: () => { const a = parseAddr($('[data-i=goto]').value, P.afmt); if (a == null || a >= data.length) return say('Adresa je van opsega fajla.', true); say(''); setCur(a, true); }
@@ -534,6 +629,7 @@
       const b = e.target.closest('[data-a],[data-p]'); if (!b || b.disabled) return;
       if (b.dataset.a) actions[b.dataset.a]?.(); else setPref(b.dataset.p, b.dataset.v);
     });
+    $('.hx-keypad').addEventListener('click',e=>{const k=e.target.closest('[data-hx-key]')?.dataset.hxKey;if(!k||P.fmt!=='hex')return;const w=$('[data-i=write]');if(k==='Upiši'){writeBytes();return;}if(k==='Obriši')w.value='';else if(k==='⌫')w.value=w.value.slice(0,-1);else w.value+=k==='Razmak'?' ':k;});
     const fsButton = $('[data-a=fullscreen]');
     const syncFullscreen = () => { const active = document.fullscreenElement === ov; fsButton?.setAttribute('aria-pressed', String(active)); if (fsButton) fsButton.textContent = active ? '⛶ Izađi iz celog ekrana' : '⛶ Ceo ekran'; requestAnimationFrame(() => { fit(); layout(); render(); }); };
     document.addEventListener('fullscreenchange', syncFullscreen);
@@ -563,6 +659,7 @@
       });
     }
     repoVehicle?.addEventListener('change', drawRepo);
+    $('[data-i=repoSearch]').addEventListener('input', () => { fillRepoVehicles(); drawRepo(); });
     repoEl?.addEventListener('pointerdown', e => { if (e.target === repoEl) closeRepo(); });
     for (const k of ['goto', 'find', 'write']) $(`[data-i=${k}]`).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); actions[k === 'find' ? 'next' : k]?.(); } });
     nav.addEventListener('input', () => { if(!comparePanel.hidden){if(other&&!compareBusy){const g=compareGeometry();compareScroll.scrollTop=g.maxRow?Math.min(g.maxScroll,+nav.value/g.maxRow*g.maxScroll):0;drawCompare();}return;} if (data.length) { view.scrollTop = scrollForRow(+nav.value); if(graphMode!=="hex") { graphStart = +nav.value*bpr; lastCur=cur; } render(); onScroll(); } });
@@ -602,13 +699,15 @@
       if (range && range[0] !== range[1] && !ctrl && !e.altKey && (/^[0-9a-f]$/i.test(e.key) || e.key==='Backspace')) { e.preventDefault(); $('[data-i=write]').focus(); say('Unesite vrednost za izbor i pritisnite Enter.'); return; }
       if (ctrl || e.altKey || e.key.length !== 1 && e.key !== 'Backspace') return;
       const sz = cellSize(cur), advance = () => { if (cur + sz < data.length) setCur(cur + sz); else { render(); refreshInfo(); } };
+      if(sz!==P.unit)return;
+      if(P.fmt==='dec'&&P.type!=='uint'&&/^[0-9.+-]$/.test(e.key)){e.preventDefault();const w=$('[data-i=write]');w.value=e.key;w.focus();return;}
       if (P.fmt === 'hex' && /^[0-9a-f]$/i.test(e.key)) {
-        e.preventDefault(); const nd = sz * 2, shift = 4 * (nd - 1 - nib), d = parseInt(e.key, 16), v = readCell(cur, sz);
+        e.preventDefault(); const nd = sz * 2, shift = 4 * (nd - 1 - nib), d = parseInt(e.key, 16), v = rawRead(data,cur,sz,P.endian);
         if (nib === 0) ++group;   // cela vrednost se poništava odjednom
-        writeCell(cur, (v & ~(15 << shift) & 0xFFFF) | (d << shift), group);
+        writeCell(cur, ((v & ~(15 << shift)) | (d << shift)) >>> 0, group);
         if (++nib >= nd) { nib = 0; advance(); } else { render(); refreshInfo(); }
       } else if (P.fmt === 'dec' && /^[0-9]$/.test(e.key)) {
-        e.preventDefault(); const max = sz === 2 ? 65535 : 255, maxD = String(max).length;
+        e.preventDefault(); const max = 2**(sz*8)-1, maxD = String(max).length;
         let nb = decBuf + e.key; if (+nb > max) nb = e.key;
         if (!decBuf) ++group;
         writeCell(cur, +nb, group);
@@ -627,7 +726,7 @@
         render(); refreshInfo();
       });
     }
-    layout(); render(); refreshInfo();
+    layout(); render(); refreshInfo(); drawTabs();
     if (!embedded) {
       document.body.append(ov); document.body.style.overflow = 'hidden'; ov.focus();
       loading = !!opts.source; say(loading ? 'Učitavanje…' : '');

@@ -343,3 +343,6 @@ Pregled promena, ograničenja i testovi: [docs/AUTODESK-3.1.md](docs/AUTODESK-3.
 
 ### 3.5.2
 - Registarska pločica: umesto oznake „RS“ prikazuje se grb Srbije, a registracija je u formatu AA-XXXX-AA (2 slova, 3 ili 4 cifre, 2 slova). Registracije koje ne prate taj format prikazuju se onako kako su upisane.
+
+### 4.0.0
+- Izdanje sa unapređenim HEX editorom (V8): više fajlova, podeljeni desktop prikaz, 32-bit i Float32 formati, upravljanje mapama i mobilni izbor vozila.

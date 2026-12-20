@@ -851,3 +851,28 @@ html details.pit5-order-extra[open] > summary::after { transform: rotate(225deg)
 @media (max-width:640px), (hover:none) and (pointer:coarse) and (max-width:950px){.hx .hx-compare{display:none!important}}
 
 .hx-compare-space{position:relative;min-width:100%;width:max-content}.hx-compare-scroll{position:relative;overflow-anchor:none}.hx-compare .hx-compare-space table{position:absolute;left:0;top:0;width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}.hx-compare .hx-compare-space tr{height:30px}.hx-compare .hx-compare-space td,.hx-compare .hx-compare-space th{height:30px;box-sizing:border-box;padding:0 8px}.hx-compare .hx-compare-space td span{text-align:right;box-sizing:content-box}.hx-compare .hx-compare-space td button{height:26px;min-height:0;padding:2px 6px}.hx-compare .hx-compare-space th{position:static}
+
+/* Hex editor: native repository picker avoids overlay stacking on Android. */
+.hx .hx-repo-field input[type=search]{width:100%;min-height:42px;box-sizing:border-box;font-size:16px}
+.hx .hx-repo-field select[data-native-select]{position:static;opacity:1;pointer-events:auto;min-width:0;font-size:16px}
+.hx-extra{flex:none;max-height:26vh;overflow:auto;padding:6px 10px;border-top:1px solid var(--line,#333);font-size:12px}
+.hx-extra summary{cursor:pointer;padding:5px 0;font-weight:700}.hx-inspector{overflow-wrap:anywhere;padding:5px 0}.hx-extra-actions,.hx-extra [data-o=marks],.hx-extra [data-o=changes]{display:flex;flex-wrap:wrap;gap:5px}.hx-extra button{min-height:34px}
+.hx .hx-key-toggle{display:none}.hx .hx-keypad[hidden]{display:none!important}.hx .hx-keypad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;max-width:420px}.hx .hx-keypad button{min-height:36px!important;padding:2px!important}.hx-change-row{display:flex;gap:4px;align-items:center;width:100%}.hx-change-row button:first-child{flex:1;text-align:left}
+@media (max-width:640px), (hover:none) and (pointer:coarse) and (max-width:950px){.hx .hx-key-toggle{display:inline-flex}.hx .hx-edit{flex-wrap:wrap}.hx .hx-keypad{max-height:155px;overflow:auto}}
+
+/* HEX modal portals sit above the editor and repository, using shared app styling. */
+.shared-select-portal.hx-select-portal{z-index:100002;}
+.hx .hx-repo-field .shared-select{width:100%;min-width:0;}
+.hx .hx-repo-field .shared-select .vs-input input{width:0;min-width:0;flex:1 1 0;}
+.hx-tabs{display:flex;gap:6px;overflow-x:auto;flex-shrink:0;padding:4px 8px}.hx-tabs button{white-space:nowrap}.hx-tabs button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}
+
+/* Side-by-side synchronized comparison */
+.hx-compare.hx-split .hx-compare-space{width:100%;min-width:100%}
+.hx-compare.hx-split .hx-compare-space table{width:100%;min-width:100%;table-layout:fixed}
+.hx-compare.hx-split tr> :first-child{display:none}
+.hx-compare.hx-split tr> :nth-child(2),.hx-compare.hx-split tr> :nth-child(3){width:50%;overflow:hidden;text-overflow:ellipsis}
+.hx-compare.hx-split tr> :nth-child(3){border-left:2px solid var(--line,#555)}
+.hx-compare.hx-split .hx-compare-space table{min-width:max(100%, 1100px)}
+.hx-compare .hx-split-offset{color:var(--muted,#999);margin-right:8px;border-right:1px solid var(--line,#555)}
+.hx-compare [data-c=choices]{display:flex;gap:5px;flex-wrap:wrap}
+@media (max-width:640px), (hover:none) and (pointer:coarse) and (max-width:950px){.hx .hx-tab-compare{display:none!important}}

@@ -17,7 +17,7 @@
   }
 
   function enhance(select) {
-    if (select.classList.contains('ad-inline-status') || controls.has(select) || select.multiple || select.size > 1) return;
+    if (select.hasAttribute('data-native-select') || select.classList.contains('ad-inline-status') || controls.has(select) || select.multiple || select.size > 1) return;
     const wrap = el('div','vs-host shared-select'), picker = el('div','vs-picker'), line = el('div','vs-input');
     const input = el('input',''), toggle = el('button','vs-toggle'), portal = el('div','vs-host shared-select-portal'), list = el('div','vs-options');
     const id = `shared-select-${++counter}`;
@@ -31,7 +31,7 @@
     const sync = () => {
       input.disabled = toggle.disabled = select.disabled;
       input.setAttribute('aria-required', String(select.required));
-      const small = select.options.length <= COMPACT_MAX;
+      const small = select.hasAttribute('data-compact-select') || select.options.length <= COMPACT_MAX;
       if (small !== compact) { compact = small; input.readOnly = small; input.inputMode = small ? 'none' : ''; input.classList.toggle('is-compact', small); }
       if (current !== api) input.value = select.selectedOptions[0]?.textContent.trim() || '';
       const make = select.selectedOptions[0]?.dataset?.make;
@@ -82,7 +82,9 @@
       const sel = nq ? -1 : matches.findIndex(o => o.selected);
       renderTo(Math.max(CHUNK, sel + 1));
       if (!matches.length) { const p = el('p','subtle'); p.textContent = 'Nema rezultata'; list.append(p); }
-      (select.closest("dialog") || document.body).append(portal); list.hidden = false; list.scrollTop = 0; position();
+      const layer = select.closest('.hx-repo, .hx');
+      portal.classList.toggle('hx-select-portal', !!layer);
+      (select.closest('dialog') || document.body).append(portal); list.hidden = false; list.scrollTop = 0; position();
       if (sel > 0) { const b = list.children[sel]; if (b) list.scrollTop = Math.max(0, b.offsetTop - (list.clientHeight - b.offsetHeight) / 2); }
     }
     function setActive(i) {
@@ -185,7 +187,8 @@
       if (r.addedNodes.length) for (const n of r.addedNodes) scan(n);
     }
     toSync.forEach(s => { enhance(s); controls.get(s)?.sync(); });
-    if (current && (!current.select.isConnected || current.select.closest("dialog:not([open])"))) current.close();
+    if (current && (!current.select.isConnected || current.select.closest("dialog:not([open]), .hx-repo[hidden]"))) current.close();
   }).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['disabled','selected','hidden','value','open']});
+  document.addEventListener("hex-repo-close", () => { if (current?.select.closest(".hx-repo")) current.close(); });
   scan(document.body);
 })();
