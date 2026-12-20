@@ -320,7 +320,9 @@ const LocalAPI = (() => {
       difference: num(o.charged_amount) - num(o.spent_amount)
     };
   }
-  const sortOrders = rows => rows.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  // Najnoviji prvo: datum, pa redni broj naloga (RN-12/26 → 12), pa id.
+  const orderSeq = o => { const m = /^RN-0*(\d+)/i.exec(String(o.order_number || '')); return m ? Number(m[1]) : 0; };
+  const sortOrders = rows => rows.sort((a, b) => b.date.localeCompare(a.date) || orderSeq(b) - orderSeq(a) || b.id - a.id);
   const inRange = (o, q) => (!q.get('from') || o.date >= q.get('from')) && (!q.get('to') || o.date <= q.get('to'));
   const codesOf = o => [...new Set(String(o.dtc_codes || '').split(/[,;\n]+/).map(x => x.trim().split(/\s+/)[0]?.toUpperCase()).filter(Boolean))];
 

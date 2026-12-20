@@ -6,7 +6,7 @@ const AutoDeskDrag=(()=>{
  const mobile=()=>!!window.Capacitor?.isNativePlatform?.()||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||matchMedia('(pointer: coarse)').matches;
  function enhance(input){
   if(mobile())return;
-  if(['importAll','pvFile','fuFile'].includes(input.id)||/json/i.test(input.accept)||input.dataset.adDropBound||input.closest('[data-file-drop]')||input.closest('.fuQrFullscreen')||input.hasAttribute('capture'))return;
+  if(['importAll','pvFile','fuFile'].includes(input.id)||input.hasAttribute('data-no-drop')||input.closest('.hx')||/json/i.test(input.accept)||input.dataset.adDropBound||input.closest('[data-file-drop]')||input.closest('.fuQrFullscreen')||input.hasAttribute('capture'))return;
   input.dataset.adDropBound='1';const zone=document.createElement('div');zone.className='ad-file-drop';zone.dataset.adDrop='';
   const button=document.createElement('button');button.type='button';button.className='secondary ad-drop-pick';button.textContent='Izaberi '+(targets[input.id]||'fajl');button.onclick=()=>{if(!input.disabled)input.click();};
   const hint=document.createElement('small');hint.textContent='ili prevucite '+(input.multiple?'fajlove':'fajl')+' ovde';const status=document.createElement('small');status.setAttribute('role','status');

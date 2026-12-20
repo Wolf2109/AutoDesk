@@ -48,8 +48,8 @@ html.ad-cards #content .ent-vehicles td[data-label="Registracija"] { grid-column
 html.ad-cards #content .ent-vehicles td[data-label="Registracija"]::before { display: none; }
 html.ad-cards #content .ent-vehicles td[data-label="Km"] { grid-column: 2; align-self: center; text-align: right; font: 700 16px/1 var(--f-body, inherit); font-variant-numeric: tabular-nums; }
 html.ad-cards #content .ent-vehicles td[data-label="Km"]::before { display: none; }
-html.ad-cards #content .ent-vehicles td[data-label="VIN"] { grid-column: 1 / -1; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .06em; padding: 8px 10px; border-radius: 8px; background: rgba(128,128,128,.08) !important; }
-html.ad-cards #content .ent-vehicles td[data-label="VIN"]::before { display: inline-block; margin: 0 10px 0 0; font: 700 10px/1 var(--f-body, inherit); letter-spacing: .1em; color: var(--muted); }
+html.ad-cards #content .ent-vehicles td[data-label="VIN"] { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 17px; font-weight: 600; letter-spacing: .05em; padding: 0; border: 0; border-radius: 0; background: none !important; overflow-wrap: anywhere; }
+html.ad-cards #content .ent-vehicles td[data-label="VIN"]::before { display: inline-block; flex: none; margin: 0; font: 700 11px/1 var(--f-body, inherit); letter-spacing: .1em; color: var(--muted); }
 html.ad-cards #content .ent-vehicles td[data-label="Klijent"] { grid-column: 1 / -1; font-size: 14px; }
 html.ad-cards #content .ent-vehicles td[data-label="Klijent"]::before { display: inline; margin: 0 8px 0 0; font: 700 10px/1 var(--f-body, inherit); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 html.ad-cards #content .ent-clients td[data-label] { grid-column: 1 / -1; font-size: 14px; }
@@ -92,3 +92,7 @@ html:not(.ad-cards) #content .ordersTbl .ad-who-text > .ad-plate { display: inli
   #content > .toolbar.ad31-view-toggle { flex-direction: row; align-items: center; flex-wrap: nowrap; width: 100% !important; box-sizing: border-box; }
   #content > .toolbar.ad31-view-toggle button { flex: 1 1 0; min-width: 0; }
 }
+
+/* Dugmad na dnu kartice, na istoj visini bez obzira na to da li vozilo/klijent ima VIN, registraciju... */
+html.ad-cards #content :is(.ent-vehicles, .ent-clients) tbody tr { grid-template-rows: auto auto auto auto 1fr; }
+html.ad-cards #content :is(.ent-vehicles, .ent-clients) .cAct { grid-row: 5; align-self: end; }

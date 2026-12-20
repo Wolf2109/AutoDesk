@@ -249,6 +249,12 @@ const CloudSync = (() => {
   const workshopRead = () => workshopRequest('GET');
   const workshopWrite = snapshot => workshopRequest('PUT',snapshot);
   // Opaque binary attachments, isolated from the calendar JSON and Firestore.
+  // Git "blob" otisak (isti kao `git hash-object`): služi da se utvrdi da GitHub čuva tačno iste bajtove koje smo poslali.
+  async function gitBlobSha(bytes) {
+    const head = new TextEncoder().encode('blob ' + bytes.length + '\0'), all = new Uint8Array(head.length + bytes.length);
+    all.set(head); all.set(bytes, head.length);
+    return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1', all)), b => b.toString(16).padStart(2, '0')).join('');
+  }
   async function orderFileRequest(order, method, entry, file) {
     if (method==='DELETE' && !window.AutoDeskCredentials && (window.Capacitor?.isNativePlatform?.() || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1))) throw Error('Izmene fajlova su dostupne samo na računaru.');
     if (localStorage.getItem('pitClientMode') === '1') throw Error('Klijent mod je samo za pregled.');
@@ -286,11 +292,44 @@ const CloudSync = (() => {
     }
     if(!pattern.test(name||''))throw Error('Neispravan naziv priloga.');
     const url=folder+'/'+encodeURIComponent(name); let r;
-    if(method==='PUT') { const bytes=new Uint8Array(await file.arrayBuffer()); let binary=''; for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192)); r=await request(url,'PUT',{message:'Add order attachment',content:btoa(binary)}); }
+    if(method==='GET' && /^[a-f0-9]{40}$/i.test(entry?.sha||'')) {
+      // Primarni put: Git Blobs API (JSON/base64) vraća tačne bajtove blob-a; ne zavisi od toga kako GitHub opisuje tip sadržaja.
+      const want=entry.sha.toLowerCase();
+      try {
+        const b=await request(base+'/git/blobs/'+want), j=b.ok?await b.json().catch(()=>null):null;
+        if(j?.encoding==='base64'&&typeof j.content==='string') {
+          const bin=atob(j.content.replace(/\s/g,'')), bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+          if(await gitBlobSha(bytes)===want) return new Blob([bytes],{type:'application/octet-stream'});
+        }
+      } catch {}
+    }
+    let localSha=null;
+    if(method==='PUT') { const bytes=new Uint8Array(await file.arrayBuffer()); localSha=await gitBlobSha(bytes); let binary=''; for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192)); r=await request(url,'PUT',{message:'Add order attachment',content:btoa(binary)}); }
     else if(method==='GET') r=await request(url,'GET',undefined,true);
     else if(method==='DELETE' && /^[a-f0-9]{40,64}$/i.test(entry.sha||'')) r=await request(url,'DELETE',{message:'Remove order attachment',sha:entry.sha});
     else throw Error('Neispravna operacija.');
-    if(!r.ok)throw Error('GitHub: HTTP '+r.status); if(method==='PUT'||method==='DELETE')globalThis.dispatchEvent?.(new Event('pit-ecu-archive-changed')); return method==='GET'?new Blob([await r.arrayBuffer()],{type:'application/octet-stream'}):true;
+    if(!r.ok)throw Error('GitHub: HTTP '+r.status);
+    if(method==='PUT') {
+      // Provera integriteta: ako GitHub vrati drugačiji otisak, fajl je izmenjen pri upisu. Uklanjamo ga da se ne bi koristio pokvaren.
+      const saved=await r.json().catch(()=>null), remoteSha=saved?.content?.sha;
+      if(remoteSha && remoteSha!==localSha) { await request(url,'DELETE',{message:'Remove corrupted attachment',sha:remoteSha}).catch(()=>{}); throw Error('GitHub je izmenio sadržaj fajla pri upisu. Fajl nije sačuvan.'); }
+    }
+    if(method==='PUT'||method==='DELETE')globalThis.dispatchEvent?.(new Event('pit-ecu-archive-changed'));
+    if(method!=='GET')return true;
+    const buf=await r.arrayBuffer(), want=/^[a-f0-9]{40}$/i.test(entry?.sha||'')?entry.sha.toLowerCase():'';
+    if(want && await gitBlobSha(new Uint8Array(buf))!==want) {
+      // Drugi put do istog blob-a (Git Blobs API, base64). Ako se poklapa sa otiskom, fajl je ispravan.
+      try {
+        const b=await request(base+'/git/blobs/'+want), j=b.ok?await b.json().catch(()=>null):null;
+        if(j?.encoding==='base64'&&typeof j.content==='string') {
+          const alt=Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt(0));
+          if(await gitBlobSha(alt)===want) return new Blob([alt],{type:'application/octet-stream'});
+        }
+      } catch {}
+      const got=new Uint8Array(buf); let bad=0; for(let i=0;i+2<got.length;i++) if(got[i]===0xEF&&got[i+1]===0xBF&&got[i+2]===0xBD)bad++;
+      throw Error('Preuzeti fajl se ne poklapa sa onim na GitHub-u (očekivano '+(entry?.size??'?')+' B, dobijeno '+got.length+' B, EF BF BD: '+bad+'). Ako je „EF BF BD“ veći od 0, fajl je već pokvaren na GitHub-u i treba ga ponovo poslati iz originala.');
+    }
+    return new Blob([buf],{type:'application/octet-stream'});
   }
   let photoQueue = Promise.resolve();
   async function githubPhoto(id, method, body) {

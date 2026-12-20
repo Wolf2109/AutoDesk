@@ -182,6 +182,7 @@ const navItems = [
     ['private', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2-5.5A2 2 0 016.9 6h10.2A2 2 0 0119 7.5L21 13"/><path d="M3 13h18v5a1 1 0 01-1 1h-2v-2H6v2H4a1 1 0 01-1-1z"/><circle cx="7.5" cy="15.5" r=".6"/><circle cx="16.5" cy="15.5" r=".6"/></svg>', 'Lična vozila'],
     ['fuel', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16"/><path d="M4 21h12M7 8h6M15 10h2a2 2 0 012 2v4a1.5 1.5 0 003 0V9l-3-3"/></svg>', 'Gorivo'],
     ['tools', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.1L3.5 17.2a1.8 1.8 0 002.6 2.6l5.8-5.8a4 4 0 005.1-5.4l-2.4 2.4-2.1-.5-.5-2.1z"/></svg>', 'Alati'],
+    ['hex-editor', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8 4 12l4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>', 'Hex editor'],
     ['downloads', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>', 'Preuzimanje aplikacije'],
     ['settings', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.13 5.07L10.31 4.69L10.26 2.15L13.74 2.15L13.69 4.69L14.87 5.07L14.87 5.07L15.97 5.64L17.74 3.81L20.19 6.26L18.36 8.03L18.93 9.13L18.93 9.13L19.31 10.31L21.85 10.26L21.85 13.74L19.31 13.69L18.93 14.87L18.93 14.87L18.36 15.97L20.19 17.74L17.74 20.19L15.97 18.36L14.87 18.93L14.87 18.93L13.69 19.31L13.74 21.85L10.26 21.85L10.31 19.31L9.13 18.93L9.13 18.93L8.03 18.36L6.26 20.19L3.81 17.74L5.64 15.97L5.07 14.87L5.07 14.87L4.69 13.69L2.15 13.74L2.15 10.26L4.69 10.31L5.07 9.13L5.07 9.13L5.64 8.03L3.81 6.26L6.26 3.81L8.03 5.64L9.13 5.07Z"/><circle cx="12" cy="12" r="3.2"/></svg>', 'Podešavanja']
 ];
@@ -247,7 +248,7 @@ async function api(url,opt={}) {
 const send = (url, method, body) => api(url, { method, body: JSON.stringify(body) });
 
 function pitClientModeOn(){try{return localStorage.getItem('pitClientMode')==='1';}catch{return false;}}
-function pitPageAllowed(id){return !pitClientModeOn()||!['private','fuel','tools','stats','workshop','appointments','quotes','payments','alerts','templates','activity','archive','ecu-archive'].includes(id);}
+function pitPageAllowed(id){return !pitClientModeOn()||!['private','fuel','tools','stats','workshop','appointments','quotes','payments','alerts','templates','activity','archive','ecu-archive','hex-editor'].includes(id);}
 function pitClientSettings(){return `<section class="panel pitDashSettings"><div class="pitEyebrow">PRIVATNOST PRIKAZA</div><h3>Klijent mod</h3><label class="pitDashChoice"><span><strong>Klijent mod ${pitClientModeOn()?'· Aktivan':''}</strong><small>Sakriva kontakt podatke klijenata, interne troškove, profit, napomene, statistiku, privatne sekcije i administraciju. Nalozi i evidencija su samo za pregled. Podaci se ne brišu.</small></span><input id="pitClientSwitch" type="checkbox" role="switch" ${pitClientModeOn()?'checked':''}><span class="pitSwitch" aria-hidden="true"></span></label><p class="subtle">Režim prikaza na ovom uređaju, nije zasebna korisnička dozvola.</p></section>`;}
 function bindPitClientSettings(){const b=$('#pitClientSwitch');if(b)b.onchange=async()=>{if(!await PitPolish.allowLeave(document.querySelector('#content'))){b.checked=pitClientModeOn();return;}try{localStorage.setItem('pitClientMode',b.checked?'1':'0');await navigate('settings',true);toast(pitClientModeOn()?'Klijent mod uključen.':'Klijent mod isključen.','success');}catch(e){toast(e.message);}};}
 const NAV_COLLAPSED_KEY = 'autodesk.nav.collapsed.v1';
@@ -282,6 +283,7 @@ function renderNav() {
     const sections = [
         ['workshop', 'Radionica', ['dashboard', 'appointments', 'orders', 'clients', 'vehicles', 'services', 'quotes', 'ecu-archive']],
         ['diagnostics', 'Dijagnostika', ['vehicle-search', 'ecu-search', 'performance']],
+        ['editor', 'Editor', ['hex-editor']],
         ['records', 'Evidencija i analiza', ['stats', 'private', 'fuel', 'tools']],
         ['system', 'Sistem', ['downloads','settings']]
     ];
@@ -294,7 +296,7 @@ function renderNav() {
     }).join('');
     const bottom = $('#dailyNav');
     if (bottom) {
-        const labels = {dashboard:'Početna',appointments:'Termini',orders:'Nalozi',vehicles:'Vozila','vehicle-search':'Pretraga','ecu-search':'ECU','ecu-archive':'ECU arhiva',performance:'Tuning',downloads:'Preuzimanje',settings:'Podešavanja',private:'Lična vozila'};
+        const labels = {dashboard:'Početna',appointments:'Termini',orders:'Nalozi',vehicles:'Vozila','vehicle-search':'Pretraga','ecu-search':'ECU','ecu-archive':'ECU arhiva','hex-editor':'Hex',performance:'Tuning',downloads:'Preuzimanje',settings:'Podešavanja',private:'Lična vozila'};
         const defaults = ['dashboard','appointments','orders','vehicles'];
         const key = 'autodesk.dailyNav.v1';
         let saved = defaults;
@@ -388,11 +390,12 @@ async function navigate(page, keep = false, fromPop = false, orderParams = null)
     // Prazna ili druga stranica: prikaži učitavanje; ista stranica ostaje vidljiva uz traku na vrhu.
     const content = $('#content');
     if (state.renderedPage !== page || !content.firstElementChild) content.innerHTML = loaderHtml();
-    if (!['fuel', 'orders', 'stats', 'private', 'tools', 'vehicle-search', 'ecu-search', 'performance'].includes(page)) prepareContentMotion(page);
+    if (!['fuel', 'orders', 'stats', 'private', 'tools', 'vehicle-search', 'ecu-search', 'performance', 'hex-editor'].includes(page)) prepareContentMotion(page);
     document.body.classList.add('busy');
 
     try {
         if(page === 'downloads'){ AutoDeskDownloads.render(content); state.renderedPage=page; return; }
+        if(page === 'hex-editor'){ HexEditor.render(content); state.renderedPage=page; return; }
         // Lična vozila su zasebna celina: ne učitavaju podatke radionice i ne zavise od njih.
         if (page === 'performance') {
             await PerformanceCatalog.render();
