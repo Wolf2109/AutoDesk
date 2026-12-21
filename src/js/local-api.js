@@ -417,7 +417,7 @@ const LocalAPI = (() => {
 
   async function exec(url, opt, method) {
     const u = new URL(url, 'https://local.invalid'), parts = u.pathname.split('/').filter(Boolean), table = parts[0], key = Number(parts[1]), q = u.searchParams;
-    if (method !== 'GET' && typeof localStorage !== 'undefined' && localStorage.getItem('pitClientMode') === '1') err('Klijent mod je samo za pregled.');
+    if (method !== 'GET' && typeof localStorage !== 'undefined' && localStorage.getItem('pitClientMode') === '1') err('Režim za klijente je samo za pregled.');
     if (table === 'health') return { ok: true, offline, lastSync };
     const s = await read(method !== 'GET');
     if (method !== 'GET' && conflict) err(conflict + ' Pre novih izmena izvezite lokalnu kopiju.');

@@ -23,10 +23,10 @@ const ToolsTracker = (() => {
     function status(e) {
         const d = daysLeft(e.expires);
         if (d === null) return { key: 'perm', cls: 'ok', label: 'Trajna licenca', note: '' };
-        if (d < 0) return { key: 'expired', cls: 'bad', label: 'Istekla', note: `pre ${-d} ${-d === 1 ? 'dan' : 'dana'}` };
+        if (d < 0) return { key: 'expired', cls: 'bad', label: 'Istekla', note: `pre ${-d} ${(-d)%10 === 1 && (-d)%100 !== 11 ? 'dan' : 'dana'}` };
         if (d === 0) return { key: 'soon', cls: 'warn', label: 'Ističe danas', note: 'danas' };
-        if (d <= SOON) return { key: 'soon', cls: 'warn', label: 'Ističe uskoro', note: `za ${d} ${d === 1 ? 'dan' : 'dana'}` };
-        return { key: 'ok', cls: 'ok', label: 'Važi', note: d >= 365 ? `još ${(d / 365).toFixed(1).replace('.', ',')} god.` : `za ${d} dana` };
+        if (d <= SOON) return { key: 'soon', cls: 'warn', label: 'Ističe uskoro', note: `za ${d} ${d%10 === 1 && d%100 !== 11 ? 'dan' : 'dana'}` };
+        return { key: 'ok', cls: 'ok', label: 'Važi', note: d >= 365 ? `još ${(d / 365).toFixed(1).replace('.', ',')} god.` : `za ${d} ${d%10===1&&d%100!==11?'dan':'dana'}` };
     }
     const order = e => { const d = daysLeft(e.expires); return d === null ? 1e9 : d; };
 
@@ -103,7 +103,7 @@ const ToolsTracker = (() => {
         const s = status(e), meta = [e.model, e.serial ? 'S/N ' + e.serial : ''].filter(Boolean).map(esc).join(' · ');
         const row = (l, v) => v ? `<div><span>${l}</span><b>${v}</b></div>` : '';
         const days = daysLeft(e.expires);
-        const duration = days === null ? '∞ Bez isteka' : days === 0 ? 'Ističe danas' : days < 0 ? `Istekla pre ${-days} ${days === -1 ? 'dan' : 'dana'}` : `Još ${days} ${days === 1 ? 'dan' : 'dana'}`;
+        const duration = days === null ? '∞ Bez isteka' : days === 0 ? 'Ističe danas' : days < 0 ? `Istekla pre ${-days} ${(-days)%10===1&&(-days)%100!==11 ? 'dan' : 'dana'}` : `Još ${days} ${days%10===1&&days%100!==11 ? 'dan' : 'dana'}`;
         return `<details class="tlCard tlAccordion ${s.key}">
             <summary class="tlSummary"><span class="tlTitle" title="${esc(e.name)}">${toolLogo(e)}<span class="ad-tool-name">${esc(e.name)}</span></span><span class="tlDuration">${duration}</span><span class="tlChevron" aria-hidden="true"></span></summary>
             <div class="tlDetail"><div class="tlHead"><div>${meta ? `<div class="tlMeta">${meta}</div>` : ''}</div><span class="badge ${s.cls}">${s.label}</span></div>

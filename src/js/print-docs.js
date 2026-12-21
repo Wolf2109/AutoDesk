@@ -293,7 +293,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
 
   /** Lična vozila: isti izgled dokumenta, ali bez zaglavlja i podataka radionice. Pozvati direktno iz klika. */
   function previewPrivate(vehicle, entries) {
-    if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Privatni dokument nije dostupan u klijent modu.');
+    if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Privatni dokument nije dostupan u režimu za klijente.');
     const w = openTarget();
     w.document.write('<!doctype html><meta charset="utf-8"><title>AutoDesk</title><body style="font:14px Arial;padding:30px;color:#444">Priprema dokumenta…</body>');
     w.document.close();
@@ -307,7 +307,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
 
   /** Mora se pozvati direktno iz klika (inače pregledač blokira novu karticu). */
   function preview(url) {
-    if(typeof pitClientModeOn==='function' && pitClientModeOn() && !/^\/orders\/\d+\/pdf(?:\?|$)|^\/vehicles\/\d+\/history\.pdf(?:\?|$)/.test(url)) throw Error('Interni dokument nije dostupan u klijent modu.');
+    if(typeof pitClientModeOn==='function' && pitClientModeOn() && !/^\/orders\/\d+\/pdf(?:\?|$)|^\/vehicles\/\d+\/history\.pdf(?:\?|$)/.test(url)) throw Error('Interni dokument nije dostupan u režimu za klijente.');
     const w = openTarget();
     w.document.write('<!doctype html><meta charset="utf-8"><title>AutoDesk</title><body style="font:14px Arial;padding:30px;color:#444">Priprema dokumenta…</body>');
     w.document.close();
@@ -316,7 +316,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
 
   // Supplemental documents use the same print frame and never modify the work order.
   function previewWorkshop(kind, data) {
-    if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Dodatna evidencija nije dostupna u klijent modu.');
+    if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Dodatna evidencija nije dostupna u režimu za klijente.');
     if(!['quote','intake'].includes(kind)) throw Error('Nepoznat dokument.');
     const w=openTarget();
     w.document.write('<!doctype html><meta charset="utf-8"><title>AutoDesk</title><body style="font:14px Arial;padding:30px">Priprema dokumenta…</body>');w.document.close();

@@ -21,6 +21,6 @@ const w=require('../src/js/workshop.js');
   const a=await cs.workshopRead();assert.equal(a.sha,null);const initial=w.blank();initial.templates.push({id:'x',name:'Čačak',description:'Urađeno'});const saved=await cs.workshopWrite({sha:a.sha,data:initial});assert.equal(saved.sha,'1'.padStart(40,'0'));const read=await cs.workshopRead();assert.equal(read.data.templates[0].name,'Čačak');
   await cs.workshopWrite({sha:read.sha,data:initial});await assert.rejects(cs.workshopWrite({sha:read.sha,data:initial}),/Osvežite/);assert.equal(remote.sha,'2'.padStart(40,'0'));
   await assert.rejects(cs.workshopWrite({sha:remote.sha,data:{x:'a'.repeat(700001)}}),/700 KB/);
-  data.set('pitClientMode','1');const before=calls.length;await assert.rejects(cs.workshopRead(),/Klijent mod/);await assert.rejects(cs.workshopWrite({sha:remote.sha,data:initial}),/Klijent mod/);assert.equal(calls.length,before);
+  data.set('pitClientMode','1');const before=calls.length;await assert.rejects(cs.workshopRead(),/Režim za klijente/);await assert.rejects(cs.workshopWrite({sha:remote.sha,data:initial}),/Režim za klijente/);assert.equal(calls.length,before);
   console.log('Workshop: private repository, token reuse, UTF-8, optimistic conflict, client mode, amounts, calendar, deduplication OK');
 })().catch(e=>{console.error(e);process.exitCode=1});

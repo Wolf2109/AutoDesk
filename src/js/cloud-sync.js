@@ -208,7 +208,7 @@ const CloudSync = (() => {
   }
   // AutoDesk 5: isolated GitHub data; no Firestore reads/writes or schema changes.
   async function workshopRequest(method, snapshot) {
-    if (localStorage.getItem('pitClientMode') === '1') throw Error('Klijent mod je samo za pregled.');
+    if (localStorage.getItem('pitClientMode') === '1') throw Error('Režim za klijente je samo za pregled.');
     const owner = user(), repo = window.AUTODESK_PHOTO_REPOSITORY || '';
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw Error('Nije podešen GitHub repozitorijum.');
     const store = tokenStore(), key = tokenKey();
@@ -257,7 +257,7 @@ const CloudSync = (() => {
   }
   async function orderFileRequest(order, method, entry, file) {
     if (method==='DELETE' && !window.AutoDeskCredentials && (window.Capacitor?.isNativePlatform?.() || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1))) throw Error('Izmene fajlova su dostupne samo na računaru.');
-    if (localStorage.getItem('pitClientMode') === '1') throw Error('Klijent mod je samo za pregled.');
+    if (localStorage.getItem('pitClientMode') === '1') throw Error('Režim za klijente je samo za pregled.');
     const owner = user(), repo = window.AUTODESK_PHOTO_REPOSITORY || '';
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !/^\d+$/.test(String(order.id))) throw Error('Neispravan repozitorijum ili nalog.');
     const store = tokenStore(), key = tokenKey(), token = await store.get(key);
