@@ -5,7 +5,7 @@ html.ad-cards #content .ordersTbl thead, html.ad-cards #content .ent-vehicles th
 html.ad-cards #content .ordersTbl tbody, html.ad-cards #content .ent-vehicles tbody, html.ad-cards #content .ent-clients tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); gap: 16px; align-items: stretch; width: 100%; }
 html.ad-cards #content .ordersTbl tbody tr, html.ad-cards #content .ent-vehicles tbody tr, html.ad-cards #content .ent-clients tbody tr { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 12px 10px; margin: 0; padding: 16px 16px 14px; background: var(--card, #17181c); border: 1px solid var(--line-strong, #34363c); border-top: 4px solid var(--line-strong, #34363c); border-radius: 14px; box-shadow: 0 1px 0 rgba(255,255,255,.03) inset; content-visibility: visible; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
 html.ad-cards #content .ordersTbl tbody tr > td, html.ad-cards #content .ent-vehicles tbody tr > td, html.ad-cards #content .ent-clients tbody tr > td { display: block; min-width: 0; max-width: none; padding: 0; border: 0; background: none !important; box-shadow: none !important; text-align: left; overflow-wrap: anywhere; }
-@media (hover: hover) { html.ad-cards #content .ordersTbl tbody tr:hover, html.ad-cards #content .ent-vehicles tbody tr:hover, html.ad-cards #content .ent-clients tbody tr:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,.28); border-color: var(--accent, #e3212b); background: var(--card-hi, #1d1f24); } }
+@media (hover: hover) { @media (hover: hover) and (pointer: fine){html.ad-cards #content .ordersTbl tbody tr:hover,html.ad-cards #content .ent-vehicles tbody tr:hover,html.ad-cards #content .ent-clients tbody tr:hover{ transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,.28); border-color: var(--accent, #e3212b); background: var(--card-hi, #1d1f24); }} }
 html.ad-cards #content .ordersTbl tbody tr:focus-within { border-color: var(--accent, #e3212b); }
 
 /* ---- Nalozi ---- */
@@ -96,3 +96,12 @@ html:not(.ad-cards) #content .ordersTbl .ad-who-text > .ad-plate { display: inli
 /* Dugmad na dnu kartice, na istoj visini bez obzira na to da li vozilo/klijent ima VIN, registraciju... */
 html.ad-cards #content :is(.ent-vehicles, .ent-clients) tbody tr { grid-template-rows: auto auto auto auto 1fr; }
 html.ad-cards #content :is(.ent-vehicles, .ent-clients) .cAct { grid-row: 5; align-self: end; }
+
+/* Tool and ECU archive identity marks */
+.ad-tool-logo{display:block;width:66px;height:23px;object-fit:contain;flex-shrink:0;max-width:100%}
+.ad-logo-dfb{width:25px;height:25px}.ad-logo-otofix{width:68px}.ad-logo-stg{width:76px}.ad-logo-bv{width:57px}
+.ad-mms-logo{display:inline-flex;align-items:center;flex-shrink:0}.ad-mms-logo .ad-mms-light{display:none}
+:root[data-theme="light"] .ad-mms-logo .ad-mms-dark{display:none}:root[data-theme="light"] .ad-mms-logo .ad-mms-light{display:block}
+.tlTitle{display:flex;align-items:center;gap:8px;min-width:0}.ad-tool-name{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ad-archive-logos{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:100%;margin-top:3px}.pit-archive-side .ad-archive-logos{justify-content:flex-end}.pit-archive-order-main .ad-archive-logos{margin-top:7px}
+@media(max-width:480px){.ad-tool-logo{width:48px;height:19px}.ad-logo-dfb{width:21px;height:21px}.ad-logo-stg{width:57px}.ad-logo-bv{width:45px}.ad-archive-logos{gap:4px}.tlTitle{gap:5px}}

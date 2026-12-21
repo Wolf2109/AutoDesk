@@ -16,16 +16,17 @@ const context=vm.createContext({state,PowerUnits:(()=>{const c={};vm.runInNewCon
 vm.runInContext(helper,context);
 const options=(...args)=>Array.from(context.orderVehicleOptions(...args));
 assert.equal(options(10).length,5);
-assert.equal(options('10')[0].label,'BG 111-AA · Audi A4 · 2.0 TDI');
+assert.deepEqual(options(10).map(v=>v.id),[5,4,3,2,1]);
+assert.equal(options('10')[4].label,'BG 111-AA · Audi A4 · 2.0 TDI');
 assert.notEqual(options(10)[0].label,options(10)[1].label);
 assert.match(options(10)[2].label,/^VIN WAU0003/);
-assert.match(options(10)[3].label,/#4/);
-assert.match(options(10)[4].label,/#5/);
+assert.match(options(10)[1].label,/#4/);
+assert.match(options(10)[0].label,/#5/);
 assert.equal(options(10,'bg222aa')[0].id,2);
 assert.equal(options(10,'wau0003')[0].id,3);
 assert.equal(options(10,'audi 2.0').length,2);
 assert.equal(options('20').length,1);
-assert.match(options('')[5].label,/Drugi/);
+assert.match(options('')[0].label,/Drugi/);
 assert.equal(options('__new__').length,0);
 
 // Minimal DOM doubles exercise the real picker event handlers without a browser.

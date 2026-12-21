@@ -55,7 +55,7 @@
 /* ---------- Kartice pokazatelja: pun gornji pojas umesto isečenog jezička ---------- */
 #content .kpis .stat { position: relative; padding-top: 22px; }
 #content .kpis .stat::before { left: 0; right: 0; top: 0; width: auto; height: 3px; border-radius: 0; }
-#content .kpis .stat:hover { transform: none; }
+@media (hover: hover) and (pointer: fine){#content .kpis .stat:hover{ transform: none; }}
 
 /* ---------- Grafikon: nema preklapanja oznaka kada je mali broj tačaka ---------- */
 #content svg text { paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
@@ -128,7 +128,7 @@ input.vin-invalid-input { border-color: var(--red, #ff5252) !important; color: v
 /* 3.4.2 — pregledniji nalozi i vozila: pločica registracije, klikabilna imena, traka statusa. */
 .ad-plate { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--card-hi); color: var(--text); font: 700 12px/1.6 var(--f-body, system-ui); letter-spacing: .05em; white-space: nowrap; vertical-align: middle; text-transform: uppercase; }
 .ad-ref-link { all: unset; box-sizing: border-box; cursor: pointer; color: inherit; font: inherit; text-align: left; border-radius: 3px; }
-.ad-ref-link:hover { color: var(--accent-hi, var(--accent)); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine){.ad-ref-link:hover{ color: var(--accent-hi, var(--accent)); text-decoration: underline; text-underline-offset: 3px; }}
 .ad-ref-link:focus-visible { outline: 2px solid var(--accent, #d85767); outline-offset: 2px; }
 .ad-ref-client { color: var(--muted); font-weight: 500; }
 .ad-ref-client::before { content: "Klijent: "; opacity: .7; }
@@ -148,7 +148,7 @@ tr.ad-row-open { cursor: pointer; }
   .ordersTbl tbody tr.st-done > td:first-child { box-shadow: inset 3px 0 0 var(--green); }
   .entTbl thead th, .ordersTbl thead th { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; color: var(--muted); }
   .ordersTbl th.num { text-align: right; }
-  .entTbl tbody tr:nth-child(even):not(:hover) { background: rgba(128,128,128,.045); }
+  @media (hover: hover) and (pointer: fine){.entTbl tbody tr:nth-child(even):not(:hover){ background: rgba(128,128,128,.045); }}@media (hover: none), (pointer: coarse){.entTbl tbody tr:nth-child(even):not(:not(*)){ background: rgba(128,128,128,.045); }}
   .entTbl td { vertical-align: middle; }
 }
 @media (max-width: 760px) {

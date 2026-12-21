@@ -349,6 +349,7 @@ function syncStatus() {
     const st = LocalAPI.status(), privatePending = PrivateCache.pendingCount(), dot = $('#serverDot'), txt = $('#syncText'), banner = $('#banner');
     const disconnected = !navigator.onLine || st.offline;
     if (dot) dot.style.color = disconnected ? '#E34B4B' : '#35C879';
+    if(txt)txt.title=st.lastSync?'Poslednja sinhronizacija: '+new Date(st.lastSync).toLocaleString('sr-Latn-RS'):'';
     if (txt) txt.textContent = st.conflict ? 'Sukob izmena' : (st.pending || privatePending) ? 'Čeka sinhronizaciju' : disconnected ? 'Bez veze' : 'Sinhronizovano';
     if (banner) {
         banner.style.display = disconnected || st.conflict || st.pending || privatePending ? 'block' : 'none';
@@ -1119,7 +1120,7 @@ async function removeEntity(type, id) {
 function orderVehicleOptions(clientId, query = '') {
     const normalize = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     const compact = value => normalize(value).replace(/[^a-z0-9]/g, '');
-    const options = state.vehicles
+    const options = state.vehicles.slice().reverse()
         .filter(v => !clientId || String(v.client_id) === String(clientId))
         .map(v => {
             const reg = String(v.registration || '').trim(), vin = String(v.vin || '').trim();
@@ -1438,10 +1439,11 @@ async function viewOrder(id, returnClient = null, returnVehicle = null) {
             `<div class="formActions">` +
             (pitClientModeOn()?'':`<button class="danger" id="deleteOrder">Obriši nalog</button>`) +
             `<button class="secondary" id="orderPdf">PDF nalog</button>` +
-            (pitClientModeOn()?'':`<button class="secondary" id="editOrder">Izmeni nalog</button>`) +
+            (pitClientModeOn()?'':`<button class="secondary" id="copyOrder">Kopiraj nalog</button><button class="secondary" id="editOrder">Izmeni nalog</button>`) +
             `<button class="primary" id="doneOrder">Zatvori</button></div></div>`
         );
 
+        if($('#copyOrder'))$('#copyOrder').onclick=()=>{const fields=['client_id','vehicle_id','complaint','description','notes','dtc_codes','dtc_details','ecu_make','ecu_model','ecu_hw','ecu_sw'];const copy=Object.fromEntries(fields.map(k=>[k,o[k]]));orderForm(copy);};
         let drawPhotos = () => {
             $('#photoGrid').innerHTML = o.photos.map(p =>
                 `<div><button class="photoOpen" type="button" disabled aria-label="Otvori fotografiju"><img data-photo="${p.id}" alt="Prilog naloga" ${p.mime==='application/pdf'?'hidden':''}><span>${p.mime==='application/pdf'?'PDF · '+esc(p.name||'Dokument'):'↗ Otvori'}</span></button>${pitClientModeOn()?'':`<button class="danger" data-removephoto="${p.id}">Ukloni</button>`}</div>`
@@ -1580,6 +1582,7 @@ async function statsPage(range = null) {
         `<div class="toolbar"><span class="subtle">Izveštaj za period ${fd(range.from)} – ${fd(range.to)}</span>` +
         `<div class="filters"><button class="secondary" id="exportCsv">Izvoz CSV</button><button class="primary" id="exportPdf">Izvoz PDF</button></div></div>`;
         
+    const tools=document.createElement('section');tools.className='panel';tools.innerHTML='<h3>Alati i dobavljači ECU fajlova</h3><button class="secondary" data-load-tool-stats>Učitaj statistiku arhive</button><div data-tool-stats></div>';$('#content').append(tools);tools.querySelector('button').onclick=async()=>{const b=tools.querySelector('button'),out=tools.querySelector('[data-tool-stats]');b.disabled=true;out.textContent='Učitavanje arhive…';try{const rows=await api('/orders'+q);const all=rows.length?await CloudSync.orderFileRequest(rows[0],'ARCHIVE'):[];if(!tools.isConnected||pitClientModeOn())return;if(!Array.isArray(all))throw Error('Zbirni pregled arhive nije dostupan.');const folders=new Set(rows.map(o=>String(o.id)+'_'+String(o.created_at||o.date||'').replace(/[^a-zA-Z0-9-]/g,'_')));const counts=new Map();for(const x of all){if(!folders.has(x.folder))continue;const label=/mmf2$/i.test(x.name)?'FLEX · BVFiles':'FoxFlash · STGFiles';counts.set(label,(counts.get(label)||0)+1);}out.innerHTML=ranking([...counts].map(([name,count])=>({name,count})))+'<p class="subtle">Broj fajlova prema ekstenziji; procena, ne potvrđena evidencija alata.</p>';}catch(e){out.textContent=e.message;}finally{b.disabled=false;}};
     wirePeriod(statsPage);
     $('#exportCsv').onclick = () => download('/export.csv' + q, 'autodesk-izvestaj.csv');
     $('#exportPdf').onclick = () => download('/export.pdf' + q, 'autodesk-izvestaj.pdf');
@@ -1721,6 +1724,7 @@ async function settingsPage() {
         }
     };
 
+    const backupInfo=document.createElement('p');backupInfo.className='subtle';const latest=backups.map(b=>Number(new Date(b.ts))).filter(Number.isFinite).sort((a,b)=>b-a)[0];backupInfo.textContent='Poslednja rezervna kopija: '+(latest?new Date(latest).toLocaleString('sr-Latn-RS'):'Nema dostupnih podataka');$('#backupsList').before(backupInfo);
     $('#backupNow').onclick = async () => {
         try {
             await api('/backups', { method: 'POST' });
@@ -1841,11 +1845,37 @@ function pitDialog(title, html){
 const pitNorm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'dj');
 async function openPitCommand(){
  if(document.querySelector('dialog[open]')||!$('#modal').classList.contains('hidden')||!state.renderedPage)return;
- const d=pitDialog('Globalna pretraga', '<input type="search" class="search" placeholder="Radni nalog, vozilo ili klijent…" aria-label="Globalna pretraga"><div class="pitResults" aria-live="polite"></div>');
- const input=d.querySelector('input'), out=d.querySelector('.pitResults');let records=[], loading=true;
- function render(){const q=pitNorm(input.value.trim());const matches=(q?records:[]).filter(x=>pitNorm(x.label+' '+x.sub+' '+(x.extra||'')).includes(q)).slice(0,40);out.replaceChildren();for(const x of matches){const b=document.createElement('button');b.className='pitResult';b.innerHTML=`<strong>${esc(x.label)}</strong><small>${esc(x.sub)}</small>`;b.onclick=()=>{d.close();x.run();};out.append(b);}if(!matches.length||loading){const p=document.createElement('p');p.className='subtle';p.textContent=loading?'Učitavanje evidencije…':!q?'Unesite broj naloga, vozilo ili ime klijenta.':'Nema rezultata.';out.append(p);}}
- input.oninput=render;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();out.querySelector('button')?.click();}if(e.key==='ArrowDown'){e.preventDefault();out.querySelector('button')?.focus();}};render();input.focus();
- try{const [clients,vehicles,orders]=await Promise.all([api('/clients'),api('/vehicles'),api('/orders')]);records=[...clients.map(c=>({label:c.name,sub:'Klijent',extra:pitClientModeOn()?'':c.phone,run:()=>navigate('orders',false,false,{client_id:c.id})})),...vehicles.map(v=>({label:formatVehicle({...v,registration:''}),sub:['Vozilo',String(v.registration||'').trim()||String(v.vin||'').trim()].filter(Boolean).join(' · '),extra:[v.registration,v.vin].filter(Boolean).join(' '),run:()=>navigate('orders',false,false,{vehicle_id:v.id})})),...orders.map(o=>{const v=vehicles.find(v=>String(v.id)===String(o.vehicle_id));const registration=String(o.vehicle_registration||v?.registration||'').trim(),vin=String(o.vehicle_vin||v?.vin||'').trim();const name=[o.vehicle_make||v?.make,o.vehicle_model||v?.model].filter(Boolean).join(' ')||String(o.vehicle_name||'').split(' · ')[0];return {label:o.order_number,sub:[name,o.client_name,registration||vin].filter(Boolean).join(' · '),extra:[o.description,registration,vin].filter(Boolean).join(' '),run:()=>viewOrder(o.id)};})];}catch{if(d.open)toast('Evidencija nije dostupna za pretragu.');}finally{loading=false;if(d.open)render();}
+ const d=pitDialog('Globalna pretraga', `<div class="pitSearchField"><span aria-hidden="true">⌕</span><input type="search" placeholder="Broj naloga, registracija, VIN, klijent…" aria-label="Globalna pretraga" autocomplete="off"><button type="button" data-clear aria-label="Obriši pretragu">×</button></div><div class="pitSearchFilters" aria-label="Kategorije pretrage"></div><div class="pitSearchStatus" aria-live="polite"></div><div class="pitResults"></div>`);
+ d.classList.add('pitSearchDialog');
+ const input=d.querySelector('input'), out=d.querySelector('.pitResults'), filters=d.querySelector('.pitSearchFilters'), status=d.querySelector('.pitSearchStatus');let records=[], loading=true, failed=false, category='all';
+ const searchIcon=paths=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block;flex-shrink:0">${paths}</svg>`;
+ const groups=[
+ ['order','Radni nalozi',searchIcon('<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h3a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a2 2 0 0 1 2-2h3M9 11h7M9 15h7M9 18h7M6 11h.01M6 15h.01M6 18h.01"/>')],
+ ['vehicle','Vozila',searchIcon('<path d="m5 10 1.5-5h11L19 10M5 10h14a2 2 0 0 1 2 2v5H3v-5a2 2 0 0 1 2-2ZM5 17v2M19 17v2M7 13.5h1M16 13.5h1"/>')],
+ ['client','Klijenti',searchIcon('<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>')]
+ ];
+ const historyKey='ad-search-history:'+ (CloudSync.currentUser()?.uid||'')+':'+pitClientModeOn();
+ const recent=()=>{if(pitClientModeOn())return [];try{return JSON.parse(localStorage.getItem(historyKey)||'[]').filter(x=>typeof x==='string').slice(0,5);}catch{return [];}};
+ const remember=()=>{const q=input.value.trim();if(q&&!pitClientModeOn())try{localStorage.setItem(historyKey,JSON.stringify([q,...recent().filter(x=>x!==q)].slice(0,5)));}catch{}};
+ const highlight=(value,terms)=>{const text=String(value??'');const pattern=terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');if(!pattern)return esc(text);const re=new RegExp('('+pattern+')','gi');return text.split(re).map((part,i)=>i%2?'<mark class="ad-search-hit">'+esc(part)+'</mark>':esc(part)).join('');};
+ const compact=s=>pitNorm(s).replace(/[^a-z0-9]/g,'');
+ function render(){
+   const q=pitNorm(input.value.trim()), terms=q.split(/\s+/).filter(Boolean);
+   const matches=q?records.filter(x=>{const hay=pitNorm([x.label,x.sub,x.extra].join(' '));return terms.every(t=>hay.includes(t))||(compact(q)&&[x.label,x.extra].some(v=>compact(v).includes(compact(q))));}):[];
+   const score=x=>{const label=pitNorm(x.label);return label===q?0:label.startsWith(q)?1:label.includes(q)?2:3;};
+   matches.sort((a,b)=>score(a)-score(b));
+   filters.replaceChildren();
+   for(const [key,label] of [['all','Sve'],...groups]){const btn=document.createElement('button');btn.type='button';btn.className='pitSearchFilter';btn.setAttribute('aria-pressed',String(category===key));btn.textContent=label+(q?' · '+(key==='all'?matches.length:matches.filter(x=>x.kind===key).length):'');btn.onclick=()=>{category=key;render();filters.querySelector('[aria-pressed="true"]')?.focus();};filters.append(btn);}
+   const visible=matches.filter(x=>category==='all'||x.kind===category);out.replaceChildren();
+   status.textContent=loading?'Učitavanje evidencije…':failed?'Evidencija trenutno nije dostupna.':!q?'Pretražite evidenciju naloga, vozila i klijenata.':visible.length?`${visible.length} rezultata`:'Nema rezultata za unetu pretragu.';
+   d.querySelector('[data-clear]').hidden=!input.value;
+   if(!q&&recent().length){const section=document.createElement('section');section.className='pitSearchGroup';section.innerHTML='<h3>Poslednje pretrage</h3>';for(const term of recent()){const b=document.createElement('button');b.className='secondary';b.textContent=term;b.onclick=()=>{input.value=term;render();input.focus();};section.append(b);}const clear=document.createElement('button');clear.className='ghost';clear.textContent='Obriši istoriju';clear.onclick=()=>{try{localStorage.removeItem(historyKey);}catch{}render();};section.append(clear);out.append(section);}
+   for(const [key,label,mark] of groups){const rows=visible.filter(x=>x.kind===key);if(!rows.length)continue;const section=document.createElement('section');section.className='pitSearchGroup';const heading=document.createElement('h3');heading.textContent=label;section.append(heading);for(const x of rows.slice(0,40)){const b=document.createElement('button');b.type='button';b.className='pitResult';b.innerHTML=`<span class="pitSearchMark" aria-hidden="true">${mark}</span><span class="pitSearchCopy"><strong>${highlight(x.label,terms)}</strong><small>${highlight(x.sub,terms)}</small></span><span class="pitSearchArrow" aria-hidden="true">›</span>`;b.onclick=()=>{remember();d.close();x.run();};section.append(b);}if(rows.length>40){const hint=document.createElement('small');hint.className='subtle';hint.textContent='Prikazano 40 rezultata. Precizirajte pretragu.';section.append(hint);}out.append(section);}
+ }
+ d.querySelector('[data-clear]').onclick=()=>{input.value='';category='all';render();input.focus();};
+ d.addEventListener('close',remember);input.oninput=render;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();out.querySelector('button')?.click();}if(e.key==='ArrowDown'){e.preventDefault();out.querySelector('button')?.focus();}};
+ out.onkeydown=e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;const buttons=[...out.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(i<0)return;e.preventDefault();if(e.key==='ArrowUp'&&i===0)input.focus();else buttons[Math.max(0,Math.min(buttons.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();};render();input.focus();
+ try{const [clients,vehicles,orders]=await Promise.all([api('/clients'),api('/vehicles'),api('/orders')]);records=[...clients.map(c=>({kind:'client',label:c.name,sub:pitClientModeOn()?'Klijent':(c.phone||'Klijent'),extra:pitClientModeOn()?'':c.phone,run:()=>navigate('orders',false,false,{client_id:c.id})})),...vehicles.map(v=>({kind:'vehicle',label:formatVehicle({...v,registration:''}),sub:[String(v.registration||'').trim()||String(v.vin||'').trim(),clients.find(c=>String(c.id)===String(v.client_id))?.name].filter(Boolean).join(' · '),extra:[v.registration,v.vin].filter(Boolean).join(' '),run:()=>Workspace31.vehicleProfile(v.id)})),...orders.map(o=>{const v=vehicles.find(v=>String(v.id)===String(o.vehicle_id));const registration=String(o.vehicle_registration||v?.registration||'').trim(),vin=String(o.vehicle_vin||v?.vin||'').trim();const name=[o.vehicle_make||v?.make,o.vehicle_model||v?.model].filter(Boolean).join(' ')||String(o.vehicle_name||'').split(' · ')[0];return {kind:'order',label:o.order_number,sub:[name,o.client_name,registration||vin].filter(Boolean).join(' · '),extra:[o.description,registration,vin].filter(Boolean).join(' '),run:()=>viewOrder(o.id)};})];}catch{failed=true;}finally{loading=false;if(d.open)render();}
 }
 function pitDashboardEntries(){return [['workflow','Tok radnih naloga','.pitWorkflow','Statusi aktivnih naloga'],['calendar','Kalendar termina','.pit5-dash-calendar','Predstojeći zakazani termini'],['shortcuts','Brze prečice','.dashShortcutSection','Direktan pristup funkcijama'],['hero','Dnevni pregled','.hero','Dnevni promet i grafikon'],['kpis','Mesečni pokazatelji','.kpis','Finansije, vozila i klijenti'],['plan','Obaveštenja i nedavni nalozi','.pit5-dash-extra','Predstojeći termini, licence i poslednji pregledani nalozi']].filter(x=>!pitClientModeOn()||!['plan','calendar'].includes(x[0]));}
 function pitDashboardHidden(){try{const x=JSON.parse(localStorage.getItem('pitDashHidden')||'[]');return Array.isArray(x)?x:[];}catch{return [];}}

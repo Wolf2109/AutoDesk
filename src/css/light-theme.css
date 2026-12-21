@@ -3,7 +3,7 @@
 .themeChoice { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:10px 8px; border:1px solid var(--line-strong); background:var(--card-hi); color:var(--text); font-weight:700; }
 .themeChoice span { font-size:21px; line-height:1; }
 .themeChoice[aria-pressed=true] { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); box-shadow:inset 0 -3px var(--accent); }
-.themeChoice:hover { border-color:var(--accent); }
+@media (hover: hover) and (pointer: fine){.themeChoice:hover{ border-color:var(--accent); }}
 @media(max-width:420px) { .themeChoices { gap:6px; } .themeChoice { flex-direction:column; font-size:12px; } }
 html[data-theme=dark] { color-scheme:dark; }
 html[data-theme=light] {
@@ -19,13 +19,13 @@ html[data-theme=light] .brand strong { color:var(--text); }
 html[data-theme=light] .brand strong em { color:var(--accent); }
 html[data-theme=light] .brand small { color:var(--muted); }
 html[data-theme=light] nav button { color:var(--muted); }
-html[data-theme=light] nav button:hover { color:var(--text); background:#f0f2f5; }
+@media (hover: hover) and (pointer: fine){html[data-theme=light] nav button:hover{ color:var(--text); background:#f0f2f5; }}
 html[data-theme=light] nav button.active { color:var(--accent); background:linear-gradient(90deg,#f9e4e7,#fff); }
 html[data-theme=light] header { background:rgba(255,255,255,.96); border-color:var(--line); }
 html[data-theme=light] header small,html[data-theme=light] .eyebrow { color:var(--accent); }
 html[data-theme=light] #menuBtn { background:var(--card); color:var(--text); border-color:var(--line-strong); }
 html[data-theme=light] .secondary,html[data-theme=light] .ghost,html[data-theme=light] .iconBtn { background:var(--card-hi); color:var(--text); border-color:var(--line-strong); }
-html[data-theme=light] .secondary:hover,html[data-theme=light] .ghost:hover,html[data-theme=light] .iconBtn:hover { color:var(--accent); background:var(--accent-soft); border-color:var(--accent); }
+@media (hover: hover) and (pointer: fine){html[data-theme=light] .secondary:hover,html[data-theme=light] .ghost:hover,html[data-theme=light] .iconBtn:hover{ color:var(--accent); background:var(--accent-soft); border-color:var(--accent); }}
 html[data-theme=light] .danger { color:var(--red); background:#fff0f0; }
 html[data-theme=light] .primary { color:#fff; }
 html[data-theme=light] .panel,html[data-theme=light] .stat,html[data-theme=light] .dialog { box-shadow:0 5px 18px #25334b09; }
@@ -40,7 +40,7 @@ html[data-theme=light] .cv { text-shadow:none; }
 html[data-theme=light] .cv.red { color:var(--red); }
 html[data-theme=light] .cy,html[data-theme=light] th { color:var(--muted); }
 html[data-theme=light] tbody tr:nth-child(odd) td { background:#f8f9fb; }
-html[data-theme=light] tbody tr:hover td { background:#fbecef; }
+@media (hover: hover) and (pointer: fine){html[data-theme=light] tbody tr:hover td{ background:#fbecef; }}
 html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] textarea,html[data-theme=light] .filters input,html[data-theme=light] .filters select { background:#fff; color:var(--text); border-color:var(--line-strong); color-scheme:light; }
 html[data-theme=light] input::placeholder,html[data-theme=light] textarea::placeholder { color:#687382; }
 html[data-theme=light] .badge.info { color:#155a9a; }
@@ -75,10 +75,10 @@ html[data-theme=light] .kpis .stat{background:var(--card);border-radius:8px;over
 html[data-theme=light] .twoCol .panel:last-child{background:var(--card)}
 html[data-theme=light] .heroMain{clip-path:none;border-radius:10px;background:linear-gradient(145deg,#bd2532,#8c1825);box-shadow:0 8px 20px #9c253326}
 html[data-theme=light] .heroMain .heroNew{background:#fff;color:#8c1825;border-radius:5px}
-html[data-theme=light] .heroMain .heroNew:hover{background:#fcebef}
+@media (hover: hover) and (pointer: fine){html[data-theme=light] .heroMain .heroNew:hover{background:#fcebef}}
 html[data-theme=light] .heroSplit>div{border-radius:5px;background:#ffffff18}
 html[data-theme=light] .primary{clip-path:none;border-radius:5px;min-height:42px}
-html[data-theme=light] .primary:hover:not(:disabled){background:#a31927}
+@media (hover: hover) and (pointer: fine){html[data-theme=light] .primary:hover:not(:disabled){background:#a31927}}
 html[data-theme=light] .secondary,html[data-theme=light] .ghost,html[data-theme=light] .danger,html[data-theme=light] .iconBtn{border-radius:5px;min-height:38px}
 html[data-theme=light] .ghost{background:#fff}
 html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] textarea{border-radius:5px!important}
@@ -86,7 +86,7 @@ html[data-theme=light] input:focus,html[data-theme=light] select:focus,html[data
 html[data-theme=light] :focus-visible{outline-color:var(--accent)}
 html[data-theme=light] th{background:#f0f3f7;letter-spacing:.08em}
 html[data-theme=light] tbody tr:nth-child(odd) td{background:#fafbfd}
-html[data-theme=light] tbody tr:hover td{background:#fcebef}
+@media (hover: hover) and (pointer: fine){html[data-theme=light] tbody tr:hover td{background:#fcebef}}
 html[data-theme=light] .badge{border-radius:4px}
 html[data-theme=light] .badge.ok{background:#e5f4eb;border-color:#b8ddc7}
 html[data-theme=light] .badge.bad{background:#fcebec;border-color:#efc4c8}
@@ -100,7 +100,7 @@ html[data-theme=light] .vs-host .vs-input:focus-within,html[data-theme=light] .v
 html[data-theme=light] .vs-host .vs-option[aria-selected=true]{color:var(--accent);background:var(--accent-soft)}
 html[data-theme=light] .vs-module-entry{border-radius:5px;background:var(--card-hi)}
 html[data-theme=light] .vs-module-entry[open]{background:#fff;border-color:#d5b3b8}
-html[data-theme=light] .vs-module-summary:hover{background:var(--accent-soft)}
+@media (hover: hover) and (pointer: fine){html[data-theme=light] .vs-module-summary:hover{background:var(--accent-soft)}}
 html[data-theme=light] .vs-power-pill{border-color:#f0cfd4;border-radius:5px;color:var(--accent)}
 html[data-theme=light] .vs-brand-logo{outline-color:#d5dce5}
 /* Theme thumbnails are CSS, not screenshots or additional assets. */
@@ -121,8 +121,8 @@ html[data-theme=light] .vs-brand-logo{outline-color:#d5dce5}
 
 /* Keep visible motion feedback on light surfaces; shared keyframes remain in motion.css. */
 @media (hover:hover){
- html[data-theme=light] .kpis .stat:hover{background:var(--card-hi)}
- html[data-theme=light] .primary:hover:not(:disabled):not(:active){box-shadow:0 8px 20px -6px #b91e2c66}
+ @media (hover: hover) and (pointer: fine){html[data-theme=light] .kpis .stat:hover{background:var(--card-hi)}}
+ @media (hover: hover) and (pointer: fine){html[data-theme=light] .primary:hover:not(:disabled):not(:active){box-shadow:0 8px 20px -6px #b91e2c66}}
 }
 html[data-theme=light] .kpis .stat{transition:background-color var(--dur-base) var(--ease-out),border-color var(--dur-base) var(--ease-out),color var(--dur-fast) var(--ease-out)}
 html[data-theme=light] tbody td{transition:background-color var(--dur-fast) var(--ease-out)}
@@ -141,7 +141,7 @@ html[data-theme=dark] .kpis .stat{background:var(--card);border-radius:8px;overf
 html[data-theme=dark] .twoCol .panel:last-child{background:var(--card)}
 html[data-theme=dark] .heroMain{clip-path:none;border-radius:10px;background:linear-gradient(145deg,#bd2532,#8c1825);box-shadow:0 8px 20px #9c253340}
 html[data-theme=dark] .heroMain .heroNew{background:#fff;color:#8c1825;border-radius:5px}
-html[data-theme=dark] .heroMain .heroNew:hover{background:#fcebef}
+@media (hover: hover) and (pointer: fine){html[data-theme=dark] .heroMain .heroNew:hover{background:#fcebef}}
 html[data-theme=dark] .heroBtn{border-radius:5px}
 html[data-theme=dark] .heroSplit>div{border-radius:5px;background:#ffffff18}
 html[data-theme=dark] .primary{clip-path:none;border-radius:5px;min-height:42px}
@@ -150,21 +150,21 @@ html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] t
 html[data-theme=dark] input:focus,html[data-theme=dark] select:focus,html[data-theme=dark] textarea:focus{box-shadow:0 0 0 3px #e3212b2e}
 html[data-theme=dark] :focus-visible{outline-color:var(--accent)}
 html[data-theme=dark] th{background:#1e2023;letter-spacing:.08em}
-html[data-theme=dark] tbody tr:hover td{background:var(--accent-soft)}
+@media (hover: hover) and (pointer: fine){html[data-theme=dark] tbody tr:hover td{background:var(--accent-soft)}}
 html[data-theme=dark] .badge{border-radius:4px}
 html[data-theme=dark] #toast{border-radius:6px}
 html[data-theme=dark] .vs-host .vs-card{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;box-shadow:0 2px 7px #00000026}
 html[data-theme=dark] .vs-host .vs-input,html[data-theme=dark] .vs-host .vs-options{border-radius:6px}
 html[data-theme=dark] .vs-host .vs-input:focus-within,html[data-theme=dark] .vs-host .is-open .vs-input{border-color:var(--accent);box-shadow:0 0 0 3px #e3212b24}
-html[data-theme=dark] .vs-host .vs-toggle:hover,html[data-theme=dark] .vs-host .is-open .vs-toggle{color:var(--accent-hi)}
+html[data-theme=dark] .vs-host .is-open .vs-toggle{color:var(--accent-hi)}@media (hover: hover) and (pointer: fine){html[data-theme=dark] .vs-host .vs-toggle:hover{color:var(--accent-hi)}}
 html[data-theme=dark] .vs-host .vs-option[aria-selected=true]{color:var(--accent-hi);background:var(--accent-soft)}
 html[data-theme=dark] .vs-module-entry{border-radius:5px;background:var(--card-hi)}
 html[data-theme=dark] .vs-module-entry[open]{background:var(--card);border-color:#6b2a30}
-html[data-theme=dark] .vs-module-summary:hover{background:var(--accent-soft)}
+@media (hover: hover) and (pointer: fine){html[data-theme=dark] .vs-module-summary:hover{background:var(--accent-soft)}}
 html[data-theme=dark] .vs-power-pill{border-color:#5a2a30;border-radius:5px;color:var(--accent-hi)}
 @media(max-width:760px){html[data-theme=dark] .panel,html[data-theme=dark] .heroMain,html[data-theme=dark] .dialog{border-radius:8px!important}html[data-theme=dark] .primary,html[data-theme=dark] .secondary,html[data-theme=dark] .ghost{min-height:44px}html[data-theme=dark] .vs-module-summary{min-height:44px;padding:12px}}
 @media (hover:hover){
- html[data-theme=dark] .kpis .stat:hover{background:var(--card-hi)}
+ @media (hover: hover) and (pointer: fine){html[data-theme=dark] .kpis .stat:hover{background:var(--card-hi)}}
 }
 html[data-theme=dark] .kpis .stat{transition:background-color var(--dur-base) var(--ease-out),border-color var(--dur-base) var(--ease-out),color var(--dur-fast) var(--ease-out)}
 html[data-theme=dark] tbody td{transition:background-color var(--dur-fast) var(--ease-out)}

@@ -95,7 +95,7 @@
         <label>Adresa <input data-i="goto" inputmode="text" autocomplete="off" spellcheck="false" placeholder="1A2B"></label><button type="button" class="secondary" data-a="goto">Idi</button>
         <label>Traži <input data-i="find" autocomplete="off" spellcheck="false" placeholder="DE AD BE EF"></label>
         <select data-i="mode" aria-label="Tip pretrage"><option value="hex">Hex</option><option value="dec">Dec</option><option value="text">Tekst</option><option value="wild">HEX ??</option></select>
-        <button type="button" class="secondary" data-a="prev" aria-label="Prethodni">‹</button><button type="button" class="secondary" data-a="next" aria-label="Sledeći">›</button><button type="button" class="secondary" data-a="all">Svi rezultati</button></div>
+        <button type="button" class="secondary" data-a="prev" aria-label="Prethodni">‹</button><button type="button" class="secondary" data-a="next" aria-label="Sledeći">›</button></div>
       <div class="hx-modes" role="group" aria-label="Prikaz fajla"><button type="button" class="secondary" data-graph="hex" aria-pressed="true">HEX</button><button type="button" class="secondary" data-graph="2d" aria-pressed="false">2D</button><button type="button" class="secondary" data-graph="3d" aria-pressed="false">3D</button><button type="button" class="secondary" data-map-open aria-pressed="false">Map Finder</button><button type="button" class="secondary" data-compare-open aria-pressed="false">Komparator</button></div>
       <div class="hx-wrap"><div class="hx-view"><div class="hx-space"><div class="hx-rows"></div></div></div>
         <div class="hx-graph" hidden><div class="hx-graph-tools"><button type="button" class="secondary" data-g="out">−</button><button type="button" class="secondary" data-g="in">+</button><button type="button" class="secondary" data-g="prev">‹</button><button type="button" class="secondary" data-g="next">›</button><label class="hx-dim">X <input type="number" min="2" max="64" value="16" data-dim="x"></label><label class="hx-dim">Y <input type="number" min="2" max="64" value="16" data-dim="y"></label><label><input type="checkbox" data-original> Original</label></div><canvas aria-label="Grafički prikaz vrednosti"></canvas><small class="hx-graph-label"></small></div>
@@ -104,8 +104,8 @@
       <div class="hx-navrow"><button type="button" class="secondary" data-a="top" title="Početak fajla (Ctrl+Home)" aria-label="Početak fajla">⤒</button>
         <input type="range" class="hx-nav" data-i="nav" min="0" max="0" step="1" value="0" aria-label="Pozicija u fajlu">
         <button type="button" class="secondary" data-a="end" title="Kraj fajla (Ctrl+End)" aria-label="Kraj fajla">⤓</button><span class="hx-navlab"></span></div>
-      <div class="hx-edit"><label>Upiši vrednosti od izabrane adrese <input title="Za više vrednosti: prevucite mišem ili Shift+klik; jedna vrednost popunjava ceo izbor." data-i="write" autocomplete="off" spellcheck="false" placeholder="npr. 00 FF 1A"></label><button type="button" class="secondary" data-a="write">Upiši</button><button type="button" class="secondary hx-key-toggle" data-a="keypad">HEX tastatura</button><div class="hx-keypad" hidden>${[..."0123456789ABCDEF", "⌫", "Razmak", "Obriši", "Upiši"].map(k=>`<button type="button" class="secondary" data-hx-key="${k}">${k}</button>`).join("")}</div></div>
-      <details class="hx-extra"><summary>Data Inspector / izmene / oznake</summary><div class="hx-inspector" data-o="inspector"></div><details><summary>Informacije o fajlu / kontrolne sume</summary><button type="button" class="secondary" data-a="fileinfo">Izračunaj</button><pre data-o="fileinfo" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details><div data-o="searchresults"></div><div class="hx-extra-actions"><button type="button" class="secondary" data-a="mapExport">Izvezi mape</button><button type="button" class="secondary" data-a="mapImport">Uvezi mape</button><input type="file" hidden accept=".json,application/json" data-i="mapImport" data-no-drop></div><button type="button" class="secondary" data-a="manualMap">Ručno definiši mapu</button><div data-o="savedmaps"></div><pre data-o="mapValues" style="white-space:pre;overflow:auto;max-height:280px"></pre><div class="hx-extra-actions"><button type="button" class="secondary" data-a="mark">Dodaj oznaku</button><button type="button" class="secondary" data-a="changes">Prikaži izmene</button><button type="button" class="secondary" data-a="range">Označi opseg</button></div><div data-o="marks"></div><div data-o="changes"></div></details>
+      <div class="hx-edit"><label>Upiši vrednosti od izabrane adrese <input title="Za više vrednosti: prevucite mišem ili Shift+klik; jedna vrednost popunjava ceo izbor." data-i="write" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="npr. 00 FF 1A"></label><button type="button" class="secondary" data-a="write">Upiši</button><button type="button" class="secondary hx-key-toggle" data-a="keypad">HEX tastatura</button><div class="hx-keypad" hidden>${[..."0123456789ABCDEF", "⌫", "Razmak", "Obriši", "Upiši"].map(k=>`<button type="button" class="secondary" data-hx-key="${k}">${k}</button>`).join("")}</div></div>
+
       <div class="hx-foot"><span class="hx-info"></span><span class="hx-status" role="status"></span></div>
       <div class="hx-repo" hidden aria-hidden="true">
         <div class="hx-repo-card" role="dialog" aria-modal="true" aria-labelledby="hxRepoTitle">
@@ -119,7 +119,9 @@
         </div>
       </div>
       <input type="file" hidden data-i="pick" data-no-drop>`;
-    const $ = s => ov.querySelector(s), $$ = s => [...ov.querySelectorAll(s)];
+    const removedPanel = document.createElement("div");
+    removedPanel.innerHTML = `<details class="hx-extra"></details><div data-o="inspector"></div><div data-o="changes"></div><div data-o="marks"></div><div data-o="fileinfo"></div><div data-o="searchresults"></div><div data-o="savedmaps"></div><pre data-o="mapValues"></pre><input type="file" data-i="mapImport">`;
+    const $ = s => ov.querySelector(s) || removedPanel.querySelector(s), $$ = s => [...ov.querySelectorAll(s)];
     const view = $('.hx-view'), space = $('.hx-space'), rowsEl = $('.hx-rows'), info = $('.hx-info'), status = $('.hx-status'), tip = $('.hx-tip'), emptyEl = $('.hx-empty'), nav = $('[data-i=nav]'), navLab = $('.hx-navlab'), findMode = $('[data-i=mode]');
     const repoEl = $('.hx-repo'), repoList = $('[data-o=repoList]'), repoStatus = $('[data-o=repoStatus]'), repoVehicle = $('[data-i=repoVehicle]');
     let repoError = "";
@@ -190,6 +192,7 @@
       if(P.unit===4){w.placeholder=P.fmt==='hex'?'3F800000 FFFFFFFF':P.type==='float'?'1.25 -2.5':P.type==='signed'?'-100 200':'4294967295 100';if(findMode.value==='dec')f.placeholder=w.placeholder;else if(findMode.value==='hex')f.placeholder='3F800000';}
       if(findMode.value==='wild') f.placeholder='AA ?? FF';
       if(P.fmt!=='hex') $('.hx-keypad').hidden=true;
+      w.inputMode=P.fmt==='hex'?'text':P.type==='uint'?'numeric':'decimal';
       $('[data-a=keypad]').disabled=P.fmt!=='hex';
     }
 
@@ -337,7 +340,6 @@
     function drawMarks() { const list=$('[data-o=marks]'); list.replaceChildren(); for(const i of [...marks].sort((a,b)=>a-b)){ const b=document.createElement('button'); b.type='button'; b.className='secondary'; b.textContent='0x'+hexN(i,1); b.onclick=()=>setCur(i,true); const x=document.createElement('button'); x.type='button'; x.className='secondary'; x.textContent='×'; x.setAttribute('aria-label','Ukloni oznaku '+b.textContent); x.onclick=()=>{marks.delete(i);drawMarks();saveMarks();}; list.append(b,x); } }
 
     function refreshInfo() {
-      refreshExtra();
       $('[data-a=undo]').disabled = !undo.length; $('[data-a=redo]').disabled = !redo.length;
       if (!data.length) { info.textContent = ''; return; }
       const sz = cellSize(cur); let val;
@@ -594,12 +596,13 @@
       data = new Uint8Array(0); orig = data; mod.clear(); undo.length = 0; redo.length = 0; match = null; range = null; anchor = 0; cur = 0; nib = 0; decBuf = ''; armed = false; loaded = false; name = 'fajl.bin';
       $('.hx-title').textContent = 'Hex editor'; graphStart = 0; lastCur = -1; view.scrollTop = 0; layout(); render(); refreshInfo(); say('');
     }
+    const warnUnload=e=>{if(mod.size&&ov.isConnected){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',warnUnload);
     function close() {
       if (mod.size && !armed) { armed = true; return say(embedded ? 'Postoje nesačuvane izmene. Pritisnite Zatvori fajl ponovo za odbacivanje.' : 'Postoje nesačuvane izmene. Pritisnite Zatvori ponovo za odbacivanje.', true); }
       if (embedded) { if(active>=0){tabs.splice(active,1);active=-1; if(tabs.length)activate(tabs.length-1);else{unload();drawTabs();queueRecovery();}} return; }
       clearAnalysis(); markGeneration++; compareToken++; stopMap(); cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('keydown', onKey, true); document.removeEventListener('fullscreenchange', syncFullscreen); window.removeEventListener('resize', fit);
       if (document.fullscreenElement === ov) document.exitFullscreen().catch(() => {});
-      ov.remove(); document.body.style.overflow = prevOverflow; try { prevFocus?.focus?.(); } catch {}
+      window.removeEventListener('beforeunload',warnUnload);ov.remove(); document.body.style.overflow = prevOverflow; try { prevFocus?.focus?.(); } catch {}
     }
 
     // ---- podešavanja prikaza ----
@@ -620,7 +623,7 @@
       manualMap: manualMap, mapExport: exportMaps, mapImport: () => $('[data-i=mapImport]').click(), file: () => $('[data-i=pick]').click(), repo: () => loadRepo(false), repoClose: closeRepo, repoRefresh: () => loadRepo(true, repoTarget), undo: () => step(undo, redo), redo: () => step(redo, undo), dl: () => download().catch(e => say(e.message, true)),
       fullscreen: async () => { if (!embedded) return; try { if (document.fullscreenElement === ov) await document.exitFullscreen(); else if (ov.requestFullscreen) await ov.requestFullscreen(); else return say('Ceo ekran nije podržan u ovom pregledaču.', true); } catch { say('Nije moguće aktivirati prikaz preko celog ekrana.', true); } },
       mark: () => { if(data.length){marks.add(cur);drawMarks();saveMarks();} }, changes: () => {showChanges=!showChanges;refreshExtra();}, range: () => {if(!data.length)return; if(rangeStart===null){rangeStart=cur;say('Izaberite kraj opsega i ponovo pritisnite Označi opseg.');}else{anchor=rangeStart;rangeStart=null;setCur(cur,false,true);say('Opseg označen.');}},
-      all:findAll, fileinfo:fileInfo, keypad:()=>{const k=$('.hx-keypad');k.hidden=!k.hidden;}, save: saveToOrder, close, write: writeBytes, prev: () => find(-1), next: () => find(1),
+      all:findAll, fileinfo:fileInfo, keypad:()=>{const k=$('.hx-keypad');k.hidden=!k.hidden; $('[data-a=keypad]').setAttribute('aria-expanded',String(!k.hidden)); if(!k.hidden){document.activeElement?.blur(); k.scrollIntoView({block:'nearest'});}}, save: saveToOrder, close, write: writeBytes, prev: () => find(-1), next: () => find(1),
       top: () => setCur(0), end: () => setCur(data.length - 1),
       colsDec: () => setPref('cols', Math.max(1, cols - 1)), colsInc: () => setPref('cols', Math.min(128, cols + 1)),
       goto: () => { const a = parseAddr($('[data-i=goto]').value, P.afmt); if (a == null || a >= data.length) return say('Adresa je van opsega fajla.', true); say(''); setCur(a, true); }
@@ -629,6 +632,7 @@
       const b = e.target.closest('[data-a],[data-p]'); if (!b || b.disabled) return;
       if (b.dataset.a) actions[b.dataset.a]?.(); else setPref(b.dataset.p, b.dataset.v);
     });
+    $('.hx-keypad').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault();});
     $('.hx-keypad').addEventListener('click',e=>{const k=e.target.closest('[data-hx-key]')?.dataset.hxKey;if(!k||P.fmt!=='hex')return;const w=$('[data-i=write]');if(k==='Upiši'){writeBytes();return;}if(k==='Obriši')w.value='';else if(k==='⌫')w.value=w.value.slice(0,-1);else w.value+=k==='Razmak'?' ':k;});
     const fsButton = $('[data-a=fullscreen]');
     const syncFullscreen = () => { const active = document.fullscreenElement === ov; fsButton?.setAttribute('aria-pressed', String(active)); if (fsButton) fsButton.textContent = active ? '⛶ Izađi iz celog ekrana' : '⛶ Ceo ekran'; requestAnimationFrame(() => { fit(); layout(); render(); }); };
@@ -664,7 +668,7 @@
     for (const k of ['goto', 'find', 'write']) $(`[data-i=${k}]`).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); actions[k === 'find' ? 'next' : k]?.(); } });
     nav.addEventListener('input', () => { if(!comparePanel.hidden){if(other&&!compareBusy){const g=compareGeometry();compareScroll.scrollTop=g.maxRow?Math.min(g.maxScroll,+nav.value/g.maxRow*g.maxScroll):0;drawCompare();}return;} if (data.length) { view.scrollTop = scrollForRow(+nav.value); if(graphMode!=="hex") { graphStart = +nav.value*bpr; lastCur=cur; } render(); onScroll(); } });
     view.addEventListener('scroll', onScroll, { passive: true });
-    rowsEl.addEventListener('pointerdown', e => { const t = e.target.closest('i[data-i]'); if (t && e.button===0) { selecting=e.pointerType==='mouse'; if(selecting)e.preventDefault(); setCur(+t.dataset.i, false, e.shiftKey); ov.focus({ preventScroll: true }); } });
+    rowsEl.addEventListener('pointerdown', e => { const t = e.target.closest('i[data-i]'); if (t && e.button===0) { selecting=e.pointerType==='mouse'; if(selecting)e.preventDefault(); setCur(+t.dataset.i, false, e.shiftKey); if(e.pointerType==='mouse') ov.focus({ preventScroll: true }); } });
     view.addEventListener('pointermove', e => { if (!selecting || !(e.buttons&1)) { selecting=false; return; } const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('i[data-i]'); if(t && rowsEl.contains(t) && +t.dataset.i-(+t.dataset.i%P.unit)!==cur) setCur(+t.dataset.i,false,true); });
     view.addEventListener('pointerleave',()=>selecting=false);
     view.addEventListener('pointerup',()=>selecting=false);
@@ -730,7 +734,7 @@
     if (!embedded) {
       document.body.append(ov); document.body.style.overflow = 'hidden'; ov.focus();
       loading = !!opts.source; say(loading ? 'Učitavanje…' : '');
-      Promise.resolve(opts.source).then(src => src?.arrayBuffer ? src.arrayBuffer() : src).then(buf => { if (buf) setData(buf); else { loading = false; say('Otvorite fajl dugmetom „Otvori fajl“.'); } layout(); render(); })
+      Promise.resolve(opts.source).then(src => src?.arrayBuffer ? src.arrayBuffer() : src).then(async buf => { if (buf) { const ok=setData(buf);if(ok&&opts.compareSource){const src=await opts.compareSource;const bytes=src?.arrayBuffer?await src.arrayBuffer():src;if(bytes.byteLength>MAX_BYTES)throw Error("Fajl za poređenje je prevelik.");if(!ov.isConnected)return;other=new Uint8Array(bytes);otherName=opts.compareName||"Mod";comparePanel.hidden=false;syncMapMode();scanCompare();} } else { loading = false; say('Otvorite fajl dugmetom „Otvori fajl“.'); } layout(); render(); })
         .catch(e => { loading = false; render(); say(e.message || 'Fajl nije moguće učitati.', true); });
     }
     return { close, el: ov, mount(container) { container.replaceChildren(ov); attach(); } };

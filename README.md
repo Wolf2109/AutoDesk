@@ -346,3 +346,6 @@ Pregled promena, ograničenja i testovi: [docs/AUTODESK-3.1.md](docs/AUTODESK-3.
 
 ### 4.0.0
 - Izdanje sa unapređenim HEX editorom (V8): više fajlova, podeljeni desktop prikaz, 32-bit i Float32 formati, upravljanje mapama i mobilni izbor vozila.
+
+### 4.1.0
+- Objedinjeno izdanje prethodnih unapređenja aplikacije.

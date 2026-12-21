@@ -1,0 +1,6 @@
+# Nadogradnja AutoDesk
+- Globalna pretraga: poslednjih pet upita (lokalno, po korisniku, isključeno u klijent modu), isticanje doslovnih pojmova, direktan profil vozila. Ctrl+K je već postojao.
+- ECU arhiva: filteri alata/dobavljača prema postojećem pravilu kartice, opis posla, omiljeni, duplikati po Git blob SHA; veličina i datum naloga (nije datum otpremanja). Poređenje izabranog originala i moda u HEX editoru na računaru; na telefonu broj razlika i prvih 50 adresa. GitHub pristup zahteva vezu.
+- Statistika: postojeći finansijski pokazatelji, ECU i opisi radova, opciono broj fajlova po ekstenziji. Posebni troškovi fajlova nisu dostupni u postojećoj bazi; ukupni troškovi nisu predstavljeni kao troškovi fajlova.
+- Profil vozila: najnoviji nalozi prvi, kopiranje VIN/registracije. Kopiranje naloga ne kopira priloge, iznose, status ni identifikator. Postojeće automatsko čuvanje nacrta, skeleton i HEX undo/redo, skok, broj promena zadržani. Dodato upozorenje pri napuštanju prozora sa izmenama i vreme poslednje rezervne kopije.
+- Ograničenja: nije testirano sa stvarnim GitHub/Firebase nalogom ili fizičkim telefonom. Datum otpremanja nije dostupan u postojećem GitHub listingu. Nema posebnog polja za troškove fajlova. Postojeći browser test workspace31 poziva uklonjenu boardAllowed funkciju, koja ne postoji ni u polaznom ZIP-u.

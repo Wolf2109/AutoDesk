@@ -91,13 +91,21 @@ const ToolsTracker = (() => {
         document.querySelectorAll('[data-trenew]').forEach(b => b.onclick = () => form({ ...st.all.find(x => x.id === b.dataset.trenew), _renew: true }));
     }
 
+    function toolLogo(e) {
+        const name = [e.name, e.model].join(' ').toLowerCase();
+        const base = './assets/images/tool-logos/';
+        if (/otofix/.test(name)) return `<img class="ad-tool-logo ad-logo-otofix" src="${base}otofix.webp" alt="OTOFIX">`;
+        if (/fox[\s-]*flash|\bdfb\b/.test(name)) return `<img class="ad-tool-logo ad-logo-dfb" src="${base}DFB.webp" alt="DFB">`;
+        if (/\bflex\b|magic\s*motorsport|\bmms\b/.test(name)) return `<span class="ad-mms-logo"><img class="ad-tool-logo ad-mms-dark" src="${base}MMS-White_logo_690x209px.webp" alt="Magic Motorsport"><img class="ad-tool-logo ad-mms-light" src="${base}MMS-Black_logo_690x209px.webp" alt="Magic Motorsport"></span>`;
+        return '';
+    }
     function card(e) {
         const s = status(e), meta = [e.model, e.serial ? 'S/N ' + e.serial : ''].filter(Boolean).map(esc).join(' · ');
         const row = (l, v) => v ? `<div><span>${l}</span><b>${v}</b></div>` : '';
         const days = daysLeft(e.expires);
         const duration = days === null ? '∞ Bez isteka' : days === 0 ? 'Ističe danas' : days < 0 ? `Istekla pre ${-days} ${days === -1 ? 'dan' : 'dana'}` : `Još ${days} ${days === 1 ? 'dan' : 'dana'}`;
         return `<details class="tlCard tlAccordion ${s.key}">
-            <summary class="tlSummary"><span class="tlTitle" title="${esc(e.name)}">${esc(e.name)}</span><span class="tlDuration">${duration}</span><span class="tlChevron" aria-hidden="true"></span></summary>
+            <summary class="tlSummary"><span class="tlTitle" title="${esc(e.name)}">${toolLogo(e)}<span class="ad-tool-name">${esc(e.name)}</span></span><span class="tlDuration">${duration}</span><span class="tlChevron" aria-hidden="true"></span></summary>
             <div class="tlDetail"><div class="tlHead"><div>${meta ? `<div class="tlMeta">${meta}</div>` : ''}</div><span class="badge ${s.cls}">${s.label}</span></div>
             <div class="tlExp">${s.key === 'perm' ? '<span>Važenje licence</span><strong><svg width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8C8 0 2 2 2 8s6 8 10 0 10-6 10 0-6 8-10 0Z"/></svg> Bez isteka</strong><em>Obnova nije potrebna</em>' : `<span>Licenca ističe</span><strong>${esc(fdate(e.expires))}</strong>${s.note ? `<em>${s.note}</em>` : ''}`}</div>
             <div class="tlRows">${row('Licenca', esc(e.license))}${row('Aktivirana', e.activated ? fdate(e.activated) : '')}${row('Cena obnove', e.price ? rsd(e.price) : '')}</div>

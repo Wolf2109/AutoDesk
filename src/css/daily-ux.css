@@ -112,8 +112,8 @@
 
 /* 3.3.1: touch order cards must not retain a hover tint. */
 @media (hover:none), (pointer:coarse) {
- html[data-theme] #content .tableWrap.cards .ordersTbl tbody tr:is(:hover,:active,:focus-within) { background:var(--card-hi); border-color:var(--line-strong); transform:none; }
- html[data-theme] #content .tableWrap.cards .ordersTbl tbody tr:is(:hover,:active,:focus-within)>td { background:transparent!important; }
+ @media (hover: hover) and (pointer: fine){html[data-theme] #content .tableWrap.cards .ordersTbl tbody tr:is(:hover,:active,:focus-within){ background:var(--card-hi); border-color:var(--line-strong); transform:none; }}
+ @media (hover: hover) and (pointer: fine){html[data-theme] #content .tableWrap.cards .ordersTbl tbody tr:is(:hover,:active,:focus-within)>td{ background:transparent!important; }}
  .ordersTbl tbody tr { -webkit-tap-highlight-color:transparent; }
 }
 
@@ -121,7 +121,7 @@
 html[data-theme] .vs-host .vs-engine-card .vs-usage-action,.vs-host .vs-module-body .vs-usage-action{padding:8px 12px;min-height:0;}
 .vs-host .vs-usage-action::before,.vs-host .vs-usage-action::after,.vs-usage-action dt{display:none!important}
 .vs-host .vs-usage-button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--accent-soft);color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer;box-sizing:border-box;white-space:normal}
-.vs-usage-button svg{width:20px;height:20px;color:var(--accent);flex:none}.vs-usage-arrow{margin-left:auto;color:var(--accent);font-size:22px;line-height:1}.vs-host .vs-usage-button:hover,.vs-host .vs-usage-button:focus-visible{border-color:var(--accent)}
+.vs-usage-button svg{width:20px;height:20px;color:var(--accent);flex:none}.vs-usage-arrow{margin-left:auto;color:var(--accent);font-size:22px;line-height:1}.vs-host .vs-usage-button:focus-visible{border-color:var(--accent)}@media (hover: hover) and (pointer: fine){.vs-host .vs-usage-button:hover{border-color:var(--accent)}}
 html[data-theme] .vs-usage-dialog,.vs-usage-dialog{width:min(460px,calc(100vw - 32px));max-width:calc(100vw - 32px);box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0}
 .vs-usage-body{display:grid;gap:18px}.vs-usage-ecu{overflow-wrap:anywhere;font-size:16px}.vs-usage-item{display:grid;gap:8px}.vs-usage-label{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}.vs-usage-track{height:9px;background:var(--card-hi);border:1px solid var(--line);border-radius:99px;overflow:hidden}.vs-usage-fill{display:block;height:100%;background:var(--accent);border-radius:99px}.vs-usage-body p{margin:0;font-size:12px;line-height:1.5}
 
@@ -129,3 +129,36 @@ html[data-theme] .vs-usage-dialog,.vs-usage-dialog{width:min(460px,calc(100vw - 
 html[data-theme] dialog.pitDialog.vs-usage-dialog { width:min(460px,calc(100vw - 32px)) !important; max-width:calc(100vw - 32px) !important; height:fit-content !important; min-height:0 !important; max-height:calc(100dvh - 32px) !important; margin:auto !important; inset:0 !important; padding:20px !important; overflow:auto; }
 html[data-theme] .vs-usage-dialog .pitDialogBody { height:auto !important; min-height:0 !important; padding:0; }
 @media(max-width:600px){html[data-theme] dialog.pitDialog.vs-usage-dialog { padding:16px !important; }}
+
+/* Global search: intrinsic height, stable top anchor and independently scrolling results. */
+html[data-theme] dialog.pitDialog.pitSearchDialog {
+  inset: clamp(12px, 7dvh, 64px) 0 auto !important;
+  margin: 0 auto !important;
+  width: min(680px, calc(100vw - 28px)) !important;
+  height: fit-content !important;
+  min-height: 0 !important;
+  max-height: min(85dvh, calc(100dvh - 84px)) !important;
+  overflow: hidden !important;
+}
+html[data-theme] dialog.pitSearchDialog[open] { display:flex; flex-direction:column; }
+html[data-theme] .pitSearchDialog .pitDialogHead { flex:none; margin-bottom:14px; }
+html[data-theme] .pitSearchDialog .pitDialogBody { display:flex; flex-direction:column; min-height:0 !important; height:auto !important; overflow:hidden; }
+html[data-theme] .pitSearchDialog .pitSearchField { flex:none; gap:8px; padding:0 8px 0 12px; min-height:48px; }
+html[data-theme] .pitSearchDialog .pitSearchField input[type="search"],
+html[data-theme] .pitSearchDialog .pitSearchField input[type="search"]:focus,
+html[data-theme] .pitSearchDialog .pitSearchField input[type="search"]:focus-visible {
+  appearance:none; outline:none !important; border:0 !important; box-shadow:none !important;
+  background:transparent !important; border-radius:0 !important; padding:10px 0 !important;
+  min-height:0 !important; width:0; flex:1 1 0; margin:0;
+}
+html[data-theme] .pitSearchDialog .pitSearchField:focus-within { border-color:var(--accent); }
+html[data-theme] .pitSearchDialog .pitSearchField [data-clear] { flex:none; width:36px; min-width:36px; padding:0; border:0; background:transparent; }
+html[data-theme] .pitSearchDialog .pitSearchFilters { flex:none; margin:12px 0 4px; }
+html[data-theme] .pitSearchDialog .pitSearchStatus { flex:none; margin:8px 0 0; }
+html[data-theme] .pitSearchDialog .pitResults { flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; margin-top:10px; }
+html[data-theme] .pitSearchDialog .pitResults:empty { display:none; }
+@media(max-width:600px) {
+  html[data-theme] dialog.pitDialog.pitSearchDialog { inset:12px 0 auto !important; max-height:calc(100dvh - 24px) !important; padding:14px !important; }
+}
+
+.ad-search-hit{background:#f1b54a;color:#211b12;border-radius:3px;padding:0 1px}.ad-archive-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.ad-archive-filters select,.ad-archive-filters input:not([type=checkbox]){flex:1;min-width:130px}.ad-archive-filters label{display:flex;align-items:center;gap:6px}.pitSearchGroup>button.secondary{margin:4px}.ad-archive-filters label select{min-width:0;max-width:100%}@media(max-width:600px){.ad-archive-filters>*{max-width:100%}.ad-archive-filters label:has(select){flex-direction:column;align-items:stretch;width:100%}}
