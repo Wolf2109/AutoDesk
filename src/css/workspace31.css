@@ -165,3 +165,108 @@
  #modal .ad-order-column .moneyFields .summaryRow{margin:0;gap:10px;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));}
  #modal .ad-order-column .moneyFields .summaryRow>div{min-width:0;margin:0;}
 }
+
+/* Personal vehicle dashboard — no vehicle photography or external image API. */
+#content .pvPanel {border-radius:16px!important;padding:20px!important;margin-bottom:16px;border:1px solid var(--line-strong);}
+#content .pvSummary {display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,190px);align-items:start;gap:24px;}
+#content .pvDetails {min-width:0;}
+#content .pvVehicleTitle {display:flex;align-items:center;gap:14px;font-size:clamp(18px,2vw,26px);line-height:1.25;overflow-wrap:anywhere;}
+#content .pvVehicleTitle .ad-brand-mark {width:48px;height:48px;flex:none;}
+#content .pvSpecs {display:flex;flex-wrap:wrap;gap:12px 28px;margin:14px 0 18px;}
+#content .pvSpecs small,#content .pvStats small {display:block;color:var(--muted);font-size:12px;font-weight:500;}
+#content .pvSpecs strong {display:block;margin-top:4px;font-size:14px;overflow-wrap:anywhere;}
+#content .pvStats {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px;}
+#content .pvStats > div {border:1px solid var(--line-strong);border-radius:12px;padding:15px 12px;min-width:0;background:var(--card-hi,var(--card));}
+#content .pvStats strong {display:block;margin-top:8px;font-size:clamp(16px,1.6vw,22px);line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+#content .pvActions {display:flex;flex-direction:column;gap:8px;width:auto;}
+#content .pvActions button {min-height:40px;border-radius:9px;}
+#content .pvHistoryHead {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;}
+#content .pvHistoryHead h3 {margin:0;font-size:20px;}
+#content .pvHistoryHead select {width:auto;max-width:55%;}
+#content .pvTabs {gap:10px;margin-bottom:16px;}
+#content .pvTabs button {display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:11px!important;min-height:62px;text-align:left;text-transform:none;letter-spacing:0;background:var(--card);color:var(--text);}
+#content .pvTabs button.active {border-color:var(--accent)!important;box-shadow:inset 0 -3px var(--accent);background:var(--accent-soft);}
+#content .pvTabText {display:grid;gap:4px;}
+#content .pvTabText strong {font-size:14px;}
+#content .pvTabText small {font-size:12px;color:var(--muted);font-weight:400;}
+#content .pvTypeBadge {display:inline-block;border:1px solid var(--line-strong);border-radius:7px;padding:5px 8px;font-size:12px;background:var(--card-hi,var(--card));}
+#content .pvTbl td {vertical-align:top;padding:15px 10px;}
+#content .pvTbl .pvNotes {line-height:1.65;overflow-wrap:anywhere;}
+#content .pvTbl .cAmount {font-weight:700;white-space:nowrap;}
+#content .pvTbl .cAct button {border-radius:8px;}
+@media(max-width:900px){#content .pvSummary{grid-template-columns:1fr;gap:16px;}#content .pvActions{flex-direction:row;flex-wrap:wrap;}#content .pvActions button{flex:1 1 130px;}}
+@media(max-width:600px){#content .pvPanel{padding:12px!important;}#content .pvStats{grid-template-columns:repeat(2,minmax(0,1fr));}#content .pvStats > div{padding:12px 8px;}#content .pvTabs{margin-left:0;margin-right:0;padding-left:0;padding-right:0;}#content .pvTbl td{padding:4px 0;}#content .pvHistoryHead h3{font-size:17px;}}
+/* Personal vehicles — compact reference layout, local brand logos only. */
+#content .pvIcon{width:18px;height:18px;flex:none;vertical-align:middle;display:inline-block}
+#content .pvPanel{border-radius:16px!important;padding:18px 22px!important}
+#content .pvSummary{grid-template-columns: minmax(100px,15%) minmax(0,1fr) minmax(240px,26%);align-items:center;gap:22px}
+#content .pvBrandHero{display:grid;place-items:center;align-self:stretch;min-height:112px;border-right:1px solid var(--line-strong);padding-right:18px;background:radial-gradient(ellipse at left,rgba(210,25,42,.12),transparent 75%)}
+#content .pvBrandHero .ad-brand-mark{width:112px;height:92px;padding:0;background:transparent!important;border:0!important}
+#content .pvBrandHero .ad-brand-mark svg{width:64px;height:64px}
+#content .pvVehicleTitle{margin:0;font-size:25px;text-transform:uppercase}
+#content .pvSpecs{display:block;margin:5px 0 12px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+#content .pvStats{display:flex;flex-wrap:wrap;gap:8px 0;margin:0}
+#content .pvStats>div{display:flex;align-items:center;gap:9px;flex:1 1 auto;border:0;border-right:1px solid var(--line-strong);border-radius:0;background:transparent;padding:3px 12px;min-width:0}
+#content .pvStats>div:first-child{padding-left:0}#content .pvStats>div:last-child{border-right:0}
+#content .pvStats>div>.pvIcon{width:24px;height:24px}
+#content .pvStats strong{font-size:17px;margin-top:3px;white-space:nowrap}
+#content .pvStats small{font-size:11px;white-space:nowrap}
+#content .pvActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-left:1px solid var(--line-strong);padding-left:22px}
+#content .pvActions button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;font-size:12px;white-space:nowrap;padding:8px}
+#content .pvTabs button{min-height:42px;padding:7px 14px;gap:9px;border-radius:8px!important;text-transform:uppercase}
+#content .pvTabText{display:flex;align-items:center;gap:3px;white-space:nowrap}
+#content .pvTabText strong,#content .pvTabText small{font:700 14px var(--f-display);color:inherit}
+#content .pvTabs button.active{background:#c7192b!important;color:#fff!important;border-color:#e32c3c!important;box-shadow:none!important}
+#content .pvHistoryHead{margin-bottom:12px}#content .pvHistoryHead h3{display:flex;align-items:center;gap:10px;font:700 18px var(--f-body);text-transform:none}#content .pvHistoryHead h3 .pvIcon{color:#e3212b;width:22px;height:22px}
+#content .pvHistoryHead select{width:150px!important;min-width:0;max-width:45%;flex:0 1 150px}
+#content .pvTbl th{font-size:11px;letter-spacing:.05em}#content .pvTbl td{vertical-align:middle;padding:14px 12px}#content .pvTbl .cTitle{vertical-align:top}#content .pvTbl .cDate,#content .pvTbl .cKm{white-space:nowrap}#content .pvTbl .cDate .pvIcon,#content .pvTbl .cKm .pvIcon{margin-right:6px}
+#content .pvTbl .cAct button{width:40px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+#content .pvTypeBadge[data-type="Delovi"]{background:#30263e;color:#e0cafa;border-color:#68547d}#content .pvTypeBadge[data-type="Redovan servis"]{background:#252d47;color:#d0dbff;border-color:#4b608f}#content .pvTypeBadge[data-type="Popravka"]{background:#422b23;color:#ffd2b5;border-color:#80533b}
+#content .pvNoteLine{display:block}#content .pvNoteLine:before{content:'•';margin-right:7px}
+@media(max-width:1150px){#content .pvSummary{grid-template-columns:100px minmax(0,1fr)}#content .pvActions{grid-column:2;border-left:0;padding-left:0;grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){#content .pvSummary{grid-template-columns:65px minmax(0,1fr);gap:12px}#content .pvBrandHero{padding-right:8px;min-height:70px}#content .pvBrandHero .ad-brand-mark{width:54px;height:54px}#content .pvActions{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}#content .pvStats>div{flex:1 1 45%;padding:4px;border:0}#content .pvStats strong{font-size:14px;white-space:normal}#content .pvStats small{white-space:normal}#content .pvPanel{padding:12px!important}#content .pvTbl .cAct button{width:100%}}
+
+/* Private vehicles: flat surfaces, compact responsive identity and service cards. */
+body:has(#content[data-motion-page="private"]){background:var(--bg)!important}
+body:has(#content[data-motion-page="private"])::before{display:none!important}
+#content[data-motion-page="private"] .pvPanel{background:var(--card)!important;box-shadow:none!important}
+#content .pvBrandHero{background:none!important;box-shadow:none!important}
+#content .pvBrandHero .ad-brand-mark img{filter:none!important}
+#content .pvStats>div>span{min-width:0}
+#content .pvStats strong{white-space:normal;overflow-wrap:normal}
+#content .pvTabs button,#content .pvActions button,#content .pvToolbar button{box-shadow:none!important;background-image:none!important}
+@media(max-width:760px){
+ #content .pvOverview{padding:14px!important}
+ #content .pvSummary{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px 12px;align-items:center}
+ #content .pvDetails{display:contents}
+ #content .pvBrandHero{grid-column:1;grid-row:1 / 3;min-height:0;align-self:center;border:0;padding:0}
+ #content .pvBrandHero .ad-brand-mark{width:48px;height:48px}
+ #content .pvBrandHero .ad-brand-mark svg{width:32px;height:32px}
+ #content .pvVehicleTitle{grid-column:2;grid-row:1;font-size:21px;line-height:1.15;display:block}
+ #content .pvSpecs{grid-column:2;grid-row:2;margin:0;font-size:12px;line-height:1.5}
+ #content .pvDetails>.pvNotes{grid-column:1/-1}
+ #content .pvStats{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+ #content .pvStats>div{padding:10px 0!important;gap:8px;border:0;border-bottom:1px solid var(--line);align-items:center}
+ #content .pvStats>div>.pvIcon{width:20px;height:20px;color:var(--muted)}
+ #content .pvStats small{font-size:11px;white-space:normal;line-height:1.3}
+ #content .pvStats strong{font-size:14px;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}
+ #content .pvActions{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px;width:100%}
+ #content .pvActions button{min-height:44px;font-size:12px;white-space:normal}
+ #content .pvTabs{display:flex;flex-wrap:wrap;overflow:visible;gap:6px;margin:0 0 12px;padding:0}
+ #content .pvTabs button{flex:1 1 140px;min-width:0;min-height:44px;padding:7px 9px;white-space:normal}
+ #content .pvTabText{display:grid;gap:2px;white-space:normal;min-width:0}
+ #content .pvTabText strong{font-size:13px;overflow-wrap:anywhere}
+ #content .pvTabText small{font:500 11px var(--f-body)}
+ #content .pvHistoryHead{gap:8px;flex-wrap:wrap}
+ #content .pvHistoryHead h3{font-size:16px;flex:1 1 130px}
+ #content .pvHistoryHead select{flex:0 1 120px;max-width:100%;min-height:44px}
+ #content #pvTable .tableWrap{overflow:visible;min-width:0}
+ #content #pvTable .pvTbl{display:block;width:100%;min-width:0}
+ #content #pvTable .pvTbl thead{display:none}
+ #content #pvTable .pvTbl tbody{display:block}
+ #content #pvTable .pvTbl tbody tr{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px;box-shadow:none!important}
+ #content #pvTable .pvTbl tbody tr td.cTitle{grid-column:1;grid-row:1;padding:0;min-width:0}
+ #content #pvTable .pvTbl tbody tr td.cAmount{grid-column:1;grid-row:2;text-align:left;color:var(--text);padding:0}
+ #content #pvTable .pvTbl tbody tr td.cAct{grid-column:1;grid-row:3;padding:8px 0 0;margin:0}
+ #content #pvTable .pvTbl .cAct button{min-height:44px}
+}

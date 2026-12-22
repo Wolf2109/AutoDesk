@@ -7,7 +7,10 @@
 const FuelTracker = (() => {
     const COLORS = ['#FFB81C', '#4DA3FF', '#3DDC97', '#C58AFF', '#FF8A8A'];
     const MONTHS = ['Januar', 'Februar', 'Mart', 'April', 'Maj', 'Jun', 'Jul', 'Avgust', 'Septembar', 'Oktobar', 'Novembar', 'Decembar'];
-    const st = { all: [], year: '', mYear: '', limit: 30, metric: 'price' };
+    const panelKey = 'autodesk.fuel.panels.v1';
+    function readPanels() { try { const v = JSON.parse(localStorage.getItem(panelKey)); return Array.isArray(v) ? v : ['history']; } catch (_) { return ['history']; } }
+    const st = { all: [], year: '', mYear: '', limit: 30, metric: 'price', expanded: new Set(readPanels()) };
+    function savePanels() { try { localStorage.setItem(panelKey, JSON.stringify([...st.expanded])); } catch (_) {} }
 
     const col = () => CloudSync.privateRoot().collection('fuel');
     const n2 = n => new Intl.NumberFormat('sr-Latn-RS', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0);
@@ -35,7 +38,12 @@ const FuelTracker = (() => {
 
     /* ---------- prikaz ---------- */
 
+    let filterOwner;
+    function filterKey(){return 'autodesk.fuel.filters.'+(CloudSync.currentUser()?.uid || 'local');}
+    function saveFilters(){try{localStorage.setItem(filterKey(),JSON.stringify({year:st.year,mYear:st.mYear,metric:st.metric}));}catch{}}
+    function restoreFilters(){const key=filterKey();if(filterOwner===key)return;filterOwner=key;st.year='';st.mYear='';st.metric='price';try{const v=JSON.parse(localStorage.getItem(key)||'{}');st.year=/^\d{4}$/.test(v.year)?v.year:'';st.mYear=/^\d{4}$/.test(v.mYear)?v.mYear:'';st.metric=v.metric==='liters'?'liters':'price';}catch{}}
     async function render() {
+        restoreFilters();
         await PrivateCache.ensureFirst('fuel');
         await load();
         const years = [...new Set(st.all.map(e => e.date.slice(0, 4)))].sort().reverse();
@@ -46,9 +54,9 @@ const FuelTracker = (() => {
         prepareContentMotion('fuel', true);
         $('#content').innerHTML = `
             ${PrivateCache.bar('fuel')}
-            <div class="toolbar">
-                <div class="subtle" style="align-self:center">Praćenje goriva (sva vozila zajedno)</div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div class="toolbar fuToolbar">
+                <div class="subtle">Sva vozila zajedno</div>
+                <div class="fuTools">
                     <button class="secondary" id="fuImport">Uvezi JSON</button>
                     <button class="secondary" id="fuExport" ${st.all.length ? '' : 'disabled'}>Izvezi JSON</button>
                     <button class="secondary" id="fuQR">Skeniraj QR kod</button>
@@ -60,7 +68,7 @@ const FuelTracker = (() => {
             ${list.length ? body(list) : '<section class="panel"><div class="empty">Još nema unosa goriva.<br>Dodajte unos, uvezite JSON ili pritisnite „Sinhronizuj“.</div></section>'}`;
 
         PrivateCache.bind(render, 'fuel');
-        document.querySelectorAll('[data-fy]').forEach(b => b.onclick = () => { if (st.year === b.dataset.fy) return; st.year = b.dataset.fy; if (st.year) st.mYear = st.year; st.limit = 30; render().catch(e => toast(e.message)); });
+        document.querySelectorAll('[data-fy]').forEach(b => b.onclick = () => { if (st.year === b.dataset.fy) return; st.year = b.dataset.fy; if (st.year) st.mYear = st.year; st.limit = 30; saveFilters(); render().catch(e => toast(e.message)); });
         $('#fuAdd').onclick = () => entryForm();
         $('#fuQR').onclick = () => FuelQR.open(row => entryForm(row));
         $('#fuImport').onclick = () => $('#fuFile').click();
@@ -68,8 +76,9 @@ const FuelTracker = (() => {
         $('#fuExport').onclick = exportJson;
         if (list.length) {
             renderList(list);
+            document.querySelectorAll("[data-fdetail]").forEach(d => d.addEventListener("toggle", () => { if (d.open) st.expanded.add(d.dataset.fdetail); else st.expanded.delete(d.dataset.fdetail); savePanels(); }));
             renderMonthly();
-            document.querySelectorAll('[data-fmetric]').forEach(b => b.onclick = () => { st.metric = b.dataset.fmetric; render().catch(e => toast(e.message)); });
+            document.querySelectorAll('[data-fmetric]').forEach(b => b.onclick = () => { st.metric = b.dataset.fmetric; saveFilters(); render().catch(e => toast(e.message)); });
             const sc = document.querySelector('.fuelScroll'); if (sc) sc.scrollLeft = sc.scrollWidth;
         }
     }
@@ -77,24 +86,18 @@ const FuelTracker = (() => {
     function body(list) {
         const liters = sum(list, e => e.liters), price = sum(list, e => e.price), last = list[0];
         const months = monthly(list);
-        const cards = [
-            statCard('Ukupno potrošeno', rsd(price), 'accent', `${list.length} točenja`),
-            statCard('Ukupno litara', n2(liters) + ' L', '', `prosečno ${n2(liters / list.length)} L po točenju`),
-            statCard('Prosečna cena', n2(price / liters) + ' RSD/L', '', 'ponderisana prosečna cena'),
-            statCard('Prosek po točenju', rsd(price / list.length), '', ''),
-            statCard('Poslednja cena', n2(ppl(last)) + ' RSD/L', '', `${esc(last.product)} · ${fdate(last.date)}`),
-            statCard('Prosek po mesecu', rsd(price / Math.max(1, months.length)), '', `${months.length} ${months.length === 1 ? 'mesec' : 'meseci'} sa točenjem`)
-        ].join('');
+        const metric = (label, value, sub = '') => `<div class="fuMetricItem"><span>${label}</span><strong>${value}</strong>${sub ? `<small>${sub}</small>` : ''}</div>`;
+        const cards = [metric('Ukupno potrošeno', rsd(price)), metric('Ukupno litara', n2(liters) + ' L'), metric('Prosečna cena', n2(price / liters) + ' RSD/L'), metric('Broj točenja', list.length)].join('');
+        const extra = [metric('Prosek po točenju', rsd(price / list.length), n2(liters / list.length) + ' L'), metric('Poslednja cena', n2(ppl(last)) + ' RSD/L', `${esc(last.product)} · ${fdate(last.date)}`), metric('Prosek po mesecu', rsd(price / Math.max(1, months.length)), `${months.length} meseci sa točenjem`)].join('');
+        const detail = (id, title, content) => `<details class="panel fuPanel fuDetail" data-fdetail="${id}" ${st.expanded.has(id) ? 'open' : ''}><summary>${title}</summary><div class="fuDetailBody">${content}</div></details>`;
         const prods = products().filter(p => list.some(e => e.product === p));
         const legend = prods.map(p => `<span><i class="dot" style="background:${colorOf(p)}"></i>${esc(p)}</span>`).join('');
-        return `<div class="statsGrid fuStats">${cards}</div>
+        return `<section class="panel fuPanel fuOverview"><h3>Pregled goriva</h3><div class="fuMetricGrid">${cards}</div><details class="fuDetail fuExtra" data-fdetail="extra" ${st.expanded.has("extra") ? "open" : ""}><summary>Dodatna statistika</summary><div class="fuMetricGrid">${extra}</div></details></section>
+            ${detail('history', `Istorija točenja (${list.length})`, '<div id="fuList"></div>')}
             <section class="panel fuPanel"><div class="fuelChartHead"><div><h3>Potrošnja po mesecima</h3><p class="subtle">${st.metric === 'price' ? 'Troškovi u RSD' : 'Količina u litrima'}</p></div><div class="fuelMetric" role="group" aria-label="Jedinica grafikona"><button class="secondary" data-fmetric="price" aria-pressed="${st.metric === 'price'}">RSD</button><button class="secondary" data-fmetric="liters" aria-pressed="${st.metric === 'liters'}">Litri</button></div></div>${barChart(months, prods)}<div class="legend">${legend}</div></section>
-            <section class="panel fuPanel" id="fuMonthly"></section>
-            <div class="twoCol fuTwo">
-                <section class="panel fuPanel"><h3>Po vrsti goriva</h3>${summary(list, prods, e => e.product)}</section>
-                ${st.year ? '' : `<section class="panel fuPanel"><h3>Po godinama</h3>${summary(list, [...new Set(list.map(e => e.date.slice(0, 4)))].sort().reverse(), e => e.date.slice(0, 4))}</section>`}
-            </div>
-            <section class="panel fuPanel" id="fuList"></section>`;
+            ${detail('monthly', 'Mesečni prikaz', '<div id="fuMonthly"></div>')}
+            ${detail('products', 'Po vrsti goriva', summary(list, prods, e => e.product))}
+            ${st.year ? '' : detail('years', 'Po godinama', summary(list, [...new Set(list.map(e => e.date.slice(0, 4)))].sort().reverse(), e => e.date.slice(0, 4)))}`;
     }
 
 
@@ -114,10 +117,10 @@ const FuelTracker = (() => {
         };
         const yearAll = st.all.filter(e => e.date.startsWith(st.mYear));
         const rows = MONTHS.map((m, i) => row(m, yearAll.filter(e => e.date.slice(5, 7) === String(i + 1).padStart(2, '0')))).join('');
-        box.innerHTML = `<div class="fmTop"><h3>Mesečni prikaz</h3><select id="fuMYear" aria-label="Godina">${years.map(y => `<option ${y === st.mYear ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
+        box.innerHTML = `<div class="fmTop"><span class="subtle">Izaberi godinu</span><select id="fuMYear" aria-label="Godina">${years.map(y => `<option ${y === st.mYear ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
             <div class="fmHead"><span>Mesec</span><span>Dizel · litara / iznos</span><span>Benzin · litara / iznos</span><span>Ukupno · litara / iznos</span></div>
             ${rows}${row('Ukupno ' + st.mYear, yearAll, 'fmTotal')}`;
-        $('#fuMYear').onchange = e => { st.mYear = e.target.value; renderMonthly(); };
+        $('#fuMYear').onchange = e => { st.mYear = e.target.value; saveFilters(); renderMonthly(); };
     }
 
     function monthly(list) {
@@ -155,8 +158,8 @@ const FuelTracker = (() => {
 
     function renderList(list) {
         const box = $('#fuList'), rows = list.slice(0, st.limit);
-        box.innerHTML = `<h3>Unosi (${list.length})</h3><div class="tableWrap cards"><table class="fuTbl"><thead><tr><th>Datum i vreme</th><th>Gorivo</th><th class="r">Litara</th><th class="r">Iznos</th><th class="r">RSD/L</th><th class="r">Bodovi</th><th></th></tr></thead><tbody>${rows.map(e => `<tr>
-            <td class="fDate"><strong>${fdate(e.date)}${e.time ? ' · ' + esc(e.time) : ''}</strong><div class="pvMeta"><i class="dot" style="background:${colorOf(e.product)}"></i>${esc(e.product)} · ${n2(e.liters)} L · ${n2(ppl(e))} RSD/L</div></td>
+        box.innerHTML = `<div class="tableWrap cards"><table class="fuTbl"><thead><tr><th>Datum i vreme</th><th>Gorivo</th><th class="r">Litara</th><th class="r">Iznos</th><th class="r">RSD/L</th><th class="r">Bodovi</th><th></th></tr></thead><tbody>${rows.map(e => `<tr>
+            <td class="fDate"><strong>${fdate(e.date)}${e.time ? ' · ' + esc(e.time) : ''}</strong><div class="pvMeta"><i class="dot" style="background:${colorOf(e.product)}"></i>${esc(e.product)} · ${n2(e.liters)} L · ${n2(ppl(e))} RSD/L${e.points != null ? ` · ${esc(e.points)} bodova` : ""}</div></td>
             <td class="fProd">${esc(e.product)}</td><td class="fL r">${n2(e.liters)}</td>
             <td class="fPrice r"><b>${n2(e.price)} RSD</b></td><td class="fPpl r">${n2(ppl(e))}</td><td class="fPts r">${e.points ?? '–'}</td>
             <td class="fAct"><button class="secondary" data-fedit="${esc(e.id)}">Izmeni</button><button class="danger" data-fdel="${esc(e.id)}">Obriši</button></td></tr>`).join('')}</tbody></table></div>

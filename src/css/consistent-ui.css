@@ -1,8 +1,8 @@
 /* Shared visual language. No layout, data, or dropdown positioning changes. */
 :root {
-  --ui-control-radius: 9px;
-  --ui-card-radius: 14px;
-  --ui-dialog-radius: 18px;
+  --ui-control-radius: 8px;
+  --ui-card-radius: 12px;
+  --ui-dialog-radius: 14px;
   --ui-fast: 160ms;
   --ui-motion: 240ms;
   --ui-ease: cubic-bezier(.16,1,.3,1);
@@ -49,7 +49,7 @@ html[data-theme] .pitDialog { border-radius: var(--ui-dialog-radius); box-shadow
 
 /* 3.1.20 — final cascade: same entrance for every screen, same feedback for
    surfaces of the same kind. Keep chart drawing, loading and scanner feedback. */
-:root { --ui-surface-shadow: 0 5px 16px #0002; }
+:root { --ui-surface-shadow: none; }
 html[data-theme] :is(.panel,.stat,.tlCard,.vs-card,.vs-result-stat, .ad31-related-card,.ad-order-block,.ad31-client-fold,.ad31-ecu-family,.pit5-record,.pit5-subcard,.pit5-form-section,.pit5-order-extra,.themeChoice,.ad31-timeline article) {
   border-radius:var(--ui-card-radius);
   transition: background-color var(--ui-fast) var(--ui-ease), border-color var(--ui-fast) var(--ui-ease), box-shadow var(--ui-motion) var(--ui-ease), transform var(--ui-fast) var(--ui-ease);
@@ -309,3 +309,32 @@ html[data-theme] #modal .ad-order-detail .pit5-ecu-unified .pit5-file-group>summ
 html[data-theme] #modal .ad-order-detail .pit5-ecu-unified .pit5-file-category>summary:hover{background:var(--card)!important;}
 .pit5-ecu-unified [data-group=original] .pit5-ecu-group-name::before{background:#22966b;}
 @media(max-width:560px){.pit5-ecu-unified .pit5-ecu-toolbar .pit5-actions{justify-content:flex-start;}.pit5-ecu-unified .pit5-ecu-toolbar p{flex-basis:100%;}}
+
+/* Unified UI: shared surfaces and controls; specialist layouts remain intact. */
+@media screen {
+ html[data-theme] body {background:var(--bg);background-attachment:scroll;}
+ html[data-theme] body::before {display:none;}
+ html[data-theme] #content :is(.panel,.stat,.tlCard,.vs-card,.pit5-record,.pit5-subcard,.ad31-related-card),
+ html[data-theme] :is(.ad-order-block,.ad31-client-fold,.ad31-ecu-family,.pit5-order-extra) {background-image:none!important;box-shadow:none!important;border-radius:var(--ui-card-radius);}
+ html[data-theme] :is(.primary,.secondary,.ghost,.danger,.iconBtn,.vs-toggle,.chip) {border-radius:var(--ui-control-radius);box-shadow:none!important;background-image:none!important;}
+ html[data-theme] :is(.primary,.secondary,.ghost,.danger,.iconBtn,.vs-toggle,.chip):hover {transform:none;}
+ html[data-theme] :is(.primary,.secondary,.ghost,.danger,.iconBtn,.vs-toggle) svg {flex-shrink:0;vertical-align:middle;}
+ html[data-theme] :is(.dialog,dialog.pitDialog,dialog.ad31-profile-popup,#pitNoticePanel,#toast) {border-radius:var(--ui-dialog-radius);background-image:none!important;}
+ html[data-theme] :is(#toast,#pitNoticePanel) {box-shadow:none!important;overflow-wrap:anywhere;}
+ html[data-theme] .pitNoticeHead {background:var(--card);}
+ html[data-theme] #content .empty {background:transparent;border-radius:var(--ui-card-radius);min-height:96px;padding:20px 12px!important;}
+ html[data-theme] #content table th {font-family:var(--f-body);font-size:11px;letter-spacing:.035em;}
+ html[data-theme] #content table td {overflow-wrap:anywhere;}
+ html[data-theme] #content :is(.toolbar,.filters,.formActions) {gap:8px;}
+ html[data-theme] #content :is(.panel,.toolbar,.filters) {min-width:0;}
+ html[data-theme] :is(.vs-option,.vs-selected-text) {overflow-wrap:anywhere;white-space:normal;}
+ @media(max-width:760px) {
+  html[data-theme] #dailyNav {box-shadow:none;background:var(--card);}
+  html[data-theme] #dailyNav button {min-height:48px;}
+  html[data-theme] #dailyNav button span {white-space:normal;overflow-wrap:anywhere;line-height:1.25;}
+  html[data-theme] :is(.toolbar,.filters,.formActions) > * {min-width:0;max-width:100%;}
+  html[data-theme] :is(.primary,.secondary,.danger,.ghost) {white-space:normal;overflow-wrap:anywhere;}
+  html[data-theme] :is(.dialog,dialog.pitDialog,dialog.ad31-profile-popup) {max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px);}
+  html[data-theme] #toast {max-width:calc(100vw - 24px);bottom:calc(76px + env(safe-area-inset-bottom));}
+ }
+}

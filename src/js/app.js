@@ -824,13 +824,14 @@ async function listPage(type, params = {}) {
     state[type] = rows;
     if (isOrder) state.ordersParams = params;
 
+    let filtersOpen = false; try { filtersOpen = localStorage.getItem('autodesk.orders.filters.open') === '1'; } catch {}
     let hasActiveFilters = isOrder && (params.from || params.to || params.client_id || params.vehicle_id || params.status);
     
     let clientsOptions = state.clients.map(c => `<option value="${c.id}" ${String(params.client_id) === String(c.id) ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
     let vehiclesOptions = state.vehicles.map(v => `<option value="${v.id}" ${String(params.vehicle_id) === String(v.id) ? 'selected' : ''}>${esc(formatVehicle(v))}</option>`).join('');
 
     let filtersHtml = isOrder ? `
-        <div class="panel" id="filtersPanel" style="display: ${hasActiveFilters ? 'block' : 'none'}; margin-bottom: 16px;">
+        <div class="panel" id="filtersPanel" style="display: ${hasActiveFilters || filtersOpen ? 'block' : 'none'}; margin-bottom: 16px;">
             <div class="filters">
                 <input type="date" id="orderFrom" value="${esc(params.from || '')}">
                 <input type="date" id="orderTo" value="${esc(params.to || '')}">
@@ -847,9 +848,9 @@ async function listPage(type, params = {}) {
     const listView = currentListView();
 
     let contentHtml = `
-        <div class="toolbar ${isOrder?'ad-order-toolbar':''}">
+        <div class="toolbar ${isOrder?'ad-order-toolbar':type==='services'?'ad-price-toolbar':''}">
             <div class="search-wrapper">
-                <input class="search" id="searchInput" placeholder="Pretraži ${isOrder ? 'naloge, klijente, vozila, kodove grešaka' : ''}…" value="${esc(searchValue)}">
+                <input class="search" id="searchInput" placeholder="Pretraži ${isOrder ? 'naloge, klijente, vozila, kodove grešaka' : type==='services'?'usluge':''}…" value="${esc(searchValue)}">
             </div>
             <div class="${isOrder?'ad-order-primary':''}" style="display:flex; gap:8px;">
                 ${isOrder ? `<button class="secondary" id="toggleFiltersBtn">⚙️ Filteri ${hasActiveFilters ? '(aktivni)' : ''}</button>` : ''}
@@ -857,10 +858,10 @@ async function listPage(type, params = {}) {
             </div>
         </div>
         ${isOrder&&!pitClientModeOn()?`<div class="ad-order-more"><button type="button" class="secondary ad-order-more-toggle" id="orderMoreToggle" aria-expanded="false" aria-controls="orderMoreActions">Više opcija <span aria-hidden="true">⌄</span></button><div class="toolbar pit5-actions ad-order-extra" id="orderMoreActions"><button class="secondary" id="finishAllOrders">✓ Završi sve otvorene</button><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button><button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Ponude</button></div></div>`:''}
-        ${!pitClientModeOn() && type==='services' ? `<div class="toolbar pit5-actions"><button class="secondary" data-workspace="templates">Šabloni i omiljene usluge</button></div>`:''}
+        ${!pitClientModeOn() && type==='services' ? `<div class="toolbar ad-price-tools"><button class="secondary" data-workspace="templates">Šabloni i omiljene usluge</button></div>`:''}
         ${filtersHtml}
         ${viewToggleAllowed?`<div class="ad31-view-toggle toolbar" role="group" aria-label="Način prikaza"><button type="button" class="secondary" id="adViewTable" aria-pressed="${listView==='table'}">Tabela</button><button type="button" class="secondary" id="adViewCards" aria-pressed="${listView==='cards'}">Kartice</button></div>`:''}
-        <section class="panel" id="tableContainer">
+        <section class="panel ${type==='services'?'ad-price-panel':''}" id="tableContainer">
             <!-- Dinamički prikaz tabele u realnom vremenu -->
         </section>
     `;
@@ -919,7 +920,7 @@ async function listPage(type, params = {}) {
         if(isOrder&&!pitClientModeOn()&&!includeArchived) filtered=filtered.filter(o=>!PitWorkshop.isArchived(o.id));
         const visible = filtered.slice(0, shown);
         const columns = isOrder ? [] : entityColumns(type, filtered);
-        $('#tableContainer').innerHTML = (isOrder ?
+        $('#tableContainer').innerHTML = (type==='services' ? `<div class="ad-price-head"><h3>Cenovnik usluga</h3><span class="subtle">${filtered.length} / ${rows.length}</span></div>` : '') + (isOrder ?
             ordersTable(visible, true) :
             `<div class="tableWrap cards"><table class="entTbl ent-${type}"><thead><tr>${columns.map(i => `<th>${tableColumns[type][i]}</th>`).join('')}</tr></thead><tbody>${entityRows(type, visible, columns)}</tbody></table>${filtered.length ? '' : '<div class="empty">Nema unetih podataka.</div>'}</div>`) +
             (filtered.length > shown ? `<div class="loadMore"><button class="secondary" id="showMore">Prikaži još (${filtered.length - shown})</button></div>` : '');
@@ -968,6 +969,7 @@ async function listPage(type, params = {}) {
         $('#toggleFiltersBtn').onclick = () => {
             let panel = $('#filtersPanel');
             panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            try { localStorage.setItem('autodesk.orders.filters.open', panel.style.display === 'block' ? '1' : '0'); } catch {}
         };
 
         wireOrderViews();
@@ -1581,7 +1583,11 @@ function ranking(items) {
     ).join('');
 }
 
+let statsPreferenceOwner;
 async function statsPage(range = null) {
+    const prefKey='autodesk.stats.period.'+(CloudSync.currentUser()?.uid || 'local');
+    if(statsPreferenceOwner!==prefKey){statsPreferenceOwner=prefKey;state.period='month';state.statsMonth='';state.statsCustomRange=null;try{const p=JSON.parse(localStorage.getItem(prefKey)||'{}');if(['today','yesterday','week','month','prevmonth','year','all','custom','monthSelect'].includes(p.period))state.period=p.period;if(/^\d{4}-\d{2}$/.test(p.month))state.statsMonth=p.month;if(/^\d{4}-\d{2}-\d{2}$/.test(p.range?.from)&&/^\d{4}-\d{2}-\d{2}$/.test(p.range?.to))state.statsCustomRange=p.range;}catch{}}
+    if(!range && state.period==='custom' && state.statsCustomRange)range=state.statsCustomRange;
     if (!range) {
         if (state.period === 'monthSelect' && state.statsMonth) {
             let [year, month] = state.statsMonth.split('-').map(Number);
@@ -1600,26 +1606,28 @@ async function statsPage(range = null) {
     state.firstDate = s.firstDate || '';
     prepareContentMotion('stats', true);
         
-    $('#content').innerHTML = 
-        `<div class="panel"><h3>Izaberite period</h3>${dateControls(null, state.period)}</div>` +
-        `<div class="statsGrid">` +
+    const panel = (id, title, body, initial = false) => {
+        let open = initial;
+        try { const saved = localStorage.getItem('autodesk.stats.panel.' + id); if (saved !== null) open = saved === '1'; } catch {}
+        return `<details class="panel stPanel stDetail" data-st-panel="${id}" ${open?'open':''}><summary>${title}</summary><div class="stBody">${body}</div></details>`;
+    };
+    $('#content').innerHTML = `<div class="stPage">` +
+        `<section class="panel stPanel stPeriod"><div class="stHead"><div><h3>Period izveštaja</h3><span class="subtle">${fd(range.from)} – ${fd(range.to)}</span></div><div class="stExports"><button class="secondary" id="exportCsv">Izvoz CSV</button><button class="secondary" id="exportPdf">Izvoz PDF</button></div></div>${dateControls(null, state.period)}</section>` +
+        `<section class="panel stPanel"><h3>Finansijski pregled</h3><div class="stMetrics">` +
         statCard('Naplaćeno', fmt(s.totals.charged), 'accent') +
         statCard('Potrošeno', fmt(s.totals.spent), 'negative') +
         statCard('Razlika', fmt(s.totals.difference), s.totals.difference < 0 ? 'negative' : 'positive') +
         statCard('Broj naloga', s.totals.count) +
         statCard('Prosečno naplaćeno', fmt(s.totals.average)) +
-        `</div>` +
-        `<section class="panel"><h3>Finansijsko kretanje</h3>${chart(s.trend)}</section>` +
-        `<div class="twoCol">` +
-        `<section class="panel"><h3>Najčešće servisirane marke</h3>${ranking(s.makes)}</section>` +
-        `<section class="panel"><h3>Najaktivniji klijenti</h3>${ranking(s.active)}</section>` +
-        `</div>` +
-        `<section class="panel"><h3>Najčešći kodovi grešaka</h3>${ranking(s.dtc)}</section>` +
-        `<div class="toolbar"><span class="subtle">Izveštaj za period ${fd(range.from)} – ${fd(range.to)}</span>` +
-        `<div class="filters"><button class="secondary" id="exportCsv">Izvoz CSV</button><button class="primary" id="exportPdf">Izvoz PDF</button></div></div>`;
-        
-    const tools=document.createElement('section');tools.className='panel';tools.innerHTML='<h3>Alati i dobavljači ECU fajlova</h3><button class="secondary" data-load-tool-stats>Učitaj statistiku arhive</button><div data-tool-stats></div>';$('#content').append(tools);tools.querySelector('button').onclick=async()=>{const b=tools.querySelector('button'),out=tools.querySelector('[data-tool-stats]');b.disabled=true;out.textContent='Učitavanje arhive…';try{const rows=await api('/orders'+q);const all=rows.length?await CloudSync.orderFileRequest(rows[0],'ARCHIVE'):[];if(!tools.isConnected||pitClientModeOn())return;if(!Array.isArray(all))throw Error('Zbirni pregled arhive nije dostupan.');const folders=new Set(rows.map(o=>String(o.id)+'_'+String(o.created_at||o.date||'').replace(/[^a-zA-Z0-9-]/g,'_')));const counts=new Map();for(const x of all){if(!folders.has(x.folder))continue;const label=/mmf2$/i.test(x.name)?'FLEX · BVFiles':'FoxFlash · STGFiles';counts.set(label,(counts.get(label)||0)+1);}out.innerHTML=ranking([...counts].map(([name,count])=>({name,count})))+'<p class="subtle">Broj fajlova prema ekstenziji; procena, ne potvrđena evidencija alata.</p>';}catch(e){out.textContent=e.message;}finally{b.disabled=false;}};
-    wirePeriod(statsPage);
+        `</div></section>` +
+        panel('trend','Finansijsko kretanje',chart(s.trend),true) +
+        `<div class="stColumns">` + panel('makes','Najčešće servisirane marke',ranking(s.makes)) + panel('clients','Najaktivniji klijenti',ranking(s.active)) + `</div>` +
+        panel('dtc','Najčešći kodovi grešaka',ranking(s.dtc)) +
+        panel('tools','Alati i dobavljači ECU fajlova','<button class="secondary" data-load-tool-stats>Učitaj statistiku arhive</button><div data-tool-stats></div>') + `</div>`;
+    if(state.period === 'custom') { $('#fromDate').value = range.from; $('#toDate').value = range.to; }
+    $('#content').querySelectorAll('[data-st-panel]').forEach(el => el.addEventListener('toggle', () => {try {localStorage.setItem('autodesk.stats.panel.' + el.dataset.stPanel, el.open?'1':'0');} catch {}}));
+    const tools=$('[data-st-panel="tools"]');tools.querySelector('button').onclick=async()=>{const b=tools.querySelector('button'),out=tools.querySelector('[data-tool-stats]');b.disabled=true;out.textContent='Učitavanje arhive…';try{const rows=await api('/orders'+q);const all=rows.length?await CloudSync.orderFileRequest(rows[0],'ARCHIVE'):[];if(!tools.isConnected||pitClientModeOn())return;if(!Array.isArray(all))throw Error('Zbirni pregled arhive nije dostupan.');const folders=new Set(rows.map(o=>String(o.id)+'_'+String(o.created_at||o.date||'').replace(/[^a-zA-Z0-9-]/g,'_')));const counts=new Map();for(const x of all){if(!folders.has(x.folder))continue;const label=/mmf2$/i.test(x.name)?'FLEX · BVFiles':'FoxFlash · STGFiles';counts.set(label,(counts.get(label)||0)+1);}out.innerHTML=ranking([...counts].map(([name,count])=>({name,count})))+'<p class="subtle">Broj fajlova prema ekstenziji; procena, ne potvrđena evidencija alata.</p>';}catch(e){out.textContent=e.message;}finally{b.disabled=false;}};
+    wirePeriod(next => { if(state.period==='custom')state.statsCustomRange=next;try{localStorage.setItem(prefKey,JSON.stringify({period:state.period,month:state.statsMonth,range:state.statsCustomRange}));}catch{} return statsPage(next); });
     $('#exportCsv').onclick = () => download('/export.csv' + q, 'autodesk-izvestaj.csv');
     $('#exportPdf').onclick = () => download('/export.pdf' + q, 'autodesk-izvestaj.pdf');
 }

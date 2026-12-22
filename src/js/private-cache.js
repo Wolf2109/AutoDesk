@@ -16,12 +16,17 @@ const PrivateCache = (() => {
     const syncing = new Map();
     let mem = null, flushing = null, rerender = null, barKind = 'fuel';
 
+    const withoutLegacyPhoto = (kind, item) => {
+        if (kind !== "vehicles" || !item) return item;
+        const {photo, ...rest} = item; return rest;
+    };
     function load() {
         if (mem) return mem;
         try { mem = { ...empty(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { mem = empty(); }
         // stara kopija je imala jedno vreme sinhronizacije za sve
         if (typeof mem.syncedAt === 'number') mem.syncedAt = { service: mem.syncedAt, fuel: mem.syncedAt, tools: 0 };
         mem.syncedAt = { service: 0, fuel: 0, tools: 0, ...mem.syncedAt };
+        mem.vehicles = mem.vehicles.map(v => withoutLegacyPhoto("vehicles", v));
         return mem;
     }
     function save() { localStorage.setItem(KEY, JSON.stringify(mem)); window.dispatchEvent(new Event('autodesk-private-sync')); }
@@ -45,7 +50,7 @@ const PrivateCache = (() => {
         const root = CloudSync.privateRoot(), c = load();
         const snaps = await Promise.all(GROUPS[kind].map(n => root.collection(n).get({source:'server'})));
         if (pendingCount()) throw Error('Lokalne izmene su nastale tokom sinhronizacije. Ponovite.');
-        GROUPS[kind].forEach((n, i) => { c[n] = snaps[i].docs.map(strip); });
+        GROUPS[kind].forEach((n, i) => { c[n] = snaps[i].docs.map(d => withoutLegacyPhoto(n, strip(d))); });
         c.syncedAt[kind] = Date.now();
         save();
         return c;
@@ -77,9 +82,15 @@ const PrivateCache = (() => {
                 await CloudSync.privateDb().runTransaction(async tx => {
                     const doc = await tx.get(ref), current = doc.exists ? strip(doc) : null;
                     const canonical = o => o == null ? 'null' : JSON.stringify(Object.keys(o).sort().map(k => [k,o[k]]));
-                    if (canonical(current) === canonical(op.after)) return;
-                    if (canonical(current) !== canonical(op.before)) throw Error('Sukob izmena u ' + op.kind + '. Lokalni zapis je zadržan.');
-                    if (op.after) { const {id,...data} = op.after; tx.set(ref,data,{merge:true}); } else tx.delete(ref);
+                    const clean = v => withoutLegacyPhoto(op.kind, v);
+                    const before = clean(op.before), after = clean(op.after), remote = clean(current);
+                    const legacyPhotoOnly = op.kind === 'vehicles' && op.before && op.after && canonical(before) === canonical(after);
+                    if (!legacyPhotoOnly && canonical(remote) !== canonical(after) && canonical(remote) !== canonical(before)) throw Error('Sukob izmena u ' + op.kind + '. Lokalni zapis je zadržan.');
+                    if (legacyPhotoOnly || canonical(remote) === canonical(after)) {
+                        if (current && op.kind === 'vehicles' && Object.prototype.hasOwnProperty.call(current, 'photo')) { const {id,...data} = remote; tx.set(ref,data); }
+                        return;
+                    }
+                    if (after) { const {id,...data} = after; if (op.kind === 'vehicles' && current && Object.prototype.hasOwnProperty.call(current,'photo')) { const {id:remoteId,...existing} = remote; tx.set(ref,{...existing,...data}); } else tx.set(ref,data,{merge:true}); } else tx.delete(ref);
                 });
                 c.queue.shift(); save();
             }

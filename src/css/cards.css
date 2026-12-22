@@ -121,3 +121,129 @@ html.ad-cards #content :is(.ent-vehicles, .ent-clients) .cAct { grid-row: 5; ali
   #app .hx.hx-page .hx-edit button.hx-key-toggle { width:100%; }
   #app .hx.hx-page .hx-colsval { display:grid; place-items:center; box-sizing:border-box; height:44px!important; min-height:44px!important; }
 }
+
+/* Fuel: compact, flat dashboard; scoped to the fuel page. */
+#content[data-motion-page="fuel"] .fuPanel {background:var(--card)!important;background-image:none!important;box-shadow:none!important;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px;min-width:0;}
+#content[data-motion-page="fuel"] .fuPanel h3 {font:700 17px/1.3 var(--f-body);margin:0 0 12px;}
+#content[data-motion-page="fuel"] .fuToolbar {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+#content .fuTools {display:flex;gap:8px;flex-wrap:wrap;}
+#content .fuMetricGrid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;}
+#content .fuMetricItem {display:flex;flex-direction:column;gap:4px;min-width:0;padding:5px 16px;border-left:1px solid var(--line);}
+#content .fuMetricItem:first-child {border-left:0;padding-left:0;}
+#content .fuMetricItem span,#content .fuMetricItem small {font-size:12px;color:var(--muted);line-height:1.4;}
+#content .fuMetricItem strong {font-size:clamp(15px,1.4vw,22px);line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+#content .fuDetail>summary {cursor:pointer;font-weight:650;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;}
+#content .fuDetail>summary::-webkit-details-marker {display:none;}
+#content .fuDetail>summary::after {content:'+';color:var(--muted);font-size:20px;line-height:1;}
+#content .fuDetail[open]>summary::after {content:'−';}
+#content .fuDetailBody {margin-top:14px;min-width:0;}
+#content .fuExtra {margin-top:14px;padding-top:10px;border-top:1px solid var(--line);}
+#content .fuExtra .fuMetricGrid {grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;}
+#content .fuCount {font:500 12px var(--f-body);color:var(--muted);margin-left:6px;}
+#content[data-motion-page="fuel"] .fuelChartHead {margin-bottom:12px;}
+#content[data-motion-page="fuel"] .fuelChartHead h3 {margin:0;}
+#content[data-motion-page="fuel"] .fuelScroll .fuBars {height:210px;}
+#content[data-motion-page="fuel"] .fuTbl td.fAct button {min-height:36px;box-shadow:none!important;}
+@media(max-width:760px){
+ #content[data-motion-page="fuel"] .fuPanel {padding:13px;border-radius:12px;}
+ #content[data-motion-page="fuel"] .fuToolbar {display:block;}
+ #content .fuTools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px;}
+ #content .fuTools button {min-height:44px;white-space:normal;font-size:12px;}
+ #content .fuTools #fuAdd {grid-column:1/-1;grid-row:1;}
+ #content .fuTools #fuQR {grid-column:1/-1;}
+ #content .fuMetricGrid,#content .fuExtra .fuMetricGrid {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;}
+ #content .fuMetricItem {padding:9px 0!important;border-left:0;border-bottom:1px solid var(--line);}
+ #content .fuMetricItem strong {font-size:16px;}
+ #content[data-motion-page="fuel"] .pvTabs {flex-wrap:wrap;overflow:visible;gap:6px;}
+ #content[data-motion-page="fuel"] .pvTabs button {min-height:38px;flex:1 1 auto;}
+ #content[data-motion-page="fuel"] .fuelScroll .fuBars {height:165px;}
+ #content[data-motion-page="fuel"] .fuTbl tbody tr {box-shadow:none!important;padding:10px;gap:6px 8px;margin-bottom:8px;grid-template-columns:minmax(0,1fr) auto;}
+ #content[data-motion-page="fuel"] .fuTbl tbody tr td.fPrice {font-size:13px;white-space:normal;}
+ #content[data-motion-page="fuel"] .fuTbl tbody tr td.fAct {padding-top:7px;margin-top:0;}
+ #content[data-motion-page="fuel"] .fuTbl td.fAct button {min-height:44px;}
+ #content[data-motion-page="fuel"] .fuTbl .pvMeta {overflow-wrap:anywhere;}
+}
+
+/* Full selected labels and readable options on narrow screens. */
+.vs-selected-text{display:none;}
+@media(max-width:760px){
+ html .shared-select .vs-picker:not(.is-open) .vs-input:has(.vs-selected-text){height:auto!important;min-height:44px!important;align-items:stretch;}
+ html .shared-select .vs-picker:not(.is-open) .vs-input:has(.vs-selected-text) input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;pointer-events:none;}
+ html .shared-select .vs-picker:not(.is-open) .vs-selected-text{display:block;flex:1 1 0;min-width:0;padding:10px 8px;align-self:center;font:500 14px/1.4 var(--f-body);white-space:normal!important;overflow-wrap:anywhere;cursor:pointer;}
+ html .shared-select .vs-toggle{align-self:stretch;height:auto!important;}
+ html .shared-select-portal .vs-option,html .vs-host .vs-option{height:auto!important;max-height:none!important;min-height:44px;white-space:normal!important;overflow-wrap:anywhere!important;text-overflow:clip!important;line-height:1.45!important;text-align:left;}
+ html .vs-car-text,html .vs-car-text strong,html .vs-car-text small{white-space:normal!important;overflow-wrap:anywhere!important;text-overflow:clip!important;max-width:100%;}
+}
+
+/* Statistics: flat, responsive report layout. */
+#content .stPage {display:grid;gap:12px;min-width:0;}
+#content .stPage .stPanel {margin:0!important;padding:16px!important;min-width:0;background:var(--card)!important;background-image:none!important;box-shadow:none!important;border:1px solid var(--line);border-radius:14px;}
+#content .stPage h3 {font:700 17px/1.3 var(--f-body);margin:0 0 12px;}
+#content .stHead {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+#content .stHead h3 {margin:0 0 4px;}
+#content .stExports {display:flex;gap:8px;}
+#content .stMetrics {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));}
+#content .stMetrics .stat {min-width:0;padding:5px 14px!important;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
+#content .stMetrics .stat:first-child {border-left:0!important;padding-left:0!important;}
+#content .stMetrics .stat label {white-space:normal;line-height:1.4;}
+#content .stMetrics .bigNumber {font-size:clamp(15px,1.5vw,23px)!important;line-height:1.35;overflow-wrap:anywhere;white-space:normal!important;}
+#content .stMetrics .stat small:empty {display:none;}
+#content .stDetail>summary {display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;font-weight:700;min-height:28px;}
+#content .stDetail>summary::-webkit-details-marker {display:none;}
+#content .stDetail>summary::after {content:'+';font-size:21px;color:var(--muted);}
+#content .stDetail[open]>summary::after {content:'−';}
+#content .stBody {margin-top:14px;min-width:0;}
+#content .stColumns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;}
+#content .stPage .barrow {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;margin:12px 0;}
+#content .stPage .barrow span {width:auto;white-space:normal;overflow-wrap:anywhere;grid-column:1;}
+#content .stPage .barrow b {grid-column:2;grid-row:1;}
+#content .stPage .barrow .bar {grid-column:1/-1;height:6px;border-radius:4px;background:var(--accent);max-width:100%;}
+#content .stPage .chartBox {height:210px;min-height:0;}
+#content .stPage .legend {flex-wrap:wrap;gap:8px;}
+#content .stPage .legend em {white-space:normal;}
+#content .stPage .chartBox polygon {opacity:.22;}
+@media(max-width:760px){
+ #content .stPage .stPanel {padding:12px!important;border-radius:12px;}
+ #content .stMetrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;}
+ #content .stMetrics .stat {padding:10px 0!important;border-left:0!important;border-bottom:1px solid var(--line)!important;}
+ #content .stMetrics .bigNumber {font-size:16px!important;}
+ #content .stColumns {grid-template-columns:minmax(0,1fr);}
+ #content .stExports {width:100%;}
+ #content .stExports button {flex:1;min-height:44px;}
+ #content .stPeriod .chips {display:flex;flex-wrap:wrap;overflow:visible;gap:6px;}
+ #content .stPeriod .chip {white-space:normal;min-height:38px;}
+ #content .stPeriod #customDates {flex-wrap:wrap;}
+ #content .stPeriod #customDates input {flex:1 1 120px;min-width:0;max-width:100%;}
+ #content .stPeriod #applyDates {flex:1 1 100%;min-height:44px;}
+ #content .stPage .chartBox {height:165px;}
+ #content .stPage .chartBox .cv {display:none;}
+ #content .stPage .chartBox .cx:nth-of-type(even) {visibility:hidden;}
+ #content .stDetail>summary {min-height:36px;}
+}
+
+/* Cenovnik: flat list, no decorative glow. */
+#content .ad-price-panel{background:var(--card)!important;background-image:none!important;box-shadow:none!important;border:1px solid var(--line);border-radius:14px;padding:16px!important;min-width:0;}
+#content .ad-price-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+#content .ad-price-head h3{font:700 17px/1.3 var(--f-body);margin:0;}
+#content .ad-price-tools{margin:0 0 12px;}
+#content .ad-price-panel .ent-services{width:100%;border-collapse:collapse;}
+#content .ad-price-panel .ent-services tr{background:transparent!important;box-shadow:none!important;}
+#content .ad-price-panel .ent-services td{padding:12px 10px;border-bottom:1px solid var(--line);}
+#content .ad-price-panel .ent-services td.cMain{font-weight:600;overflow-wrap:anywhere;}
+#content .ad-price-panel .ent-services td:nth-child(2){font-weight:700;white-space:nowrap;}
+#content .ad-price-panel .ad-entity-actions{display:flex;gap:8px;justify-content:flex-end;}
+@media(max-width:760px){
+ #content .ad-price-toolbar{display:flex;flex-wrap:wrap;gap:8px;}
+ #content .ad-price-toolbar .search-wrapper,#content .ad-price-toolbar>div:last-child{flex:1 1 100%;min-width:0;}
+ #content .ad-price-toolbar button,#content .ad-price-tools button{width:100%;min-height:44px;}
+ #content .ad-price-panel{padding:12px!important;}
+ #content .ad-price-panel .tableWrap{overflow:visible!important;}
+ #content .ad-price-panel .ent-services,#content .ad-price-panel .ent-services tbody{display:block!important;width:100%;}
+ #content .ad-price-panel .ent-services thead{display:none!important;}
+ #content .ad-price-panel .ent-services tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0!important;margin:0!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;}
+ #content .ad-price-panel .ent-services td{display:block!important;padding:0!important;border:0!important;min-width:0;width:auto!important;white-space:normal!important;}
+ #content .ad-price-panel .ent-services td::before{display:none!important;}
+ #content .ad-price-panel .ent-services td.cAct{grid-column:1/-1;}
+ #content .ad-price-panel .ent-services td.cAct:empty{display:none!important;}
+ #content .ad-price-panel .ad-entity-actions button{flex:1;min-height:44px;}
+}

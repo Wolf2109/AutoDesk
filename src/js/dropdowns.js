@@ -21,6 +21,7 @@
     const wrap = el('div','vs-host shared-select'), picker = el('div','vs-picker'), line = el('div','vs-input');
     const input = el('input',''), toggle = el('button','vs-toggle'), portal = el('div','vs-host shared-select-portal'), list = el('div','vs-options');
     const id = `shared-select-${++counter}`;
+    const display = el('span','vs-selected-text'); display.setAttribute('aria-hidden','true');
     input.type='search'; input.id=id; input.autocomplete='off'; input.setAttribute('role','combobox'); input.setAttribute('aria-autocomplete','list'); input.setAttribute('aria-controls',id+'-list');
     const label = select.getAttribute('aria-label') || Array.from(select.labels || []).map(l=>l.textContent.trim()).join(' ') || select.closest('.field')?.querySelector('label')?.textContent.trim() || 'Izaberite';
     input.setAttribute('aria-label',label); toggle.type='button'; toggle.setAttribute('aria-label','Prikaži: '+label); toggle.setAttribute('aria-controls',id+'-list');
@@ -34,6 +35,9 @@
       const small = select.hasAttribute('data-compact-select') || select.options.length <= COMPACT_MAX;
       if (small !== compact) { compact = small; input.readOnly = small; input.inputMode = small ? 'none' : ''; input.classList.toggle('is-compact', small); }
       if (current !== api) input.value = select.selectedOptions[0]?.textContent.trim() || '';
+      const selectedText = select.selectedOptions[0]?.textContent.trim() || '';
+      if (display.textContent !== selectedText) display.textContent = selectedText;
+      input.title = selectedText;
       const make = select.selectedOptions[0]?.dataset?.make;
       if (make !== markMake) { markMake = make; mark?.remove(); mark = brandMark(select.selectedOptions[0]); if (mark) line.prepend(mark); }
       if (select.disabled && current === api) close();
@@ -47,7 +51,8 @@
       const r = line.getBoundingClientRect(), v = window.visualViewport, top = v?.offsetTop || 0, bottom = top + (v?.height || innerHeight);
       const below = bottom - r.bottom - 8, above = r.top - top - 8, up = below < 210 && above > below;
       const height = Math.max(40, Math.min(280, up ? above : below));
-      portal.style.left = r.left + 'px'; portal.style.width = r.width + 'px'; list.style.maxHeight = height + 'px';
+      const mobile = innerWidth <= 760, width = mobile ? Math.min(innerWidth - 24, Math.max(r.width, 300)) : r.width;
+      portal.style.left = Math.max(12, Math.min(r.left, innerWidth - width - 12)) + 'px'; portal.style.width = width + 'px'; list.style.maxHeight = height + 'px';
       portal.style.top = (up ? r.top - 6 : r.bottom + 6) + 'px'; portal.classList.toggle('above', up);
     }
     function choose(option) {
@@ -99,6 +104,7 @@
     input.onclick = () => { if (current !== api) show(); };
     input.oninput = () => show(input.value);
     toggle.onpointerdown = e => { if (e.pointerType === 'mouse') e.preventDefault(); };
+    display.onclick = () => { if (current !== api) { show(); if (!compact) input.focus(); } };
     toggle.onclick = () => { if (document.activeElement === input) input.blur(); if (current === api) close(); else show(); };
     // Jedan slušalac za sve opcije umesto po jednog na svakoj.
     list.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') e.preventDefault(); });
@@ -118,7 +124,7 @@
     select.addEventListener('focus', () => input.focus());
     select.addEventListener('invalid', () => { input.setAttribute('aria-invalid','true'); input.focus(); });
     select.addEventListener('change', () => { input.removeAttribute('aria-invalid'); queueMicrotask(sync); });
-    line.append(input, toggle); picker.append(line); wrap.append(picker); select.after(wrap);
+    line.append(input, display, toggle); picker.append(line); wrap.append(picker); select.after(wrap);
     select.classList.add('shared-native-select'); select.tabIndex = -1; select.setAttribute('aria-hidden','true'); close();
   }
 
@@ -137,7 +143,7 @@
     list.id=id; list.setAttribute('role','listbox'); portal.append(list);
     let matches=[], active=-1;
     function close(){if(current===api)current=null; picker.classList.remove('is-open'); input.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-expanded','false'); input.removeAttribute('aria-activedescendant'); portal.remove();}
-    function position(){const r=line.getBoundingClientRect(), v=window.visualViewport, top=v?.offsetTop||0, bottom=top+(v?.height||innerHeight), below=bottom-r.bottom-8, above=r.top-top-8, up=below<210&&above>below; portal.style.left=r.left+'px';portal.style.width=r.width+'px';portal.style.top=(up?r.top-6:r.bottom+6)+'px';list.style.maxHeight=Math.max(40,Math.min(280,up?above:below))+'px';portal.classList.toggle('above',up);}
+    function position(){const r=line.getBoundingClientRect(), v=window.visualViewport, top=v?.offsetTop||0, bottom=top+(v?.height||innerHeight), below=bottom-r.bottom-8, above=r.top-top-8, up=below<210&&above>below; const width=innerWidth<=760?Math.min(innerWidth-24,Math.max(r.width,300)):r.width;portal.style.left=Math.max(12,Math.min(r.left,innerWidth-width-12))+'px';portal.style.width=width+'px';portal.style.top=(up?r.top-6:r.bottom+6)+'px';list.style.maxHeight=Math.max(40,Math.min(280,up?above:below))+'px';portal.classList.toggle('above',up);}
     function choose(value){input.value=value;close();input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));close();}
     function show(q=''){if(input.disabled||input.readOnly)return;if(current&&current!==api)current.close();current=api;picker.classList.add('is-open');input.setAttribute('aria-expanded','true');toggle.setAttribute('aria-expanded','true');matches=[...source.options].map(o=>o.value).filter(v=>v&&norm(v).includes(norm(q)));active=-1;input.removeAttribute('aria-activedescendant');list.replaceChildren();matches.forEach((v,i)=>{const b=el('button','vs-option');b.type='button';b.tabIndex=-1;b.id=id+'-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',String(v===input.value));b.textContent=v;b.onpointerdown=e=>e.preventDefault();b.onclick=()=>choose(v);list.append(b);});if(!matches.length){const p=el('p','subtle');p.textContent='Možete upisati novu vrednost.';list.append(p);}(input.closest('dialog')||document.body).append(portal);position();}
     const api={close,wrap,portal,select:input,line,position};controls.set(input,api);

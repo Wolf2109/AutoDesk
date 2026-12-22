@@ -13,7 +13,7 @@
 const PrivateVehicles = (() => {
     const TYPES = ['Redovan servis', 'Delovi', 'Popravka', 'Gorivo', 'Registracija', 'Osiguranje', 'Ostalo'];
     const CURRENCIES = ['RSD', 'EUR', 'USD', 'CHF', 'GBP', 'BAM'];
-    const pv = { vehicles: [], entries: [], selected: '', q: '' };
+    const pv = { vehicles: [], entries: [], selected: '', q: '', type: '' };
 
     const vcol = () => CloudSync.privateRoot().collection('vehicles');
     const ecol = () => CloudSync.privateRoot().collection('entries');
@@ -58,11 +58,17 @@ const PrivateVehicles = (() => {
 
     /* ---------- prikaz ---------- */
 
+    const glyph = name => `<svg class="pvIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${({speed:'<path d="M3 18a9 9 0 1 1 18 0M12 14l4-5M5 12l2 1m10 0 2-1M12 5v2"/><circle cx="12" cy="15" r="1"/>',layers:'<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',coins:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v5c0 4 16 4 16 0V5M4 10v5c0 4 16 4 16 0v-5M4 15v4c0 4 16 4 16 0v-4"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',edit:'<path d="m15 5 4 4M4 20l5-1L21 7l-4-4L5 15z"/>',trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',file:'<path d="M5 3h9l5 5v13H5zM14 3v6h5M8 14h8m-8 3h8"/>',code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/>',wrench:'<path d="M21 4l-5 5-3-3 5-5a7 7 0 0 0-9 9L3 16a3 3 0 0 0 4 4l6-6a7 7 0 0 0 8-10z"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>'})[name] || ''}</svg>`;
+    const metric = (icon,label,value) => `<div>${glyph(icon)}<span><small>${label}</small><strong>${value}</strong></span></div>`;
+
+    let filterOwner;
+    function filterKey(){return 'autodesk.private.filter.'+(CloudSync.currentUser()?.uid || 'local');}
     async function render() {
+        const key=filterKey();if(filterOwner!==key){filterOwner=key;pv.type='';try{const v=localStorage.getItem(key);if(TYPES.includes(v))pv.type=v;}catch{}}
         await PrivateCache.ensureFirst('service');
         await load();
         const v = current();
-        const tabs = pv.vehicles.map(x => `<button class="${x.id === pv.selected ? 'active' : ''}" data-pvtab="${esc(x.id)}">${VehicleBrandLogos.html(x.name,true)}<span>${esc(x.name)}${x.registration ? ' · ' + esc(x.registration) : ''}</span></button>`).join('');
+        const tabs = pv.vehicles.map(x => `<button class="${x.id === pv.selected ? 'active' : ''}" aria-pressed="${x.id === pv.selected}" data-pvtab="${esc(x.id)}">${VehicleBrandLogos.html(x.name,true)}<span class="pvTabText"><strong>${esc(x.name)}</strong><small> · ${esc(x.registration || x.year || "Bez registracije")}</small></span></button>`).join('');
 
         let body;
         if (!v) {
@@ -71,38 +77,35 @@ const PrivateVehicles = (() => {
             const list = entriesOf(v.id);
             const totals = {};
             list.forEach(e => { totals[e.currency || 'RSD'] = (totals[e.currency || 'RSD'] || 0) + (Number(e.amount) || 0); });
-            const lastKm = list.reduce((m, e) => Math.max(m, e.km || 0), 0);
+            const lastKm = list.find(e => e.km !== null && e.km !== undefined && e.km !== "")?.km;
             const totalsHtml = Object.keys(totals).length
-                ? Object.entries(totals).map(([c, s]) => `<div><small>Ukupno (${esc(c)})</small><strong>${money(s, c)}</strong></div>`).join('')
-                : '';
-            body = `<section class="panel pvPanel">
+                ? Object.entries(totals).map(([c, sum]) => metric('coins', `Ukupno (${esc(c)})`, money(sum,c))).join('')
+                : metric('coins','Ukupni troškovi','—');
+            body = `<section class="panel pvPanel pvOverview">
                 <div class="pvSummary">
-                    <div>
-                        <h3 class="pvVehicleTitle" style="margin:0">${VehicleBrandLogos.html(v.name,true)}<span>${esc(v.name)}</span></h3>
-                        <div class="subtle">${[v.registration, v.year, v.vin && 'VIN ' + v.vin].filter(Boolean).map(esc).join(' · ')}</div>
+                    <div class="pvBrandHero">${VehicleBrandLogos.html(v.name,true)}</div>
+                    <div class="pvDetails">
+                        <h3 class="pvVehicleTitle">${esc(v.name)}</h3>
+                        <div class="pvSpecs">${[v.registration,v.year,v.vin ? 'VIN '+v.vin : ''].filter(Boolean).map(esc).join(' · ')}</div>
                         ${v.notes ? `<div class="pvNotes">${esc(v.notes)}</div>` : ''}
-                        <div class="pvStats">
-                            <div><small>Poslednja kilometraža</small><strong>${km(lastKm || null)}</strong></div>
-                            <div><small>Broj unosa</small><strong>${list.length}</strong></div>
-                            ${totalsHtml}
-                        </div>
+                        <div class="pvStats">${metric('speed','Poslednja kilometraža',km(lastKm ?? null))}${metric('layers','Broj unosa',list.length)}${totalsHtml}${metric('calendar','Poslednji unos',esc(fdate(list[0]?.date) || '—'))}</div>
                     </div>
                     <div class="pvActions">
-                        <button class="secondary" id="pvEditVehicle">Izmeni vozilo</button>
-                        <button class="secondary" id="pvPdf">Izvezi PDF</button>
-                        <button class="secondary" id="pvExport">Izvezi JSON</button>
-                        <button class="danger" id="pvDeleteVehicle">Obriši vozilo</button>
+                        <button class="secondary" id="pvEditVehicle">${glyph('edit')} Izmeni vozilo</button>
+                        <button class="danger" id="pvDeleteVehicle">${glyph('trash')} Obriši vozilo</button>
+                        <button class="secondary" id="pvPdf">${glyph('file')} Izvezi PDF</button>
+                        <button class="secondary" id="pvExport">${glyph('code')} Izvezi JSON</button>
                     </div>
                 </div>
             </section>
-            <section class="panel pvPanel" id="pvTable"></section>`;
+            <section class="panel pvPanel"><div class="pvHistoryHead"><h3>${glyph('wrench')} Istorija servisa</h3><select id="pvType"><option value="">Svi tipovi</option>${TYPES.map(t => `<option ${pv.type === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div><div id="pvTable"></div></section>`;
         }
 
         prepareContentMotion('private', true);
         $('#content').innerHTML = `
             ${PrivateCache.bar('service')}
-            <div class="toolbar">
-                <div class="search-wrapper"><input class="search" id="pvSearch" placeholder="Pretraži servise…" value="${esc(pv.q)}"></div>
+            <div class="toolbar pvToolbar">
+                <div class="search-wrapper"><input class="search" id="pvSearch" placeholder="Pretraži servise, delove ili napomene…" value="${esc(pv.q)}"></div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button class="secondary" id="pvImport">Uvezi JSON</button>
                     <button class="secondary" id="pvAddVehicle">+ Vozilo</button>
@@ -121,6 +124,7 @@ const PrivateVehicles = (() => {
         $('#pvFile').onchange = onFile;
         $('#pvSearch').oninput = e => { pv.q = e.target.value; renderTable(); };
         if (v) {
+            $('#pvType').onchange = e => { pv.type = e.target.value; try{localStorage.setItem(filterKey(),pv.type);}catch{} renderTable(); };
             $('#pvEditVehicle').onclick = () => vehicleForm(v);
             $('#pvPdf').onclick = () => { try { AutoDeskPrint.previewPrivate(v, entriesOf(v.id)); } catch (e) { toast(e.message); } };
             $('#pvExport').onclick = () => exportJson(v);
@@ -133,21 +137,21 @@ const PrivateVehicles = (() => {
         const v = current(), box = $('#pvTable');
         if (!v || !box) return;
         const q = pv.q.toLowerCase().trim();
-        const rows = entriesOf(v.id).filter(e => !q || [e.title, e.notes, e.type, e.date].some(x => String(x || '').toLowerCase().includes(q)));
+        const rows = entriesOf(v.id).filter(e => (!pv.type || e.type === pv.type) && (!q || [e.title, e.notes, e.type, e.date].some(x => String(x || '').toLowerCase().includes(q))));
         box.innerHTML = rows.length
             ? `<div class="tableWrap cards"><table class="pvTbl"><thead><tr><th>Datum</th><th>Kilometraža</th><th>Tip</th><th>Naslov i beleške</th><th>Iznos</th><th></th></tr></thead><tbody>${rows.map(e => {
                 const long = (e.notes || '').split('\n').length > 3 || (e.notes || '').length > 160;
                 return `<tr>
-                <td class="cDate">${fdate(e.date)}</td>
-                <td class="cKm">${km(e.km)}</td>
-                <td class="cType">${esc(e.type)}</td>
+                <td class="cDate">${glyph('calendar')} ${esc(fdate(e.date))}</td>
+                <td class="cKm">${glyph('speed')} ${km(e.km)}</td>
+                <td class="cType"><span class="pvTypeBadge" data-type="${esc(e.type)}">${esc(e.type)}</span></td>
                 <td class="cTitle"><strong>${esc(e.title)}</strong>
                     <div class="pvMeta">${[fdate(e.date), e.km || e.km === 0 ? km(e.km) : '', e.type].filter(Boolean).map(esc).join(' · ')}</div>
-                    ${e.notes ? `<div class="pvNotes ${long ? 'clamp' : ''}">${esc(e.notes)}</div>${long ? '<button type="button" class="pvToggle">Prikaži više</button>' : ''}` : ''}</td>
+                    ${e.notes ? `<div class="pvNotes ${long ? 'clamp' : ''}">${esc(e.notes).split(/\r?\n/).filter(Boolean).map(line => `<span class="pvNoteLine">${line}</span>`).join('')}</div>${long ? '<button type="button" class="pvToggle">Prikaži više</button>' : ''}` : ''}</td>
                 <td class="cAmount">${Number(e.amount) ? money(e.amount, e.currency) : '<span class="pvDash">—</span>'}</td>
-                <td class="cAct"><button class="secondary" data-pvedit="${esc(e.id)}">Izmeni</button><button class="danger" data-pvdel="${esc(e.id)}">Obriši</button></td>
+                <td class="cAct"><button class="secondary" data-pvedit="${esc(e.id)}" title="Izmeni" aria-label="Izmeni">${glyph('edit')}</button><button class="danger" data-pvdel="${esc(e.id)}" title="Obriši" aria-label="Obriši">${glyph('trash')}</button></td>
             </tr>`; }).join('')}</tbody></table></div>`
-            : `<div class="empty">${q ? 'Nema rezultata pretrage.' : 'Za ovo vozilo još nema unosa.'}</div>`;
+            : `<div class="empty">${q || pv.type ? 'Nema rezultata pretrage.' : 'Za ovo vozilo još nema unosa.'}</div>`;
         box.querySelectorAll('.pvToggle').forEach(b => b.onclick = () => {
             const n = b.previousElementSibling, open = n.classList.toggle('clamp');
             b.textContent = open ? 'Prikaži više' : 'Prikaži manje';
