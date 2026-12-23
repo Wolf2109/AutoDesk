@@ -353,3 +353,6 @@ Pregled promena, ograničenja i testovi: [docs/AUTODESK-3.1.md](docs/AUTODESK-3.
 ### 4.1.1
 - Objedinjena ECU kartica sa podacima i fajlovima, kompaktan prikaz radnog naloga i unapređena evidencija uplata.
 - Skraćen naziv ECU kartice na „ECU“.
+
+### 4.2.0
+- Objedinjeno izdanje unapređenja PDF dokumenata, prikaza valuta, ECU arhive, pretraga i automatske evidencije zarade po alatima.

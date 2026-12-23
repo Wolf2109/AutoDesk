@@ -338,3 +338,15 @@ html[data-theme] #modal .ad-order-detail .pit5-ecu-unified .pit5-file-category>s
   html[data-theme] #toast {max-width:calc(100vw - 24px);bottom:calc(76px + env(safe-area-inset-bottom));}
  }
 }
+
+/* Earnings details: fixed header, independently scrolling list */
+html[data-theme] dialog.earningDetailsDialog[open]{display:flex;flex-direction:column;padding:0!important;overflow:hidden!important;width:min(760px,calc(100vw - 28px));max-height:85dvh;height:auto;}
+html[data-theme] dialog.earningDetailsDialog .pitDialogHead{flex:none;margin:0;padding:18px 20px;background:var(--card);border-bottom:1px solid var(--line);}
+html[data-theme] dialog.earningDetailsDialog .pitDialogBody{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0;}
+.earningSummary{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);color:var(--muted);}
+.earningSummary strong{color:var(--text);font-size:1.15rem;}.earningSummary small{font-size:.75rem;font-weight:400;color:var(--muted);}
+.earningOrderList{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;gap:12px;padding:16px 20px;}
+.earningOrderCard{min-width:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card-hi);}
+.earningOrderTop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;}.earningOrderTop button{min-height:34px;padding:6px 12px;}
+.earningOrderCard h3{margin:0 0 4px;font-size:1rem;overflow-wrap:anywhere;}.earningDescription{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;}.earningOrderCard .stMetrics{margin:0;}
+@media(max-width:600px){html[data-theme] dialog.earningDetailsDialog .pitDialogHead,.earningSummary{padding:12px 14px;}.earningOrderList{padding:12px;}.earningOrderCard{padding:12px;}.earningOrderCard .stMetrics{grid-template-columns:repeat(auto-fit,minmax(95px,1fr));}}

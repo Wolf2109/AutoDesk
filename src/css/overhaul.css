@@ -278,7 +278,7 @@ html.pitClientActive #modal .moneyFields .summaryRow{grid-template-columns:1fr}
   #app #sidebar { width:var(--sidebar-width); }
   #app #main { margin-left:var(--sidebar-width); width:calc(100% - var(--sidebar-width)); }
   #sidebarCompactToggle {
-    display:grid; place-items:center; position:fixed; z-index:1102;
+    display:grid; place-items:center; position:fixed; z-index:39;
     left:calc(var(--sidebar-width) - 9px); top:50%; transform:translateY(-50%);
     width:19px; height:48px; padding:0; border:1px solid var(--line-strong);
     border-radius:5px; background:var(--card); color:var(--muted); cursor:pointer;
@@ -394,3 +394,6 @@ html.pitClientActive #modal .moneyFields .summaryRow{grid-template-columns:1fr}
 
 /* Global search */
 .pitSearchDialog{width:min(680px,94vw);max-height:85dvh}.pitSearchField{display:flex;align-items:center;gap:10px;padding:4px 10px;border:1px solid var(--line-strong);border-radius:12px;background:var(--card-hi)}.pitSearchField:focus-within{border-color:var(--accent)}.pitSearchField>span{font-size:24px;color:var(--muted)}.pitSearchField input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:12px 0;font-size:16px;color:var(--text)}.pitSearchField input::-webkit-search-cancel-button{display:none}.pitSearchField button{background:transparent;border:0;color:var(--muted);font-size:22px;min-width:36px}.pitSearchField button[hidden]{display:none}.pitSearchFilters{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.pitSearchFilter{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:20px;padding:8px 12px;font-size:12px}.pitSearchFilter[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}.pitSearchStatus{color:var(--muted);font-size:12px;margin:8px 0}.pitSearchGroup{display:grid;gap:6px}.pitSearchGroup h3{font-size:12px;color:var(--muted);margin:12px 0 3px}.pitSearchDialog .pitResult{display:grid;grid-template-columns:36px minmax(0,1fr) 16px;align-items:center;gap:12px;width:100%;padding:10px;text-align:left}.pitSearchMark{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--text);font-size:20px}.pitSearchCopy{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}.pitSearchCopy small{font-size:12px;text-transform:none;letter-spacing:0}.pitSearchArrow{color:var(--muted);font-size:22px}.pitSearchDialog .pitResults{gap:10px}@media(max-width:760px){.pitSearchDialog{width:calc(100vw - 20px);max-height:85dvh;padding:14px}.pitSearchFilter{min-height:36px}.pitSearchDialog .pitResult{min-height:60px}.pitSearchField input{font-size:16px}}
+
+/* Keep the navigation expander out of active modal overlays. */
+body:has(.modal:not(.hidden)) #sidebarCompactToggle { visibility:hidden; pointer-events:none; }

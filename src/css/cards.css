@@ -247,3 +247,96 @@ html.ad-cards #content :is(.ent-vehicles, .ent-clients) .cAct { grid-row: 5; ali
  #content .ad-price-panel .ent-services td.cAct:empty{display:none!important;}
  #content .ad-price-panel .ad-entity-actions button{flex:1;min-height:44px;}
 }
+
+/* Compact PDF dialogs, including quotes and all shared currency prompts. */
+html[data-theme] dialog.pitDialog:has(:is([data-currency],[data-pdf-currency])) {
+ position:fixed!important; inset:0!important; margin:auto!important;
+ width:min(420px,calc(100vw - 28px))!important; max-width:calc(100vw - 28px)!important;
+ height:fit-content!important; min-height:0!important; max-height:calc(100dvh - 28px)!important;
+ padding:18px!important; overflow:auto!important;
+}
+html[data-theme] dialog.pitDialog:has(:is([data-currency],[data-pdf-currency])) .pitDialogBody {height:auto!important;min-height:0!important;overflow:visible!important;}
+html[data-theme] dialog.pitDialog:has(:is([data-currency],[data-pdf-currency])) .pitDialogHead {margin-bottom:12px;}
+html[data-theme] dialog.pitDialog .ad-pdf-currency-row {display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center!important;gap:12px;min-height:0;margin:0;}
+html[data-theme] dialog.pitDialog .ad-pdf-currency-row select:not(.shared-native-select) {appearance:auto!important;display:block!important;width:100%!important;min-width:0;height:42px!important;min-height:42px!important;box-sizing:border-box;padding:0 10px!important;line-height:normal!important;margin:0!important;}
+html[data-theme] dialog.pitDialog:has(:is([data-currency],[data-pdf-currency])) .formActions {margin:12px 0 0!important;gap:8px;}
+html[data-theme] dialog.pitDialog:has([data-currency]) .subtle {margin:10px 0 0;}
+html[data-theme] dialog.pitDialog .ad-pdf-options {gap:8px;}
+html[data-theme] dialog.pitDialog .ad-pdf-options fieldset {gap:8px;padding:12px;}
+
+html[data-theme] dialog.pitDialog .ad-pdf-currency-row > .shared-select {width:100%;min-width:0;margin:0;}
+html[data-theme] dialog.pitDialog .ad-pdf-currency-row .vs-input {height:42px!important;min-height:42px!important;align-items:center!important;}
+html[data-theme] dialog.pitDialog .ad-pdf-currency-row .vs-input input:not([type=checkbox]) {height:40px;min-height:0;padding-block:0;line-height:normal;}
+
+/* Order toolbar currency: full label and compact aligned actions. */
+#content .ad-order-toolbar .ad-order-primary{align-items:center!important;}
+#content .ad-order-toolbar .ad-order-currency{display:flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap;margin:0;}
+#content .ad-order-currency .shared-select{width:132px;min-width:132px;flex:none;}
+#content .ad-order-currency .vs-input input{min-width:0;padding-inline:10px;}
+#content .ad-order-toolbar .ad-order-primary > button{height:44px;min-height:44px;align-self:center;}
+@media(max-width:760px){#content .ad-order-toolbar .ad-order-currency{grid-column:1/-1;justify-content:space-between;width:100%;} #content .ad-order-currency .shared-select{width:132px;}}
+
+/* Catalog landing pages: shared compact workshop styling. */
+html body #content > .vs-host {width:100%;min-width:0;padding:clamp(14px,2vw,24px);border-radius:12px!important;overflow:visible;}
+html body #content > .vs-host > h3 {margin:0 0 6px;font-size:clamp(22px,2.2vw,30px);line-height:1.15;}
+html body #content > .vs-host > p.subtle {margin:0 0 16px;line-height:1.5;}
+html body .vs-host .vs-filters {padding:14px;background:var(--card-hi);border:1px solid var(--line);border-radius:10px;gap:12px;margin-bottom:16px;min-width:0;}
+html body .vs-host .vs-picker {min-width:0;}
+html body .vs-host .vs-input {border-radius:8px;min-height:46px;}
+html body .vs-host .vs-toggle {border-radius:0 8px 8px 0;}
+html body .vs-host .vs-options {border-radius:9px;padding:4px;}
+html body .vs-host .vs-option {border-radius:6px;}
+html body .vs-host .vs-result-search {border-radius:8px;min-height:46px;width:100%;box-sizing:border-box;}
+html body .vs-host .vs-module-tab {border-radius:8px;min-height:44px;}
+html body .vs-host .vs-card {border-radius:10px;min-width:0;background:var(--card);}
+html body .vs-host .vs-result-stat {border-radius:8px;background:var(--card-hi);padding:12px;}
+html body .vs-host .vs-card-chip {border-radius:6px;}
+html body .ecu-search-host .ecu-search-status {margin:14px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card-hi);}
+html body .ecu-search-host .vs-results {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px;align-items:start;}
+html body .ecu-search-host .ecu-result-card {padding:14px;}
+html body .ecu-search-host .vs-details dd {overflow-wrap:anywhere;}
+html body .gain-host .gain-metric {background:var(--card-hi);border-radius:10px;padding:16px;}
+html body .gain-host .gain-values > div {padding:10px;border:1px solid var(--line);border-radius:8px;min-width:0;}
+html body .gain-host .gain-values > div:last-child {border-color:var(--accent);background:var(--accent-soft);}
+html body .gain-host .gain-values strong {font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+html body .gain-host .gain-track {height:8px;border-radius:999px;}
+@media(max-width:760px){html body #content > .vs-host {padding:12px;}html body .vs-host .vs-filters {padding:10px;grid-template-columns:minmax(0,1fr);}html body .ecu-search-host .vs-results {grid-template-columns:minmax(0,1fr);}html body .gain-host .gain-metric {padding:12px;}}
+
+/* Catalog screens: same workshop spacing and typography as order panels. */
+html body #content > .vs-host {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px;padding:24px;box-sizing:border-box;background:var(--card);}
+html body #content > .vs-host > h3 {font:700 20px/1.4 var(--f-body);letter-spacing:normal;text-transform:none;margin:0;}
+html body #content > .vs-host > p.subtle:not(.ecu-search-status) {margin:-10px 0 4px;font:400 13px/1.5 var(--f-body);}
+html body #content > .vs-host :is(.vs-search-label,.vs-picker label,.gain-fields label) {font:600 13px/1.5 var(--f-body);letter-spacing:normal;text-transform:none;color:var(--text);margin:0;}
+html body #content > .vs-host > .vs-search-label {margin-bottom:-8px;}
+html body #content > .vs-host :is(.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,.vs-filters,.gain-fields) {margin:0;gap:10px;}
+html body #content > .vs-host .vs-module-tab {padding:10px 12px;font:600 13px/1.4 var(--f-body);box-shadow:none;}
+html body #content > .vs-host .vs-filters {padding:16px;}
+html body #content > .ecu-search-host .ecu-search-status {margin:0;padding:14px 16px;line-height:1.5;background:var(--card-hi);}
+html body #content > .ecu-search-host .ecu-label-tools {margin:0;}
+html body #content > .ecu-search-host .ecu-label-tools:not(:has(video:not([hidden]),[data-torch]:not([hidden]),p:not(:empty))) {display:none;}
+html body #content > .ecu-search-host .ecu-query-wrap :is(.ecu-scan-icon,.ecu-photo-icon) {height:34px;width:36px;border:1px solid var(--line);border-radius:7px;background:var(--card-hi);display:grid;place-items:center;}
+html body #content > .vs-host > .vs-results:empty {display:none;}
+html body #content > .vs-host .gain-result {margin:0;}
+@media(max-width:760px){html body #content > .vs-host {padding:16px;gap:14px;}html body #content > .vs-host .vs-category-tabs {grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* Tool earnings: reuse order finance visual language, independent of statistics grid. */
+#toolEarningsRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;}
+.earningToolCard{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;}
+.earningToolHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.earningToolHead h4{margin:0 0 4px;font:700 16px/1.3 var(--f-body);}
+.earningToolHead button{min-height:36px;padding:7px 12px;}
+html[data-theme] .earningMoney.moneyFields{margin:0!important;padding:0!important;background:none;border:0;}
+html[data-theme] .earningMoney .summaryRow{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:0!important;}
+html[data-theme] .earningMoney .summaryRow>div{min-width:0;margin:0!important;padding:10px!important;border:1px solid var(--line);border-radius:8px;background:var(--card-hi);font-size:12px;line-height:1.3;}
+html[data-theme] .earningMoney .summaryRow h3{margin:6px 0 0!important;font-size:clamp(15px,1.4vw,19px)!important;line-height:1.2;overflow-wrap:anywhere;color:var(--accent);}
+html[data-theme] .earningMoney .summaryRow h3.positiveText,.earningSummary strong.positiveText{color:var(--green)!important;}
+html[data-theme] .earningMoney .summaryRow h3.negativeText,.earningSummary strong.negativeText{color:var(--red)!important;}
+html[data-theme] dialog.pitDialog.earningDetailsDialog[open]{width:min(850px,calc(100vw - 28px));height:auto!important;min-height:0!important;max-height:85dvh;}
+html[data-theme] dialog.pitDialog.earningDetailsDialog .pitDialogHead{position:relative!important;flex:0 0 auto;padding:16px 20px!important;margin:0!important;background:var(--card-hi);border-bottom:1px solid var(--line);}
+html[data-theme] dialog.pitDialog.earningDetailsDialog .pitDialogBody{height:auto!important;min-height:0!important;flex:1 1 auto;overflow:hidden!important;padding:0!important;}
+.earningDetailsDialog .earningSummary{padding:12px 20px;}
+.earningDetailsDialog .earningOrderList{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;}
+.earningDetailsDialog .earningOrderCard{flex:none;padding:12px 14px;}
+.earningDetailsDialog .earningOrderCard .earningDescription{margin:8px 0 12px;}
+@media(max-width:900px){#toolEarningsRows{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:480px){html[data-theme] .earningMoney .summaryRow{gap:4px!important;}html[data-theme] .earningMoney .summaryRow>div{padding:8px 5px!important;font-size:11px;}html[data-theme] dialog.pitDialog.earningDetailsDialog .pitDialogHead{padding:12px 14px!important;}.earningDetailsDialog .earningSummary{padding:10px 14px;}}

@@ -11,7 +11,11 @@ window.AutoDeskPrint = (() => {
   const STATUS = { received: 'Primljeno', in_progress: 'U radu', waiting: 'Čeka deo', done: 'Završeno', delivered: 'Završeno' };
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const thousands = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const money = (cents, cur) => {
+  const supported = c => ['EUR','RSD'].includes(c);
+  const convert = (n, from, to) => from==='EUR'&&to==='RSD' ? Number(n)*120 : from==='RSD'&&to==='EUR' ? Number(n)/120 : Number(n)||0;
+  const money = (cents, cur, target) => {
+    if(supported(cur)&&supported(target)){cents=convert(cents,cur,target);cur=target;}
+
     const n = Math.round(Number(cents) || 0), a = Math.abs(n);
     return (n < 0 ? '-' : '') + thousands(Math.floor(a / 100)) + ',' + String(a % 100).padStart(2, '0') + ' ' + cur;
   };
@@ -24,7 +28,18 @@ window.AutoDeskPrint = (() => {
   const monthNames = ['Januar', 'Februar', 'Mart', 'April', 'Maj', 'Jun', 'Jul', 'Avgust', 'Septembar', 'Oktobar', 'Novembar', 'Decembar'];
 
   const field = (label, value) => value === null || value === undefined || value === '' ? '' : `<div class="field"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`;
-  const card = (title, html) => `<section class="info"><h3>${esc(title)}</h3>${html}</section>`;
+  const card = (title, html, logo = '') => `<section class="info${logo ? ' vehicle-info' : ''}"><h3>${esc(title)}</h3>${logo ? `<img class="vehicle-logo" src="${esc(logo)}" alt="">` : ''}${html}</section>`;
+  async function vehicleLogo(make) {
+    try {
+      if (typeof VehicleBrandLogos === 'undefined') return '';
+      const id = VehicleBrandLogos.lookupName(make);
+      if (!id) return '';
+      const response = await fetch('./brands/' + id + '.png');
+      if (!response.ok) return '';
+      const blob = await response.blob();
+      return await new Promise((resolve,reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(blob); });
+    } catch { return ''; }
+  }
   const metric = (label, value, kind = '') => `<div class="metric ${kind}"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`;
   const section = (title, html) => html ? `<h2>${esc(title)}</h2>${html}` : '';
   const paragraph = v => String(v || '').trim() ? `<p class="paragraph">${esc(v)}</p>` : '';
@@ -89,9 +104,12 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
 .toolbar button{background:linear-gradient(180deg,#2D3445,#1C2230);color:#fff;border:1px solid #394154;border-radius:999px;padding:10px 20px;cursor:pointer;font-size:13px}
 @media screen and (max-width:600px){main{padding:16px}header{padding:12px 16px;gap:10px;flex-wrap:wrap}header .doc{max-width:100%;text-align:left}.infoGrid{grid-template-columns:1fr}.metrics{flex-wrap:wrap}.metric{min-width:120px}.metric strong{white-space:normal}.photos{grid-template-columns:repeat(2,1fr)}}
 .page{max-width:${landscape ? 1122 : 794}px;margin:20px auto;background:#fff;box-shadow:0 18px 45px rgba(0,0,0,.22);border-radius:0;overflow:visible}
+/* Vehicle badge and high-contrast payment total only. */
+.vehicle-info{position:relative}.vehicle-info h3{padding-right:58px;min-height:42px;display:flex;align-items:center}.vehicle-logo{position:absolute;right:16px;top:12px;width:48px;height:42px;object-fit:contain}
+.total{background:#fff;color:#111;border:2px solid #222;box-shadow:none}.total small{color:#111;font-weight:700}.total strong{color:#000;font-size:24px;font-weight:800}
 @media print{
   body{background:#fff}.toolbar{display:none}.page{max-width:none;margin:0;box-shadow:none}
-  header,th,.metric,.info,.total,.pill,tr.sum td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header,th,.metric,.info,.total,.pill,tr.sum td,.vehicle-logo{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   thead{display:table-header-group}tfoot{display:table-footer-group}tr{break-inside:avoid}main{min-height:0;padding:18px 30px 24px}.info,.metric,.total{box-shadow:none}h2,h3{break-after:avoid}footer{break-inside:avoid}.metric strong{white-space:normal;overflow-wrap:anywhere}
 }`;
 
@@ -152,13 +170,13 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     const body =
       `<div class="infoGrid">` +
       card('Klijent', field('Ime', o.client_name) + ((typeof pitClientModeOn==='function' && pitClientModeOn()) ? '' : field('Telefon', o.client_phone) + field('Email', o.client_email))) +
-      card('Vozilo', field('Vozilo', vehicle) + field('Registracija', o.vehicle_registration) + field('VIN', o.vehicle_vin) + field('Godište', o.vehicle_year) + field('Motor', engine) + field('Kilometraža', km != null ? thousands(km) + ' km' : '')) +
+      card('Vozilo', field('Vozilo', vehicle) + field('Registracija', o.vehicle_registration) + field('VIN', o.vehicle_vin) + field('Godište', o.vehicle_year) + field('Motor', engine) + field('Kilometraža', km != null ? thousands(km) + ' km' : ''), await vehicleLogo(o.vehicle_make)) +
       `</div>` +
       section('Prijavljeni problem', paragraph(o.complaint)) +
       section('Dijagnostika – kodovi grešaka', pills(o.dtc_codes) + (descriptions ? paragraph(await dtcPrintDetails(o)) : '')) +
       section('Izvršeni radovi', paragraph(o.description)) +
       ((typeof pitClientModeOn==='function' && pitClientModeOn())?'':section('Napomena', paragraph(o.notes))) +
-      `<div class="total"><div><small>Ukupno naplaćeno</small></div><strong>${esc(money(o.charged_amount, ctx.cur))}</strong></div>` +
+      `<div class="total"><div><small>Ukupno naplaćeno</small></div><strong>${esc(money(o.charged_amount, ctx.cur, ctx.target))}</strong></div>` +
       (includePhotos ? section('Fotografije', await photosHtml(o.photos)) : '') +
       intakeHtml +
       `<div class="signs"><div>Predao (radionica)</div><div>Preuzeo (klijent)</div></div>` +
@@ -172,15 +190,15 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     const name = [v.make, v.model].filter(Boolean).join(' ');
     const total = orders.reduce((n, o) => n + (Number(o.charged_amount) || 0), 0);
     const rows = orders.map(o => `<tr><td><b>${esc(d(o.date))}</b></td><td>${esc(o.order_number)}</td><td class="r">${o.mileage != null ? esc(thousands(o.mileage)) : '–'}</td>` +
-      `<td class="pre">${esc(o.description)}${o.dtc_codes ? `<span class="dtc">Kodovi: ${esc(o.dtc_codes)}</span>` : ''}</td><td class="r"><b>${esc(money(o.charged_amount, ctx.cur))}</b></td></tr>`).join('');
+      `<td class="pre">${esc(o.description)}${o.dtc_codes ? `<span class="dtc">Kodovi: ${esc(o.dtc_codes)}</span>` : ''}</td><td class="r"><b>${esc(money(o.charged_amount, ctx.cur, ctx.target))}</b></td></tr>`).join('');
     const body =
       `<div class="infoGrid">` +
-      card('Vozilo', field('Vozilo', name) + field('Registracija', v.registration) + field('VIN', v.vin) + field('Godište', v.year) + field('Motor', [v.engine, PowerUnits.format(v.power), v.fuel].filter(Boolean).join(' · ')) + field('Kilometraža', v.mileage != null ? thousands(v.mileage) + ' km' : '')) +
+      card('Vozilo', field('Vozilo', name) + field('Registracija', v.registration) + field('VIN', v.vin) + field('Godište', v.year) + field('Motor', [v.engine, PowerUnits.format(v.power), v.fuel].filter(Boolean).join(' · ')) + field('Kilometraža', v.mileage != null ? thousands(v.mileage) + ' km' : ''), await vehicleLogo(v.make)) +
       card('Vlasnik', field('Ime', c.name) + ((typeof pitClientModeOn==='function' && pitClientModeOn()) ? '' : field('Telefon', c.phone) + field('Email', c.email))) +
       `</div><h2>Izvršeni servisi</h2>` +
       (orders.length
         ? `<table><colgroup><col width="12%"><col width="14%"><col width="11%"><col><col width="17%"></colgroup><thead><tr><th>Datum</th><th>Nalog</th><th class="r">Km</th><th>Izvršeni radovi</th><th class="r">Iznos</th></tr></thead><tbody>${rows}` +
-          `<tr class="sum"><td colspan="3">UKUPNO</td><td>${orders.length} ${orders.length === 1 ? 'servis' : 'servisa'}</td><td class="r">${esc(money(total, ctx.cur))}</td></tr></tbody></table>`
+          `<tr class="sum"><td colspan="3">UKUPNO</td><td>${orders.length} ${orders.length === 1 ? 'servis' : 'servisa'}</td><td class="r">${esc(money(total, ctx.cur, ctx.target))}</td></tr></tbody></table>`
         : '<p class="paragraph">Za ovo vozilo još nema radnih naloga.</p>');
     return frame(ctx, { title: 'SERVISNA ISTORIJA', number: name, meta: [v.registration || '', 'Servisa: ' + orders.length].filter(Boolean), body });
   }
@@ -199,26 +217,26 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     }
     const monthly = months.size > 1
       ? `<h2>Pregled po mesecima</h2><table><colgroup><col><col width="12%"><col width="21%"><col width="21%"><col width="21%"></colgroup><thead><tr><th>Mesec</th><th class="r">Naloga</th><th class="r">Potrošeno</th><th class="r">Naplaćeno</th><th class="r">Razlika</th></tr></thead><tbody>` +
-        [...months.values()].sort((a, b) => b.k.localeCompare(a.k)).slice(0, 24).map(m => `<tr><td>${esc(monthNames[+m.k.slice(5) - 1] + ' ' + m.k.slice(0, 4))}</td><td class="r">${m.count}</td><td class="r">${esc(money(m.spent, cur))}</td><td class="r">${esc(money(m.charged, cur))}</td><td class="r ${sign(m.charged - m.spent)}"><b>${esc(money(m.charged - m.spent, cur))}</b></td></tr>`).join('') +
-        `<tr class="sum"><td>UKUPNO</td><td class="r">${rows.length}</td><td class="r">${esc(money(spent, cur))}</td><td class="r">${esc(money(charged, cur))}</td><td class="r">${esc(money(diff, cur))}</td></tr></tbody></table>`
+        [...months.values()].sort((a, b) => b.k.localeCompare(a.k)).slice(0, 24).map(m => `<tr><td>${esc(monthNames[+m.k.slice(5) - 1] + ' ' + m.k.slice(0, 4))}</td><td class="r">${m.count}</td><td class="r">${esc(money(m.spent, cur, ctx.target))}</td><td class="r">${esc(money(m.charged, cur, ctx.target))}</td><td class="r ${sign(m.charged - m.spent)}"><b>${esc(money(m.charged - m.spent, cur, ctx.target))}</b></td></tr>`).join('') +
+        `<tr class="sum"><td>UKUPNO</td><td class="r">${rows.length}</td><td class="r">${esc(money(spent, cur, ctx.target))}</td><td class="r">${esc(money(charged, cur, ctx.target))}</td><td class="r">${esc(money(diff, cur, ctx.target))}</td></tr></tbody></table>`
       : '';
 
     const lines = rows.map(o => `<tr><td><b>${esc(o.order_number)}</b><small>${esc(STATUS[o.status] || '')}</small></td><td>${esc(d(o.date))}</td>` +
       `<td><b>${esc(o.client_name)}</b><small>${esc(o.vehicle_name)}</small></td><td><div class="clamp">${esc(o.description)}</div></td>` +
-      `<td class="r">${esc(money(o.spent_amount, cur))}</td><td class="r">${esc(money(o.charged_amount, cur))}</td><td class="r ${sign(o.difference)}"><b>${esc(money(o.difference, cur))}</b></td></tr>`).join('');
+      `<td class="r">${esc(money(o.spent_amount, cur, ctx.target))}</td><td class="r">${esc(money(o.charged_amount, cur, ctx.target))}</td><td class="r ${sign(o.difference)}"><b>${esc(money(o.difference, cur, ctx.target))}</b></td></tr>`).join('');
     const body =
-      `<div class="metrics">${metric('Broj naloga', rows.length, 'navy')}${metric('Naplaćeno', money(charged, cur))}${metric('Potrošeno', money(spent, cur), 'red')}${metric('Razlika', money(diff, cur), sign(diff) === 'neg' ? 'red neg' : 'green pos')}${metric('Prosek po nalogu', money(rows.length ? charged / rows.length : 0, cur), 'navy')}</div>` +
+      `<div class="metrics">${metric('Broj naloga', rows.length, 'navy')}${metric('Naplaćeno', money(charged, cur, ctx.target))}${metric('Potrošeno', money(spent, cur, ctx.target), 'red')}${metric('Razlika', money(diff, cur, ctx.target), sign(diff) === 'neg' ? 'red neg' : 'green pos')}${metric('Prosek po nalogu', money(rows.length ? charged / rows.length : 0, cur, ctx.target), 'navy')}</div>` +
       monthly + `<h2>Pregled radnih naloga</h2>` +
       (rows.length
         ? `<table><colgroup><col width="9%"><col width="8%"><col width="20%"><col><col width="10%"><col width="10%"><col width="10%"></colgroup><thead><tr><th>Nalog</th><th>Datum</th><th>Klijent / Vozilo</th><th>Opis posla</th><th class="r">Potrošeno</th><th class="r">Naplaćeno</th><th class="r">Razlika</th></tr></thead><tbody>${lines}` +
-          `<tr class="sum"><td colspan="4">UKUPNO (${rows.length})</td><td class="r">${esc(money(spent, cur))}</td><td class="r">${esc(money(charged, cur))}</td><td class="r">${esc(money(diff, cur))}</td></tr></tbody></table>`
+          `<tr class="sum"><td colspan="4">UKUPNO (${rows.length})</td><td class="r">${esc(money(spent, cur, ctx.target))}</td><td class="r">${esc(money(charged, cur, ctx.target))}</td><td class="r">${esc(money(diff, cur, ctx.target))}</td></tr></tbody></table>`
         : '<p class="paragraph">Nema radnih naloga u izabranom periodu.</p>');
-    return frame(ctx, { title: 'IZVEŠTAJ O RADNIM NALOZIMA', number: period, meta: ['Valuta: ' + cur], body, landscape: true });
+    return frame(ctx, { title: 'IZVEŠTAJ O RADNIM NALOZIMA', number: period, meta: ['Valuta: ' + (supported(cur)&&supported(ctx.target)?ctx.target:cur)], body, landscape: true });
   }
 
   async function render(url, w) {
     const settings = await LocalAPI.call('/settings');
-    const ctx = { shop: settings, name: settings.workshop_name || 'Auto Dijagnostika Lazarević', cur: settings.currency || 'RSD', date: makeDate(settings.date_format), logo: await logoData() };
+    const ctx = { shop: settings, name: settings.workshop_name || 'Auto Dijagnostika Lazarević', cur: settings.currency || 'RSD', date: makeDate(settings.date_format), logo: await logoData(), target: new URLSearchParams(url.split('?')[1] || '').get('currency') };
     const order = url.match(/^\/orders\/(\d+)\/pdf(?:\?|$)/), history = url.match(/^\/vehicles\/(\d+)\/history\.pdf(?:\?|$)/);
     let html;
     if (order) html = await orderDoc(ctx, Number(order[1]), new URLSearchParams(url.split('?')[1] || '').get('photos') !== '0', new URLSearchParams(url.split('?')[1] || '').get('intake') === '1', new URLSearchParams(url.split('?')[1] || '').get('descriptions') !== '0');
@@ -230,9 +248,9 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
 
   /* ---------- lična vozila (zasebna celina, bez podataka radionice) ---------- */
 
-  function privateDoc(ctx, v, entries) {
+  function privateDoc(ctx, v, entries, vehicleMark = '') {
     const d = makeDate('DD.MM.YYYY');
-    const list = entries.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.km || 0) - (a.km || 0));
+    const list = entries.map(e=>supported(e.currency || 'RSD') && supported(ctx.target) ? {...e,amount:convert(Number(e.amount)||0,e.currency||'RSD',ctx.target),currency:ctx.target} : e).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.km || 0) - (a.km || 0));
     const cents = e => Math.round((Number(e.amount) || 0) * 100), cur = e => e.currency || 'RSD';
     const totals = {};
     list.forEach(e => { totals[cur(e)] = (totals[cur(e)] || 0) + cents(e); });
@@ -260,7 +278,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     const body =
       `<div class="metrics">${metric('Broj unosa', list.length, 'navy')}${metric('Poslednja kilometraža', lastKm ? thousands(lastKm) + ' km' : '–')}${currencies.map(c => metric('Ukupno (' + c + ')', money(totals[c], c), 'green')).join('')}</div>` +
       `<div class="infoGrid">` +
-      card('Vozilo', field('Vozilo', v.name) + field('Registracija', v.registration) + field('VIN', v.vin) + field('Godište', v.year)) +
+      card('Vozilo', field('Vozilo', v.name) + field('Registracija', v.registration) + field('VIN', v.vin) + field('Godište', v.year), vehicleMark) +
       card('Evidencija', field('Prvi unos', d(from)) + field('Poslednji unos', d(to)) + field('Beleške', v.notes)) +
       `</div>` + yearly + `<h2>Servisi i troškovi</h2>` +
       (list.length
@@ -291,15 +309,23 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     return w;
   }
 
+  function chooseCurrency(callback) {
+    if(typeof pitDialog !== 'function') return callback(undefined);
+    const preferred=typeof displayCurrency==='function'?displayCurrency():'EUR';
+    const d=pitDialog('Valuta PDF dokumenta',`<label class="ad-pdf-currency-row">Prikaži iznose u <select data-compact-select data-currency><option value="EUR" ${preferred==='EUR'?'selected':''}>EUR</option><option value="RSD" ${preferred==='RSD'?'selected':''}>RSD</option></select></label><p class="subtle">1 EUR = 120 RSD · samo prikaz, bez izmene evidencije.</p><div class="formActions"><button type="button" class="secondary" data-cancel>Otkaži</button><button type="button" class="primary" data-generate>Generiši PDF</button></div>`);
+    d.querySelector('[data-cancel]').onclick=()=>d.close();
+    d.querySelector('[data-generate]').onclick=()=>{const c=d.querySelector('[data-currency]').value;d.close();callback(c);};
+  }
   /** Lična vozila: isti izgled dokumenta, ali bez zaglavlja i podataka radionice. Pozvati direktno iz klika. */
-  function previewPrivate(vehicle, entries) {
+  function previewPrivate(vehicle, entries, target) {
     if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Privatni dokument nije dostupan u režimu za klijente.');
+    if(target===undefined && typeof pitDialog==='function') return chooseCurrency(c=>previewPrivate(vehicle,entries,c));
     const w = openTarget();
     w.document.write('<!doctype html><meta charset="utf-8"><title>AutoDesk</title><body style="font:14px Arial;padding:30px;color:#444">Priprema dokumenta…</body>');
     w.document.close();
     logoData()
-      .then(logo => {
-        const html = privateDoc({ shop: {}, name: 'Evidencija ličnih vozila', logo }, vehicle, entries);
+      .then(async logo => {
+        const html = privateDoc({ shop: {}, name: 'Evidencija ličnih vozila', logo, target }, vehicle, entries, await vehicleLogo(vehicle.name));
         w.document.open(); w.document.write(html); w.document.close();
       })
       .catch(e => { w.document.body.textContent = 'Greška: ' + e.message; });
@@ -308,6 +334,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
   /** Mora se pozvati direktno iz klika (inače pregledač blokira novu karticu). */
   function preview(url) {
     if(typeof pitClientModeOn==='function' && pitClientModeOn() && !/^\/orders\/\d+\/pdf(?:\?|$)|^\/vehicles\/\d+\/history\.pdf(?:\?|$)/.test(url)) throw Error('Interni dokument nije dostupan u režimu za klijente.');
+    if(!new URLSearchParams(url.split('?')[1]||'').has('currency') && typeof pitDialog==='function') return chooseCurrency(c=>preview(url+(url.includes('?')?'&':'?')+'currency='+c));
     const w = openTarget();
     w.document.write('<!doctype html><meta charset="utf-8"><title>AutoDesk</title><body style="font:14px Arial;padding:30px;color:#444">Priprema dokumenta…</body>');
     w.document.close();
@@ -315,9 +342,10 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
   }
 
   // Supplemental documents use the same print frame and never modify the work order.
-  function previewWorkshop(kind, data) {
+  function previewWorkshop(kind, data, target) {
     if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Dodatna evidencija nije dostupna u režimu za klijente.');
     if(!['quote','intake'].includes(kind)) throw Error('Nepoznat dokument.');
+    if(kind==='quote' && target===undefined && typeof pitDialog==='function') return chooseCurrency(c=>previewWorkshop(kind,data,c));
     const w=openTarget();
     w.document.write('<!doctype html><meta charset="utf-8"><title>AutoDesk</title><body style="font:14px Arial;padding:30px">Priprema dokumenta…</body>');w.document.close();
     (async()=>{
@@ -325,11 +353,11 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
       if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Dodatna evidencija nije dostupna.');
       const ctx={shop:settings,name:settings.workshop_name||'Auto Dijagnostika Lazarević',cur:settings.currency||'RSD',date:makeDate(settings.date_format),logo:await logoData()};
       if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Dodatna evidencija nije dostupna.');
-      const identity='<div class="infoGrid">'+card('Klijent',field('Ime',data.clientName)+field('Telefon',data.customer?.phone)+field('Email',data.customer?.email))+card('Vozilo',field('Vozilo',data.vehicleName)+field('VIN',data.vehicleDetails?.vin)+field('Motor',data.vehicleDetails?.engine)+field('Gorivo',data.vehicleDetails?.fuel))+'</div>';
+      const identity='<div class="infoGrid">'+card('Klijent',field('Ime',data.clientName)+field('Telefon',data.customer?.phone)+field('Email',data.customer?.email))+card('Vozilo',field('Vozilo',data.vehicleName)+field('VIN',data.vehicleDetails?.vin)+field('Motor',data.vehicleDetails?.engine)+field('Gorivo',data.vehicleDetails?.fuel),await vehicleLogo(data.vehicleName))+'</div>';
       let html;
       if(kind==='quote'){
         const cur=data.currency||ctx.cur,lines=data.lines||[],subtotal=lines.reduce((n,l)=>n+l.qty*l.unit,0),total=Math.max(0,subtotal-(data.discount||0));
-        const body=identity+'<h2>Predloženi radovi i usluge</h2><table><thead><tr><th>Stavka</th><th class="r">Količina</th><th class="r">Jedinična cena</th><th class="r">Iznos</th></tr></thead><tbody>'+lines.map(l=>`<tr><td>${esc(l.label)}</td><td class="r">${esc(l.qty)}</td><td class="r">${esc(money(l.unit,cur))}</td><td class="r">${esc(money(l.qty*l.unit,cur))}</td></tr>`).join('')+`<tr class="sum"><td colspan="3">Međuzbir</td><td class="r">${esc(money(subtotal,cur))}</td></tr><tr><td colspan="3">Popust</td><td class="r">${esc(money(data.discount,cur))}</td></tr></tbody></table><div class="total"><small>Ukupna vrednost ponude</small><strong>${esc(money(total,cur))}</strong></div>`+section('Napomena',paragraph(data.notes))+'<p class="thanks">Ponuda nije fiskalni račun.</p>';
+        const body=identity+'<h2>Predloženi radovi i usluge</h2><table><thead><tr><th>Stavka</th><th class="r">Količina</th><th class="r">Jedinična cena</th><th class="r">Iznos</th></tr></thead><tbody>'+lines.map(l=>`<tr><td>${esc(l.label)}</td><td class="r">${esc(l.qty)}</td><td class="r">${esc(money(l.unit,cur,target))}</td><td class="r">${esc(money(l.qty*l.unit,cur,target))}</td></tr>`).join('')+`<tr class="sum"><td colspan="3">Međuzbir</td><td class="r">${esc(money(subtotal,cur,target))}</td></tr><tr><td colspan="3">Popust</td><td class="r">${esc(money(data.discount,cur,target))}</td></tr></tbody></table><div class="total"><small>Ukupna vrednost ponude</small><strong>${esc(money(total,cur,target))}</strong></div>`+section('Napomena',paragraph(data.notes))+'<p class="thanks">Ponuda nije fiskalni račun.</p>';
         html=frame(ctx,{title:'PONUDA / PREDRAČUN',number:'PN-'+String(data.id).slice(0,8).toUpperCase(),meta:['Datum: '+ctx.date(data.date),data.valid?'Važi do: '+ctx.date(data.valid):''].filter(Boolean),body});
       }else{
         const fuel=({empty:'Rezerva',quarter:'1/4',half:'1/2',three:'3/4',full:'Pun rezervoar'})[data.fuel]||data.fuel||'Nije evidentirano';
@@ -341,7 +369,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     })().catch(e=>{w.document.open();w.document.write('<!doctype html><meta charset="utf-8"><p>'+esc(e.message)+'</p>');w.document.close();});
   }
   // Customer-facing estimate; use the existing print flow on desktop and Android.
-  function performanceDoc(ctx, r) {
+  function performanceDoc(ctx, r, vehicleMark = '') {
     const valid = n => Number.isFinite(n) && n >= 0;
     const fmt = n => n.toLocaleString('sr-Latn-RS', {maximumFractionDigits:1});
     const val = (n, unit) => valid(n) ? fmt(n) + ' ' + unit : '—';
@@ -350,10 +378,10 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     const pairs = [['Snaga',r.stock_hp,r.stage1_hp,'KS'],['Obrtni moment',r.stock_nm,r.stage1_nm,'Nm']];
     const comparison = pairs.map(([label,a,b,u]) => {
       const max = Math.max(valid(a)?a:0,valid(b)?b:0,1);
-      const bars = [['Fabrički',a,'#65758b'],['Stage 1 – procena',b,'#b43b4d']].map(([name,n,color]) => `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(name)}</span><b>${esc(val(n,u))}</b></div><div style="height:9px;background:#e2e7ef;border-radius:5px;margin-top:5px"><div style="height:9px;width:${valid(n)?n/max*100:0}%;background:${color};border-radius:5px;print-color-adjust:exact;-webkit-print-color-adjust:exact"></div></div></div>`).join('');
+      const bars = [['Fabrički',a,'#65758b'],['Stage 1 – procena',b,'#a47723']].map(([name,n,color]) => `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(name)}</span><b>${esc(val(n,u))}</b></div><div style="height:9px;background:#e2e7ef;border-radius:5px;margin-top:5px"><div style="height:9px;width:${valid(n)?n/max*100:0}%;background:${color};border-radius:5px;print-color-adjust:exact;-webkit-print-color-adjust:exact"></div></div></div>`).join('');
       return card(label,bars+metric('Procenjena razlika',delta(a,b,u),'navy'));
     }).join('');
-    const body = card('Podaci o vozilu',field('Marka',r.brand)+field('Model',r.model)+field('Generacija',r.generation)+field('Motor',r.engine))+
+    const body = card('Podaci o vozilu',field('Marka',r.brand)+field('Model',r.model)+field('Generacija',r.generation)+field('Motor',r.engine),vehicleMark)+
       section('Fabričke i procenjene performanse','<div class="infoGrid">'+comparison+'</div>')+
       section('Važna napomena',paragraph('Prikazane Stage 1 vrednosti su informativne kataloške procene, a ne rezultat merenja konkretnog vozila. Stvarne vrednosti zavise od tehničkog stanja vozila i uslova merenja. Procena ne predstavlja garanciju rezultata.'));
     return frame(ctx,{title:'PROCENA SNAGE',number:[r.brand,r.model].filter(Boolean).join(' '),meta:['Stage 1 · informativna procena'],body});
@@ -369,7 +397,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
       let shop = {};
       try { shop = await LocalAPI.call('/settings') || {}; } catch { /* katalog radi i bez podešavanja */ }
       const ctx = {shop,name:shop.workshop_name||'Auto Dijagnostika Lazarević',logo:await logoData()};
-      const html = performanceDoc(ctx,r);
+      const html = performanceDoc(ctx,r,await vehicleLogo(r.brand));
       w.document.open();w.document.write(html);w.document.close();
     })().catch(e=>{w.document.body.textContent='Greška: '+e.message;});
   }

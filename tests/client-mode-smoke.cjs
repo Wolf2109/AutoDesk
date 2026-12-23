@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const src=fs.readFileSync('src/js/app.js','utf8');let enabled=true;
-const ctx=vm.createContext({localStorage:{getItem:()=>enabled?'1':'0'},state:{currency:'RSD'},nf:String,fmt:String,esc:String,fd:String,formatVehicle:String,badge:()=>''});
+const ctx=vm.createContext({localStorage:{getItem:()=>enabled?'1':'0'},state:{currency:'RSD'},nf:String,fmt:String,orderMoney:String,esc:String,fd:String,formatVehicle:String,badge:()=>''});
 vm.runInContext(src.slice(src.indexOf('const STATUS ='),src.indexOf('const telLink'))+src.slice(src.indexOf('function pitClientModeOn'),src.indexOf('function pitClientSettings'))+src.slice(src.indexOf('function chart(data)'),src.indexOf('let motionOrderId')),ctx);
 const order={id:1,status:'received',order_number:'RN-1',date:'2026-11-30',client_name:'Test',vehicle_name:'Test',description:'Servis',spent_amount:987654,charged_amount:12345,difference:-975309};
 const table=()=>ctx.ordersTable([order]);const graph=()=>ctx.chart([{date:'2026-11-30',spent:987654,charged:12345}]);

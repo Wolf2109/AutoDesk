@@ -301,6 +301,7 @@ const LocalAPI = (() => {
       complaint: text(b.complaint, 3000), description, dtc_codes: text(b.dtc_codes, 500), dtc_details: text(b.dtc_details, 12000), notes: text(b.notes, 5000),
       mileage: intOrNull(b.mileage, 'kilometraža'), next_service_date: dateOrNull(b.next_service_date), next_service_km: intOrNull(b.next_service_km, 'sledeći servis (km)'),
       spent_amount: money(b.spent_amount), charged_amount: money(b.charged_amount),
+      ...(Object.prototype.hasOwnProperty.call(b,'earning_tool')?{earning_tool:['foxflash','flex','otofix','other','mixed','unknown'].includes(b.earning_tool)?b.earning_tool:'unknown'}:{}),
       ...Object.fromEntries(['ecu_make','ecu_model','ecu_hw','ecu_sw','ecu_notes'].filter(k=>Object.prototype.hasOwnProperty.call(b,k)).map(k=>[k,text(b[k],k==='ecu_notes'?2000:160)]))
     };
   };
@@ -617,7 +618,7 @@ const LocalAPI = (() => {
         makes: top(rows, o => [s.vehicles.find(v => v.id === o.vehicle_id)?.make]),
         active: top(rows, o => [s.clients.find(c => c.id === o.client_id)?.name]),
         dtc: top(rows, codesOf),
-        recent: sortOrders(s.orders.map(o => rich(s, o))).slice(0, 6)
+        recent: sortOrders(s.orders.map(o => rich(s, o))).slice(0, 8)
       };
     }
 

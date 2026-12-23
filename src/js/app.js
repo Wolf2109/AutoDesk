@@ -199,6 +199,17 @@ const fmt = n => new Intl.NumberFormat('sr-Latn-RS', {
     maximumFractionDigits: 2
 }).format((Number(n) || 0) / 100) + ' ' + state.currency;
 
+// Display-only currency; editing and accounting continue to use the stored currency.
+let orderDisplayCurrency = '';
+try { orderDisplayCurrency = localStorage.getItem('autodesk.displayCurrency') || ''; } catch {}
+const displayCurrency = () => ['EUR','RSD'].includes(orderDisplayCurrency) ? orderDisplayCurrency : state.currency;
+const convertDisplay = (n, from, to) => from === 'EUR' && to === 'RSD' ? Number(n)*120 : from === 'RSD' && to === 'EUR' ? Number(n)/120 : Number(n)||0;
+const orderMoney = (n, from=state.currency) => {
+    const to = ['EUR','RSD'].includes(from) ? displayCurrency() : from;
+    return new Intl.NumberFormat('sr-Latn-RS',{maximumFractionDigits:2}).format(convertDisplay(n,from,to)/100)+' '+to;
+};
+const currencyOptions = () => ['EUR','RSD'].map(c=>`<option value="${c}" ${c===displayCurrency()?'selected':''}>${c}</option>`).join('');
+const setDisplayCurrency = c => { orderDisplayCurrency=c; try {localStorage.setItem('autodesk.displayCurrency',c);} catch {} };
 const moneyLabel = label => label + ' (' + state.currency + ')';
 const dec = n => (Number(n || 0) / 100).toFixed(2);
 const nf = n => new Intl.NumberFormat('sr-Latn-RS').format(Number(n) || 0);
@@ -640,9 +651,9 @@ function ordersTable(rows, readable = true) {
         `<td class="cNum"><strong>${esc(o.order_number)}</strong><small>${esc(fd(o.date))}</small>${badge(o.status)}</td>` +
         `<td class="cWho">${typeof VehicleBrandLogos !== 'undefined' ? VehicleBrandLogos.html(o.vehicle_make || orderCarName(o).split(' ')[0]) : ''}<div class="ad-who-text"><span class="ad-order-car">${carLink(o)}</span>${orderVehicleSpec(o) ? `<small class="ad-order-spec">${esc(orderVehicleSpec(o))}</small>` : ''}${plateChip(o.vehicle_registration)}<small class="ad-order-owner">${ownerLink(o)}</small></div></td>` +
         `<td class="cDesc"><div class="ad-order-description">${esc(o.description||'Bez opisa')}</div>${o.dtc_codes ? `<small class="ad-order-dtc">${esc(o.dtc_codes)}</small>` : ''}</td>` +
-        (pitClientModeOn()?'':`<td class="cSpent num" data-label="Potrošeno">${fmt(o.spent_amount)}</td>`) +
-        `<td class="cCharged num" data-label="Naplaćeno">${fmt(o.charged_amount)}</td>` +
-        (pitClientModeOn()?'':`<td class="cDiff num ${o.difference < 0 ? 'negativeText' : 'positiveText'}" data-label="Razlika">${fmt(o.difference)}</td>`) +
+        (pitClientModeOn()?'':`<td class="cSpent num" data-label="Potrošeno">${orderMoney(o.spent_amount)}</td>`) +
+        `<td class="cCharged num" data-label="Naplaćeno">${orderMoney(o.charged_amount)}</td>` +
+        (pitClientModeOn()?'':`<td class="cDiff num ${o.difference < 0 ? 'negativeText' : 'positiveText'}" data-label="Razlika">${orderMoney(o.difference)}</td>`) +
         `<td class="cAct"><button class="linkBtn" data-view="${o.id}">Detalji</button></td>` +
         `</tr>`).join('')}</tbody></table>${rows.length ? '' : '<div class="empty">Nema radnih naloga.</div>'}</div>`;
 }
@@ -853,7 +864,7 @@ async function listPage(type, params = {}) {
                 <input class="search" id="searchInput" placeholder="Pretraži ${isOrder ? 'naloge, klijente, vozila, kodove grešaka' : type==='services'?'usluge':''}…" value="${esc(searchValue)}">
             </div>
             <div class="${isOrder?'ad-order-primary':''}" style="display:flex; gap:8px;">
-                ${isOrder ? `<button class="secondary" id="toggleFiltersBtn">⚙️ Filteri ${hasActiveFilters ? '(aktivni)' : ''}</button>` : ''}
+                ${isOrder ? `<label class="ad-order-currency">Valuta prikaza <select id="orderListCurrency">${currencyOptions()}</select></label><button class="secondary" id="toggleFiltersBtn">⚙️ Filteri ${hasActiveFilters ? '(aktivni)' : ''}</button>` : ''}
                 ${pitClientModeOn()?'':`<button class="primary" id="addEntity">+ Dodaj ${name}</button>`}
             </div>
         </div>
@@ -948,6 +959,7 @@ async function listPage(type, params = {}) {
         $('#adViewCards').setAttribute('aria-pressed', String(mode === 'cards'));
     };
     renderTable(searchValue);
+    if(isOrder) $('#orderListCurrency').onchange=e=>{setDisplayCurrency(e.target.value);renderTable(currentQ,false);};
     if(isOrder&&!pitClientModeOn()){
       const toggle=$('#pit5ArchiveToggle');
       const updateArchive=()=>{if(!toggle?.isConnected||pitClientModeOn())return;toggle.hidden=!(PitWorkshop.cached()?.archived.length);toggle.textContent=includeArchived?'Sakrij arhivirane':'Prikaži arhivirane';toggle.setAttribute('aria-pressed',String(includeArchived));renderTable(currentQ,false);};
@@ -1462,10 +1474,10 @@ async function viewOrder(id, returnClient = null, returnVehicle = null) {
                 (codes.length ? `<h4>Kodovi grešaka</h4><div class="ad-order-codes">${codes.map(c => `<span class="badge warn">${esc(c)}</span>`).join('')}</div>` : '') +
                 (o.dtc_details ? `<h4>DTC opisi / status</h4>${text(o.dtc_details.replace(/[ \t]*\[(?:Generic|OEM)\](?=[ \t]*$)/gim,''))}` : '')) : '') +
             section('work','Izvršeni posao',text(o.description) + (pitClientModeOn()?'':`<div class="ad-order-note"><h4>Napomena</h4>${text(o.notes || 'Bez napomene')}</div>`)) +
-            section('finance','Finansijski pregled',`<div class="moneyFields"><div class="summaryRow">` +
-            (pitClientModeOn()?'':`<div>Potrošeno<h3>${fmt(o.spent_amount)}</h3></div>`) +
-            `<div>Naplaćeno<h3>${fmt(o.charged_amount)}</h3></div>` +
-            (pitClientModeOn()?'':`<div>Razlika<h3 class="${o.difference < 0 ? 'negativeText' : 'positiveText'}">${fmt(o.difference)}</h3></div>`) +
+            section('finance','Finansijski pregled',`<label>Valuta prikaza <select id="orderDetailCurrency">${currencyOptions()}</select></label><div class="moneyFields"><div class="summaryRow">` +
+            (pitClientModeOn()?'':`<div>Potrošeno<h3>${orderMoney(o.spent_amount)}</h3></div>`) +
+            `<div>Naplaćeno<h3>${orderMoney(o.charged_amount)}</h3></div>` +
+            (pitClientModeOn()?'':`<div>Razlika<h3 class="${o.difference < 0 ? 'negativeText' : 'positiveText'}">${orderMoney(o.difference)}</h3></div>`) +
             `</div></div>`) +
             section('photos','Slike i PDF',`<div class="photoGrid" id="photoGrid"></div>` +
             (pitClientModeOn()?'':`<details class="ad-order-upload-fold"><summary>Dodavanje slika i PDF dokumenata</summary><div class="ad-order-photo-upload"><input type="file" id="photoInput" accept="image/*,application/pdf,.pdf" multiple><button class="secondary" id="uploadPhotos">Dodaj priloge</button><p class="subtle">PDF do 750 KB; ukupno 12 priloga po nalogu.</p></div></details>`)) +
@@ -1511,6 +1523,7 @@ async function viewOrder(id, returnClient = null, returnVehicle = null) {
         if ($('#backVehicleOrder')) $('#backVehicleOrder').onclick=async()=>{if(await PitPolish.allowLeave($('#modal'))) Workspace31.vehicleProfile(returnVehicle,false,returnClient);};
         $('#orderVehicleHistory').onclick=async()=>{if(!o.vehicle_id)return;await Workspace31.vehicleProfile(o.vehicle_id,true,returnClient,id);};
         PitWorkshop.bindOrder(o);
+        $('#orderDetailCurrency').onchange=e=>{setDisplayCurrency(e.target.value);viewOrder(id,returnClient,returnVehicle);};
         setupOrderDetailTabs();
         const titleStatus=document.createElement('span');
         titleStatus.className='ad-order-title-status';
@@ -1583,6 +1596,21 @@ function ranking(items) {
     ).join('');
 }
 
+const earningTools = {foxflash:'FoxFlash',flex:'FLEX',otofix:'OTOFIX',other:'Ostalo'};
+function toolEarnings(rows,archive){
+    const byFolder=new Map();for(const x of archive){if(!byFolder.has(x.folder))byFolder.set(x.folder,[]);byFolder.get(x.folder).push(x);}
+    const result=Object.fromEntries(Object.keys(earningTools).map(k=>[k,{count:0,charged:0,spent:0,orders:[]}]));
+    for(const o of rows){if(o.status!=='done'&&o.status!=='delivered')continue;const folder=String(o.id)+'_'+String(o.created_at||o.date||'').replace(/[^a-zA-Z0-9-]/g,'_');const files=byFolder.get(folder)||[];const k=files.length?(files.some(x=>/mmf2$/i.test(String(x.name).trim()))?'flex':'foxflash'):/dijagnostik|дијагностик|pregled|преглед|prover|provjer|провер|провјер|pronalaz|pronalas|pronađ|pronadj|проналаз|проналас|пронађ|otkriv|открив|otkriven|откривен/i.test([o.description,o.complaint,o.notes].join(' '))?'otofix':'other';const r=result[k];r.orders.push(o);r.count++;r.charged+=Number(o.charged_amount)||0;r.spent+=Number(o.spent_amount)||0;}
+    return result;
+}
+function earningMoney(charged,spent){
+    const profit=(Number(charged)||0)-(Number(spent)||0);
+    return `<div class="earningMoney moneyFields"><div class="summaryRow"><div>Naplaćeno<h3>${orderMoney(charged)}</h3></div><div>Potrošeno<h3>${orderMoney(spent)}</h3></div><div>Zarada<h3 class="${profit>0?'positiveText':'negativeText'}">${orderMoney(profit)}</h3></div></div></div>`;
+}
+function toolEarningsHtml(rows,archive){
+    return Object.entries(toolEarnings(rows,archive)).map(([k,r])=>`<section class="earningToolCard"><div class="earningToolHead"><div><h4>${earningTools[k]}</h4><span class="subtle">${r.count} naloga</span></div><button type="button" class="secondary" data-earning-tool="${k}">Prikaži naloge ›</button></div>${earningMoney(r.charged,r.spent)}</section>`).join('');
+}
+
 let statsPreferenceOwner;
 async function statsPage(range = null) {
     const prefKey='autodesk.stats.period.'+(CloudSync.currentUser()?.uid || 'local');
@@ -1603,6 +1631,7 @@ async function statsPage(range = null) {
 
     let q = '?from=' + range.from + '&to=' + range.to,
         s = await api('/stats' + q);
+    const earningRows=pitClientModeOn()?[]:await api('/orders'+q);
     state.firstDate = s.firstDate || '';
     prepareContentMotion('stats', true);
         
@@ -1620,12 +1649,20 @@ async function statsPage(range = null) {
         statCard('Broj naloga', s.totals.count) +
         statCard('Prosečno naplaćeno', fmt(s.totals.average)) +
         `</div></section>` +
+        (pitClientModeOn()?'':panel('earnings','Zarada po alatima',`<label>Valuta prikaza <select id="toolEarningsCurrency">${currencyOptions()}</select></label><p class="subtle">Završeni nalozi u izabranom periodu. Zarada = naplaćeno − potrošeno. Alat se automatski određuje iz ECU arhive, a ostala dijagnostika pripada OTOFIX-u.</p><div id="toolEarningsRows">Učitavanje ECU arhive…</div>`,true)) +
         panel('trend','Finansijsko kretanje',chart(s.trend),true) +
         `<div class="stColumns">` + panel('makes','Najčešće servisirane marke',ranking(s.makes)) + panel('clients','Najaktivniji klijenti',ranking(s.active)) + `</div>` +
         panel('dtc','Najčešći kodovi grešaka',ranking(s.dtc)) +
         panel('tools','Alati i dobavljači ECU fajlova','<button class="secondary" data-load-tool-stats>Učitaj statistiku arhive</button><div data-tool-stats></div>') + `</div>`;
     if(state.period === 'custom') { $('#fromDate').value = range.from; $('#toDate').value = range.to; }
     $('#content').querySelectorAll('[data-st-panel]').forEach(el => el.addEventListener('toggle', () => {try {localStorage.setItem('autodesk.stats.panel.' + el.dataset.stPanel, el.open?'1':'0');} catch {}}));
+    if($('#toolEarningsCurrency')) {
+        const out=$('#toolEarningsRows'), select=$('#toolEarningsCurrency');let archive=null;
+        const render=()=>{if(out.isConnected&&!pitClientModeOn()&&archive!==null)out.innerHTML=toolEarningsHtml(earningRows,archive);};
+        out.onclick=e=>{const b=e.target.closest('[data-earning-tool]');if(!b||archive===null||pitClientModeOn())return;const k=b.dataset.earningTool;const group=toolEarnings(earningRows,archive)[k];if(!group)return;const orders=[...group.orders].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));const d=pitDialog(earningTools[k]+' · '+orders.length+' naloga',`<div class="earningSummary"><span>${esc(fd(range.from))} – ${esc(fd(range.to))}</span><strong class="${group.charged>group.spent?'positiveText':'negativeText'}">${orderMoney(group.charged-group.spent)} <small>zarada</small></strong></div><div class="earningOrderList">${orders.map((o,i)=>`<section class="earningOrderCard"><div class="earningOrderTop"><span class="subtle">${esc(fd(o.date))}</span><button type="button" class="secondary" data-earning-order="${i}">${esc(o.order_number)} ›</button></div><h3>${esc(o.vehicle_name||'')}</h3><div class="subtle">${esc(o.client_name||'')}</div><p class="earningDescription">${esc(o.description||'')}</p>${earningMoney(o.charged_amount,o.spent_amount)}</section>`).join('')||'<p class="subtle">Nema naloga u ovom periodu.</p>'}</div>`);d.classList.add('earningDetailsDialog');d.querySelectorAll('[data-earning-order]').forEach(btn=>btn.onclick=()=>{if(pitClientModeOn()){d.close();return;}const o=orders[Number(btn.dataset.earningOrder)];d.close();viewOrder(o.id);});};
+        select.onchange=e=>{setDisplayCurrency(e.target.value);render();};
+        (async()=>{try{let data=earningRows.length?await CloudSync.orderFileRequest(earningRows[0],'ARCHIVE'):[];if(data===null){data=[];for(const o of earningRows){if(!out.isConnected||pitClientModeOn())return;const files=await CloudSync.orderFileRequest(o,'LIST');const folder=String(o.id)+'_'+String(o.created_at||o.date||'').replace(/[^a-zA-Z0-9-]/g,'_');for(const f of files)data.push({...f,folder});}}if(!Array.isArray(data))throw Error('Arhiva nije dostupna.');archive=data;render();}catch(e){if(out.isConnected)out.textContent='Zarada po alatima nije dostupna: '+e.message;}})();
+    }
     const tools=$('[data-st-panel="tools"]');tools.querySelector('button').onclick=async()=>{const b=tools.querySelector('button'),out=tools.querySelector('[data-tool-stats]');b.disabled=true;out.textContent='Učitavanje arhive…';try{const rows=await api('/orders'+q);const all=rows.length?await CloudSync.orderFileRequest(rows[0],'ARCHIVE'):[];if(!tools.isConnected||pitClientModeOn())return;if(!Array.isArray(all))throw Error('Zbirni pregled arhive nije dostupan.');const folders=new Set(rows.map(o=>String(o.id)+'_'+String(o.created_at||o.date||'').replace(/[^a-zA-Z0-9-]/g,'_')));const counts=new Map();for(const x of all){if(!folders.has(x.folder))continue;const label=/mmf2$/i.test(x.name)?'FLEX · BVFiles':'FoxFlash · STGFiles';counts.set(label,(counts.get(label)||0)+1);}out.innerHTML=ranking([...counts].map(([name,count])=>({name,count})))+'<p class="subtle">Broj fajlova prema ekstenziji; procena, ne potvrđena evidencija alata.</p>';}catch(e){out.textContent=e.message;}finally{b.disabled=false;}};
     wirePeriod(next => { if(state.period==='custom')state.statsCustomRange=next;try{localStorage.setItem(prefKey,JSON.stringify({period:state.period,month:state.statsMonth,range:state.statsCustomRange}));}catch{} return statsPage(next); });
     $('#exportCsv').onclick = () => download('/export.csv' + q, 'autodesk-izvestaj.csv');
@@ -1633,10 +1670,10 @@ async function statsPage(range = null) {
 }
 
 function orderPdfOptions(o,id) {
-    const d=pitDialog('Podešavanja PDF dokumenta',`<div class="ad-pdf-options"><fieldset><legend>Sadržaj dokumenta</legend><label><input type="checkbox" data-pdf-descriptions checked> Uključi opise kodova grešaka</label><label><input type="checkbox" data-pdf-photos ${o.photos?.length?'checked':'disabled'}> Uključi fotografije</label><label><input type="checkbox" data-pdf-intake> Potvrda o preuzimanju vozila</label></fieldset><div class="formActions"><button type="button" class="secondary" data-pdf-cancel>Otkaži</button><button type="button" class="primary" data-pdf-generate>Generiši PDF</button></div></div>`);
+    const d=pitDialog('Podešavanja PDF dokumenta',`<div class="ad-pdf-options"><fieldset><legend>Sadržaj dokumenta</legend><label class="ad-pdf-currency-row">Valuta PDF-a <select data-compact-select data-pdf-currency>${currencyOptions()}</select></label><small>1 EUR = 120 RSD</small><label><input type="checkbox" data-pdf-descriptions checked> Uključi opise kodova grešaka</label><label><input type="checkbox" data-pdf-photos ${o.photos?.length?'checked':'disabled'}> Uključi fotografije</label><label><input type="checkbox" data-pdf-intake> Potvrda o preuzimanju vozila</label></fieldset><div class="formActions"><button type="button" class="secondary" data-pdf-cancel>Otkaži</button><button type="button" class="primary" data-pdf-generate>Generiši PDF</button></div></div>`);
     d.querySelector('[data-pdf-cancel]').onclick=()=>d.close();
     d.querySelector('[data-pdf-generate]').onclick=()=>{
-        const params=new URLSearchParams({descriptions:d.querySelector('[data-pdf-descriptions]').checked?'1':'0',photos:d.querySelector('[data-pdf-photos]').checked?'1':'0',intake:d.querySelector('[data-pdf-intake]').checked?'1':'0'});
+        const params=new URLSearchParams({currency:d.querySelector('[data-pdf-currency]').value,descriptions:d.querySelector('[data-pdf-descriptions]').checked?'1':'0',photos:d.querySelector('[data-pdf-photos]').checked?'1':'0',intake:d.querySelector('[data-pdf-intake]').checked?'1':'0'});
         d.close();download('/orders/'+id+'/pdf?'+params.toString(),o.order_number.replace(/\//g,'-')+'.pdf');
     };
 }
