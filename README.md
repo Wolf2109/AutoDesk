@@ -356,3 +356,6 @@ Pregled promena, ograničenja i testovi: [docs/AUTODESK-3.1.md](docs/AUTODESK-3.
 
 ### 4.2.0
 - Objedinjeno izdanje unapređenja PDF dokumenata, prikaza valuta, ECU arhive, pretraga i automatske evidencije zarade po alatima.
+
+### 4.2.1
+- Prilagođeno zaglavlje kalendara za računar i telefon, sa punim prikazom godine.

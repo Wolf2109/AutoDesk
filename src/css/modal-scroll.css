@@ -1,0 +1,94 @@
+/* Keep the existing close controls reachable inside every shared scrolling dialog. */
+html[data-theme] #modal:not(.fuQrModal) > .dialog > .modalTop,
+html[data-theme] #modal.ad31-vehicle-modal > .dialog > .modalTop,
+html[data-theme] dialog.pitDialog > .pitDialogHead,
+html[data-theme] dialog.ad31-profile-popup > .ad31-popup-header,
+html[data-theme] dialog.ad31-profile-popup[aria-label="Profil vozila"] > .ad31-popup-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 20;
+  flex-shrink: 0;
+  background: var(--card) !important;
+  padding-block: 8px !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+/* These dialogs already scroll their inner list, not the header. */
+html[data-theme] dialog.earningDetailsDialog > .pitDialogHead { flex-shrink: 0; }
+:is(#closeModal,.pitClose,.ad31-popup-close,.hx-repo-close) { flex-shrink: 0; }
+.orderLightbox > .pitGalleryControls {
+  position: sticky; top: 0; z-index: 20; background: var(--card);
+  padding-block: 6px;
+}
+.hx-repo-head { flex-shrink: 0; }
+.hx-repo-list { min-height: 0; }
+/* Confirmation and token dialogs use Cancel rather than an X. */
+.ad-confirm .ad-confirm-actions,
+dialog > form[method="dialog"] > .formActions {
+  position: sticky; bottom: 0; z-index: 2; background: var(--card); padding-block: 8px;
+}
+
+/* Full-bleed frosted headers: keep the body inset, not the header. */
+html[data-theme] :is(#modal:not(.fuQrModal) > .dialog, #modal.ad31-vehicle-modal > .dialog, dialog.pitDialog:not(.earningDetailsDialog), dialog.ad31-profile-popup, dialog.ad31-profile-popup[aria-label="Profil vozila"]) {
+  --modal-inset: 22px;
+  padding: 0 var(--modal-inset) var(--modal-inset) !important;
+}
+@media (max-width:600px) {
+  html[data-theme] :is(#modal:not(.fuQrModal) > .dialog, #modal.ad31-vehicle-modal > .dialog, dialog.pitDialog:not(.earningDetailsDialog), dialog.ad31-profile-popup, dialog.ad31-profile-popup[aria-label="Profil vozila"]) { --modal-inset: 14px; }
+}
+html[data-theme] :is(#modal:not(.fuQrModal) > .dialog > .modalTop, #modal.ad31-vehicle-modal > .dialog > .modalTop, dialog.pitDialog:not(.earningDetailsDialog) > .pitDialogHead, dialog.ad31-profile-popup > .ad31-popup-header, dialog.ad31-profile-popup[aria-label="Profil vozila"] > .ad31-popup-header) {
+  margin: 0 calc(-1 * var(--modal-inset)) 18px !important;
+  padding: 12px var(--modal-inset) !important;
+  width: auto !important;
+  align-self: stretch;
+  border-bottom: 1px solid var(--line-strong) !important;
+}
+html[data-theme] dialog.pitDialog.earningDetailsDialog > .pitDialogHead {
+  margin: 0 !important;
+  padding: 12px 20px !important;
+}
+html[data-theme] .orderLightbox { padding-top: 0; }
+html[data-theme] .orderLightbox > .pitGalleryControls { margin-inline: -14px; padding: 8px 14px; }
+@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  html[data-theme] :is(#modal:not(.fuQrModal) > .dialog > .modalTop, #modal.ad31-vehicle-modal > .dialog > .modalTop, dialog.pitDialog > .pitDialogHead, dialog.pitDialog.earningDetailsDialog > .pitDialogHead, dialog.ad31-profile-popup > .ad31-popup-header, dialog.ad31-profile-popup[aria-label="Profil vozila"] > .ad31-popup-header, .orderLightbox > .pitGalleryControls, .hx-repo-head) {
+    background: rgba(25,27,30,.76) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+    backdrop-filter: blur(16px) saturate(145%) !important;
+  }
+  html[data-theme="light"] :is(#modal:not(.fuQrModal) > .dialog > .modalTop, #modal.ad31-vehicle-modal > .dialog > .modalTop, dialog.pitDialog > .pitDialogHead, dialog.pitDialog.earningDetailsDialog > .pitDialogHead, dialog.ad31-profile-popup > .ad31-popup-header, dialog.ad31-profile-popup[aria-label="Profil vozila"] > .ad31-popup-header, .orderLightbox > .pitGalleryControls, .hx-repo-head) {
+    background: rgba(255,255,255,.78) !important;
+  }
+}
+
+/* Full-bleed frosted action bars, matching the sticky modal headers. */
+html[data-theme] :is(#modal:not(.fuQrModal) > .dialog, dialog.pitDialog:not(.earningDetailsDialog), dialog.ad31-profile-popup):has(:is(#modalBody > .formActions:last-child, #modalBody > form > .formActions:last-child, .ad-order-detail > .formActions:last-child, .pitDialogBody > .formActions:last-child, .pitDialogBody > form > .formActions:last-child, form[method="dialog"] > .formActions:last-child)) {
+  padding-bottom: 0 !important;
+}
+html[data-theme] :is(#modal:not(.fuQrModal) #modalBody > .formActions:last-child, #modal:not(.fuQrModal) #modalBody > form > .formActions:last-child, #modal .ad-order-detail > .formActions:last-child, dialog.pitDialog:not(.earningDetailsDialog) .pitDialogBody > .formActions:last-child, dialog.pitDialog:not(.earningDetailsDialog) .pitDialogBody > form > .formActions:last-child, dialog.pitDialog:not(.earningDetailsDialog) > form[method="dialog"] > .formActions:last-child) {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 19;
+  margin: 12px calc(-1 * var(--modal-inset, 22px)) 0 !important;
+  padding: 12px var(--modal-inset, 22px) !important;
+  width: auto !important;
+  align-self: stretch;
+  justify-self: stretch;
+  border-top: 1px solid var(--line-strong) !important;
+  background: var(--card) !important;
+}
+html[data-theme] .ad-confirm { padding-bottom: 0; }
+html[data-theme] .ad-confirm .ad-confirm-actions {
+  margin: 12px -24px 0 !important;
+  padding: 12px 24px !important;
+  border-top: 1px solid var(--line-strong);
+  z-index: 19;
+}
+@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  html[data-theme] :is(#modal:not(.fuQrModal) #modalBody > .formActions:last-child, #modal:not(.fuQrModal) #modalBody > form > .formActions:last-child, #modal .ad-order-detail > .formActions:last-child, dialog.pitDialog:not(.earningDetailsDialog) .pitDialogBody > .formActions:last-child, dialog.pitDialog:not(.earningDetailsDialog) .pitDialogBody > form > .formActions:last-child, dialog.pitDialog:not(.earningDetailsDialog) > form[method="dialog"] > .formActions:last-child, .ad-confirm .ad-confirm-actions) {
+    background: rgba(25,27,30,.76) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+    backdrop-filter: blur(16px) saturate(145%) !important;
+  }
+  html[data-theme="light"] :is(#modal:not(.fuQrModal) #modalBody > .formActions:last-child, #modal:not(.fuQrModal) #modalBody > form > .formActions:last-child, #modal .ad-order-detail > .formActions:last-child, dialog.pitDialog:not(.earningDetailsDialog) .pitDialogBody > .formActions:last-child, dialog.pitDialog:not(.earningDetailsDialog) .pitDialogBody > form > .formActions:last-child, dialog.pitDialog:not(.earningDetailsDialog) > form[method="dialog"] > .formActions:last-child, .ad-confirm .ad-confirm-actions) {
+    background: rgba(255,255,255,.78) !important;
+  }
+}

@@ -427,6 +427,29 @@ const LocalAPI = (() => {
     const next = t => { let id; do { const a = crypto.getRandomValues(new Uint32Array(2)); id = (a[0] & 0xffff) * 4294967296 + a[1]; } while (!id || s[t].some(x => x.id === id)); return id; };
     if (method !== 'GET' && (offline || pendingBase) && (table === 'photos' || table === 'backups' || parts[2] === 'photos' || (table === 'orders' && method === 'DELETE' && s.photos.some(p => p.work_order_id === key)))) err('Za ovu operaciju je potrebna veza i sinhronizovana evidencija.');
 
+    if (table === 'orders' && parts[1] === 'renumber' && method === 'POST') {
+      if (offline || pendingBase || !navigator.onLine) err('Prvo sinhronizujte evidenciju.');
+      if (body.confirm !== true) err('Potvrdite promenu numeracije.');
+      if (s.settings.order_renumbered_v1) err('Numeracija je već sređena.');
+      const rows = [...s.orders];
+      if (rows.some(o => !o.date || !/^\d{4}-\d{2}-\d{2}$/.test(o.date) || !Number.isFinite(Date.parse(o.date)))) err('Svi nalozi moraju imati ispravan datum.');
+      rows.sort((a,b) => a.date.localeCompare(b.date) || orderSerial(a)-orderSerial(b) || String(a.created_at||'').localeCompare(String(b.created_at||'')) || a.id-b.id);
+      const backup = backupName('manual');
+      await CloudSync.putBackup(backup, await snapshotJson(s), 'manual');
+      const counts = {};
+      for (const k of Object.keys(s.ids)) if (/^order_seq_\d{4}$/.test(k)) delete s.ids[k];
+      for (const o of rows) {
+        const year = orderYear(o), n = counts[year] = (counts[year] || 0) + 1;
+        o.order_number = 'RN-' + n + '/' + year.slice(-2);
+        s.ids[yearKey(year)] = n;
+      }
+      s.settings.order_renumbered_v1 = true;
+      // Commit directly against the checked cloud revision; never queue this migration offline.
+      const v = await CloudSync.saveState(s, version);
+      await persist(s, null, v); snapshot = clone(s); version = v; pendingBase = null; lastCheck = lastSync = Date.now();
+      return { count: rows.length, backup };
+    }
+
     if (table === 'settings') {
       if (method === 'GET') return { ...clone(s.settings), next_order_number: nextOrderNumber(s, localToday().slice(0, 4)), order_year: localToday().slice(0, 4) };
       if ('next_order_number' in body) {

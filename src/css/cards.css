@@ -340,3 +340,90 @@ html[data-theme] dialog.pitDialog.earningDetailsDialog .pitDialogBody{height:aut
 .earningDetailsDialog .earningOrderCard .earningDescription{margin:8px 0 12px;}
 @media(max-width:900px){#toolEarningsRows{grid-template-columns:minmax(0,1fr);}}
 @media(max-width:480px){html[data-theme] .earningMoney .summaryRow{gap:4px!important;}html[data-theme] .earningMoney .summaryRow>div{padding:8px 5px!important;font-size:11px;}html[data-theme] dialog.pitDialog.earningDetailsDialog .pitDialogHead{padding:12px 14px!important;}.earningDetailsDialog .earningSummary{padding:10px 14px;}}
+
+/* Radni nalozi: zajednicke visine sekcija i finansije na dnu kartice. */
+html.ad-cards #content .ordersTbl tbody { grid-auto-rows: 1fr; }
+html.ad-cards #content .ordersTbl tbody tr {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  align-content: stretch;
+}
+html.ad-cards #content .ordersTbl tbody tr > .cDesc { align-self: start; }
+html.ad-cards #content .ordersTbl tbody tr > :is(.cSpent, .cCharged, .cDiff) { align-self: stretch; }
+html.ad-cards #content .ordersTbl tbody tr > .cNum { min-height: 44px; align-content: start; }
+html.ad-cards #content .ordersTbl tbody tr > .cWho { min-height: 88px; box-sizing: border-box; }
+
+/* Client cards: dedicated layout, table view stays unchanged. */
+#content .ent-clients .ad-client-card-content,
+#content .ent-clients .ad-entity-actions svg { display:none; }
+html.ad-cards #content .ent-clients tbody { grid-auto-rows:1fr; }
+html.ad-cards #content .ent-clients tbody tr { display:flex; flex-direction:column; gap:14px; padding:16px; }
+html.ad-cards #content .ent-clients tbody tr > td:not(.cMain):not(.cAct),
+html.ad-cards #content .ent-clients .ad-client-table-name,
+html.ad-cards #content .ent-clients td.cMain::before { display:none !important; }
+html.ad-cards #content .ent-clients td.cMain { display:block; font:inherit; letter-spacing:normal; }
+html.ad-cards #content .ent-clients .ad-client-card-content { display:flex; flex-direction:column; gap:14px; }
+.ad-client-heading { display:flex; align-items:center; gap:12px; min-height:52px; }
+.ad-client-avatar { flex:0 0 46px; height:46px; display:grid; place-items:center; border-radius:12px; background:color-mix(in srgb,var(--accent,#e3212b) 15%,transparent); color:var(--accent,#e3212b); font:800 18px/1 var(--f-body, sans-serif); }
+.ad-client-heading strong { display:block; font:750 17px/1.25 var(--f-body,sans-serif); overflow-wrap:anywhere; }
+.ad-client-heading small { display:block; font:400 12px/1.5 var(--f-body,sans-serif); color:var(--muted); }
+.ad-client-contacts { display:grid; gap:9px; border-top:1px solid var(--line-strong,#34363c); padding-top:12px; }
+.ad-client-contacts > div { display:flex; align-items:center; gap:10px; min-height:22px; font-size:13px; }
+.ad-client-contacts svg,.ad-client-counts svg { flex-shrink:0; color:var(--muted); }
+.ad-client-contacts span { min-width:0; overflow-wrap:anywhere; }
+.ad-client-contacts .telLink { color:inherit; }
+.ad-client-missing { color:var(--muted); }
+.ad-client-counts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ad-client-counts > div { display:flex; align-items:center; gap:9px; border:1px solid var(--line-strong,#34363c); border-radius:9px; padding:10px; background:var(--card-hi,transparent); }
+.ad-client-counts span { font:500 11px/1.3 var(--f-body,sans-serif); color:var(--muted); }
+.ad-client-counts strong { display:block; font:750 19px/1.2 var(--f-body,sans-serif); color:var(--text,inherit); margin-top:3px; }
+html.ad-cards #content .ent-clients tbody tr > td.cAct { margin-top:auto; align-self:stretch; padding-top:12px; }
+html.ad-cards #content .ent-clients .ad-entity-actions button { display:flex; align-items:center; justify-content:center; gap:7px; }
+html.ad-cards #content .ent-clients .ad-entity-actions svg { display:block; flex-shrink:0; }
+html.ad-cards #content .ent-clients .ad-entity-actions button.danger { flex:0 0 42px; padding:0; }
+html.ad-cards #content .ent-clients .ad-entity-actions button.danger span { display:none; }
+
+/* Cenovnik: samostalne kartice, nezavisno od prikaza drugih lista. */
+#content .ad-service-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr)); gap:16px; grid-auto-rows:1fr; }
+#content .ad-service-card { display:flex; flex-direction:column; gap:14px; min-width:0; padding:16px; border:1px solid var(--line-strong); border-top:3px solid var(--accent,#e3212b); border-radius:14px; background:var(--card); }
+#content .ad-service-heading { display:flex; align-items:center; gap:12px; min-height:44px; }
+#content .ad-service-heading h4 { margin:0; font:750 17px/1.3 var(--f-body,sans-serif); overflow-wrap:anywhere; }
+#content .ad-service-icon { display:grid; place-items:center; flex:0 0 44px; height:44px; border-radius:11px; background:color-mix(in srgb,var(--accent,#e3212b) 14%,transparent); color:var(--accent,#e3212b); }
+#content .ad-service-price { margin-top:auto; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--card-hi,transparent); display:flex; flex-direction:column; gap:5px; }
+#content .ad-service-price span { color:var(--muted); font:700 10px/1.4 var(--f-body,sans-serif); text-transform:uppercase; letter-spacing:.09em; }
+#content .ad-service-price strong { font:800 26px/1.2 var(--f-body,sans-serif); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+#content .ad-service-actions { display:flex; gap:8px; border-top:1px dashed var(--line-strong); padding-top:12px; }
+#content .ad-service-actions button { display:flex; align-items:center; justify-content:center; gap:7px; min-height:42px; }
+#content .ad-service-actions .secondary { flex:1; }
+#content .ad-service-actions .danger { flex:0 0 44px; padding:0; }
+
+/* Shared financial chart */
+.ad-fin{--fin-gold:#ffba36;--fin-red:#ff727c;--fin-green:#4ade80;min-width:0;display:grid;gap:12px;color:var(--text)}
+html[data-theme=light] .ad-fin{--fin-gold:#946000;--fin-red:#b92339;--fin-green:#16763e}
+.ad-fin .gold{--fin-color:var(--fin-gold)}.ad-fin .red{--fin-color:var(--fin-red)}.ad-fin .green{--fin-color:var(--fin-green)}
+.ad-fin-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}.ad-fin-top select{width:auto;max-width:100%;min-height:34px}
+.ad-fin-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:8px}.ad-fin-metric{border:1px solid var(--line);background:var(--card-hi);border-radius:10px;padding:10px;min-width:0;display:grid;gap:5px}.ad-fin-metric span{font-size:11px;color:var(--muted)}.ad-fin-metric strong{font-size:clamp(14px,1.4vw,22px);color:var(--fin-color);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ad-fin-plot{min-width:0}.ad-fin-plot svg{display:block;width:100%;height:auto;min-height:150px;overflow:visible}.ad-fin-plot text{fill:var(--muted);font-size:12px;font-family:inherit}.ad-fin-grid{stroke:var(--line);stroke-dasharray:3 5;vector-effect:non-scaling-stroke}.ad-fin-line{fill:none;stroke:var(--fin-color);stroke-width:2.4;stroke-linecap:round;vector-effect:non-scaling-stroke}.ad-fin-dot{fill:var(--fin-color)}.ad-fin-hit{cursor:crosshair;outline:none}.ad-fin-hit line{stroke:var(--muted);stroke-dasharray:4 4;opacity:0;pointer-events:none;vector-effect:non-scaling-stroke}.ad-fin-hit:hover line,.ad-fin-hit:focus line{opacity:1}
+.ad-fin-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ad-fin-legend button{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:11px;padding:6px 9px;min-height:30px}.ad-fin-legend button i{width:9px;height:9px;border-radius:50%;background:var(--fin-color)}.ad-fin-legend button[aria-pressed=false]{opacity:.45;text-decoration:line-through}.ad-fin-legend small{margin-left:auto;color:var(--muted)}
+@media(max-width:600px){.ad-fin-plot svg{min-height:170px}.ad-fin-plot text{font-size:17px}.ad-fin-metric{padding:7px}.ad-fin-metrics{gap:5px}}
+
+/* Financial chart: explicit zero reference and angular series. */
+.ad-fin-zero{stroke:var(--muted);stroke-width:1.8;vector-effect:non-scaling-stroke;opacity:.95}.ad-fin-plot text.ad-fin-zero-label{fill:var(--text);font-weight:700}.ad-fin-line{stroke-linejoin:miter;stroke-linecap:butt}
+
+/* Work-order filters: aligned, responsive fields and actions. */
+#content #filtersPanel {padding:16px;border-radius:12px;background:var(--card);}
+#filtersPanel .ad-filter-heading {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+#filtersPanel .ad-filter-heading strong {font-size:14px;color:var(--text);}
+#filtersPanel .ad-filter-heading small {font-size:12px;color:var(--muted);}
+#content #filtersPanel .ad-order-filters {display:grid;grid-template-columns:repeat(2,minmax(125px,.85fr)) repeat(3,minmax(125px,1.2fr)) auto;align-items:end;gap:12px;}
+#filtersPanel .ad-filter-field {display:grid;gap:6px;min-width:0;}
+#filtersPanel .ad-filter-field label {font-size:11px;font-weight:650;color:var(--muted);letter-spacing:.025em;}
+#filtersPanel .ad-filter-field :is(input[type=date],select,.shared-select,.vs-picker,.vs-input) {width:100%;min-width:0;max-width:100%;}
+#filtersPanel .ad-filter-field :is(input[type=date],select,.vs-input) {min-height:44px;border-radius:8px;}
+#filtersPanel .ad-filter-actions {display:flex;gap:8px;align-items:center;}
+#filtersPanel .ad-filter-actions button {min-height:44px;white-space:nowrap;}
+#toggleFiltersBtn {display:inline-flex;align-items:center;justify-content:center;gap:7px;}
+#toggleFiltersBtn[aria-expanded=true] {border-color:var(--accent);}
+#toggleFiltersBtn .ad-filter-count {display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--accent);color:white;font-size:11px;}
+@media(max-width:1250px){#content #filtersPanel .ad-order-filters {grid-template-columns:repeat(3,minmax(0,1fr));}#filtersPanel .ad-filter-actions button {flex:1;}}
+@media(max-width:760px){#content #filtersPanel .ad-order-filters {grid-template-columns:repeat(2,minmax(0,1fr));}#filtersPanel .ad-filter-actions {grid-column:1/-1;}#content #filtersPanel {padding:12px;}}
+@media(max-width:360px){#content #filtersPanel .ad-order-filters {grid-template-columns:minmax(0,1fr);}}

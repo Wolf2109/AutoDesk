@@ -17,7 +17,7 @@
   }
 
   function enhance(select) {
-    if (select.hasAttribute('data-native-select') || select.classList.contains('ad-inline-status') || controls.has(select) || select.multiple || select.size > 1) return;
+    if (controls.has(select) || select.multiple || select.size > 1) return;
     const wrap = el('div','vs-host shared-select'), picker = el('div','vs-picker'), line = el('div','vs-input');
     const input = el('input',''), toggle = el('button','vs-toggle'), portal = el('div','vs-host shared-select-portal'), list = el('div','vs-options');
     const id = `shared-select-${++counter}`;
@@ -89,6 +89,7 @@
       if (!matches.length) { const p = el('p','subtle'); p.textContent = 'Nema rezultata'; list.append(p); }
       const layer = select.closest('.hx-repo, .hx');
       portal.classList.toggle('hx-select-portal', !!layer);
+      portal.classList.toggle('ad-date-select-portal', !!select.closest('.ad-date-picker'));
       (select.closest('dialog') || document.body).append(portal); list.hidden = false; list.scrollTop = 0; position();
       if (sel > 0) { const b = list.children[sel]; if (b) list.scrollTop = Math.max(0, b.offsetTop - (list.clientHeight - b.offsetHeight) / 2); }
     }
@@ -122,6 +123,7 @@
     };
     input.onkeydown = keys; toggle.onkeydown = keys;
     select.addEventListener('focus', () => input.focus());
+    select.addEventListener('click', e => { e.preventDefault(); });
     select.addEventListener('invalid', () => { input.setAttribute('aria-invalid','true'); input.focus(); });
     select.addEventListener('change', () => { input.removeAttribute('aria-invalid'); queueMicrotask(sync); });
     line.append(input, display, toggle); picker.append(line); wrap.append(picker); select.after(wrap);
@@ -173,6 +175,10 @@
     });
   }
   const inside = t => current && (current.wrap.contains(t) || current.portal.contains(t));
+  document.addEventListener('click', e => {
+    const label = e.target.closest?.('label');
+    if (label && label.control?.matches('select.shared-native-select') && !e.target.closest('.shared-select, button, input, a')) e.preventDefault();
+  }, true);
   document.addEventListener('pointerdown', e => { if (current && !inside(e.target)) current.close(); }, true);
   document.addEventListener('focusin', e => { if (current && !inside(e.target) && e.target !== current.select) current.close(); });
   window.addEventListener('scroll', e => { if (current && !current.portal.contains(e.target)) reposition(); }, {capture:true, passive:true});

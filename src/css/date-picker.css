@@ -1,0 +1,39 @@
+.ad-date-picker{position:fixed;z-index:2147483000;width:min(326px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:12px;background:var(--card);color:var(--text);border:1px solid var(--line-strong);border-radius:14px;box-shadow:0 12px 40px #0006;font:14px/1.4 var(--f-body);}
+.ad-date-picker .ad-date-head{display:grid;grid-template-columns:32px minmax(0,1fr) 70px 32px;gap:5px;align-items:center;margin-bottom:10px;}
+.ad-date-picker button,.ad-date-picker select,.ad-date-picker input{min-width:0;width:100%;min-height:34px;padding:4px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text);font:inherit;text-align:center;}
+.ad-date-picker select,.ad-date-picker input,.ad-date-picker .ad-date-head button{background:var(--card-hi);border-color:var(--line-strong);}
+.ad-date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;align-items:center;}
+.ad-date-grid span{font-size:11px;color:var(--muted);padding:5px 0;}
+.ad-date-picker button.outside{color:var(--muted);opacity:.55;}.ad-date-picker button.today{border-color:var(--accent);}.ad-date-picker button[aria-pressed=true]{background:var(--accent);color:#fff;opacity:1;font-weight:700;}.ad-date-picker button:disabled{opacity:.25;}.ad-date-picker button:hover:not(:disabled):not([aria-pressed=true]){background:var(--accent-soft);}
+.ad-date-foot{display:flex;gap:8px;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;}.ad-date-foot button{background:var(--card-hi);border-color:var(--line-strong);}.ad-date-foot button:last-child{color:var(--accent-hi);}
+input[type=date]{cursor:pointer;}input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;}
+
+/* Calendar uses the shared themed dropdown, with its portal above the calendar. */
+.ad-date-select-portal{z-index:2147483001!important;}
+.ad-date-head .shared-select{min-width:0;width:100%;margin:0;}
+.ad-date-head .vs-input{min-height:34px;height:34px;}
+.ad-date-head .vs-input input{min-height:0;height:100%;padding:0 5px;text-align:left;border:0;background:transparent;}
+.ad-date-head .vs-toggle{width:26px;min-width:26px;min-height:0;height:100%;padding:0;border:0;border-left:1px solid var(--line);}
+.ad-date-head .vs-toggle svg{width:15px;height:15px;}
+.ad-date-head .vs-selected-text{font-size:12px;}
+.ad-date-head{grid-template-columns:28px minmax(0,1fr) 86px 28px!important;}
+
+/* 4.2.1: compact calendar controls override the full-size shared selects. */
+html body .ad-date-picker{width:min(360px,calc(100vw - 16px));box-sizing:border-box;}
+html body .ad-date-picker .ad-date-head{grid-template-columns:28px minmax(0,1fr) minmax(88px, .72fr) 28px!important;gap:5px;}
+html body .ad-date-picker .shared-select .vs-input{height:36px!important;min-height:36px!important;align-items:center!important;}
+html body .ad-date-picker .shared-select .vs-toggle{flex:0 0 24px!important;width:24px!important;min-width:24px!important;height:100%!important;min-height:0!important;}
+html body .ad-date-picker .shared-select .vs-input input{font-size:13px!important;padding:0 5px!important;}
+html body .ad-date-picker .shared-select .vs-selected-text{font-size:13px!important;padding:0 5px!important;white-space:nowrap!important;overflow:visible!important;}
+html body .ad-date-picker .shared-select .vs-input input.is-compact{ text-overflow:clip; }
+@media(max-width:360px){
+ html body .ad-date-picker{padding:8px;}
+ html body .ad-date-picker .ad-date-head{grid-template-columns:24px minmax(0,1fr) 80px 24px!important;gap:3px;}
+ html body .ad-date-picker .shared-select .vs-toggle{flex-basis:20px!important;width:20px!important;min-width:20px!important;}
+ html body .ad-date-picker .shared-select .vs-input input,html body .ad-date-picker .shared-select .vs-selected-text{font-size:12px!important;padding-inline:4px!important;}
+}
+@media(max-width:300px){html body .ad-date-picker .ad-date-head{grid-template-columns:24px minmax(0,1fr) 24px!important;}html body .ad-date-picker .ad-date-head > .shared-select:nth-of-type(2){grid-column:2;grid-row:2;}html body .ad-date-picker .ad-date-head > button:last-child{grid-column:3;grid-row:1;}}
+
+/* Calendar dropdown arrows: full-height centered hit area. */
+html body .ad-date-picker .shared-select .vs-input > .vs-toggle {display:flex!important;align-items:center!important;justify-content:center!important;align-self:stretch!important;position:relative!important;inset:auto!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;box-sizing:border-box!important;border:0!important;border-left:1px solid var(--line)!important;border-radius:0 7px 7px 0!important;}
+html body .ad-date-picker .shared-select .vs-toggle svg {display:block!important;position:static!important;flex:none!important;width:14px!important;height:14px!important;margin:0!important;}

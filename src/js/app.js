@@ -574,45 +574,36 @@ function confirmInApp(message, labels = {}) {
         dlg.showModal();
     });
 }
-function chart(data) {
-    if (!data.length) return '<div class="empty">Nema podataka za grafikon.</div>';
-    let W = 800, H = 240, px = 12, py = 24, base = H - py, n = data.length,
-        peak = Math.max(0, ...data.flatMap(x => pitClientModeOn()?[x.charged]:[x.spent,x.charged])),
-        unit = state.currency === 'EUR' ? 5000 : 100000,
-        rough = Math.max(1, peak / (unit * 4)),
-        magnitude = 10 ** Math.floor(Math.log10(rough)),
-        tick = unit * magnitude * ([1, 2, 5, 10].find(v => v * magnitude >= rough) || 10),
-        max = tick * Math.max(2, Math.ceil(peak / tick)),
-        ticks = Array.from({length: Math.round(max / tick) + 1}, (_, i) => i * tick / max),
-        X = i => px + i * (W - 2 * px) / Math.max(1, n - 1),
-        Y = v => base - (v / max) * (H - 2 * py),
-        xy = key => data.map((x, i) => [X(i), Y(x[key])]),
-        line = key => xy(key).map(p => p.join(',')).join(' '),
-        c = xy('charged'),
-        area = `${c[0][0]},${base} ${line('charged')} ${c[c.length - 1][0]},${base}`,
-        grid = ticks.map(f => `<line x1="${px}" x2="${W - px}" y1="${py + f * (H - 2 * py)}" y2="${py + f * (H - 2 * py)}"/>`).join('');
-
-    // Cifre na grafikonu: iznosi (bez decimala) iznad/ispod tačaka, datumi ispod ose i skala sa leve strane.
-    const short = v => nf(Math.round((Number(v) || 0) / 100));
-    const step = Math.max(1, Math.ceil(n / 8));
-    const labeled = i => i === n - 1 || (i % step === 0 && n - 1 - i >= step / 2);
-    let labels = '';
-    data.forEach((d, i) => {
-        if (!labeled(i)) return;
-        const left = (X(i) / W * 100).toFixed(2), edge = n > 1 ? (i === 0 ? 'first' : i === n - 1 ? 'last' : '') : '';
-        labels += `<span class="cv gold ${edge}" style="left:${left}%;top:${(Y(d.charged) / H * 100).toFixed(2)}%">${short(d.charged)}</span>`;
-        if (!pitClientModeOn() && d.spent > 0) labels += `<span class="cv red ${edge}" style="left:${left}%;top:${(Y(d.spent) / H * 100).toFixed(2)}%">${short(d.spent)}</span>`;
-        labels += `<span class="cx ${edge}" style="left:${left}%">${esc(d.date.slice(8, 10) + '.' + d.date.slice(5, 7) + '.')}</span>`;
+let financeChartId=0;
+function chart(data, range, dashboardMode=false) {
+    const privateMode=pitClientModeOn(), id='adFinance'+(++financeChartId);
+    const series=[['charged','Naplaćeno','gold'],...(!privateMode?[['spent','Potrošeno','red'],['profit','Zarada','green']]:[])];
+    const rows=data.map(d=>({date:d.date,charged:Number(d.charged)||0,...(!privateMode?{spent:Number(d.spent)||0,profit:(Number(d.charged)||0)-(Number(d.spent)||0)}:{})}));
+    const totals=series.map(([k,l,c])=>`<div class="ad-fin-metric ${c}"><span>${l}</span><strong>${esc(fmt(rows.reduce((a,d)=>a+d[k],0)))}</strong></div>`).join('');
+    const controls=dashboardMode?`<select data-fin-period aria-label="Period grafikona">${[['week','Poslednjih 7 dana'],['month','Ovaj mesec'],['prevmonth','Prethodni mesec'],['year','Ova godina']].map(([v,l])=>`<option value="${v}" ${v==='month'?'selected':''}>${l}</option>`).join('')}</select>`:'';
+    const header=`<div class="ad-fin-top"><span>${esc(fd(range.from))} – ${esc(fd(range.to))}</span>${controls}</div><div class="ad-fin-metrics">${totals}</div>`;
+    if(!rows.length)return `<div class="ad-fin" data-fin-chart>${header}<div class="empty">Nema podataka za grafikon.</div></div>`;
+    const W=800,H=240,L=65,R=20,T=16,B=32, n=rows.length;
+    const values=rows.flatMap(d=>series.map(([k])=>d[k]));
+    const low=values.reduce((a,v)=>Math.min(a,v),0),high=values.reduce((a,v)=>Math.max(a,v),0);
+    const rough=Math.max(1,(high-low)/4), mag=10**Math.floor(Math.log10(rough)),tick=mag*([1,2,5,10].find(v=>v*mag>=rough)||10);
+    const min=Math.floor(low/tick)*tick,max=Math.max(min+tick,Math.ceil(high/tick)*tick);
+    const X=i=>n===1?(L+W-R)/2:L+i*(W-L-R)/(n-1), Y=v=>T+(max-v)/(max-min)*(H-T-B);
+    const path=k=>rows.map((d,i)=>`${i?'L':'M'}${X(i)},${Y(d[k])}`).join(' ');
+    const grid=Array.from({length:Math.round((max-min)/tick)+1},(_,i)=>{const v=min+i*tick,y=Y(v),zero=v===0;return `<line class="${zero?'ad-fin-zero':'ad-fin-grid'}" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text ${zero?'class="ad-fin-zero-label"':''} x="${L-9}" y="${y+4}" text-anchor="end">${esc(nf(v/100))}</text>`;}).join('');
+    const step=Math.max(1,Math.ceil(n/6));
+    const dates=rows.map((d,i)=>i===n-1||(i%step===0&&n-1-i>=step/2)?`<text x="${X(i)}" y="${H-8}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${esc(d.date.slice(8,10)+'.'+d.date.slice(5,7)+'.')}</text>`:'').join('');
+    const lines=series.map(([k,l,c])=>`<g data-fin-series="${k}" class="${c}">${k==='charged'&&n>1?`<path d="${path(k)} L${X(n-1)},${Y(0)} L${X(0)},${Y(0)} Z" fill="url(#${id})" stroke="none"/>`:''}<path class="ad-fin-line" d="${path(k)}"/>${rows.map((d,i)=>`<circle class="ad-fin-dot" cx="${X(i)}" cy="${Y(d[k])}" r="${n===1?5:2.5}"/>`).join('')}</g>`).join('');
+    const points=rows.map((d,i)=>{const tip=[fd(d.date),...series.map(([k,l])=>l+': '+fmt(d[k]))].join('\n');const left=i===0?L:(X(i-1)+X(i))/2,right=i===n-1?W-R:(X(i)+X(i+1))/2;return `<g class="ad-fin-hit" tabindex="0" role="img" aria-label="${esc(tip)}" data-tooltip="${esc(tip)}"><rect x="${left}" y="${T}" width="${right-left}" height="${H-T-B}" fill="transparent"/><line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}"/></g>`;}).join('');
+    return `<div class="ad-fin" data-fin-chart>${header}<div class="ad-fin-plot"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Finansijsko kretanje"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--fin-gold)" stop-opacity=".24"/><stop offset="1" stop-color="var(--fin-gold)" stop-opacity="0"/></linearGradient></defs>${grid}${dates}${lines}${points}</svg></div><div class="ad-fin-legend">${series.map(([k,l,c])=>`<button type="button" class="${c}" data-fin-toggle="${k}" aria-pressed="true"><i></i>${l}</button>`).join('')}<small>${esc(state.currency)}</small></div></div>`;
+}
+function bindFinanceCharts(root){
+    root.querySelectorAll('[data-fin-chart]').forEach(box=>{
+        box.querySelectorAll('[data-fin-toggle]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',String(!on));box.querySelector(`[data-fin-series="${b.dataset.finToggle}"]`).style.display=on?'none':'';});
+        const select=box.querySelector('[data-fin-period]');if(!select)return;
+        let request=0,previous=select.value;
+        select.onchange=async()=>{const value=select.value,seq=++request,range=periodRange(value);select.disabled=true;try{const s=await api('/stats?from='+range.from+'&to='+range.to);if(!box.isConnected||seq!==request)return;box.outerHTML=chart(s.trend,range,true);const next=root.querySelector('[data-fin-period]');if(next)next.value=value;bindFinanceCharts(root);}catch(e){if(box.isConnected){select.value=previous;toast(e.message);}}finally{select.disabled=false;}};
     });
-    const scale = ticks.map(f => `<span class="cy" style="top:${((py + f * (H - 2 * py)) / H * 100).toFixed(2)}%">${short(max * (1 - f))}</span>`).join('');
-
-    return `<div class="chartBox"><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${pitClientModeOn()?'Grafikon naplaćenog':'Grafikon naplaćenog i potrošenog'}">` +
-        `<defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffba08" stop-opacity=".38"/><stop offset="1" stop-color="#ffba08" stop-opacity="0"/></linearGradient></defs>` +
-        grid + `<polygon points="${area}" fill="url(#gArea)" stroke="none"/>` +
-        `<polyline points="${line('charged')}" fill="none" stroke="#ffba08"/>` +
-        (pitClientModeOn()?'':`<polyline points="${line('spent')}" fill="none" stroke="#FF6B6B" stroke-dasharray="6 6"/>`) +
-        data.map((d,i)=>`<circle class="pit5-chart-point" data-tooltip="${esc(fd(d.date)+'\nNaplaćeno: '+fmt(d.charged)+(pitClientModeOn()?'':'\nPotrošeno: '+fmt(d.spent)+'\nRazlika: '+fmt(d.charged-d.spent)))}" cx="${X(i)}" cy="${Y(d.charged)}" r="6" tabindex="0" role="img" aria-label="${esc(fd(d.date)+' · Naplaćeno '+fmt(d.charged))}"><title>${esc(fd(d.date)+' · Naplaćeno '+fmt(d.charged))}</title></circle>`+(pitClientModeOn()?'':`<circle class="pit5-chart-point spent" data-tooltip="${esc(fd(d.date)+'\nNaplaćeno: '+fmt(d.charged)+'\nPotrošeno: '+fmt(d.spent)+'\nRazlika: '+fmt(d.charged-d.spent))}" cx="${X(i)}" cy="${Y(d.spent)}" r="6" tabindex="0" role="img" aria-label="${esc(fd(d.date)+' · Potrošeno '+fmt(d.spent))}"><title>${esc(fd(d.date)+' · Potrošeno '+fmt(d.spent))}</title></circle>`)).join('') +
-        `</svg>${scale}${labels}</div><div class="pit5-chart-readout" aria-live="polite">Izaberite tačku grafikona za iznos.</div><div class="legend"><span><i class="dot gold"></i>Naplaćeno</span>${pitClientModeOn()?'':'<span><i class="dot red"></i>Potrošeno</span>'}<em>${esc(fd(data[0].date))} — ${esc(fd(data[data.length - 1].date))} · iznosi u ${esc(state.currency)}</em></div>`;
 }
 
 function orderVehicleSpec(o) {
@@ -721,7 +712,7 @@ async function dashboard() {
         `<div class="heroNum">${fmt(day.totals.charged)}</div><p>broj naloga: ${day.totals.count}</p>` +
         (pitClientModeOn()?'':`<div class="heroSplit"><div><label>Potrošeno</label><b>${fmt(day.totals.spent)}</b></div><div><label>Razlika</label><b>${fmt(dd)}</b></div></div>`) +
         (pitClientModeOn()?'':`<button class="heroNew" id="dashboardNew">+ Novi radni nalog</button>`) + `</div>` +
-        `<div class="panel heroChart"><h3>Kretanje ovog meseca</h3>${chart(mon.trend)}</div>` +
+        `<div class="panel heroChart"><h3>Finansijsko kretanje</h3>${chart(mon.trend,{from:month,to:d},true)}</div>` +
         `</section>` +
         `<div class="kpis">` +
         statCard('Naplaćeno ovog meseca', fmt(mon.totals.charged), 'accent') +
@@ -736,6 +727,7 @@ async function dashboard() {
         (active.length ? `<section class="panel"><h3>Nalozi u toku (${active.length})</h3>${ordersTable(active.slice(0, 10))}</section>` : '') +
         `<section class="panel"><h3>Poslednji radni nalozi</h3>${ordersTable(mon.recent)}</section>`;
 
+    bindFinanceCharts($('#content'));
     renderDashShortcuts();
     $('#dashShortcutSettings').onclick = openDashShortcutSettings;
     $('#content').querySelectorAll('[data-workflow]').forEach(button => button.onclick = () => navigate('orders', false, false, {status:button.dataset.workflow}));
@@ -783,11 +775,25 @@ function entityColumns(type, rows) {
     });
 }
 
-function entityRows(type, rows, columns = entityColumns(type, rows)) {
+const clientCardIcon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${({phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 2.1L7.7 10a16 16 0 0 0 6.3 6.3l1.2-1.3a2 2 0 0 1 2.1-.6l3 .5a2 2 0 0 1 1.7 2z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',car:'<path d="m5 11 2-6h10l2 6M3 18v2m18-2v2M3 11h18v7H3zM7 15h1m8 0h1"/>',order:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/>',trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',user:'<circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>'})[name] || ''}</svg>`;
+function clientCounts(vehicles, orders) {
+    const counts = new Map();
+    for (const [rows, key] of [[vehicles, 'vehicles'], [orders, 'orders']]) for (const row of rows) {
+        const id = String(row.client_id), count = counts.get(id) || {vehicles:0, orders:0};
+        count[key]++; counts.set(id, count);
+    }
+    return counts;
+}
+function clientCardName(x, counts) {
+    const initials = String(x.name || '').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>Array.from(w)[0]).join('').toUpperCase() || '?';
+    const n = counts?.get(String(x.id)) || {vehicles:0,orders:0};
+    return `<span class="ad-client-table-name">${esc(x.name)}</span><div class="ad-client-card-content"><div class="ad-client-heading"><span class="ad-client-avatar">${esc(initials)}</span><div><strong>${esc(x.name)}</strong><small>Klijent</small></div></div>${pitClientModeOn()?'':`<div class="ad-client-contacts"><div>${clientCardIcon('phone')}<span>${x.phone?telLink(x.phone):'<span class="ad-client-missing">Nije unet telefon</span>'}</span></div><div>${clientCardIcon('mail')}<span>${x.email?esc(x.email):'<span class="ad-client-missing">Nije unet email</span>'}</span></div></div>`}<div class="ad-client-counts"><div>${clientCardIcon('car')}<span>Vozila<strong>${counts?n.vehicles:'—'}</strong></span></div><div>${clientCardIcon('order')}<span>Radni nalozi<strong>${counts?n.orders:'—'}</strong></span></div></div></div>`;
+}
+function entityRows(type, rows, columns = entityColumns(type, rows), counts = null) {
     const cols = tableColumns[type];
     const actionButton = (label, dataset, variant = 'secondary') => `<button class="${variant}" ${dataset}>${label}</button>`;
     return rows.map(x => {
-        let vals = type === 'clients' ? [esc(x.name), x.phone ? telLink(x.phone) : '', esc(x.email)] :
+        let vals = type === 'clients' ? [clientCardName(x, counts), x.phone ? telLink(x.phone) : '', esc(x.email)] :
                    type === 'vehicles' ? [`<span class="ad-vehicle-label">${VehicleBrandLogos.html(x.make)}<span>${esc([x.make, x.model].filter(Boolean).join(' '))}${(spec => spec ? `<small class="ad-vehicle-spec">${esc(spec)}</small>` : '')([x.engine, PowerUnits.format(x.power)].map(v => String(v ?? '').trim()).filter(Boolean).join(' · '))}</span></span>`, (cn => cn ? `<button type="button" class="ad-ref-link ad-ref-client" data-open-client="${x.client_id}" title="Otvori profil klijenta">${esc(cn)}</button>` : '')(state.clients.find(c => c.id === x.client_id)?.name || ''), plateChip(x.registration), vinCell(x.vin), hasEntityValue(x.mileage) ? `${nf(x.mileage)} km` : ''] :
                    [esc(x.name), esc(fmt(x.price_amount))];
 
@@ -796,7 +802,7 @@ function entityRows(type, rows, columns = entityColumns(type, rows)) {
             if (type === 'vehicles') {
                 actions = `<div class="ad-entity-actions">${actionButton('Profil vozila', `type="button" data-history="${x.id}"`, 'secondary')}${actionButton('Obriši', `type="button" data-delete="${x.id}"`, 'danger')}</div>`;
             } else if (type === 'clients') {
-                actions = `<div class="ad-entity-actions">${actionButton('Profil klijenta', `type="button" data-history="${x.id}"`, 'secondary')}${actionButton('Obriši', `type="button" data-delete="${x.id}"`, 'danger')}</div>`;
+                actions = `<div class="ad-entity-actions">${actionButton(`${clientCardIcon('user')}<span>Profil klijenta</span>`, `type="button" data-history="${x.id}"`, 'secondary')}${actionButton(`${clientCardIcon('trash')}<span>Obriši</span>`, `type="button" data-delete="${x.id}" aria-label="Obriši klijenta" title="Obriši klijenta"`, 'danger')}</div>`;
             } else {
                 actions = `<div class="ad-entity-actions">${actionButton('Izmeni', `type="button" data-edit="${x.id}"`, 'secondary')}${actionButton('Obriši', `type="button" data-delete="${x.id}"`, 'danger')}</div>`;
             }
@@ -808,6 +814,20 @@ function entityRows(type, rows, columns = entityColumns(type, rows)) {
     }).join('');
 }
 
+function orderFilterChoices(vehicles, orders, filters) {
+    const same = (a,b) => String(a) === String(b);
+    const cars = vehicles.filter(v => !filters.client_id || same(v.client_id, filters.client_id));
+    const vehicleId = cars.some(v => same(v.id, filters.vehicle_id)) ? String(filters.vehicle_id) : '';
+    const statuses = new Set(orders.filter(o =>
+        (!filters.client_id || same(o.client_id, filters.client_id)) &&
+        (!vehicleId || same(o.vehicle_id, vehicleId)) &&
+        (!filters.from || o.date >= filters.from) && (!filters.to || o.date <= filters.to)
+    ).map(o => o.status));
+    const choices = Object.entries(STATUS).filter(([k]) => statuses.has(k)).map(([k,[label]]) => [k,label]);
+    if (choices.some(([k]) => k !== 'done')) choices.unshift(['active','Nalozi u toku']);
+    return {cars, vehicleId, choices, status: choices.some(([k]) => k === filters.status) ? filters.status : ''};
+}
+
 async function listPage(type, params = {}) {
     let isOrder = type === 'orders',
         name = type === 'clients' ? 'klijenta' : type === 'vehicles' ? 'vozilo' : type === 'services' ? 'uslugu' : 'radni nalog';
@@ -816,7 +836,8 @@ async function listPage(type, params = {}) {
     for (let [k, v] of Object.entries(params)) if (v && k !== 'search') query.set(k, v);
     
     const qs = query.toString();
-    let rows = await api(url + (qs ? '?' + qs : ''));
+    const allOrders = isOrder ? await api('/orders') : null;
+    let rows = isOrder && !qs ? allOrders : await api(url + (qs ? '?' + qs : ''));
     // Radne naloge sortiramo po numeričkom delu oznake (RN-000077/26),
     // jer leksikografsko sortiranje / redosled API-ja može dati pogrešan raspored.
     // Vozila: uvek od najnovijeg do najstarijeg (poslednje dodato prvo).
@@ -832,25 +853,31 @@ async function listPage(type, params = {}) {
             Number(b.id || 0) - Number(a.id || 0)
         );
     }
+    let counts = null;
+    if (type === 'clients') {
+        try { const [vehicles, orders] = await Promise.all([api('/vehicles'), api('/orders')]); counts = clientCounts(vehicles, orders); }
+        catch (e) { console.warn('Broj vozila i naloga nije dostupan', e); }
+    }
     state[type] = rows;
     if (isOrder) state.ordersParams = params;
 
     let filtersOpen = false; try { filtersOpen = localStorage.getItem('autodesk.orders.filters.open') === '1'; } catch {}
-    let hasActiveFilters = isOrder && (params.from || params.to || params.client_id || params.vehicle_id || params.status);
+    const activeFilterCount = isOrder ? ['from','to','client_id','vehicle_id','status'].filter(k => Boolean(params[k])).length : 0;
+    const hasActiveFilters = activeFilterCount > 0;
     
     let clientsOptions = state.clients.map(c => `<option value="${c.id}" ${String(params.client_id) === String(c.id) ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
     let vehiclesOptions = state.vehicles.map(v => `<option value="${v.id}" ${String(params.vehicle_id) === String(v.id) ? 'selected' : ''}>${esc(formatVehicle(v))}</option>`).join('');
 
     let filtersHtml = isOrder ? `
         <div class="panel" id="filtersPanel" style="display: ${hasActiveFilters || filtersOpen ? 'block' : 'none'}; margin-bottom: 16px;">
-            <div class="filters">
-                <input type="date" id="orderFrom" value="${esc(params.from || '')}">
-                <input type="date" id="orderTo" value="${esc(params.to || '')}">
-                <select id="orderClient"><option value="">Svi klijenti</option>${clientsOptions}</select>
-                <select id="orderVehicle"><option value="">Sva vozila</option>${vehiclesOptions}</select>
-                <select id="orderStatus"><option value="">Svi statusi</option><option value="active" ${params.status === 'active' ? 'selected' : ''}>Nalozi u toku</option>${Object.entries(STATUS).map(([k, [l]]) => `<option value="${k}" ${params.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-                <button class="secondary" id="filterOrders">Filtriraj</button>
-                <button class="ghost" id="resetOrders">Poništi</button>
+            <div class="ad-filter-heading"><strong>Filteri radnih naloga</strong><small>${activeFilterCount ? `Aktivni filteri: ${activeFilterCount}` : 'Suzi prikaz prema datumu, klijentu, vozilu ili statusu'}</small></div>
+            <div class="filters ad-order-filters">
+                <div class="ad-filter-field"><label for="orderFrom">Od datuma</label><input type="date" id="orderFrom" value="${esc(params.from || '')}"></div>
+                <div class="ad-filter-field"><label for="orderTo">Do datuma</label><input type="date" id="orderTo" value="${esc(params.to || '')}"></div>
+                <div class="ad-filter-field"><label for="orderClient">Klijent</label><select id="orderClient"><option value="">Svi klijenti</option>${clientsOptions}</select></div>
+                <div class="ad-filter-field"><label for="orderVehicle">Vozilo</label><select id="orderVehicle"><option value="">Sva vozila</option>${vehiclesOptions}</select></div>
+                <div class="ad-filter-field"><label for="orderStatus">Status</label><select id="orderStatus"><option value="">Svi statusi</option><option value="active" ${params.status === 'active' ? 'selected' : ''}>Nalozi u toku</option>${Object.entries(STATUS).map(([k, [l]]) => `<option value="${k}" ${params.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+                <div class="ad-filter-actions"><button class="primary" id="filterOrders">Filtriraj</button><button class="ghost" id="resetOrders">Poništi</button></div>
             </div>
         </div>` : '';
 
@@ -864,11 +891,11 @@ async function listPage(type, params = {}) {
                 <input class="search" id="searchInput" placeholder="Pretraži ${isOrder ? 'naloge, klijente, vozila, kodove grešaka' : type==='services'?'usluge':''}…" value="${esc(searchValue)}">
             </div>
             <div class="${isOrder?'ad-order-primary':''}" style="display:flex; gap:8px;">
-                ${isOrder ? `<label class="ad-order-currency">Valuta prikaza <select id="orderListCurrency">${currencyOptions()}</select></label><button class="secondary" id="toggleFiltersBtn">⚙️ Filteri ${hasActiveFilters ? '(aktivni)' : ''}</button>` : ''}
+                ${isOrder ? `<label class="ad-order-currency">Valuta prikaza <select id="orderListCurrency">${currencyOptions()}</select></label><button class="secondary" id="toggleFiltersBtn" aria-controls="filtersPanel" aria-expanded="${Boolean(hasActiveFilters || filtersOpen)}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></svg> Filteri ${activeFilterCount ? `<span class="ad-filter-count">${activeFilterCount}</span>` : ''}</button>` : ''}
                 ${pitClientModeOn()?'':`<button class="primary" id="addEntity">+ Dodaj ${name}</button>`}
             </div>
         </div>
-        ${isOrder&&!pitClientModeOn()?`<div class="ad-order-more"><button type="button" class="secondary ad-order-more-toggle" id="orderMoreToggle" aria-expanded="false" aria-controls="orderMoreActions">Više opcija <span aria-hidden="true">⌄</span></button><div class="toolbar pit5-actions ad-order-extra" id="orderMoreActions"><button class="secondary" id="finishAllOrders">✓ Završi sve otvorene</button><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button><button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Ponude</button></div></div>`:''}
+        ${isOrder&&!pitClientModeOn()?`<div class="ad-order-more"><button type="button" class="secondary ad-order-more-toggle" id="orderMoreToggle" aria-expanded="false" aria-controls="orderMoreActions">Više opcija <span aria-hidden="true">⌄</span></button><div class="toolbar pit5-actions ad-order-extra" id="orderMoreActions"><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button><button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Ponude</button></div></div>`:''}
         ${!pitClientModeOn() && type==='services' ? `<div class="toolbar ad-price-tools"><button class="secondary" data-workspace="templates">Šabloni i omiljene usluge</button></div>`:''}
         ${filtersHtml}
         ${viewToggleAllowed?`<div class="ad31-view-toggle toolbar" role="group" aria-label="Način prikaza"><button type="button" class="secondary" id="adViewTable" aria-pressed="${listView==='table'}">Tabela</button><button type="button" class="secondary" id="adViewCards" aria-pressed="${listView==='cards'}">Kartice</button></div>`:''}
@@ -883,24 +910,12 @@ async function listPage(type, params = {}) {
     if (isOrder && !pitClientModeOn()) {
         const moreToggle=$('#orderMoreToggle');
         moreToggle.onclick=()=>moreToggle.setAttribute('aria-expanded',String(moreToggle.getAttribute('aria-expanded')!=='true'));
-        const primary=$('.ad-order-primary'), extra=$('#orderMoreActions'), finish=$('#finishAllOrders'), archive=$('#pit5ArchiveToggle');
-        if(!matchMedia('(max-width:760px)').matches){primary.insertBefore(finish,$('#addEntity'));primary.insertBefore(archive,$('#addEntity'));}
+        const primary=$('.ad-order-primary'), extra=$('#orderMoreActions'), archive=$('#pit5ArchiveToggle');
+        if(!matchMedia('(max-width:760px)').matches){primary.insertBefore(archive,$('#addEntity'));}
         const mobileLayout=matchMedia('(max-width:760px)');
-        const adjust=()=>{if(!moreToggle.isConnected){mobileLayout.removeEventListener('change',adjust);return;}if(mobileLayout.matches){extra.prepend(finish,archive);}else{primary.insertBefore(finish,$('#addEntity'));primary.insertBefore(archive,$('#addEntity'));}};
+        const adjust=()=>{if(!moreToggle.isConnected){mobileLayout.removeEventListener('change',adjust);return;}if(mobileLayout.matches){extra.prepend(archive);}else{primary.insertBefore(archive,$('#addEntity'));}};
         mobileLayout.addEventListener('change',adjust);
-        $('#finishAllOrders').onclick = async () => {
-            const btn = $('#finishAllOrders');
-            const open = await api('/orders?status=active');
-            if (!open.length) { toast('Nema otvorenih naloga.'); return; }
-            if (!await confirmInApp(`Označiti ${open.length} ${srCount(open.length,'otvoreni nalog','otvorena naloga','otvorenih naloga')} (primljeno, u radu, čeka deo) kao „Završeno“?`)) return;
-            btn.disabled = true;
-            try {
-                const result = await send('/orders/finish-all', 'POST', {});
-                if(result.updated) open.forEach(o=>PitWorkshop.record(o.id,'done'));
-                toast(`Završeno: ${result.updated} ${srCount(result.updated,'nalog','naloga','naloga')}.`);
-                await listPage('orders', params);
-            } catch (e) { toast(e.message); btn.disabled = false; }
-        };
+
     }
 
     let shown = 100, currentQ = searchValue, includeArchived=!!(params.client_id||params.vehicle_id);
@@ -919,6 +934,7 @@ async function listPage(type, params = {}) {
         }
         return h;
     };
+    const serviceCards = items => `<div class="ad-service-grid">${items.map(x => `<article class="ad-service-card"><div class="ad-service-heading"><span class="ad-service-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3z"/></svg></span><h4>${esc(x.name)}</h4></div><div class="ad-service-price"><span>Cena usluge</span><strong>${esc(fmt(x.price_amount))}</strong></div>${pitClientModeOn()?'':`<div class="ad-service-actions"><button type="button" class="secondary" data-edit="${esc(x.id)}"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4M4 20l4-1 12-12-4-4L4 15z"/></svg> Izmeni</button><button type="button" class="danger" data-delete="${esc(x.id)}" aria-label="Obriši uslugu" title="Obriši uslugu">${clientCardIcon('trash')}</button></div>`}</article>`).join('')}</div>${items.length?'':'<div class="empty">Nema unetih podataka.</div>'}`;
     const renderTable = (searchQuery, reset = true) => {
         if (reset) shown = 100;
         currentQ = searchQuery;
@@ -932,8 +948,8 @@ async function listPage(type, params = {}) {
         const visible = filtered.slice(0, shown);
         const columns = isOrder ? [] : entityColumns(type, filtered);
         $('#tableContainer').innerHTML = (type==='services' ? `<div class="ad-price-head"><h3>Cenovnik usluga</h3><span class="subtle">${filtered.length} / ${rows.length}</span></div>` : '') + (isOrder ?
-            ordersTable(visible, true) :
-            `<div class="tableWrap cards"><table class="entTbl ent-${type}"><thead><tr>${columns.map(i => `<th>${tableColumns[type][i]}</th>`).join('')}</tr></thead><tbody>${entityRows(type, visible, columns)}</tbody></table>${filtered.length ? '' : '<div class="empty">Nema unetih podataka.</div>'}</div>`) +
+            ordersTable(visible, true) : type === 'services' ? serviceCards(visible) :
+            `<div class="tableWrap cards"><table class="entTbl ent-${type}"><thead><tr>${columns.map(i => `<th>${tableColumns[type][i]}</th>`).join('')}</tr></thead><tbody>${entityRows(type, visible, columns, counts)}</tbody></table>${filtered.length ? '' : '<div class="empty">Nema unetih podataka.</div>'}</div>`) +
             (filtered.length > shown ? `<div class="loadMore"><button class="secondary" id="showMore">Prikaži još (${filtered.length - shown})</button></div>` : '');
         const more = $('#showMore');
         if (more) more.onclick = () => { shown += 100; renderTable(currentQ, false); };
@@ -962,7 +978,7 @@ async function listPage(type, params = {}) {
     if(isOrder) $('#orderListCurrency').onchange=e=>{setDisplayCurrency(e.target.value);renderTable(currentQ,false);};
     if(isOrder&&!pitClientModeOn()){
       const toggle=$('#pit5ArchiveToggle');
-      const updateArchive=()=>{if(!toggle?.isConnected||pitClientModeOn())return;toggle.hidden=!(PitWorkshop.cached()?.archived.length);toggle.textContent=includeArchived?'Sakrij arhivirane':'Prikaži arhivirane';toggle.setAttribute('aria-pressed',String(includeArchived));renderTable(currentQ,false);};
+      const updateArchive=()=>{if(!toggle?.isConnected||pitClientModeOn())return;toggle.hidden=!(PitWorkshop.cached()?.archived.length);toggle.textContent=includeArchived?'Sakrij arhivirane':'Prikaži arhivirane';toggle.setAttribute('aria-pressed',String(includeArchived));renderTable(currentQ,false);syncOrderFilterChoices();};
       if(toggle){toggle.onclick=()=>{includeArchived=!includeArchived;updateArchive();};PitWorkshop.prefetch().then(updateArchive);}
     }
 
@@ -977,10 +993,27 @@ async function listPage(type, params = {}) {
         searchTimer = setTimeout(() => { if (searchInput.isConnected) renderTable(value); }, 120);
     };
 
+    function syncOrderFilterChoices() {
+        if (!isOrder || !$('#orderClient') || !$('#orderVehicle') || !$('#orderStatus')) return;
+        const client = $('#orderClient'), vehicle = $('#orderVehicle'), status = $('#orderStatus');
+        const filters = {client_id:client.value, vehicle_id:vehicle.value, status:status.value, from:$('#orderFrom').value, to:$('#orderTo').value};
+        const available = allOrders.filter(o => pitClientModeOn() || includeArchived || filters.client_id || filters.vehicle_id || !PitWorkshop.isArchived(o.id));
+        const result = orderFilterChoices(state.vehicles, available, filters);
+        const setOptions = (select, options, value) => {
+            select.replaceChildren(...options.map(([id,label]) => new Option(label,String(id))));
+            select.value = value;
+        };
+        setOptions(vehicle, [['','Sva vozila'], ...result.cars.map(v => [v.id,formatVehicle(v)])], result.vehicleId);
+        setOptions(status, [['','Svi statusi'], ...result.choices], result.status);
+    }
+
     if (isOrder) {
+        for (const id of ['orderClient','orderVehicle','orderFrom','orderTo']) $('#'+id).addEventListener('change', syncOrderFilterChoices);
+        syncOrderFilterChoices();
         $('#toggleFiltersBtn').onclick = () => {
             let panel = $('#filtersPanel');
             panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            $('#toggleFiltersBtn').setAttribute('aria-expanded', String(panel.style.display === 'block'));
             try { localStorage.setItem('autodesk.orders.filters.open', panel.style.display === 'block' ? '1' : '0'); } catch {}
         };
 
@@ -1650,10 +1683,11 @@ async function statsPage(range = null) {
         statCard('Prosečno naplaćeno', fmt(s.totals.average)) +
         `</div></section>` +
         (pitClientModeOn()?'':panel('earnings','Zarada po alatima',`<label>Valuta prikaza <select id="toolEarningsCurrency">${currencyOptions()}</select></label><p class="subtle">Završeni nalozi u izabranom periodu. Zarada = naplaćeno − potrošeno. Alat se automatski određuje iz ECU arhive, a ostala dijagnostika pripada OTOFIX-u.</p><div id="toolEarningsRows">Učitavanje ECU arhive…</div>`,true)) +
-        panel('trend','Finansijsko kretanje',chart(s.trend),true) +
+        panel('trend','Finansijsko kretanje',chart(s.trend,range),true) +
         `<div class="stColumns">` + panel('makes','Najčešće servisirane marke',ranking(s.makes)) + panel('clients','Najaktivniji klijenti',ranking(s.active)) + `</div>` +
         panel('dtc','Najčešći kodovi grešaka',ranking(s.dtc)) +
         panel('tools','Alati i dobavljači ECU fajlova','<button class="secondary" data-load-tool-stats>Učitaj statistiku arhive</button><div data-tool-stats></div>') + `</div>`;
+    bindFinanceCharts($('#content'));
     if(state.period === 'custom') { $('#fromDate').value = range.from; $('#toDate').value = range.to; }
     $('#content').querySelectorAll('[data-st-panel]').forEach(el => el.addEventListener('toggle', () => {try {localStorage.setItem('autodesk.stats.panel.' + el.dataset.stPanel, el.open?'1':'0');} catch {}}));
     if($('#toolEarningsCurrency')) {
@@ -1722,7 +1756,7 @@ async function settingsPage() {
         `<div class="field"><label for="f_currency">Valuta</label><select id="f_currency" name="currency">${['RSD', 'EUR'].map(c => `<option value="${c}" ${c === (s.currency || 'RSD') ? 'selected' : ''}>${c}</option>`).join('')}</select></div>` +
         `<div class="field"><label for="f_date_format">Format datuma</label><select id="f_date_format" name="date_format">${[['DD.MM.YYYY', '13.11.2026'], ['YYYY-MM-DD', '2026-11-13']].map(([v, l]) => `<option value="${v}" ${v === (s.date_format || 'DD.MM.YYYY') ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
         textArea('Podaci radionice (adresa, telefon, PIB… – svaki u novom redu, štampa se u zaglavlju PDF-a)', 'workshop_info', s.workshop_info) +
-        `<div class="field full orderNumberSettings"><h4>Numeracija radnih naloga</h4><div class="orderNumberGrid"><div class="field"><label for="f_next_order_number">Sledeći broj radnog naloga (${esc(s.order_year)})</label><input id="f_next_order_number" name="next_order_number" type="number" min="1" step="1" required value="${esc(s.next_order_number)}"><input type="hidden" name="order_year" value="${esc(s.order_year)}"></div><div class="field"><label>Primer broja naloga</label><output class="orderNumberPreview" id="orderNumberPreview" for="f_next_order_number">RN-${esc(s.next_order_number)}/${esc(String(s.order_year).slice(-2))}</output></div></div><p class="subtle">Brojač se vodi posebno za svaku godinu. Promena broja zahteva internet.</p></div>` +
+        `<div class="field full orderNumberSettings"><h4>Numeracija radnih naloga</h4><div class="orderNumberGrid"><div class="field"><label for="f_next_order_number">Sledeći broj radnog naloga (${esc(s.order_year)})</label><input id="f_next_order_number" name="next_order_number" type="number" min="1" step="1" required value="${esc(s.next_order_number)}"><input type="hidden" name="order_year" value="${esc(s.order_year)}"></div><div class="field"><label>Primer broja naloga</label><output class="orderNumberPreview" id="orderNumberPreview" for="f_next_order_number">RN-${esc(s.next_order_number)}/${esc(String(s.order_year).slice(-2))}</output></div></div><p class="subtle">Brojač se vodi posebno za svaku godinu. Promena broja zahteva internet.</p>${s.order_renumbered_v1 ? `<p class="subtle">Numeracija je sređena.</p>` : `<button type="button" class="secondary" id="renumberOrders">Sredi numeraciju po datumu</button><p class="subtle">Jednokratno, od 1 za svaku godinu. Automatski se pravi rezervna kopija.</p>`}</div>` +
         `</div><div class="formActions"><button class="primary">Sačuvaj podešavanja</button></div></form></section>` +
         `<section class="panel"><h3>GitHub fotografije</h3><p class="subtle" id="photoTokenStatus">Provera tokena…</p><form id="photoTokenForm"><div class="field"><label for="photoTokenInput">Novi GitHub token</label><input id="photoTokenInput" type="password" autocomplete="off" maxlength="512" required></div><div class="formActions"><button class="secondary" type="button" id="photoTokenRemove">Obriši token sa uređaja</button><button class="primary">Sačuvaj token</button></div></form><p class="subtle">Token se ne sinhronizuje. U pregledaču se čuva lokalno bez sistemske enkripcije.</p></section>` +
         `<section class="panel"><h3>Promena lozinke</h3><form id="pwForm"><div class="formGrid">` +
@@ -1768,6 +1802,16 @@ async function settingsPage() {
         const n = e.target.valueAsNumber;
         $('#orderNumberPreview').textContent = Number.isSafeInteger(n) && n > 0 ? `RN-${n}/${String(s.order_year).slice(-2)}` : '—';
     });
+    const renumber = $('#renumberOrders');
+    if (renumber) renumber.onclick = async () => {
+        if (!await confirmInApp('Promeniće se brojevi svih postojećih naloga, od najstarijeg do najnovijeg, posebno za svaku godinu. Ranije odštampani dokumenti zadržavaju stare brojeve. Biće napravljena rezervna kopija. Nastaviti?')) return;
+        renumber.disabled = true;
+        try {
+            const result = await send('/orders/renumber', 'POST', {confirm:true});
+            toast('Numeracija sređena: ' + result.count + ' naloga.');
+            await navigate('settings', true);
+        } catch (e) { toast(e.message); renumber.disabled = false; }
+    };
     $('#settingsForm').onsubmit = async e => {
         e.preventDefault();
         try {
