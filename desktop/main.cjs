@@ -15,7 +15,10 @@ else {
     app.on('web-contents-created',(_e,wc)=>{
       wc.on('will-navigate',(e,url)=>{if(!url.startsWith(origin+'/')&&url!=='about:blank'){e.preventDefault();try{const u=new URL(url),cfg=require('./package.json').build.publish?.[0];if(cfg&&u.origin==='https://github.com'&&u.pathname.startsWith('/'+cfg.owner+'/'+cfg.repo+'/releases/')&&/\/(AutoDesk-Setup\.exe|AutoDesk-Portable\.exe|AutoDesk\.apk)$/.test(u.pathname))shell.openExternal(u.href).catch(()=>{});}catch{}}});
       wc.on('will-attach-webview',e=>e.preventDefault());
-      wc.setWindowOpenHandler(({url})=>url==='about:blank'?{action:'allow',overrideBrowserWindowOptions:{webPreferences:prefs,autoHideMenuBar:true}}:{action:'deny'});
+      wc.setWindowOpenHandler(({url})=>{
+        if(url==='https://www.bv-files.net/portal/home' && wc===win?.webContents){shell.openExternal(url).catch(()=>{});return {action:'deny'};}
+        return url==='about:blank'?{action:'allow',overrideBrowserWindowOptions:{webPreferences:prefs,autoHideMenuBar:true}}:{action:'deny'};
+      });
     });
     win=new BrowserWindow({width:1280,height:850,fullscreen:false,minWidth:360,minHeight:540,backgroundColor:'#111214',autoHideMenuBar:true,icon:path.join(__dirname,'www/assets/icons/icon-512.png'),webPreferences:{...prefs,preload:path.join(__dirname,'update-preload.cjs')}});
     ipcMain.handle('app:version', event=>{

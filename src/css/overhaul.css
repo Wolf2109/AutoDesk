@@ -397,3 +397,63 @@ html.pitClientActive #modal .moneyFields .summaryRow{grid-template-columns:1fr}
 
 /* Keep the navigation expander out of active modal overlays. */
 body:has(.modal:not(.hidden)) #sidebarCompactToggle { visibility:hidden; pointer-events:none; }
+
+/* BV-Files partner */
+#sidebar .sidebarPartner { flex:none; display:flex; flex-direction:column; align-items:center; margin:2px 12px 0; padding:3px 5px; color:var(--muted); text-decoration:none; border-radius:6px; }
+#sidebar .sidebarPartner img { display:block; width:90px; max-width:100%; height:26px; object-fit:contain; background:transparent; padding:0; box-sizing:border-box; }
+#sidebar .sidebarPartner:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (hover:hover) and (pointer:fine) { #sidebar .sidebarPartner:hover { background:var(--card-hi); color:var(--text); } }
+@media (min-width:1025px) and (hover:hover) and (pointer:fine) {
+  #app.sidebar-compact #sidebar .sidebarPartner { margin:2px 6px 0; padding:3px 2px; }
+  #app.sidebar-compact #sidebar .sidebarPartner img { width:48px; height:22px; }
+}
+
+/* Compact dashboard finance card */
+html[data-theme] #content .heroMain.dashFinance, #content .heroMain.dashFinance {
+ --df-surface:#202024;--df-tile:#29292e;--df-line:#3b3b42;--df-text:#f5f5f6;--df-muted:#b9b9c2;--df-red:#ff929b;--df-green:#75d6a4;
+ background:var(--df-surface);color:var(--df-text);border:1px solid var(--df-line);box-shadow:none;min-height:0;align-self:stretch;padding:18px;gap:12px;border-radius:14px!important;
+}
+html[data-theme=light] #content .heroMain.dashFinance {--df-surface:#fff;--df-tile:#f3f3f5;--df-line:#dedee3;--df-text:#222228;--df-muted:#62626d;--df-red:#a92339;--df-green:#167044;}
+#content .dashFinance::before,#content .dashFinance::after {display:none!important;content:none!important;}
+.dashFinanceHead {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.dashFinanceHead h3 {margin:0 0 4px;font:700 17px/1.2 var(--f-body);color:var(--df-text);}
+.dashFinanceHead small {color:var(--df-muted);font-size:11px;}
+#content .dashFinance .heroBtn {background:var(--df-tile);color:var(--df-text);border:1px solid var(--df-line);flex:none;}
+.dashFinancePeriods {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--df-tile);padding:4px;border-radius:9px;}
+.dashFinancePeriods button {border:0;background:transparent;color:var(--df-muted);border-radius:6px;padding:8px 4px;font:600 12px var(--f-body);}
+.dashFinancePeriods button[aria-pressed=true] {background:#a71932;color:#fff;}
+.dashFinanceIncome {background:#89152b;color:#fff;border-radius:10px;padding:13px 15px;display:grid;gap:4px;}
+.dashFinanceIncome span {font-size:12px;color:#f5d2d8;}
+.dashFinanceIncome strong {font:700 clamp(30px,4vw,46px)/1.1 var(--f-display);overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+.dashFinanceMetrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+.dashFinanceMetrics.single {grid-template-columns:1fr;}
+.dashFinanceMetrics button {min-width:0;text-align:left;display:grid;gap:6px;padding:10px 8px;border:1px solid var(--df-line);border-radius:8px;background:var(--df-tile);color:var(--df-text);}
+.dashFinanceMetrics span {font-size:10px;color:var(--df-muted);overflow-wrap:anywhere;}
+.dashFinanceMetrics strong {font:700 clamp(17px,2vw,23px)/1.1 var(--f-display);overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+.dashFinanceMetrics .dashExpense {color:var(--df-red);}.dashFinanceMetrics .dashProfit {color:var(--df-green);}
+html[data-theme] #content .dashFinance .heroNew,#content .dashFinance .heroNew {margin:0;background:#a71932;color:#fff;border:0;border-radius:8px;padding:12px;min-height:42px;}
+.dashFinance button:focus-visible {outline:2px solid var(--df-text);outline-offset:2px;}
+.dashFinance button:disabled {opacity:.65;cursor:wait;}
+@media(max-width:760px){html[data-theme] #content .heroMain.dashFinance,#content .heroMain.dashFinance{padding:14px;gap:10px;}}
+
+/* Match dashboard card heights without imposing a fixed height. */
+#content .hero { align-items:stretch; }
+@media (min-width:901px) {
+  #content .dashFinance .dashFinanceIncome { flex:1 1 auto; align-content:center; }
+  #content .dashFinance .dashFinanceMetrics { flex:1 1 auto; }
+  #content .dashFinance .dashFinanceMetrics button { align-content:center; }
+  html[data-theme] #content .dashFinance .heroNew,#content .dashFinance .heroNew { margin-top:auto; }
+}
+
+/* Dashboard chart follows the business overview period. */
+#content .heroChart > .ad-fin {flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;}
+#content .heroChart .ad-fin-plot {flex:1;display:flex;align-items:center;}
+#content .heroChart .ad-fin-legend {margin-top:auto;}
+#content .heroChart > h3 {font:700 17px/1.2 var(--f-body);}
+
+/* Individual global search history removal */
+.pitSearchDialog .pitSearchHistoryRow{display:flex;align-items:center;gap:6px;margin:4px}
+.pitSearchDialog .pitSearchHistoryRow>button.secondary{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+.pitSearchDialog .pitSearchHistoryRow>button.pitSearchHistoryRemove{flex:0 0 36px;min-width:36px;min-height:36px;padding:0;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted);font-size:22px;line-height:1}
+.pitSearchDialog .pitSearchHistoryRow>button.pitSearchHistoryRemove:hover{color:var(--accent)}
+.pitSearchDialog .pitSearchHistoryRow>button.pitSearchHistoryRemove:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

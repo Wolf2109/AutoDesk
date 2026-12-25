@@ -30,6 +30,7 @@ with sync_playwright() as p:
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.set_content('<html data-theme="dark"><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'</style><main id="content"></main></html>')
         page.evaluate('([catalog,gain,vehicles])=>{globalThis.loadAutoDeskCatalog=async name=>name==="vehicles_gain.json"?gain:catalog;globalThis.state={vehicles, clients:[{id:10,name:"Test A"},{id:20,name:"Test B"}]};globalThis.prepareContentMotion=()=>{}}', [catalog,gain,fixture])
+        page.add_script_tag(path=str(root/'src/js/power.js'))
         page.add_script_tag(path=str(root/'src/js/vehicle-search.js'))
         page.add_script_tag(path=str(root/'src/js/performance.js'))
         for render in ['VehicleSearch.render()', 'PerformanceCatalog.render()']:

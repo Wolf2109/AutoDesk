@@ -932,3 +932,7 @@ html details.pit5-order-extra[open] > summary::after { transform: rotate(225deg)
 @media (max-width:640px), (hover:none) and (pointer:coarse) and (max-width:950px) {
  .hx .hx-tools .hx-desktop-edit { display:none; }
 }
+
+/* Notification center */
+html[data-theme] #main > header #pitNotice{background:transparent!important;border-color:transparent!important;box-shadow:none!important;}
+.pitNoticeSubtitle{display:block;color:var(--muted);font-size:12px;margin-top:3px}.pitNoticeFilters{display:flex;flex-wrap:wrap;gap:5px;padding:8px;border-bottom:1px solid var(--line)}.pitNoticeFilters button{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:7px;padding:6px 8px;font-size:11px;min-height:30px}.pitNoticeFilters button[aria-pressed=true]{background:var(--accent-soft);color:var(--text);border-color:var(--line)}.pitNoticeFilters [data-read-all]{margin-left:auto}.pitNoticeItem.is-unread{border-left:3px solid var(--accent);background:var(--accent-soft)}.pitNoticeItem:not(.is-unread){opacity:.8}

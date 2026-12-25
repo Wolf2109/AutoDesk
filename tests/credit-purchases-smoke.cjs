@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const {webcrypto} = require('node:crypto');
+let stored, remote = null, version = 0, writes = 0;
+const db = {transaction(){return {objectStore(){return {get(){const r={};queueMicrotask(()=>{r.result=structuredClone(stored);r.onsuccess()});return r},put(v){stored=structuredClone(v)}}},set oncomplete(fn){queueMicrotask(fn)}}}};
+const indexedDB = {open(){const r={};queueMicrotask(()=>{r.result=db;r.onsuccess()});return r}};
+const CloudSync = {ready:true,getMeta:async()=>remote?{version}:null,loadState:async()=>({meta:{version},state:structuredClone(remote)}),saveState:async(s,v)=>{assert.equal(v,version);remote=structuredClone(s);writes++;return ++version},primeCache(){}};
+const navigator={onLine:true};
+function boot(){const c=vm.createContext({window:{CloudSync},CloudSync,navigator,indexedDB,structuredClone,crypto:webcrypto,URL,FormData,Blob,console,Date,Math,Set,Map});vm.runInContext(fs.readFileSync('src/js/local-api.js','utf8')+'\nthis.api=LocalAPI;',c);return c.api;}
+(async()=>{let api=boot();await api.call('/settings');const post=(provider,quantity,cents)=>api.call('/credit-purchases',{method:'POST',body:JSON.stringify({provider,quantity,cents,date:'2026-12-25'})});const a=await post('bv',100,10000);await post('stg',30,18000);assert.equal(remote.creditPurchases.length,2);await assert.rejects(post('bv',0,0),/Proverite/);navigator.onLine=false;const b=await post('bv',50,4500);api=boot();assert.equal((await api.call('/credit-purchases')).length,3);remote.creditPurchases.push({id:42,provider:'stg',date:'2026-12-24',quantity:10,cents:6000});version++;navigator.onLine=true;await api.refresh();assert.equal(remote.creditPurchases.length,4);await api.call('/credit-purchases/'+a.id,{method:'PUT',body:JSON.stringify({provider:'bv',quantity:100,cents:9000,date:'2026-12-25'})});assert.equal(remote.creditPurchases.find(x=>x.id===a.id).cents,9000);await api.call('/credit-purchases/'+b.id,{method:'DELETE'});assert.equal(remote.creditPurchases.length,3);console.log('Credit purchases: CRUD, validation, offline restart and merge OK');})().catch(e=>{console.error(e);process.exitCode=1});

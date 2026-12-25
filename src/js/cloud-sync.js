@@ -314,7 +314,7 @@ const CloudSync = (() => {
       const saved=await r.json().catch(()=>null), remoteSha=saved?.content?.sha;
       if(remoteSha && remoteSha!==localSha) { await request(url,'DELETE',{message:'Remove corrupted attachment',sha:remoteSha}).catch(()=>{}); throw Error('GitHub je izmenio sadržaj fajla pri upisu. Fajl nije sačuvan.'); }
     }
-    if(method==='PUT'||method==='DELETE')globalThis.dispatchEvent?.(new Event('pit-ecu-archive-changed'));
+    if(method==='PUT'||method==='DELETE'){globalThis.dispatchEvent?.(new Event('pit-ecu-archive-changed'));globalThis.dispatchEvent?.(new CustomEvent('pit-order-tool-changed',{detail:{id:order.id,owner:owner.uid}}));}
     if(method!=='GET')return true;
     const buf=await r.arrayBuffer(), want=/^[a-f0-9]{40}$/i.test(entry?.sha||'')?entry.sha.toLowerCase():'';
     if(want && await gitBlobSha(new Uint8Array(buf))!==want) {

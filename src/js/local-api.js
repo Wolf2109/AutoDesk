@@ -180,6 +180,8 @@ const LocalAPI = (() => {
       const maps = [base,local,remote].map(s => new Map(s[k].map(x => [x.id,x])));
       result[k] = [...new Set(maps.flatMap(m => [...m.keys()]))].map(id => choose(...maps.map(m => m.get(id)), k + ' #' + id)).filter(Boolean);
     }
+    const creditMaps=[base,local,remote].map(s=>new Map((s.creditPurchases||[]).map(x=>[x.id,x])));
+    result.creditPurchases=[...new Set(creditMaps.flatMap(m=>[...m.keys()]))].map(id=>choose(...creditMaps.map(m=>m.get(id)),'kupovina kredita #'+id)).filter(Boolean);
     result.settings = choose(base.settings,local.settings,remote.settings,'podešavanja');
     result.seq = Math.max(local.seq,remote.seq);
     result.ids = {...remote.ids};
@@ -448,6 +450,22 @@ const LocalAPI = (() => {
       const v = await CloudSync.saveState(s, version);
       await persist(s, null, v); snapshot = clone(s); version = v; pendingBase = null; lastCheck = lastSync = Date.now();
       return { count: rows.length, backup };
+    }
+
+    if (table === 'credit-purchases') {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('pitClientMode') === '1') err('Interna evidencija nije dostupna.');
+      const rows = Array.isArray(s.creditPurchases) ? s.creditPurchases : [];
+      if (method === 'GET') return clone(rows);
+      const index = rows.findIndex(r => r.id === key);
+      if (method === 'DELETE') { if(index<0) err('Kupovina nije pronađena.'); rows.splice(index,1); s.creditPurchases=rows; return save({ok:true}); }
+      if (!['POST','PUT'].includes(method)) err('Nepodržana operacija.');
+      if (method==='PUT' && index<0) err('Kupovina nije pronađena.');
+      const date=dateOrNull(body.date), quantity=Number(body.quantity), cents=Number(body.cents);
+      if (!date || new Date(date).toISOString().slice(0,10)!==date || !['bv','stg'].includes(body.provider) || !Number.isSafeInteger(quantity) || quantity<1 || !Number.isSafeInteger(cents) || cents<0) err('Proverite datum, količinu i iznos.');
+      s.creditPurchases=rows;
+      const row={id:method==='POST'?next('creditPurchases'):key,date,provider:body.provider,quantity,cents};
+      if(method==='POST') rows.push(row); else rows[index]=row;
+      return save(row);
     }
 
     if (table === 'settings') {

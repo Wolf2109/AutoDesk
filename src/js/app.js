@@ -167,24 +167,24 @@ function handleNativeBack() {
 }
 
 const navItems = [
-    ['dashboard', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>', 'Dashboard'],
-    ['appointments', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3"/></svg>', 'Kalendar termina'],
-    ['quotes', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg>', 'Ponude'],
-    ['orders', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M8 5.5H6a2 2 0 00-2 2V19a2 2 0 002 2h12a2 2 0 002-2V7.5a2 2 0 00-2-2h-2"/><path d="M8 12h8M8 16h5"/></svg>', 'Radni nalozi'],
-    ['ecu-archive', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 13h6"/></svg>', 'ECU arhiva'],
-    ['clients', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>', 'Klijenti'],
-    ['vehicles', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.5-5.5A2 2 0 018.4 9h7.2a2 2 0 011.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/></svg>', 'Vozila'],
-    ['vehicle-search', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 6 6"/></svg>', 'Pretraga vozila'],
-    ['ecu-search', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>', 'Pretraga računara'],
-    ['performance', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19a10 10 0 1 1 16 0M12 15l5-6M5 19h14"/><circle cx="12" cy="15" r="1"/></svg>', 'Povećanje performansi'],
-    ['services', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>', 'Cenovnik'],
-    ['stats', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', 'Statistika'],
-    ['private', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2-5.5A2 2 0 016.9 6h10.2A2 2 0 0119 7.5L21 13"/><path d="M3 13h18v5a1 1 0 01-1 1h-2v-2H6v2H4a1 1 0 01-1-1z"/><circle cx="7.5" cy="15.5" r=".6"/><circle cx="16.5" cy="15.5" r=".6"/></svg>', 'Lična vozila'],
-    ['fuel', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16"/><path d="M4 21h12M7 8h6M15 10h2a2 2 0 012 2v4a1.5 1.5 0 003 0V9l-3-3"/></svg>', 'Gorivo'],
-    ['tools', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.1L3.5 17.2a1.8 1.8 0 002.6 2.6l5.8-5.8a4 4 0 005.1-5.4l-2.4 2.4-2.1-.5-.5-2.1z"/></svg>', 'Alati'],
-    ['hex-editor', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8 4 12l4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>', 'Hex editor'],
-    ['downloads', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>', 'Preuzimanje aplikacije'],
-    ['settings', '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.13 5.07L10.31 4.69L10.26 2.15L13.74 2.15L13.69 4.69L14.87 5.07L14.87 5.07L15.97 5.64L17.74 3.81L20.19 6.26L18.36 8.03L18.93 9.13L18.93 9.13L19.31 10.31L21.85 10.26L21.85 13.74L19.31 13.69L18.93 14.87L18.93 14.87L18.36 15.97L20.19 17.74L17.74 20.19L15.97 18.36L14.87 18.93L14.87 18.93L13.69 19.31L13.74 21.85L10.26 21.85L10.31 19.31L9.13 18.93L9.13 18.93L8.03 18.36L6.26 20.19L3.81 17.74L5.64 15.97L5.07 14.87L5.07 14.87L4.69 13.69L2.15 13.74L2.15 10.26L4.69 10.31L5.07 9.13L5.07 9.13L5.64 8.03L3.81 6.26L6.26 3.81L8.03 5.64L9.13 5.07Z"/><circle cx="12" cy="12" r="3.2"/></svg>', 'Podešavanja']
+    ['dashboard', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>', 'Dashboard'],
+    ['appointments', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3"/></svg>', 'Kalendar termina'],
+    ['quotes', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h5"/></svg>', 'Ponude'],
+    ['orders', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6v3H9z"/><path d="M8 5.5H6a2 2 0 00-2 2V19a2 2 0 002 2h12a2 2 0 002-2V7.5a2 2 0 00-2-2h-2"/><path d="M8 12h8M8 16h5"/></svg>', 'Radni nalozi'],
+    ['ecu-archive', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v13h14V8M10 12h4"/></svg>', 'ECU arhiva'],
+    ['clients', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg>', 'Klijenti'],
+    ['vehicles', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 11 2-5h10l2 5M3 11h18v7H3zM5 18v2m14-2v2M7 14h1m8 0h1"/></svg>', 'Vozila'],
+    ['vehicle-search', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>', 'Pretraga vozila'],
+    ['ecu-search', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>', 'Pretraga računara'],
+    ['performance', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>', 'Povećanje performansi'],
+    ['services', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h9l9 9-8 8-10-10z"/><circle cx="8" cy="9" r="1"/></svg>', 'Cenovnik'],
+    ['stats', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 16v-4m5 4V7m5 9v-6"/></svg>', 'Statistika'],
+    ['private', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 11 2-5h10l2 5M3 11h18v7H3zM5 18v2m14-2v2M7 14h1m8 0h1"/><path d="M10 3h4"/></svg>', 'Lična vozila'],
+    ['fuel', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16"/><path d="M4 21h12M7 8h6M15 10h2a2 2 0 012 2v4a1.5 1.5 0 003 0V9l-3-3"/></svg>', 'Gorivo'],
+    ['tools', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.7 6.3a4 4 0 00-5.4 5.1L3.5 17.2a1.8 1.8 0 002.6 2.6l5.8-5.8a4 4 0 005.1-5.4l-2.4 2.4-2.1-.5-.5-2.1z"/></svg>', 'Alati'],
+    ['hex-editor', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 8 4 12l4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>', 'Hex editor'],
+    ['downloads', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>', 'Preuzimanje aplikacije'],
+    ['settings', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.13 5.07L10.31 4.69L10.26 2.15L13.74 2.15L13.69 4.69L14.87 5.07L14.87 5.07L15.97 5.64L17.74 3.81L20.19 6.26L18.36 8.03L18.93 9.13L18.93 9.13L19.31 10.31L21.85 10.26L21.85 13.74L19.31 13.69L18.93 14.87L18.93 14.87L18.36 15.97L20.19 17.74L17.74 20.19L15.97 18.36L14.87 18.93L14.87 18.93L13.69 19.31L13.74 21.85L10.26 21.85L10.31 19.31L9.13 18.93L9.13 18.93L8.03 18.36L6.26 20.19L3.81 17.74L5.64 15.97L5.07 14.87L5.07 14.87L4.69 13.69L2.15 13.74L2.15 10.26L4.69 10.31L5.07 9.13L5.07 9.13L5.64 8.03L3.81 6.26L6.26 3.81L8.03 5.64L9.13 5.07Z"/><circle cx="12" cy="12" r="3.2"/></svg>', 'Podešavanja']
 ];
 
 const today = () => {
@@ -252,7 +252,7 @@ const toast = (m, kind = "info") => {
 };
 
 async function api(url,opt={}) {
-    try { const result=await LocalAPI.call(url,opt); if(opt.method&&opt.method.toUpperCase()!=='GET'&&/^\/(orders|vehicles)(?:\/|$)/.test(url)) PitWorkshop.invalidateEcuArchive(); return result; }
+    try { const result=await LocalAPI.call(url,opt); if(opt.method&&opt.method.toUpperCase()!=='GET'&&/^\/(orders|vehicles)(?:\/|$)/.test(url)) {PitWorkshop.invalidateEcuArchive();PitPolish.invalidateNotices();} return result; }
     catch(e) { throw Error(e.message || 'Greška pri sinhronizaciji.'); }
 }
 
@@ -318,7 +318,7 @@ function renderNav() {
         bottom.innerHTML = ids.map(id => {
             const [,icon] = navItems.find(item => item[0] === id);
             return `<button type="button" data-daily-nav="${id}" class="${state.page===id?'active':''}" ${state.page===id?'aria-current="page"':''}>${icon}<span>${esc(label(id))}</span></button>`;
-        }).join('') + '<button type="button" data-daily-more aria-controls="sidebar"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Više</span></button>';
+        }).join('') + '<button type="button" data-daily-more aria-controls="sidebar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Više</span></button>';
         bottom.querySelectorAll('[data-daily-nav]').forEach(b => b.onclick = () => navigate(b.dataset.dailyNav));
         bottom.querySelector('[data-daily-more]').onclick = () => $('#menuBtn').click();
 
@@ -357,6 +357,7 @@ async function loadBase() {
 const refresh = () => navigate(state.page, true);
 
 function syncStatus() {
+    PitPolish.updateBadge(false);
     const st = LocalAPI.status(), privatePending = PrivateCache.pendingCount(), dot = $('#serverDot'), txt = $('#syncText'), banner = $('#banner');
     const disconnected = !navigator.onLine || st.offline;
     if (dot) dot.style.color = disconnected ? '#E34B4B' : '#35C879';
@@ -386,6 +387,7 @@ async function navigate(page, keep = false, fromPop = false, orderParams = null)
         if (navStack.length > 30) navStack.shift();
     }
     state.page = page;
+    syncOrderMobileView();
     ui.menu = false;
     $('#sidebar')?.classList.remove('open');
     $('#menuBackdrop')?.classList.remove('visible');
@@ -575,13 +577,13 @@ function confirmInApp(message, labels = {}) {
     });
 }
 let financeChartId=0;
-function chart(data, range, dashboardMode=false) {
+function chart(data, range, dashboardMode=false, monthly=false) {
     const privateMode=pitClientModeOn(), id='adFinance'+(++financeChartId);
     const series=[['charged','Naplaćeno','gold'],...(!privateMode?[['spent','Potrošeno','red'],['profit','Zarada','green']]:[])];
     const rows=data.map(d=>({date:d.date,charged:Number(d.charged)||0,...(!privateMode?{spent:Number(d.spent)||0,profit:(Number(d.charged)||0)-(Number(d.spent)||0)}:{})}));
     const totals=series.map(([k,l,c])=>`<div class="ad-fin-metric ${c}"><span>${l}</span><strong>${esc(fmt(rows.reduce((a,d)=>a+d[k],0)))}</strong></div>`).join('');
-    const controls=dashboardMode?`<select data-fin-period aria-label="Period grafikona">${[['week','Poslednjih 7 dana'],['month','Ovaj mesec'],['prevmonth','Prethodni mesec'],['year','Ova godina']].map(([v,l])=>`<option value="${v}" ${v==='month'?'selected':''}>${l}</option>`).join('')}</select>`:'';
-    const header=`<div class="ad-fin-top"><span>${esc(fd(range.from))} – ${esc(fd(range.to))}</span>${controls}</div><div class="ad-fin-metrics">${totals}</div>`;
+    const monthLabel=dashboardMode?`<span>${esc(new Intl.DateTimeFormat('sr-Latn-RS',{month:'long',year:'numeric'}).format(new Date(range.from+'T12:00:00')))}</span>`:'';
+    const header=dashboardMode?'':`<div class="ad-fin-top"><span>${esc(fd(range.from))} – ${esc(fd(range.to))}</span>${monthLabel}</div><div class="ad-fin-metrics">${totals}</div>`;
     if(!rows.length)return `<div class="ad-fin" data-fin-chart>${header}<div class="empty">Nema podataka za grafikon.</div></div>`;
     const W=800,H=240,L=65,R=20,T=16,B=32, n=rows.length;
     const values=rows.flatMap(d=>series.map(([k])=>d[k]));
@@ -592,17 +594,15 @@ function chart(data, range, dashboardMode=false) {
     const path=k=>rows.map((d,i)=>`${i?'L':'M'}${X(i)},${Y(d[k])}`).join(' ');
     const grid=Array.from({length:Math.round((max-min)/tick)+1},(_,i)=>{const v=min+i*tick,y=Y(v),zero=v===0;return `<line class="${zero?'ad-fin-zero':'ad-fin-grid'}" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text ${zero?'class="ad-fin-zero-label"':''} x="${L-9}" y="${y+4}" text-anchor="end">${esc(nf(v/100))}</text>`;}).join('');
     const step=Math.max(1,Math.ceil(n/6));
-    const dates=rows.map((d,i)=>i===n-1||(i%step===0&&n-1-i>=step/2)?`<text x="${X(i)}" y="${H-8}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${esc(d.date.slice(8,10)+'.'+d.date.slice(5,7)+'.')}</text>`:'').join('');
+    const dates=rows.map((d,i)=>i===n-1||(i%step===0&&n-1-i>=step/2)?`<text x="${X(i)}" y="${H-8}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${esc(monthly?new Intl.DateTimeFormat('sr-Latn-RS',{month:'short'}).format(new Date(d.date+'T12:00:00')):d.date.slice(8,10)+'.'+d.date.slice(5,7)+'.')}</text>`:'').join('');
     const lines=series.map(([k,l,c])=>`<g data-fin-series="${k}" class="${c}">${k==='charged'&&n>1?`<path d="${path(k)} L${X(n-1)},${Y(0)} L${X(0)},${Y(0)} Z" fill="url(#${id})" stroke="none"/>`:''}<path class="ad-fin-line" d="${path(k)}"/>${rows.map((d,i)=>`<circle class="ad-fin-dot" cx="${X(i)}" cy="${Y(d[k])}" r="${n===1?5:2.5}"/>`).join('')}</g>`).join('');
-    const points=rows.map((d,i)=>{const tip=[fd(d.date),...series.map(([k,l])=>l+': '+fmt(d[k]))].join('\n');const left=i===0?L:(X(i-1)+X(i))/2,right=i===n-1?W-R:(X(i)+X(i+1))/2;return `<g class="ad-fin-hit" tabindex="0" role="img" aria-label="${esc(tip)}" data-tooltip="${esc(tip)}"><rect x="${left}" y="${T}" width="${right-left}" height="${H-T-B}" fill="transparent"/><line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}"/></g>`;}).join('');
+    const points=rows.map((d,i)=>{const tip=[monthly?new Intl.DateTimeFormat('sr-Latn-RS',{month:'long',year:'numeric'}).format(new Date(d.date+'T12:00:00')):fd(d.date),...series.map(([k,l])=>l+': '+fmt(d[k]))].join('\n');const left=i===0?L:(X(i-1)+X(i))/2,right=i===n-1?W-R:(X(i)+X(i+1))/2;return `<g class="ad-fin-hit" tabindex="0" role="img" aria-label="${esc(tip)}" data-tooltip="${esc(tip)}"><rect x="${left}" y="${T}" width="${right-left}" height="${H-T-B}" fill="transparent"/><line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}"/></g>`;}).join('');
     return `<div class="ad-fin" data-fin-chart>${header}<div class="ad-fin-plot"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Finansijsko kretanje"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--fin-gold)" stop-opacity=".24"/><stop offset="1" stop-color="var(--fin-gold)" stop-opacity="0"/></linearGradient></defs>${grid}${dates}${lines}${points}</svg></div><div class="ad-fin-legend">${series.map(([k,l,c])=>`<button type="button" class="${c}" data-fin-toggle="${k}" aria-pressed="true"><i></i>${l}</button>`).join('')}<small>${esc(state.currency)}</small></div></div>`;
 }
 function bindFinanceCharts(root){
     root.querySelectorAll('[data-fin-chart]').forEach(box=>{
         box.querySelectorAll('[data-fin-toggle]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',String(!on));box.querySelector(`[data-fin-series="${b.dataset.finToggle}"]`).style.display=on?'none':'';});
-        const select=box.querySelector('[data-fin-period]');if(!select)return;
-        let request=0,previous=select.value;
-        select.onchange=async()=>{const value=select.value,seq=++request,range=periodRange(value);select.disabled=true;try{const s=await api('/stats?from='+range.from+'&to='+range.to);if(!box.isConnected||seq!==request)return;box.outerHTML=chart(s.trend,range,true);const next=root.querySelector('[data-fin-period]');if(next)next.value=value;bindFinanceCharts(root);}catch(e){if(box.isConnected){select.value=previous;toast(e.message);}}finally{select.disabled=false;}};
+
     });
 }
 
@@ -633,7 +633,65 @@ const plateChip = reg => {
     return `<span class="ad-plate" aria-label="${esc(text)}"><span class="ad-plate-srb" aria-hidden="true">SRB</span><span class="ad-plate-body"><span>${m[1]}</span><span class="ad-plate-mid">${PLATE_GRB}<b>${cyr}</b></span><span>${m[2]}</span></span></span>`;
 };
 
+function orderToolFolder(o){return String(o.id)+'_'+String(o.created_at||o.date||'').replace(/[^a-zA-Z0-9-]/g,'_');}
+function orderToolKind(o,files){return files.length?(files.some(x=>/mmf2$/i.test(String(x.name).trim()))?'flex':'foxflash'):/dijagnostik|дијагностик|pregled|преглед|prover|provjer|провер|провјер|pronalaz|pronalas|pronađ|pronadj|проналаз|проналас|пронађ|otkriv|открив|otkriven|откривен/i.test([o.description,o.complaint,o.notes].join(' '))?'otofix':'other';}
+const orderToolRows=new Map();
+let orderToolArchivePending=null;
+function orderToolLogo(kind){
+    const base='./assets/images/tool-logos/';
+    if(kind==='flex')return `<span class="ad-mms-logo" title="FLEX · procena prema arhivi"><img class="ad-tool-logo ad-mms-dark" src="${base}MMS-White_logo_690x209px.webp" alt="FLEX"><img class="ad-tool-logo ad-mms-light" src="${base}MMS-Black_logo_690x209px.webp" alt="FLEX"></span>`;
+    if(kind==='foxflash')return `<img class="ad-tool-logo ad-logo-dfb" src="${base}DFB.webp" alt="FoxFlash" title="FoxFlash · procena prema arhivi">`;
+    if(kind==='otofix')return `<img class="ad-tool-logo ad-logo-otofix" src="${base}otofix.webp" alt="OTOFIX" title="OTOFIX · procena prema opisu">`;
+    return '';
+}
+const orderToolCacheMemory=new Map();
+let orderToolEpoch=0;
+function orderToolCache(owner){
+    if(!orderToolCacheMemory.has(owner)){
+        let data={};try{data=JSON.parse(localStorage.getItem('ad-order-tools-v1:'+owner)||'{}')||{};}catch{}
+        orderToolCacheMemory.set(owner,data);
+    }return orderToolCacheMemory.get(owner);
+}
+function saveOrderToolCache(owner){try{localStorage.setItem('ad-order-tools-v1:'+owner,JSON.stringify(orderToolCache(owner)));}catch{}}
+function invalidateOrderTool(id,owner=CloudSync.currentUser()?.uid){
+    if(!owner)return;orderToolEpoch++;orderToolArchivePending=null;
+    const cache=orderToolCache(owner);for(const key of Object.keys(cache))if(key.startsWith(String(id)+'_'))delete cache[key];saveOrderToolCache(owner);
+}
+globalThis.addEventListener?.('pit-order-tool-changed',e=>{if(e.detail)invalidateOrderTool(e.detail.id,e.detail.owner);});
+function orderToolSignature(o){return JSON.stringify([o.description,o.complaint,o.notes]);}
+async function fillOrderToolLogos(){
+    if(pitClientModeOn())return;
+    const owner=CloudSync.currentUser()?.uid;if(!owner)return;
+    const epoch=orderToolEpoch,cache=orderToolCache(owner);
+    const alive=()=>!pitClientModeOn()&&CloudSync.currentUser()?.uid===owner&&epoch===orderToolEpoch;
+    const targets=[...document.querySelectorAll('.ad-order-tool-slot')].map(el=>({el,o:orderToolRows.get(el.dataset.folder)})).filter(x=>x.o);
+    const missing=targets.filter(({el,o})=>{const hit=cache[orderToolFolder(o)];if(hit&&hit.sig===orderToolSignature(o)){el.innerHTML=orderToolLogo(hit.kind);return false;}return true;});
+    if(!missing.length)return;
+    try{
+        if(!orderToolArchivePending||orderToolArchivePending.owner!==owner){
+            const promise=CloudSync.orderFileRequest(missing[0].o,'ARCHIVE');
+            const pending={owner,promise};orderToolArchivePending=pending;
+            promise.finally(()=>{if(orderToolArchivePending===pending)orderToolArchivePending=null;}).catch(()=>{});
+        }
+        const archive=await orderToolArchivePending.promise;if(!alive())return;
+        const grouped=new Map();
+        if(Array.isArray(archive))for(const f of archive){if(!grouped.has(f.folder))grouped.set(f.folder,[]);grouped.get(f.folder).push(f);}
+        for(const {el,o} of missing){
+            if(!alive())return;
+            let files=grouped.get(orderToolFolder(o))||[];
+            if(archive===null){try{files=await CloudSync.orderFileRequest(o,'LIST');}catch{continue;}if(!Array.isArray(files))continue;}
+            else if(!Array.isArray(archive))continue;
+            if(!alive())return;
+            const kind=orderToolKind(o,files);cache[orderToolFolder(o)]={sig:orderToolSignature(o),kind};
+            if(el.isConnected)el.innerHTML=orderToolLogo(kind);
+        }
+        saveOrderToolCache(owner);
+    }catch{/* Ne keširaj neuspešno učitavanje. */}
+}
+
 function ordersTable(rows, readable = true) {
+    orderToolRows.clear();
+    if(!pitClientModeOn())for(const o of rows)if(['done','delivered'].includes(o.status))orderToolRows.set(orderToolFolder(o),o);
     const carLink = o => o.vehicle_id ? `<button type="button" class="ad-ref-link" data-open-vehicle="${o.vehicle_id}" title="Otvori profil vozila">${esc(orderCarName(o))}</button>` : esc(orderCarName(o));
     const ownerLink = o => o.client_id ? `<button type="button" class="ad-ref-link ad-ref-client" data-open-client="${o.client_id}" title="Otvori profil klijenta">${esc(o.client_name || '—')}</button>` : esc(o.client_name || '—');
     return `<div class="tableWrap cards${readable ? ' ad-readable-orders' : ''}"><table class="ordersTbl"><thead><tr>` +
@@ -641,21 +699,50 @@ function ordersTable(rows, readable = true) {
         `</tr></thead><tbody>${rows.map(o => `<tr class="ad-row-open st-${esc(o.status)}" data-row-view="${o.id}">` +
         `<td class="cNum"><strong>${esc(o.order_number)}</strong><small>${esc(fd(o.date))}</small>${badge(o.status)}</td>` +
         `<td class="cWho">${typeof VehicleBrandLogos !== 'undefined' ? VehicleBrandLogos.html(o.vehicle_make || orderCarName(o).split(' ')[0]) : ''}<div class="ad-who-text"><span class="ad-order-car">${carLink(o)}</span>${orderVehicleSpec(o) ? `<small class="ad-order-spec">${esc(orderVehicleSpec(o))}</small>` : ''}${plateChip(o.vehicle_registration)}<small class="ad-order-owner">${ownerLink(o)}</small></div></td>` +
-        `<td class="cDesc"><div class="ad-order-description">${esc(o.description||'Bez opisa')}</div>${o.dtc_codes ? `<small class="ad-order-dtc">${esc(o.dtc_codes)}</small>` : ''}</td>` +
+        `<td class="cDesc"><div class="ad-order-description">${esc(o.description||'Bez opisa')}</div>${o.dtc_codes ? `<small class="ad-order-dtc">${esc(o.dtc_codes)}</small>` : ''}${!pitClientModeOn()&&['done','delivered'].includes(o.status)?`<span class="ad-order-tool-slot" data-folder="${esc(orderToolFolder(o))}"></span>`:''}</td>` +
         (pitClientModeOn()?'':`<td class="cSpent num" data-label="Potrošeno">${orderMoney(o.spent_amount)}</td>`) +
         `<td class="cCharged num" data-label="Naplaćeno">${orderMoney(o.charged_amount)}</td>` +
         (pitClientModeOn()?'':`<td class="cDiff num ${o.difference < 0 ? 'negativeText' : 'positiveText'}" data-label="Razlika">${orderMoney(o.difference)}</td>`) +
-        `<td class="cAct"><button class="linkBtn" data-view="${o.id}">Detalji</button></td>` +
+        `<td class="cAct"><button type="button" class="ad-order-quick" data-order-quick="${o.id}" aria-label="Akcije naloga" aria-haspopup="menu" aria-expanded="false" title="Akcije naloga">⋯</button></td>` +
         `</tr>`).join('')}</tbody></table>${rows.length ? '' : '<div class="empty">Nema radnih naloga.</div>'}</div>`;
+}
+
+let orderQuickMenu = null;
+function closeOrderQuickMenu(restore=false){
+    if(!orderQuickMenu)return;
+    const {menu,trigger,cleanup}=orderQuickMenu;orderQuickMenu=null;
+    cleanup();menu.remove();trigger.setAttribute('aria-expanded','false');
+    if(restore&&trigger.isConnected)trigger.focus();
+}
+function openOrderQuickMenu(trigger){
+    const same=orderQuickMenu?.trigger===trigger;closeOrderQuickMenu();if(same)return;
+    const id=Number(trigger.dataset.orderQuick),client=pitClientModeOn();
+    const menu=document.createElement('div');menu.className='ad-order-context';menu.setAttribute('role','menu');menu.setAttribute('aria-label','Akcije naloga');
+    const actions=[['view','Detalji naloga'],...(!client?[['edit','Izmeni nalog'],['copy','Kopiraj nalog'],['pdf','Preuzmi PDF']]:[])];
+    menu.innerHTML=actions.map(([key,label])=>`<button type="button" role="menuitem" data-action="${key}">${label}</button>`).join('');
+    document.body.append(menu);trigger.setAttribute('aria-expanded','true');
+    const r=trigger.getBoundingClientRect(),w=menu.offsetWidth,h=menu.offsetHeight;
+    menu.style.left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8))+'px';
+    menu.style.top=Math.max(8,Math.min(r.bottom+5+h<=window.innerHeight-8?r.bottom+5:r.top-h-5,window.innerHeight-h-8))+'px';
+    const outside=e=>{if(!menu.contains(e.target)&&!trigger.contains(e.target))closeOrderQuickMenu();};
+    const dismiss=()=>closeOrderQuickMenu();
+    const keys=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeOrderQuickMenu(true);}else if(e.key==='Tab'){closeOrderQuickMenu();}else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const items=[...menu.querySelectorAll('button')],i=items.indexOf(document.activeElement);items[e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();}};
+    document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',keys,true);window.addEventListener('resize',dismiss);window.addEventListener('scroll',dismiss,true);
+    orderQuickMenu={menu,trigger,cleanup:()=>{document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);window.removeEventListener('resize',dismiss);window.removeEventListener('scroll',dismiss,true);}};
+    menu.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const action=b.dataset.action;closeOrderQuickMenu();if(action!=='view'&&pitClientModeOn())return;if(action==='pdf'){try{const o=await api('/orders/'+id);if(!pitClientModeOn())orderPdfOptions(o,id);}catch(e){toast(e.message);}return;}await viewOrder(id);if(action!=='view'&&!pitClientModeOn())document.getElementById(({edit:'editOrder',copy:'copyOrder'})[action])?.click();});
+    menu.querySelector('button')?.focus({preventScroll:true});
 }
 
 let motionOrderId = null;
 function wireOrderViews() {
+    void fillOrderToolLogos();
     if (motionOrderId !== null) {
-        const row = [...document.querySelectorAll('.ordersTbl [data-view]')].find(b => b.dataset.view === String(motionOrderId))?.closest('tr');
+        const row = [...document.querySelectorAll('.ordersTbl [data-row-view]')].find(b => b.dataset.rowView === String(motionOrderId));
         if (row) { row.classList.add('ad-order-changed'); motionOrderId = null; }
     }
     document.querySelectorAll('[data-view]').forEach(b => b.onclick = e => { e.stopPropagation(); viewOrder(+b.dataset.view); });
+    closeOrderQuickMenu();
+    document.querySelectorAll('[data-order-quick]').forEach(b=>b.onclick=e=>{e.stopPropagation();openOrderQuickMenu(b);});
     document.querySelectorAll('[data-open-vehicle]').forEach(b => b.onclick = e => { e.stopPropagation(); Workspace31.vehicleProfile(b.dataset.openVehicle); });
     document.querySelectorAll('[data-open-client]').forEach(b => b.onclick = e => { e.stopPropagation(); Workspace31.clientProfile(b.dataset.openClient); });
     document.querySelectorAll('tr[data-row-view]').forEach(tr => tr.onclick = e => {
@@ -691,6 +778,31 @@ function openDashShortcutSettings(){
     form.onsubmit=e=>{e.preventDefault();try{const allowed=options.map(x=>x[0]);const hidden=selected.filter(id=>!allowed.includes(id));localStorage.setItem(DASH_SHORTCUT_KEY,JSON.stringify([...inputs.filter(x=>x.checked).map(x=>x.value),...hidden]));renderDashShortcuts();d.close();toast('Prečice su sačuvane.','success');}catch{toast('Podešavanje nije moglo da se sačuva.');}};
 }
 
+let dashFinancePeriod = 'today';
+function dashChartMarkup(data, range, period) {
+    const yearly=period==='year', buckets=new Map();
+    const label=yearly?range.from.slice(0,4):new Intl.DateTimeFormat('sr-Latn-RS',{month:'long',year:'numeric'}).format(new Date(range.from+'T12:00:00'));
+    if(data.length){
+        const cursor=new Date(range.from+'T12:00:00');
+        while(cursor<=new Date(range.to+'T12:00:00')){
+            const key=yearly?`${cursor.getFullYear()}-${String(cursor.getMonth()+1).padStart(2,'0')}-01`:`${cursor.getFullYear()}-${String(cursor.getMonth()+1).padStart(2,'0')}-${String(cursor.getDate()).padStart(2,'0')}`;
+            buckets.set(key,{date:key,charged:0,spent:0});
+            if(yearly)cursor.setMonth(cursor.getMonth()+1);else cursor.setDate(cursor.getDate()+1);
+        }
+        for(const row of data){const key=yearly?row.date.slice(0,7)+'-01':row.date;const bucket=buckets.get(key);if(bucket){bucket.charged+=Number(row.charged)||0;bucket.spent+=Number(row.spent)||0;}}
+    }
+    return `<h3>Finansijsko kretanje – ${esc(label)}</h3>${chart([...buckets.values()],range,true,yearly)}`;
+}
+
+function dashFinanceMarkup(totals, range, period) {
+    const diff = totals.difference ?? (totals.charged - totals.spent);
+    const privateMode = pitClientModeOn();
+    return `<div class="dashFinanceHead"><div><h3>Pregled poslovanja</h3><small>${esc(fd(range.from))}${range.from===range.to?'':' – '+esc(fd(range.to))}</small></div><button type="button" class="heroBtn" id="refreshDash" aria-label="Osveži" title="Osveži">↻</button></div>` +
+        `<div class="dashFinancePeriods" role="group" aria-label="Period pregleda">${[['today','Danas'],['month','Mesec'],['year','Godina']].map(([id,label])=>`<button type="button" data-dash-period="${id}" aria-pressed="${period===id}">${label}</button>`).join('')}</div>` +
+        `<div class="dashFinanceIncome"><span>Naplaćeno</span><strong>${esc(fmt(totals.charged))}</strong></div>` +
+        `<div class="dashFinanceMetrics ${privateMode?'single':''}"><button type="button" data-dash-orders><span>Radni nalozi ↗</span><strong>${esc(String(totals.count))}</strong></button>${privateMode?'':`<button type="button" data-dash-stats><span>Troškovi ↗</span><strong class="dashExpense">${esc(fmt(totals.spent))}</strong></button><button type="button" data-dash-stats><span>Razlika ↗</span><strong class="${diff<0?'dashExpense':diff>0?'dashProfit':''}">${esc(fmt(diff))}</strong></button>`}</div>` +
+        (privateMode?'':'<button type="button" class="heroNew" id="dashboardNew">+ Novi radni nalog</button>');
+}
 async function dashboard() {
     if(!pitClientModeOn()) await PrivateCache.ensureFirst('tools');
     ToolsTracker.refreshBadge();
@@ -700,7 +812,8 @@ async function dashboard() {
         api('/stats?from=' + month + '&to=' + d),
         api('/orders?status=active')
     ]);
-    let dd = day.totals.difference ?? (day.totals.charged - day.totals.spent);
+    const financeRange = periodRange(dashFinancePeriod);
+    const finance = dashFinancePeriod==='today'?day:dashFinancePeriod==='month'?mon:await api('/stats?from='+financeRange.from+'&to='+financeRange.to);
 
     const stages = ['received','in_progress','waiting'];
     const stageCounts = stages.map(status => active.filter(o => o.status === status).length);
@@ -708,11 +821,8 @@ async function dashboard() {
         `<div class="dashIntro"><div><p>AutoDesk / Radionica</p><h2>Radionica danas</h2><p>${esc(fd(d))} · ${active.length} ${srCount(active.length,'otvoren nalog','otvorena naloga','otvorenih naloga')}</p></div></div>` +
         `<section class="pitWorkflow" aria-label="Status radionice"><div class="pitWorkflowHead"><div><span class="pitEyebrow">RADIONICA / PREGLED</span><h3>Tok radnih naloga</h3></div><button class="secondary" data-workflow="active">Svi otvoreni · ${active.length} <span aria-hidden="true">›</span></button></div><div class="pitStageGrid">${stages.map((status,i)=>`<button class="pitStage pitStage${i}" data-workflow="${status}"><span class="pitStageDot" aria-hidden="true"></span><span class="pitStageLabel">${STATUS[status][0]}</span><strong>${stageCounts[i]}</strong><span class="pitStageArrow" aria-hidden="true">›</span></button>`).join('')}</div></section>` +
         `<section class="hero">` +
-        `<div class="heroMain"><div class="heroTop"><span>Danas <small class="hero-month">· ${esc(new Date(d + "T12:00:00").toLocaleDateString("sr-Latn-RS", {month:"long", year:"numeric"}))}</small></span><button class="heroBtn" id="refreshDash" title="Osveži">↻</button></div>` +
-        `<div class="heroNum">${fmt(day.totals.charged)}</div><p>broj naloga: ${day.totals.count}</p>` +
-        (pitClientModeOn()?'':`<div class="heroSplit"><div><label>Potrošeno</label><b>${fmt(day.totals.spent)}</b></div><div><label>Razlika</label><b>${fmt(dd)}</b></div></div>`) +
-        (pitClientModeOn()?'':`<button class="heroNew" id="dashboardNew">+ Novi radni nalog</button>`) + `</div>` +
-        `<div class="panel heroChart"><h3>Finansijsko kretanje</h3>${chart(mon.trend,{from:month,to:d},true)}</div>` +
+        `<div class="heroMain dashFinance">${dashFinanceMarkup(finance.totals,financeRange,dashFinancePeriod)}</div>` +
+        `<div class="panel heroChart">${dashChartMarkup(dashFinancePeriod==='year'?finance.trend:mon.trend,dashFinancePeriod==='year'?financeRange:{from:month,to:d},dashFinancePeriod)}</div>` +
         `</section>` +
         `<div class="kpis">` +
         statCard('Naplaćeno ovog meseca', fmt(mon.totals.charged), 'accent') +
@@ -733,8 +843,36 @@ async function dashboard() {
     $('#content').querySelectorAll('[data-workflow]').forEach(button => button.onclick = () => navigate('orders', false, false, {status:button.dataset.workflow}));
     const dashTools = $('#dashTools');
     if (dashTools) dashTools.onclick = () => navigate('tools');
-    $('#refreshDash').onclick = async () => { try { await LocalAPI.refresh(); if(!pitClientModeOn()) await PrivateCache.sync('tools'); } catch(e) { toast(e.message); } syncStatus(); await refresh(); };
-    if ($('#dashboardNew')) $('#dashboardNew').onclick = () => orderForm();
+    const financeBox = $('#content .dashFinance');
+    function bindDashFinance(range) {
+        financeBox.querySelectorAll('[data-dash-period]').forEach(button=>button.onclick=async()=>{
+            const period=button.dataset.dashPeriod;
+            if(period===dashFinancePeriod)return;
+            const nextRange=periodRange(period);
+            const controls=financeBox.querySelectorAll('button'); controls.forEach(b=>b.disabled=true);
+            try {
+                const result=await api('/stats?from='+nextRange.from+'&to='+nextRange.to);
+                const chartRange=period==='year'?nextRange:periodRange('month');
+                const chartResult=period==='today'?await api('/stats?from='+chartRange.from+'&to='+chartRange.to):result;
+                if(!financeBox.isConnected||state.page!=='dashboard')return;
+                dashFinancePeriod=period;
+                financeBox.innerHTML=dashFinanceMarkup(result.totals,nextRange,period);
+                const chartBox=financeBox.parentElement.querySelector('.heroChart');
+                chartBox.innerHTML=dashChartMarkup(chartResult.trend,chartRange,period);
+                bindFinanceCharts(chartBox);
+                bindDashFinance(nextRange);
+            } catch(e){if(financeBox.isConnected)toast(e.message);} finally {controls.forEach(b=>b.disabled=false);}
+        });
+        financeBox.querySelector('[data-dash-orders]').onclick=()=>navigate('orders',false,false,range);
+        financeBox.querySelectorAll('[data-dash-stats]').forEach(b=>b.onclick=()=>{
+            statsPreferenceOwner='autodesk.stats.period.'+(CloudSync.currentUser()?.uid||'local');
+            state.period=dashFinancePeriod; state.statsCustomRange=null; state.statsMonth='';
+            navigate('stats');
+        });
+        financeBox.querySelector('#refreshDash').onclick=async()=>{try{await LocalAPI.refresh();if(!pitClientModeOn())await PrivateCache.sync('tools');}catch(e){toast(e.message);}syncStatus();await refresh();};
+        const newButton=financeBox.querySelector('#dashboardNew');if(newButton)newButton.onclick=()=>orderForm();
+    }
+    bindDashFinance(financeRange);
     wireOrderViews();
     setupPitDashboard();
     PitWorkshop.bindDashboard();
@@ -755,6 +893,8 @@ function setListView(mode) {
     try { localStorage.setItem(LIST_VIEW_KEY, mode); } catch {}
     document.documentElement.classList.toggle('ad-cards', mode === 'cards');
 }
+function syncOrderMobileView(){document.documentElement.classList.toggle('ad-cards',currentListView()==='cards'||(state.page==='orders'&&matchMedia('(max-width:760px), (hover: none) and (pointer: coarse) and (max-width: 1000px)').matches));}
+if(typeof window!=='undefined'&&window.matchMedia) window.matchMedia('(max-width:760px), (hover: none) and (pointer: coarse) and (max-width: 1000px)').addEventListener('change',syncOrderMobileView);
 document.documentElement.classList.toggle('ad-cards', currentListView() === 'cards');
 
 const hasEntityValue = v => v != null && String(v).trim() !== "";
@@ -884,6 +1024,7 @@ async function listPage(type, params = {}) {
     let searchValue = params.search || '';
     const viewToggleAllowed = type !== 'services';
     const listView = currentListView();
+    if(isOrder)syncOrderMobileView();
 
     let contentHtml = `
         <div class="toolbar ${isOrder?'ad-order-toolbar':type==='services'?'ad-price-toolbar':''}">
@@ -898,7 +1039,7 @@ async function listPage(type, params = {}) {
         ${isOrder&&!pitClientModeOn()?`<div class="ad-order-more"><button type="button" class="secondary ad-order-more-toggle" id="orderMoreToggle" aria-expanded="false" aria-controls="orderMoreActions">Više opcija <span aria-hidden="true">⌄</span></button><div class="toolbar pit5-actions ad-order-extra" id="orderMoreActions"><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button><button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Ponude</button></div></div>`:''}
         ${!pitClientModeOn() && type==='services' ? `<div class="toolbar ad-price-tools"><button class="secondary" data-workspace="templates">Šabloni i omiljene usluge</button></div>`:''}
         ${filtersHtml}
-        ${viewToggleAllowed?`<div class="ad31-view-toggle toolbar" role="group" aria-label="Način prikaza"><button type="button" class="secondary" id="adViewTable" aria-pressed="${listView==='table'}">Tabela</button><button type="button" class="secondary" id="adViewCards" aria-pressed="${listView==='cards'}">Kartice</button></div>`:''}
+        ${viewToggleAllowed?`<div class="ad31-view-toggle toolbar ${isOrder?'ad-order-view-toggle':''}" role="group" aria-label="Način prikaza"><button type="button" class="secondary" id="adViewTable" aria-pressed="${listView==='table'}">Tabela</button><button type="button" class="secondary" id="adViewCards" aria-pressed="${listView==='cards'}">Kartice</button></div>`:''}
         <section class="panel ${type==='services'?'ad-price-panel':''}" id="tableContainer">
             <!-- Dinamički prikaz tabele u realnom vremenu -->
         </section>
@@ -1292,6 +1433,7 @@ function orderForm(item = {}) {
             appointmentRecorded=true;
         }
         if(intake)await PitWorkshop.saveOrderIntake(createdOrderId,intake);
+        invalidateOrderTool(createdOrderId);
         await newOrderFiles.upload(saved);
         motionOrderId = saved?.id ?? item.id ?? null;
         if(!appointmentRecorded) PitWorkshop.record(motionOrderId,b.status,!item.id?'created':item.status!==b.status?'status':'edited',item.pitQuoteId||'',item.pitAppointmentId||'');
@@ -1605,6 +1747,7 @@ async function viewOrder(id, returnClient = null, returnVehicle = null) {
             if (!await PitWorkshop.confirmDelete()) return;
             try {
                 await api('/orders/' + id, { method: 'DELETE' });
+                invalidateOrderTool(id);
                 PitWorkshop.record(id,o.status,'deleted');
                 closeModal();
                 toast('Radni nalog je uspešno obrisan.', 'success');
@@ -1633,7 +1776,7 @@ const earningTools = {foxflash:'FoxFlash',flex:'FLEX',otofix:'OTOFIX',other:'Ost
 function toolEarnings(rows,archive){
     const byFolder=new Map();for(const x of archive){if(!byFolder.has(x.folder))byFolder.set(x.folder,[]);byFolder.get(x.folder).push(x);}
     const result=Object.fromEntries(Object.keys(earningTools).map(k=>[k,{count:0,charged:0,spent:0,orders:[]}]));
-    for(const o of rows){if(o.status!=='done'&&o.status!=='delivered')continue;const folder=String(o.id)+'_'+String(o.created_at||o.date||'').replace(/[^a-zA-Z0-9-]/g,'_');const files=byFolder.get(folder)||[];const k=files.length?(files.some(x=>/mmf2$/i.test(String(x.name).trim()))?'flex':'foxflash'):/dijagnostik|дијагностик|pregled|преглед|prover|provjer|провер|провјер|pronalaz|pronalas|pronađ|pronadj|проналаз|проналас|пронађ|otkriv|открив|otkriven|откривен/i.test([o.description,o.complaint,o.notes].join(' '))?'otofix':'other';const r=result[k];r.orders.push(o);r.count++;r.charged+=Number(o.charged_amount)||0;r.spent+=Number(o.spent_amount)||0;}
+    for(const o of rows){if(o.status!=='done'&&o.status!=='delivered')continue;const files=byFolder.get(orderToolFolder(o))||[];const k=orderToolKind(o,files);const r=result[k];r.orders.push(o);r.count++;r.charged+=Number(o.charged_amount)||0;r.spent+=Number(o.spent_amount)||0;}
     return result;
 }
 function earningMoney(charged,spent){
@@ -1642,6 +1785,28 @@ function earningMoney(charged,spent){
 }
 function toolEarningsHtml(rows,archive){
     return Object.entries(toolEarnings(rows,archive)).map(([k,r])=>`<section class="earningToolCard"><div class="earningToolHead"><div><h4>${earningTools[k]}</h4><span class="subtle">${r.count} naloga</span></div><button type="button" class="secondary" data-earning-tool="${k}">Prikaži naloge ›</button></div>${earningMoney(r.charged,r.spent)}</section>`).join('');
+}
+
+function bindStatsLayout(page){
+    if(!page)return;
+    const key='autodesk.stats.layout.'+(CloudSync.currentUser()?.uid||'local')+(pitClientModeOn()?'.client':'');
+    const cards=Array.from(page.children).filter(x=>!x.classList.contains('stPeriod'));
+    const id=x=>x.dataset.stLayout||x.dataset.stPanel;
+    const defaults=cards.map(id); let saved=[];try{saved=JSON.parse(localStorage.getItem(key)||'[]');}catch{}if(!Array.isArray(saved))saved=[];
+    const apply=order=>{for(const k of [...new Set([...order,...defaults])]){const c=cards.find(x=>id(x)===k);if(c)page.append(c);}};
+    apply(saved);
+    const bar=document.createElement('div');bar.className='stLayoutBar';bar.innerHTML='<button type="button" class="secondary" data-layout-edit>Uredi raspored</button><button type="button" class="secondary" data-layout-reset hidden>Vrati raspored</button><button type="button" class="primary" data-layout-save hidden>Sačuvaj raspored</button>';
+    page.prepend(bar);const edit=bar.querySelector('[data-layout-edit]'),reset=bar.querySelector('[data-layout-reset]'),save=bar.querySelector('[data-layout-save]');
+    let drag=null,frame=0;
+    function finish(cancel=false){if(!drag)return;cancelAnimationFrame(frame);const d=drag;drag=null;if(cancel)apply(d.order);d.card.classList.remove('stDragging');d.ghost.remove();if(page.hasPointerCapture(d.pointer))page.releasePointerCapture(d.pointer);}
+    function move(){if(!drag)return;const d=drag;d.ghost.style.top=(d.y-20)+'px';d.ghost.style.left=(d.x-24)+'px';const target=document.elementFromPoint(d.x,d.y)?.closest('.stPage > [data-st-panel], .stPage > [data-st-layout]');if(target&&target!==d.card&&cards.includes(target)){const r=target.getBoundingClientRect();const after=d.y>r.top+r.height/2;if(after&&target.nextElementSibling!==d.card)target.after(d.card);else if(!after&&target.previousElementSibling!==d.card)target.before(d.card);}}
+    function tick(){if(!drag)return;const y=drag.y,edge=75,delta=y<edge?-12:y>innerHeight-edge?12:0;if(delta){let el=page.parentElement;while(el&&el!==document.body&&!(el.scrollHeight>el.clientHeight&&/auto|scroll/.test(getComputedStyle(el).overflowY)))el=el.parentElement;if(el&&el!==document.body)el.scrollTop+=delta;else window.scrollBy(0,delta);move();}frame=requestAnimationFrame(tick);}
+    for(const card of cards){const h=document.createElement('button');h.type='button';h.className='stGrip';h.hidden=true;h.setAttribute('aria-label','Prevuci karticu');h.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+[6,12,18].map(y=>`<circle cx="9" cy="${y}" r="1.6"/><circle cx="15" cy="${y}" r="1.6"/>`).join('')+'</svg>';(card.querySelector(':scope > summary')||card).prepend(h);
+      h.onpointerdown=e=>{if(!page.classList.contains('stEditing')||e.button!==0||drag)return;e.preventDefault();const ghost=document.createElement('div');ghost.className='stDragGhost';ghost.textContent=card.querySelector('summary,h3')?.textContent||'Pregledi';document.body.append(ghost);drag={card,handle:h,pointer:e.pointerId,x:e.clientX,y:e.clientY,ghost,order:Array.from(page.children).filter(x=>cards.includes(x)).map(id)};page.setPointerCapture(e.pointerId);card.classList.add('stDragging');move();frame=requestAnimationFrame(tick);};
+      page.onpointermove=e=>{if(drag?.pointer!==e.pointerId)return;drag.x=e.clientX;drag.y=e.clientY;move();};page.onpointerup=e=>{if(drag?.pointer===e.pointerId)finish();};page.onpointercancel=()=>finish(true);page.onlostpointercapture=()=>finish(true);h.onclick=e=>{e.preventDefault();e.stopPropagation();};
+    }
+    function mode(on){page.classList.toggle('stEditing',on);edit.hidden=on;reset.hidden=save.hidden=!on;for(const c of cards)c.querySelector('.stGrip').hidden=!on;}
+    edit.onclick=()=>mode(true);reset.onclick=()=>apply(defaults);save.onclick=()=>{finish();try{localStorage.setItem(key,JSON.stringify(Array.from(page.children).filter(x=>cards.includes(x)).map(id)));}catch{toast('Raspored nije sačuvan.');return;}mode(false);};
 }
 
 let statsPreferenceOwner;
@@ -1675,7 +1840,7 @@ async function statsPage(range = null) {
     };
     $('#content').innerHTML = `<div class="stPage">` +
         `<section class="panel stPanel stPeriod"><div class="stHead"><div><h3>Period izveštaja</h3><span class="subtle">${fd(range.from)} – ${fd(range.to)}</span></div><div class="stExports"><button class="secondary" id="exportCsv">Izvoz CSV</button><button class="secondary" id="exportPdf">Izvoz PDF</button></div></div>${dateControls(null, state.period)}</section>` +
-        `<section class="panel stPanel"><h3>Finansijski pregled</h3><div class="stMetrics">` +
+        `<section class="panel stPanel" data-st-layout="finance"><h3>Finansijski pregled</h3><div class="stMetrics">` +
         statCard('Naplaćeno', fmt(s.totals.charged), 'accent') +
         statCard('Potrošeno', fmt(s.totals.spent), 'negative') +
         statCard('Razlika', fmt(s.totals.difference), s.totals.difference < 0 ? 'negative' : 'positive') +
@@ -1683,10 +1848,13 @@ async function statsPage(range = null) {
         statCard('Prosečno naplaćeno', fmt(s.totals.average)) +
         `</div></section>` +
         (pitClientModeOn()?'':panel('earnings','Zarada po alatima',`<label>Valuta prikaza <select id="toolEarningsCurrency">${currencyOptions()}</select></label><p class="subtle">Završeni nalozi u izabranom periodu. Zarada = naplaćeno − potrošeno. Alat se automatski određuje iz ECU arhive, a ostala dijagnostika pripada OTOFIX-u.</p><div id="toolEarningsRows">Učitavanje ECU arhive…</div>`,true)) +
+        (pitClientModeOn()?'':panel('credits','Kupljeni krediti','<div id="creditPurchases">Učitavanje evidencije…</div>',true)) +
         panel('trend','Finansijsko kretanje',chart(s.trend,range),true) +
-        `<div class="stColumns">` + panel('makes','Najčešće servisirane marke',ranking(s.makes)) + panel('clients','Najaktivniji klijenti',ranking(s.active)) + `</div>` +
+        `<div class="stColumns" data-st-layout="rankings">` + panel('makes','Najčešće servisirane marke',ranking(s.makes)) + panel('clients','Najaktivniji klijenti',ranking(s.active)) + `</div>` +
         panel('dtc','Najčešći kodovi grešaka',ranking(s.dtc)) +
         panel('tools','Alati i dobavljači ECU fajlova','<button class="secondary" data-load-tool-stats>Učitaj statistiku arhive</button><div data-tool-stats></div>') + `</div>`;
+    bindStatsLayout($('#content .stPage'));
+    if($('#creditPurchases')) renderCreditPurchases($('#creditPurchases'));
     bindFinanceCharts($('#content'));
     if(state.period === 'custom') { $('#fromDate').value = range.from; $('#toDate').value = range.to; }
     $('#content').querySelectorAll('[data-st-panel]').forEach(el => el.addEventListener('toggle', () => {try {localStorage.setItem('autodesk.stats.panel.' + el.dataset.stPanel, el.open?'1':'0');} catch {}}));
@@ -1902,7 +2070,11 @@ async function init() {
     }
     setBoot('Učitavanje podataka…');
     const updateDateTime = () => {
-        $('#today').textContent = new Date().toLocaleString('sr-Latn-RS', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const now = new Date();
+        const weekday = now.toLocaleDateString('sr-Latn-RS', { weekday: 'long' });
+        $('#todayWeekday').textContent = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+        $('#todayDate').textContent = now.toLocaleDateString('sr-Latn-RS', { day: 'numeric', month: 'long' });
+        $('#todayTime').textContent = now.toLocaleTimeString('sr-Latn-RS', { hour: '2-digit', minute: '2-digit', hour12: false });
     };
     updateDateTime();
     setInterval(updateDateTime, 30000);
@@ -1970,7 +2142,7 @@ function pitDialog(title, html){
 const pitNorm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'dj');
 async function openPitCommand(){
  if(document.querySelector('dialog[open]')||!$('#modal').classList.contains('hidden')||!state.renderedPage)return;
- const d=pitDialog('Globalna pretraga', `<div class="pitSearchField"><span aria-hidden="true">⌕</span><input type="search" placeholder="Broj naloga, registracija, VIN, klijent…" aria-label="Globalna pretraga" autocomplete="off"><button type="button" data-clear aria-label="Obriši pretragu">×</button></div><div class="pitSearchFilters" aria-label="Kategorije pretrage"></div><div class="pitSearchStatus" aria-live="polite"></div><div class="pitResults"></div>`);
+ const d=pitDialog('Globalna pretraga', `<div class="pitSearchField"><span aria-hidden="true">⌕</span><input type="search" placeholder="Nalog, VIN, klijent, ECU, alat…" aria-label="Globalna pretraga" autocomplete="off"><button type="button" data-clear aria-label="Obriši pretragu">×</button></div><div class="pitSearchFilters" aria-label="Kategorije pretrage"></div><div class="pitSearchStatus" aria-live="polite"></div><div class="pitResults"></div>`);
  d.classList.add('pitSearchDialog');
  const input=d.querySelector('input'), out=d.querySelector('.pitResults'), filters=d.querySelector('.pitSearchFilters'), status=d.querySelector('.pitSearchStatus');let records=[], loading=true, failed=false, category='all';
  const searchIcon=paths=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block;flex-shrink:0">${paths}</svg>`;
@@ -1986,7 +2158,7 @@ async function openPitCommand(){
  const compact=s=>pitNorm(s).replace(/[^a-z0-9]/g,'');
  function render(){
    const q=pitNorm(input.value.trim()), terms=q.split(/\s+/).filter(Boolean);
-   const matches=q?records.filter(x=>{const hay=pitNorm([x.label,x.sub,x.extra].join(' '));return terms.every(t=>hay.includes(t))||(compact(q)&&[x.label,x.extra].some(v=>compact(v).includes(compact(q))));}):[];
+   const matches=q?records.filter(x=>{const hay=x.hay;return terms.every(t=>hay.includes(t))||(compact(q)&&[x.label,x.extra].some(v=>compact(v).includes(compact(q))));}):[];
    const score=x=>{const label=pitNorm(x.label);return label===q?0:label.startsWith(q)?1:label.includes(q)?2:3;};
    matches.sort((a,b)=>score(a)-score(b));
    filters.replaceChildren();
@@ -1994,13 +2166,13 @@ async function openPitCommand(){
    const visible=matches.filter(x=>category==='all'||x.kind===category);out.replaceChildren();
    status.textContent=loading?'Učitavanje evidencije…':failed?'Evidencija trenutno nije dostupna.':!q?'Pretražite evidenciju naloga, vozila i klijenata.':visible.length?`${visible.length} ${srCount(visible.length,'rezultat','rezultata','rezultata')}`:'Nema rezultata za unetu pretragu.';
    d.querySelector('[data-clear]').hidden=!input.value;
-   if(!q&&recent().length){const section=document.createElement('section');section.className='pitSearchGroup';section.innerHTML='<h3>Poslednje pretrage</h3>';for(const term of recent()){const b=document.createElement('button');b.className='secondary';b.textContent=term;b.onclick=()=>{input.value=term;render();input.focus();};section.append(b);}const clear=document.createElement('button');clear.className='ghost';clear.textContent='Obriši istoriju';clear.onclick=()=>{try{localStorage.removeItem(historyKey);}catch{}render();};section.append(clear);out.append(section);}
+   if(!q&&recent().length){const section=document.createElement('section');section.className='pitSearchGroup';section.innerHTML='<h3>Poslednje pretrage</h3>';for(const term of recent()){const b=document.createElement('button');b.className='secondary';b.textContent=term;b.onclick=()=>{input.value=term;render();input.focus();};const row=document.createElement('div');row.className='pitSearchHistoryRow';b.type='button';const remove=document.createElement('button');remove.type='button';remove.className='pitSearchHistoryRemove';remove.textContent='×';remove.setAttribute('aria-label','Obriši iz istorije: '+term);remove.title='Obriši iz istorije';remove.onclick=e=>{e.stopPropagation();try{localStorage.setItem(historyKey,JSON.stringify(recent().filter(x=>x!==term)));}catch{}render();input.focus();};row.append(b,remove);section.append(row);}const clear=document.createElement('button');clear.className='ghost';clear.textContent='Obriši istoriju';clear.onclick=()=>{try{localStorage.removeItem(historyKey);}catch{}render();};section.append(clear);out.append(section);}
    for(const [key,label,mark] of groups){const rows=visible.filter(x=>x.kind===key);if(!rows.length)continue;const section=document.createElement('section');section.className='pitSearchGroup';const heading=document.createElement('h3');heading.textContent=label;section.append(heading);for(const x of rows.slice(0,40)){const b=document.createElement('button');b.type='button';b.className='pitResult';b.innerHTML=`<span class="pitSearchMark" aria-hidden="true">${mark}</span><span class="pitSearchCopy"><strong>${highlight(x.label,terms)}</strong><small>${highlight(x.sub,terms)}</small></span><span class="pitSearchArrow" aria-hidden="true">›</span>`;b.onclick=()=>{remember();d.close();x.run();};section.append(b);}if(rows.length>40){const hint=document.createElement('small');hint.className='subtle';hint.textContent='Prikazano 40 rezultata. Precizirajte pretragu.';section.append(hint);}out.append(section);}
  }
  d.querySelector('[data-clear]').onclick=()=>{input.value='';category='all';render();input.focus();};
  d.addEventListener('close',remember);input.oninput=render;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();out.querySelector('button')?.click();}if(e.key==='ArrowDown'){e.preventDefault();out.querySelector('button')?.focus();}};
  out.onkeydown=e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;const buttons=[...out.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(i<0)return;e.preventDefault();if(e.key==='ArrowUp'&&i===0)input.focus();else buttons[Math.max(0,Math.min(buttons.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();};render();input.focus();
- try{const [clients,vehicles,orders]=await Promise.all([api('/clients'),api('/vehicles'),api('/orders')]);records=[...clients.map(c=>({kind:'client',label:c.name,sub:pitClientModeOn()?'Klijent':(c.phone||'Klijent'),extra:pitClientModeOn()?'':c.phone,run:()=>navigate('orders',false,false,{client_id:c.id})})),...vehicles.map(v=>({kind:'vehicle',label:formatVehicle({...v,registration:''}),sub:[String(v.registration||'').trim()||String(v.vin||'').trim(),clients.find(c=>String(c.id)===String(v.client_id))?.name].filter(Boolean).join(' · '),extra:[v.registration,v.vin].filter(Boolean).join(' '),run:()=>Workspace31.vehicleProfile(v.id)})),...orders.map(o=>{const v=vehicles.find(v=>String(v.id)===String(o.vehicle_id));const registration=String(o.vehicle_registration||v?.registration||'').trim(),vin=String(o.vehicle_vin||v?.vin||'').trim();const name=[o.vehicle_make||v?.make,o.vehicle_model||v?.model].filter(Boolean).join(' ')||String(o.vehicle_name||'').split(' · ')[0];return {kind:'order',label:o.order_number,sub:[name,o.client_name,registration||vin].filter(Boolean).join(' · '),extra:[o.description,registration,vin].filter(Boolean).join(' '),run:()=>viewOrder(o.id)};})];}catch{failed=true;}finally{loading=false;if(d.open)render();}
+ try{const [clients,vehicles,orders]=await Promise.all([api('/clients'),api('/vehicles'),api('/orders')]);const vehicleIndex=new Map(vehicles.map(v=>[String(v.id),v])),clientIndex=new Map(clients.map(c=>[String(c.id),c])),owner=CloudSync.currentUser()?.uid,toolCache=!pitClientModeOn()&&owner?orderToolCache(owner):{};records=[...clients.map(c=>({kind:'client',label:c.name,sub:pitClientModeOn()?'Klijent':(c.phone||'Klijent'),extra:pitClientModeOn()?'':c.phone,run:()=>navigate('orders',false,false,{client_id:c.id})})),...vehicles.map(v=>({kind:'vehicle',label:formatVehicle({...v,registration:''}),sub:[String(v.registration||'').trim()||String(v.vin||'').trim(),clientIndex.get(String(v.client_id))?.name].filter(Boolean).join(' · '),extra:[v.registration,v.vin].filter(Boolean).join(' '),run:()=>Workspace31.vehicleProfile(v.id)})),...orders.map(o=>{const v=vehicleIndex.get(String(o.vehicle_id));const registration=String(o.vehicle_registration||v?.registration||'').trim(),vin=String(o.vehicle_vin||v?.vin||'').trim();const name=[o.vehicle_make||v?.make,o.vehicle_model||v?.model].filter(Boolean).join(' ')||String(o.vehicle_name||'').split(' · ')[0];return {kind:'order',label:o.order_number,sub:[name,o.client_name,registration||vin].filter(Boolean).join(' · '),extra:[o.description,registration,vin,...(pitClientModeOn()?[]:[o.complaint,o.dtc_codes,o.ecu_make,o.ecu_model,o.ecu_hw,o.ecu_sw,toolCache[orderToolFolder(o)]?.sig===orderToolSignature(o)?earningTools[toolCache[orderToolFolder(o)]?.kind]:null])].filter(Boolean).join(' '),run:()=>viewOrder(o.id)};})].map(x=>({...x,hay:pitNorm([x.label,x.sub,x.extra].join(' '))}));}catch{failed=true;}finally{loading=false;if(d.open)render();}
 }
 function pitDashboardEntries(){return [['workflow','Tok radnih naloga','.pitWorkflow','Statusi aktivnih naloga'],['calendar','Kalendar termina','.pit5-dash-calendar','Predstojeći zakazani termini'],['shortcuts','Brze prečice','.dashShortcutSection','Direktan pristup funkcijama'],['hero','Dnevni pregled','.hero','Dnevni promet i grafikon'],['kpis','Mesečni pokazatelji','.kpis','Finansije, vozila i klijenti'],['plan','Obaveštenja i nedavni nalozi','.pit5-dash-extra','Predstojeći termini, licence i poslednji pregledani nalozi']].filter(x=>!pitClientModeOn()||!['plan','calendar'].includes(x[0]));}
 function pitDashboardHidden(){try{const x=JSON.parse(localStorage.getItem('pitDashHidden')||'[]');return Array.isArray(x)?x:[];}catch{return [];}}
@@ -2020,3 +2192,37 @@ document.addEventListener('input', e => {
     el.setCustomValidity(bad ? VIN_MSG : '');
     el.title = bad ? VIN_MSG + ' Upisano: ' + vinClean(el.value).length + '.' : '';
 });
+
+// Evidencija kupovina je u EUR, nezavisno od valute radnih naloga.
+async function renderCreditPurchases(root){
+    if(!root?.isConnected||pitClientModeOn())return;
+    const names={bv:'BV-Files',stg:'STG-Files'}, rates={bv:100,stg:600};
+    const eur=c=>(c/100).toLocaleString('sr-Latn-RS',{minimumFractionDigits:2,maximumFractionDigits:2})+' EUR';
+    let rows, year=root.dataset.year??today().slice(0,4);
+    try{rows=await api('/credit-purchases');}catch(e){root.textContent=e.message;return;}
+    if(!root.isConnected||pitClientModeOn())return;
+    const years=[...new Set([today().slice(0,4),...rows.map(r=>r.date.slice(0,4))])].sort().reverse();
+    if(year&&!years.includes(year))year=today().slice(0,4);
+    root.dataset.year=year;
+    function render(){
+        const selected=rows.filter(r=>!year||r.date.startsWith(year+'-')).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+        const sum=(a,k)=>a.reduce((n,r)=>n+r[k],0);
+        root.innerHTML=`<div class="credit-toolbar"><label>Godina <select data-credit-year><option value="">Sve godine</option>${years.map(y=>`<option ${year===y?'selected':''}>${esc(y)}</option>`).join('')}</select></label><button class="primary" data-credit-new>+ Nova kupovina</button></div><div class="credit-summary">${Object.keys(names).map(k=>{const a=selected.filter(r=>r.provider===k),q=sum(a,'quantity'),c=sum(a,'cents');return `<article class="panel"><div class="credit-brand"><h4>${names[k]}</h4><img src="./assets/images/tool-logos/${k==='bv'?'bvfiles.webp':'stgfiles-logo.webp'}" alt="" draggable="false"></div><small>Kupljeno kredita</small><strong>${q}</strong><small>Ukupno potrošeno</small><strong>${eur(c)}</strong><small>Prosečna cena kredita</small><b>${q?eur(c/q):'—'}</b></article>`;}).join('')}</div><h4>Istorija kupovina</h4><div class="credit-history">${selected.map(r=>`<article class="credit-row"><div><strong>${names[r.provider]}</strong><small>${esc(fd(r.date))}</small></div><div><small>Krediti</small><b>${r.quantity}</b></div><div><small>Plaćeno</small><b>${eur(r.cents)}</b></div><div><small>Po kreditu</small><b>${eur(r.cents/r.quantity)}</b></div><div class="credit-actions"><button class="secondary" data-credit-edit="${r.id}">Izmeni</button><button class="danger" data-credit-delete="${r.id}" aria-label="Obriši kupovinu">×</button></div></article>`).join('')||'<p class="subtle">Nema evidentiranih kupovina.</p>'}</div><div class="credit-total"><span>Ukupno potrošeno na kredite</span><strong>${eur(sum(selected,'cents'))}</strong></div><p class="subtle">Odvojena evidencija; iznosi nisu uključeni u troškove radnih naloga.</p>`;
+        root.querySelector('[data-credit-year]').onchange=e=>{year=e.target.value;root.dataset.year=year;render();};
+        root.querySelector('[data-credit-new]').onclick=()=>edit();
+        root.querySelectorAll('[data-credit-edit]').forEach(b=>b.onclick=()=>edit(rows.find(r=>r.id===Number(b.dataset.creditEdit))));
+        root.querySelectorAll('[data-credit-delete]').forEach(b=>b.onclick=async()=>{if(pitClientModeOn()||!confirm('Obrisati ovu kupovinu kredita?'))return;b.disabled=true;try{await api('/credit-purchases/'+b.dataset.creditDelete,{method:'DELETE'});await renderCreditPurchases(root);}catch(e){toast(e.message);b.disabled=false;}});
+    }
+    function edit(row){
+        if(pitClientModeOn())return;
+        const d=pitDialog(row?'Izmeni kupovinu':'Nova kupovina kredita',`<form class="credit-form"><label>Servis<select name="provider"><option value="bv">BV-Files</option><option value="stg">STG-Files</option></select></label><label>Datum kupovine<input name="date" type="date" required value="${esc(row?.date||today())}"></label><label>Količina kredita<input name="quantity" type="number" min="1" step="1" required value="${row?.quantity||''}"></label><label class="credit-custom"><input name="custom" type="checkbox"><span>Ručno unesi stvarno plaćeni iznos</span></label><label data-paid>Stvarno plaćeno (EUR)<input name="paid" type="number" min="0" step="0.01"></label><div class="credit-total"><span data-credit-preview></span></div><div class="formActions"><button type="button" class="secondary" data-cancel>Otkaži</button><button class="primary" type="submit">Sačuvaj</button></div></form>`);
+        d.classList.add('pit5-extra-dialog','credit-purchase-dialog');
+        d.style.setProperty('--extra-dialog-width','480px');
+        const f=d.querySelector('form'), e=f.elements; e.provider.value=row?.provider||'bv';e.custom.checked=!!row&&row.cents!==row.quantity*rates[row.provider];e.paid.value=row?row.cents/100:'';
+        const cents=()=>e.custom.checked?Math.round(Number(e.paid.value)*100):Number(e.quantity.value)*rates[e.provider.value];
+        const update=()=>{const q=Number(e.quantity.value);if(!e.custom.checked)e.paid.value=q*rates[e.provider.value]/100;e.paid.disabled=!e.custom.checked;e.paid.required=e.custom.checked;d.querySelector('[data-paid]').hidden=!e.custom.checked;d.querySelector('[data-credit-preview]').textContent='Ukupno: '+eur(cents())+' · Po kreditu: '+(q>0?eur(cents()/q):'—');};
+        f.oninput=update;f.onchange=update;update();d.querySelector('[data-cancel]').onclick=()=>d.close();
+        f.onsubmit=async ev=>{ev.preventDefault();if(pitClientModeOn())return;const b=f.querySelector('[type=submit]');b.disabled=true;try{await send('/credit-purchases'+(row?'/'+row.id:''),row?'PUT':'POST',{provider:e.provider.value,date:e.date.value,quantity:Number(e.quantity.value),cents:cents()});d.close();await renderCreditPurchases(root);toast('Kupovina sačuvana.','success');}catch(err){toast(err.message);b.disabled=false;}};
+    }
+    render();
+}

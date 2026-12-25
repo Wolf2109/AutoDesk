@@ -427,3 +427,46 @@ html[data-theme=light] .ad-fin{--fin-gold:#946000;--fin-red:#b92339;--fin-green:
 @media(max-width:1250px){#content #filtersPanel .ad-order-filters {grid-template-columns:repeat(3,minmax(0,1fr));}#filtersPanel .ad-filter-actions button {flex:1;}}
 @media(max-width:760px){#content #filtersPanel .ad-order-filters {grid-template-columns:repeat(2,minmax(0,1fr));}#filtersPanel .ad-filter-actions {grid-column:1/-1;}#content #filtersPanel {padding:12px;}}
 @media(max-width:360px){#content #filtersPanel .ad-order-filters {grid-template-columns:minmax(0,1fr);}}
+
+/* Diskretna oznaka alata u slobodnom prostoru iznad finansija. */
+.ad-order-tool-slot{display:none}
+html.ad-cards #content .ordersTbl tbody tr > .cDesc{align-self:stretch;display:flex;flex-direction:column;min-height:0}
+html.ad-cards #content .ordersTbl .ad-order-dtc{align-self:flex-start}
+html.ad-cards #content .ordersTbl .ad-order-tool-slot:not(:empty){display:flex;justify-content:flex-end;align-items:center;margin-top:auto;padding-top:3px;height:25px;flex:none;background:none;border:0}
+html.ad-cards #content .ordersTbl .ad-order-tool-slot .ad-tool-logo{width:76px;height:22px;object-fit:contain;background:none;border:0;padding:0}
+html.ad-cards #content .ordersTbl .ad-order-tool-slot .ad-logo-dfb{width:25px;height:25px}
+html.pitClientActive #content .ordersTbl .ad-order-tool-slot{display:none!important}
+
+/* Order actions: transparent trigger and viewport-level context menu. */
+#content .ordersTbl .cAct .ad-order-quick{display:inline-flex;align-items:center;justify-content:center;width:32px;min-width:32px;height:34px;min-height:34px;padding:0;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted);font-size:25px;line-height:1;cursor:pointer;}
+#content .ordersTbl .cAct .ad-order-quick:hover,#content .ordersTbl .cAct .ad-order-quick[aria-expanded=true]{color:var(--accent);}
+.ad-order-context{position:fixed;z-index:2200;width:190px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;padding:5px;background:var(--card-hi);color:var(--text);border:1px solid var(--line-strong);border-radius:10px;box-shadow:0 8px 24px #0005;}
+.ad-order-context button{display:block;width:100%;text-align:left;padding:9px 11px;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--text);font:inherit;border-radius:6px;cursor:pointer;}
+.ad-order-context button:hover,.ad-order-context button:focus-visible{background:var(--accent-soft)!important;color:var(--accent);outline:none;}
+
+@media (max-width:760px), (hover:none) and (pointer:coarse) and (max-width:1000px){#content .ad-order-view-toggle{display:none!important}}
+.credit-toolbar,.credit-total{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}.credit-toolbar label{display:flex;align-items:center;gap:8px}.credit-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.credit-summary article{display:grid;gap:5px;padding:14px}.credit-summary small,.credit-row small{display:block;color:var(--muted);font-size:12px}.credit-summary strong{font-size:20px}.credit-row{display:grid;grid-template-columns:1.2fr .7fr 1fr 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.credit-actions{display:flex;gap:6px}.credit-form{display:grid;gap:12px}.credit-form label:not(:has([type=checkbox])){display:grid;gap:5px}.credit-form [hidden]{display:none!important}.credit-total{border-top:1px solid var(--line);padding-top:12px}.credit-total strong{font-size:20px}@media(max-width:600px){.credit-row{grid-template-columns:repeat(2,minmax(0,1fr))}.credit-actions{grid-column:1/-1;justify-content:flex-end}.credit-summary strong{font-size:17px}}
+
+/* Credit purchase controls: reserve room for the shared dropdown label. */
+#creditPurchases .credit-toolbar label > .shared-select {width:160px;min-width:160px;flex:0 0 160px;}
+#creditPurchases .credit-toolbar select:not(.shared-native-select) {width:160px;min-width:160px;min-height:44px;}
+#creditPurchases .credit-toolbar .shared-select .vs-input {width:100%;box-sizing:border-box;}
+html[data-theme] dialog.credit-purchase-dialog .pitDialogBody {padding:0!important;height:auto!important;min-height:0!important;}
+html[data-theme] dialog.credit-purchase-dialog .credit-form {min-width:0;}
+html[data-theme] dialog.credit-purchase-dialog .credit-form label > .shared-select {width:100%;min-width:0;}
+
+.credit-form label.credit-custom{display:flex!important;align-items:center;justify-content:flex-start;gap:10px;cursor:pointer;line-height:1.4;}
+.credit-form .credit-custom input[type=checkbox]{appearance:none!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;flex:0 0 20px;margin:0!important;padding:0!important;border:1px solid var(--line-strong);border-radius:5px;background:var(--card-hi);display:grid;place-content:center;cursor:pointer;}
+.credit-form .credit-custom input:checked{background:var(--accent);border-color:var(--accent);}
+.credit-form .credit-custom input:checked::after{content:'';width:5px;height:10px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);}
+.credit-form .credit-custom input:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+
+.stLayoutBar{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.stLayoutBar [hidden],.stGrip[hidden]{display:none!important}.stEditing>.stPanel,.stEditing>.stColumns{position:relative}.stGrip{touch-action:none;cursor:grab;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted);padding:3px!important;min-width:28px!important;min-height:28px!important;display:inline-flex;align-items:center;justify-content:center;float:left;margin-right:8px}.stEditing>.stColumns>.stGrip{grid-column:1/-1;justify-self:start}.stDragging{opacity:.55;outline:2px dashed var(--accent);outline-offset:-2px}.stDragGhost{position:fixed;z-index:99999;pointer-events:none;padding:12px 20px;border:1px solid var(--accent);border-radius:10px;background:var(--card);color:var(--text);box-shadow:0 8px 25px #0005;max-width:75vw}.credit-brand{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.credit-brand h4{margin:0;min-width:0}.credit-brand img{width:76px;height:25px;object-fit:contain;flex:0 1 76px;min-width:0;background:transparent}@media(max-width:600px){.credit-brand{flex-wrap:wrap}.credit-brand img{width:58px;height:20px;flex-basis:58px}}
+
+/* Desktop header clock: date stack, accent divider and time. */
+#main > header #today { align-items:center; gap:12px; padding:0; border:0; background:transparent; box-shadow:none; text-transform:none; letter-spacing:normal; white-space:nowrap; }
+#today .header-date { display:flex; flex-direction:column; align-items:flex-end; gap:2px; line-height:1.2; }
+#todayWeekday { font-size:11px; font-weight:500; color:var(--muted); }
+#todayDate { font-size:13px; font-weight:500; color:var(--text); }
+#todayTime { border-left:2px solid var(--accent); padding-left:12px; font-size:26px; font-weight:600; line-height:1.15; color:var(--text); font-variant-numeric:tabular-nums; }
+@media (min-width:761px) { #main > header #today { display:flex; } }
