@@ -450,3 +450,113 @@
   html[data-theme] #app #content .fuOverview .fuMetricItem strong {font-size:18px;}
  }
 }
+
+/* Mobile segmented navigation: one row, native horizontal swipe. */
+@media screen and (max-width:760px), screen and (hover:none) and (pointer:coarse) and (max-width:950px) {
+  html[data-theme] :is(#app,#modal,dialog,body) :is(
+    .ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,
+    .pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,.hx-tabs,
+    .pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,
+    .pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs
+  ) {
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    justify-content:flex-start!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  html[data-theme] :is(#app,#modal,dialog,body) :is(
+    .ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,
+    .pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,.hx-tabs,
+    .pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,
+    .pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs
+  )::-webkit-scrollbar {display:none;}
+  html[data-theme] :is(#app,#modal,dialog,body) :is(
+    .ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,
+    .pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,.hx-tabs,
+    .pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,
+    .pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs
+  ) > * {
+    flex:0 0 auto!important;
+    width:auto!important;
+    max-width:none!important;
+    white-space:nowrap!important;
+    overflow-wrap:normal!important;
+  }
+}
+
+/* Statistics: align the swipe strip with the month selector, not the panel edge. */
+@media screen and (max-width:760px), screen and (hover:none) and (pointer:coarse) and (max-width:950px) {
+  html[data-theme] #app #content .stPeriod #periodChips {
+    width:100%!important;
+    margin:0!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    touch-action:pan-x pan-y;
+    overscroll-behavior-x:contain;
+    scroll-padding-inline:3px;
+  }
+  html[data-theme] #app #content .stPeriod #periodChips > button {
+    flex:0 0 auto!important;
+    min-width:max-content!important;
+    white-space:nowrap!important;
+  }
+}
+
+/* Statistics: compact glass earnings cards, scoped to tool overview. */
+@media screen {
+ html[data-theme] #toolEarningsRows .earningToolCard {
+   --tool-tone: #8195ac;
+   position:relative; padding:14px; border-radius:16px;
+   border:1px solid var(--site-glass-border);
+   background:linear-gradient(125deg,var(--site-glass-highlight),transparent 65%),var(--site-glass-card);
+   box-shadow:var(--site-glass-shadow); overflow:hidden;
+ }
+ html[data-theme] #toolEarningsRows .earningToolCard::before {
+   content:'';position:absolute;inset:14px auto 14px 0;width:3px;border-radius:0 4px 4px 0;background:var(--tool-tone);
+ }
+ #toolEarningsRows .earningToolCard[data-tool="foxflash"]{--tool-tone:#e3a052!important;}
+ #toolEarningsRows .earningToolCard[data-tool="flex"]{--tool-tone:#659ce0!important;}
+ #toolEarningsRows .earningToolCard[data-tool="otofix"]{--tool-tone:#48bca9!important;}
+ html[data-theme] #toolEarningsRows .earningToolHead{margin-bottom:14px;flex-wrap:nowrap;gap:8px;}
+ html[data-theme] #toolEarningsRows .earningToolHead h4{font-size:17px;letter-spacing:.1px;margin-bottom:5px;}
+ html[data-theme] #toolEarningsRows .earningToolHead .subtle{font-size:12px;}
+ html[data-theme] #toolEarningsRows .earningToolHead button{border-radius:10px;min-height:36px;padding:7px 10px;white-space:nowrap;font-size:12px;background:var(--site-glass-inset);}
+ html[data-theme] #app #content #toolEarningsRows .earningMoney .summaryRow{gap:6px!important;}
+ html[data-theme] #app #content #toolEarningsRows .earningMoney .summaryRow>div{background:transparent!important;border:0!important;border-radius:0;padding:9px 5px!important;box-shadow:none!important;font-size:11px;}
+ html[data-theme] #app #content #toolEarningsRows .earningMoney .summaryRow>div:nth-child(2){border-inline-start:1px solid var(--site-glass-border)!important;}
+ html[data-theme] #app #content #toolEarningsRows .earningMoney .summaryRow>div:last-child{background:rgba(48,170,105,.10)!important;border-radius:10px;border:1px solid rgba(48,170,105,.22)!important;}
+ html[data-theme] #app #content #toolEarningsRows .earningMoney .summaryRow h3{font-size:clamp(13px,3.7vw,19px)!important;font-variant-numeric:tabular-nums;overflow-wrap:normal;word-break:normal;}
+ html[data-theme] #app #content #toolEarningsRows .earningMoney .summaryRow>div:first-child h3{color:inherit!important;}
+ html[data-theme] #app #content #toolEarningsRows .earningMoney .summaryRow>div:nth-child(2) h3{color:var(--red)!important;}
+ html[data-theme] #app #content #toolEarningsRows .earningMoney .summaryRow>div:last-child:has(.negativeText){background:rgba(190,55,65,.08)!important;border-color:rgba(190,55,65,.20)!important;}
+ @media(max-width:480px){html[data-theme] #toolEarningsRows .earningToolCard{padding:12px 10px 12px 13px;}html[data-theme] #toolEarningsRows .earningToolHead button{min-height:40px;} }
+}
+
+/* Mobile vehicle search: aligned controls, full-width module selector, no empty fuel strip. */
+@media screen and (max-width:760px), screen and (hover:none) and (pointer:coarse) and (max-width:950px) {
+  html[data-theme] #app #content > .vs-host > :is(.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs) {
+    width:100%!important; margin:0!important; box-sizing:border-box;
+    touch-action:pan-x pan-y; overscroll-behavior-x:contain;
+  }
+  html[data-theme] #app #content > .vs-host > .vs-category-tabs > button {
+    flex:0 0 auto!important; padding-inline:10px!important;
+  }
+  html[data-theme] #app #content > .vs-host > .vs-module-tabs > button {
+    flex:1 1 0!important; min-width:0!important; padding-inline:4px!important;
+    text-align:center;
+  }
+  html[data-theme] #app #content > .vs-host > .vs-fuel-tabs[hidden] {display:none!important;}
+  html[data-theme] #app #content > .vs-host > .vs-filters {padding:10px; min-width:0;}
+  html[data-theme] #app #content > .vs-host > .vs-result-search {min-width:0; font-size:16px;}
+  html[data-theme] #app #content #toolEarningsRows .earningMoney .summaryRow > div:nth-child(2) {
+    border-inline-start:0!important;
+  }
+}

@@ -526,6 +526,17 @@ function dateControls(handler, initial = 'month') {
 }
 
 function wirePeriod(callback) {
+    const strip = $('#periodChips');
+    if (strip && window.matchMedia('(max-width:760px), (hover:none) and (pointer:coarse) and (max-width:950px)').matches) {
+        requestAnimationFrame(() => {
+            const active = strip.querySelector('.chip.active');
+            if (!strip.isConnected || !active) return;
+            const bounds = strip.getBoundingClientRect(), item = active.getBoundingClientRect();
+            if (item.left < bounds.left || item.right > bounds.right) {
+                strip.scrollLeft += item.left - bounds.left - (strip.clientWidth - active.offsetWidth) / 2;
+            }
+        });
+    }
     const monthSelect = $('#statsMonthSelect');
     if (monthSelect) monthSelect.onchange = () => {
         if (!monthSelect.value) return;
@@ -1785,7 +1796,7 @@ function earningMoney(charged,spent){
     return `<div class="earningMoney moneyFields"><div class="summaryRow"><div>Naplaćeno<h3>${orderMoney(charged)}</h3></div><div>Potrošeno<h3>${orderMoney(spent)}</h3></div><div>Zarada<h3 class="${profit>0?'positiveText':'negativeText'}">${orderMoney(profit)}</h3></div></div></div>`;
 }
 function toolEarningsHtml(rows,archive){
-    return Object.entries(toolEarnings(rows,archive)).map(([k,r])=>`<section class="earningToolCard"><div class="earningToolHead"><div><h4>${earningTools[k]}</h4><span class="subtle">${r.count} naloga</span></div><button type="button" class="secondary" data-earning-tool="${k}">Prikaži naloge ›</button></div>${earningMoney(r.charged,r.spent)}</section>`).join('');
+    return Object.entries(toolEarnings(rows,archive)).map(([k,r])=>`<section class="earningToolCard" data-tool="${k}"><div class="earningToolHead"><div><h4>${earningTools[k]}</h4><span class="subtle">${r.count} ${r.count%10===1 && r.count%100!==11?'nalog':'naloga'}</span></div><button type="button" class="secondary" data-earning-tool="${k}">Prikaži naloge ›</button></div>${earningMoney(r.charged,r.spent)}</section>`).join('');
 }
 
 function bindStatsLayout(page){
