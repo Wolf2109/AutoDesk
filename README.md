@@ -360,6 +360,10 @@ Pregled promena, ograničenja i testovi: [docs/AUTODESK-3.1.md](docs/AUTODESK-3.
 ### 4.2.1
 - Prilagođeno zaglavlje kalendara za računar i telefon, sa punim prikazom godine.
 
+### 4.3.2
+- Glass Morphism kalendar u svetloj i tamnoj temi, uz očuvane kontrole i izbor datuma.
+- Usklađene verzije aplikacije i Service Worker keš.
+
 ### 4.3.1
 - Ažurirana oznaka verzije aplikacije.
 

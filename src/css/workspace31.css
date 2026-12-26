@@ -227,9 +227,6 @@
 @media(max-width:700px){#content .pvSummary{grid-template-columns:65px minmax(0,1fr);gap:12px}#content .pvBrandHero{padding-right:8px;min-height:70px}#content .pvBrandHero .ad-brand-mark{width:54px;height:54px}#content .pvActions{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}#content .pvStats>div{flex:1 1 45%;padding:4px;border:0}#content .pvStats strong{font-size:14px;white-space:normal}#content .pvStats small{white-space:normal}#content .pvPanel{padding:12px!important}#content .pvTbl .cAct button{width:100%}}
 
 /* Private vehicles: flat surfaces, compact responsive identity and service cards. */
-body:has(#content[data-motion-page="private"]){background:var(--bg)!important}
-body:has(#content[data-motion-page="private"])::before{display:none!important}
-#content[data-motion-page="private"] .pvPanel{background:var(--card)!important;box-shadow:none!important}
 #content .pvBrandHero{background:none!important;box-shadow:none!important}
 #content .pvBrandHero .ad-brand-mark img{filter:none!important}
 #content .pvStats>div>span{min-width:0}

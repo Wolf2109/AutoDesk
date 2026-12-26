@@ -311,3 +311,142 @@
   }
   html[data-theme] .vs-host .vs-options .vs-option {border-radius:0!important;}
 }
+
+/* Glass v2: richer ambient light, clearer panes, lit top edge.
+   Cards still avoid backdrop-filter, so data-heavy pages stay fast. */
+@media screen {
+  html[data-theme="dark"]:root {
+    --site-glass-ambient:radial-gradient(ellipse 55% 50% at 90% 4%,rgba(196,40,56,.42),transparent 70%),radial-gradient(ellipse 50% 55% at 6% 80%,rgba(48,104,176,.34),transparent 72%),radial-gradient(ellipse 42% 40% at 45% 38%,rgba(122,62,140,.20),transparent 75%),radial-gradient(ellipse 45% 40% at 92% 92%,rgba(190,110,36,.16),transparent 75%),#0e0f13;
+    --ad-glass-surface:rgba(27,29,36,.80);
+    --ad-glass-bar:rgba(30,32,40,.46);
+    --ad-glass-edge:rgba(255,255,255,.13);
+    --site-glass-card:rgba(30,32,40,.55);
+    --site-glass-nav:rgba(22,24,31,.58);
+    --site-glass-inset:rgba(255,255,255,.055);
+    --site-glass-shadow:0 12px 32px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.18);
+    --site-glass-highlight:rgba(255,255,255,.16);
+    --glass-sheen:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.015) 38%,transparent 62%,rgba(255,255,255,.035));
+  }
+  html[data-theme="light"]:root {
+    --site-glass-ambient:radial-gradient(ellipse 55% 50% at 90% 4%,rgba(232,128,138,.46),transparent 70%),radial-gradient(ellipse 50% 55% at 6% 80%,rgba(120,170,230,.52),transparent 72%),radial-gradient(ellipse 42% 40% at 45% 38%,rgba(188,160,224,.34),transparent 75%),radial-gradient(ellipse 45% 40% at 92% 92%,rgba(244,196,130,.34),transparent 75%),#edf0f6;
+    --ad-glass-surface:rgba(250,251,253,.82);
+    --ad-glass-bar:rgba(255,255,255,.48);
+    --ad-glass-edge:rgba(40,52,75,.14);
+    --site-glass-card:rgba(255,255,255,.56);
+    --site-glass-nav:rgba(255,255,255,.56);
+    --site-glass-inset:rgba(255,255,255,.58);
+    --site-glass-shadow:0 12px 32px rgba(36,48,80,.11),0 2px 6px rgba(36,48,80,.06);
+    --site-glass-highlight:rgba(255,255,255,.95);
+    --glass-sheen:linear-gradient(145deg,rgba(255,255,255,.60),rgba(255,255,255,.14) 40%,transparent 65%,rgba(255,255,255,.28));
+  }
+  /* Weak devices get no blur on navigation, so keep surfaces more solid. */
+  html[data-theme="dark"].ad-lite:root {--site-glass-card:rgba(27,29,36,.86);}
+  html[data-theme="light"].ad-lite:root {--site-glass-card:rgba(250,251,253,.90);}
+
+  html[data-theme] #app #content :is(
+    .panel,.stat,.tlCard,.tlExp,.vs-card,.vs-module-entry,.pit5-record,
+    .pit5-subcard,.ad31-related-card,.ad-service-card,.dashShortcut,.syncBar,
+    .remRow,.gain-ecu,.gain-metric,.gain-bar-row,.ad-dl-card,.ad-dl-manual,.ad-dl-hero
+  ),
+  html[data-theme] .loginBox {
+    background-image:var(--glass-sheen)!important;
+    box-shadow:inset 0 1px 0 var(--site-glass-highlight),inset 1px 0 0 rgba(255,255,255,.05),var(--site-glass-shadow)!important;
+  }
+  html[data-theme] #app #content .stMetrics .stat {background-image:none!important;box-shadow:none!important;}
+
+  /* Deeper blur where only a few layers exist: navigation and popups. */
+  @supports ((backdrop-filter:blur(26px)) or (-webkit-backdrop-filter:blur(26px))) {
+    html[data-theme]:not(.ad-lite) #main > header::before {
+      -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+      box-shadow:inset 0 -1px 0 var(--site-glass-highlight);
+    }
+    html[data-theme]:not(.ad-lite) :is(#sidebar,#dailyNav,#pitNoticePanel,#toast,.vs-options,.shared-options,.pitChartTooltip) {
+      background-image:var(--glass-sheen)!important;
+      -webkit-backdrop-filter:blur(26px) saturate(180%)!important;backdrop-filter:blur(26px) saturate(180%)!important;
+    }
+    /* Menus sit over text, so they stay denser than cards. */
+    html[data-theme]:not(.ad-lite) :is(#pitNoticePanel,#toast,.vs-options,.shared-options,.pitChartTooltip) {
+      background-color:var(--ad-glass-surface)!important;
+    }
+  }
+}
+
+/* Windows high-contrast / reduced transparency: solid surfaces. */
+@media (prefers-reduced-transparency:reduce) {
+  html[data-theme="dark"]:root {--site-glass-card:#1d1f26;--site-glass-nav:#181a21;--ad-glass-surface:#1d1f26;--ad-glass-bar:#181a21;}
+  html[data-theme="light"]:root {--site-glass-card:#fafbfd;--site-glass-nav:#f4f6fa;--ad-glass-surface:#fafbfd;--ad-glass-bar:#f4f6fa;}
+}
+
+/* Glass v2: private vehicles, vehicle/ECU search, power gain. */
+@media screen {
+  html[data-theme] #app #content :is(.pvPanel,.vs-host.panel,.ecu-search-host.panel,.gain-host.panel){
+    background:var(--glass-sheen),var(--site-glass-card)!important;
+    border:1px solid var(--site-glass-border)!important;
+    border-radius:18px!important;
+    box-shadow:inset 0 1px 0 var(--site-glass-highlight),var(--site-glass-shadow)!important;
+  }
+  /* Search fields sit in one recessed tray. */
+  html[data-theme] #app #content .vs-host .vs-filters{
+    padding:14px;border-radius:14px;background:var(--site-glass-inset);
+    border:1px solid var(--site-glass-border);
+  }
+  html[data-theme] #app #content .vs-result-search{min-height:46px;border-radius:11px!important;}
+  html[data-theme] #app #content :is(.vs-card,.vs-engine-card,.vs-module-entry,.ecu-result-card,.gain-metric){
+    background:var(--glass-sheen),var(--site-glass-card)!important;
+    border:1px solid var(--site-glass-border)!important;
+    border-radius:14px!important;
+    box-shadow:inset 0 1px 0 var(--site-glass-highlight),var(--site-glass-shadow)!important;
+    transition:border-color .18s ease;
+  }
+  html[data-theme] #app #content :is(.vs-result-stat,.pvStats > div,.gain-bar-row){
+    background:var(--site-glass-inset)!important;
+    border:1px solid var(--site-glass-border)!important;
+    border-radius:11px!important;
+    box-shadow:inset 0 1px 0 var(--site-glass-highlight);
+  }
+  html[data-theme] #app #content .pvStats{gap:8px;border:0;}
+  html[data-theme] #app #content .pvStats > div{padding:10px 12px;}
+  html[data-theme] #app #content .gain-bar-row{padding:10px 12px;margin-bottom:8px;}
+  html[data-theme] #app #content .gain-track{border-radius:99px;overflow:hidden;background:var(--site-glass-inset);box-shadow:inset 0 1px 3px rgba(0,0,0,.22);}
+  html[data-theme] #app #content .gain-fill{border-radius:99px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 14px rgba(227,33,43,.28);}
+  html[data-theme] #app #content .pvTbl tbody tr{background:var(--site-glass-inset)!important;}
+  @media (hover:hover) and (pointer:fine){
+    html[data-theme] #app #content :is(.vs-card,.vs-engine-card,.vs-module-entry,.ecu-result-card):hover{border-color:var(--accent)!important;}
+  }
+}
+
+/* Glass v4: restrained work-order card refinements; table view untouched. */
+@media screen {
+  html[data-theme].ad-cards #app #content .ordersTbl tbody tr > .cNum {padding-right:42px;}
+  html[data-theme].ad-cards #app #content .ordersTbl .cNum strong {font-variant-numeric:tabular-nums;}
+  html[data-theme].ad-cards #app #content .ordersTbl tbody tr > .cWho {border:0;background:transparent!important;padding:8px 0;min-width:0;}
+  html[data-theme].ad-cards #app #content .ordersTbl .ad-who-text {min-width:0;}
+  html[data-theme].ad-cards #app #content .ordersTbl .ad-order-car {font-size:17px;line-height:1.3;}
+  html[data-theme].ad-cards #app #content .ordersTbl .ad-order-car .ad-ref-link {font:inherit;color:inherit;}
+  html[data-theme].ad-cards #app #content .ordersTbl tbody tr > .cDesc {min-width:0;max-width:none;}
+  html[data-theme].ad-cards #app #content .ordersTbl .ad-order-description {line-height:1.45;}
+  html[data-theme].ad-cards #app #content .ordersTbl tbody tr > :is(.cSpent,.cCharged,.cDiff) {border-top:1px solid var(--site-glass-border);text-align:left;font-variant-numeric:tabular-nums;}
+  html[data-theme].ad-cards #app #content .ordersTbl td[data-label]::before {letter-spacing:.025em;line-height:1.25;margin-bottom:5px;}
+  html[data-theme].ad-cards #app #content .ordersTbl .ad-order-quick:focus-visible {outline:2px solid var(--accent);outline-offset:2px;border-radius:6px;}
+}
+
+/* Glass v5: integrated fuel overview, without the inset grey strip. */
+@media screen {
+ html[data-theme] #app #content .fuOverview .fuMetricGrid {gap:0;}
+ html[data-theme] #app #content .fuOverview .fuMetricItem {background:transparent!important;box-shadow:none!important;border:0;border-left:1px solid var(--site-glass-border);border-radius:0!important;padding:8px 20px;gap:6px;}
+ html[data-theme] #app #content .fuOverview .fuMetricItem:first-child {border-left:0;padding-left:0;}
+ html[data-theme] #app #content .fuOverview .fuMetricItem span {font-size:12px;font-weight:500;}
+ html[data-theme] #app #content .fuOverview .fuMetricItem strong {font-size:clamp(17px,1.65vw,25px);line-height:1.25;letter-spacing:-.025em;}
+ html[data-theme] #app #content .fuOverview .fuExtra {margin-top:12px;padding-top:0;border-color:var(--site-glass-border);}
+ html[data-theme] #app #content .fuOverview .fuExtra > summary {min-height:42px;padding:4px 0;}
+ html[data-theme] #app #content .fuOverview .fuExtra > summary::after {content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px;}
+ html[data-theme] #app #content .fuOverview .fuExtra[open] > summary::after {transform:rotate(225deg);}
+ html[data-theme] #app #content .fuOverview .fuExtra > summary:focus-visible {outline:2px solid var(--accent);outline-offset:3px;border-radius:4px;}
+ html[data-theme] #app #content .fuOverview .fuExtra .fuMetricGrid {margin-top:4px;}
+ @media(max-width:760px) {
+  html[data-theme] #app #content .fuOverview .fuMetricGrid {gap:0 14px;}
+  html[data-theme] #app #content .fuOverview .fuMetricItem {border:0;padding:10px 0!important;}
+  html[data-theme] #app #content .fuOverview .fuMetricItem:nth-child(n+3) {border-top:1px solid var(--site-glass-border);}
+  html[data-theme] #app #content .fuOverview .fuMetricItem strong {font-size:18px;}
+ }
+}
