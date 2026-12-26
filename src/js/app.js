@@ -377,6 +377,7 @@ async function navigate(page, keep = false, fromPop = false, orderParams = null)
     PitPolish.closeNotices();
     if(page==='workshop') page='appointments';
     if (!pitPageAllowed(page)) page = 'dashboard';
+    if (!fromPop && ['payments','activity','archive','templates','alerts'].includes(page)) return PitWorkshop.render(false,page);
     const seq = ++navSeq;
     document.documentElement.classList.toggle('pitClientActive',pitClientModeOn());
     if(pitClientModeOn()) PitWorkshop.clear();
@@ -1036,7 +1037,7 @@ async function listPage(type, params = {}) {
                 ${pitClientModeOn()?'':`<button class="primary" id="addEntity">+ Dodaj ${name}</button>`}
             </div>
         </div>
-        ${isOrder&&!pitClientModeOn()?`<div class="ad-order-more"><button type="button" class="secondary ad-order-more-toggle" id="orderMoreToggle" aria-expanded="false" aria-controls="orderMoreActions">Više opcija <span aria-hidden="true">⌄</span></button><div class="toolbar pit5-actions ad-order-extra" id="orderMoreActions"><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button><button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Ponude</button></div></div>`:''}
+        ${isOrder&&!pitClientModeOn()?`<div class="ad-order-more"><button type="button" class="secondary ad-order-more-toggle" id="orderMoreToggle" aria-expanded="false" aria-controls="orderMoreActions">Više opcija <span class="ad-more-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="toolbar pit5-actions ad-order-extra" id="orderMoreActions"><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button><button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Ponude</button></div></div>`:''}
         ${!pitClientModeOn() && type==='services' ? `<div class="toolbar ad-price-tools"><button class="secondary" data-workspace="templates">Šabloni i omiljene usluge</button></div>`:''}
         ${filtersHtml}
         ${viewToggleAllowed?`<div class="ad31-view-toggle toolbar ${isOrder?'ad-order-view-toggle':''}" role="group" aria-label="Način prikaza"><button type="button" class="secondary" id="adViewTable" aria-pressed="${listView==='table'}">Tabela</button><button type="button" class="secondary" id="adViewCards" aria-pressed="${listView==='cards'}">Kartice</button></div>`:''}
@@ -1839,7 +1840,7 @@ async function statsPage(range = null) {
         return `<details class="panel stPanel stDetail" data-st-panel="${id}" ${open?'open':''}><summary>${title}</summary><div class="stBody">${body}</div></details>`;
     };
     $('#content').innerHTML = `<div class="stPage">` +
-        `<section class="panel stPanel stPeriod"><div class="stHead"><div><h3>Period izveštaja</h3><span class="subtle">${fd(range.from)} – ${fd(range.to)}</span></div><div class="stExports"><button class="secondary" id="exportCsv">Izvoz CSV</button><button class="secondary" id="exportPdf">Izvoz PDF</button></div></div>${dateControls(null, state.period)}</section>` +
+        `<section class="panel stPanel stPeriod"><div class="stHead"><div><h3>Period izveštaja</h3><span class="subtle">${fd(range.from)} – ${fd(range.to)}</span></div></div>${dateControls(null, state.period)}</section>` +
         `<section class="panel stPanel" data-st-layout="finance"><h3>Finansijski pregled</h3><div class="stMetrics">` +
         statCard('Naplaćeno', fmt(s.totals.charged), 'accent') +
         statCard('Potrošeno', fmt(s.totals.spent), 'negative') +
@@ -1852,7 +1853,7 @@ async function statsPage(range = null) {
         panel('trend','Finansijsko kretanje',chart(s.trend,range),true) +
         `<div class="stColumns" data-st-layout="rankings">` + panel('makes','Najčešće servisirane marke',ranking(s.makes)) + panel('clients','Najaktivniji klijenti',ranking(s.active)) + `</div>` +
         panel('dtc','Najčešći kodovi grešaka',ranking(s.dtc)) +
-        panel('tools','Alati i dobavljači ECU fajlova','<button class="secondary" data-load-tool-stats>Učitaj statistiku arhive</button><div data-tool-stats></div>') + `</div>`;
+        panel('tools','Alati i dobavljači ECU fajlova','<button class="secondary" data-load-tool-stats>Učitaj statistiku arhive</button><div data-tool-stats></div>') + `<section class="panel adDataPanel"><h3>Izvoz izveštaja</h3><div class="stExports"><button class="secondary" id="exportCsv">Izvoz CSV</button><button class="secondary" id="exportPdf">Izvoz PDF</button></div></section></div>`;
     bindStatsLayout($('#content .stPage'));
     if($('#creditPurchases')) renderCreditPurchases($('#creditPurchases'));
     bindFinanceCharts($('#content'));

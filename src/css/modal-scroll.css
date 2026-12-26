@@ -92,3 +92,123 @@ html[data-theme] .ad-confirm .ad-confirm-actions {
     background: rgba(255,255,255,.78) !important;
   }
 }
+
+/* Shared modal content and record styles. */
+html[data-theme] dialog.pit5-workspace-dialog[open]{padding:0!important;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:var(--ui-dialog-radius,18px);box-sizing:border-box;}
+html[data-theme] dialog.pit5-workspace-dialog > .pitDialogHead{margin:0!important;padding:12px 18px!important;gap:8px;flex:none;}
+html[data-theme] .pit5-workspace-dialog .pitDialogHead>div:first-child{flex:1;min-width:0;}
+html[data-theme] .pit5-workspace-dialog .pitDialogHead h2{font-size:17px!important;line-height:1.3;}
+html[data-theme] .pit5-workspace-dialog .pit5-modal-sync{display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;padding:0!important;flex:none;}
+html[data-theme] .pit5-workspace-dialog .pit5-modal-body{display:grid;gap:12px;min-width:0;}
+html[data-theme] .pit5-workspace-dialog .pit5-body h3{font:700 14px/1.4 var(--f-body)!important;letter-spacing:normal;text-transform:none;margin:0;}
+html[data-theme] .pit5-workspace-dialog .pit5-body h3::before{content:none!important;}
+html[data-theme] .pit5-workspace-dialog .pit5-body p{margin:0;}
+html[data-theme] .pit5-workspace-dialog .pit5-record{border:1px solid var(--line);border-radius:var(--ui-card-radius,12px);background:var(--card-hi);margin:0;box-shadow:none;}
+.pit5-modal-list{display:grid;gap:8px;min-width:0;}
+.pit5-payment-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.pit5-payment-overview>div{display:grid;gap:4px;background:var(--card-hi);border:1px solid var(--line);border-radius:var(--ui-card-radius,12px);padding:12px;}
+.pit5-payment-overview small,.pit5-payment-values small,.pit5-payment-identity small{font-size:11px;color:var(--muted);display:block;margin:0;}
+.pit5-payment-overview strong{font-size:23px;font-variant-numeric:tabular-nums;}
+.pit5-debt{color:var(--red);}
+html[data-theme] .pit5-workspace-dialog .pit5-payment-record{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;align-items:center;gap:12px;}
+.pit5-payment-identity{display:grid;gap:3px;overflow-wrap:anywhere;}
+.pit5-payment-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:13px;}
+.pit5-payment-values strong{display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+.pit5-other-currency{grid-column:1/-1;}
+.pit5-modal-note{font-size:11px;line-height:1.5;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;}
+.pit5-modal-meta{font-size:12px;color:var(--muted);}
+html[data-theme] .pit5-workspace-dialog .pit5-modal-empty{min-height:64px;padding:18px 12px!important;border:1px dashed var(--line);border-radius:10px;}
+@media(max-width:600px){
+ html[data-theme] dialog.pit5-workspace-dialog > .pitDialogHead{padding:10px 12px!important;}
+ html[data-theme] .pit5-workspace-dialog .pit5-payment-record{grid-template-columns:minmax(0,1fr);gap:8px;}
+ html[data-theme] .pit5-workspace-dialog .pit5-payment-record>button{justify-self:start;min-height:40px;}
+}
+
+/* Match the other frosted modal headers: the dialog is the sole scrollport.
+   A sticky, translucent header actually overlays and blurs the moving rows. */
+html[data-theme] dialog.pit5-workspace-dialog[open] {
+  display:block!important;position:fixed;inset:0;margin:auto;
+  width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);
+  height:auto!important;min-height:0!important;box-sizing:border-box;
+  padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+  scrollbar-width:thin;scroll-padding-top:76px;overscroll-behavior:contain;
+  background:var(--card);border:1px solid var(--line-strong);
+  border-radius:var(--ui-dialog-radius,18px);
+}
+html[data-theme] dialog.pit5-workspace-dialog > .pitDialogHead {
+  position:sticky!important;top:0!important;z-index:20;
+  display:flex;align-items:center;gap:10px;
+  margin:0!important;padding:12px 18px!important;
+  border-bottom:1px solid var(--line)!important;
+  background:var(--card)!important;
+}
+html[data-theme] dialog.pit5-workspace-dialog > .pitDialogBody {
+  display:block!important;min-height:0!important;height:auto!important;
+  min-width:0;margin:0!important;padding:0!important;overflow:visible!important;
+}
+html[data-theme] dialog.pit5-workspace-dialog > .pitDialogBody > .pit5-workspace {
+  display:block;box-sizing:border-box;min-width:0;padding:14px 18px 18px;
+}
+html[data-theme] .pit5-workspace-dialog .pit5-modal-body{margin:0!important;align-content:start;grid-auto-rows:auto;}
+html[data-theme] .pit5-workspace-dialog .pit5-activity-list .pit5-record{min-width:0;min-height:0;overflow:visible;}
+html[data-theme] .pit5-workspace-dialog .pit5-modal-sync {width:40px;height:40px;border-radius:8px;padding:0!important;}
+html[data-theme] .pit5-workspace-dialog .pit5-modal-sync svg{width:20px;height:20px;display:block;transform-origin:center;}
+@media(prefers-reduced-motion:no-preference){
+ .pit5-workspace-dialog .pit5-modal-sync[aria-busy="true"] svg{animation:pit5SyncSpin .9s linear infinite;}
+ @keyframes pit5SyncSpin{to{transform:rotate(360deg);}}
+}
+@media(max-width:600px){
+ html[data-theme] dialog.pit5-workspace-dialog > .pitDialogHead{padding:10px 12px!important;}
+ html[data-theme] dialog.pit5-workspace-dialog > .pitDialogBody > .pit5-workspace{padding:12px;}
+}
+
+/* AutoDesk glass surfaces: the same palette, opacity and blur for all ordinary
+   dialog implementations. The obscured page is blurred, not the modal text.
+   QR camera and photograph lightbox retain their dedicated viewing surfaces. */
+html[data-theme="dark"] {
+  --ad-glass-surface:rgba(25,27,30,.72);
+  --ad-glass-bar:rgba(25,27,30,.48);
+  --ad-glass-edge:rgba(255,255,255,.14);
+  --ad-glass-backdrop:rgba(8,10,16,.42);
+}
+html[data-theme="light"] {
+  --ad-glass-surface:rgba(247,248,250,.72);
+  --ad-glass-bar:rgba(255,255,255,.54);
+  --ad-glass-edge:rgba(30,40,55,.15);
+  --ad-glass-backdrop:rgba(35,45,60,.28);
+}
+@supports ((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))) {
+  html[data-theme] :is(#modal:not(.fuQrModal), .hx-repo:not([hidden])) {
+    background:var(--ad-glass-backdrop)!important;
+    -webkit-backdrop-filter:blur(9px)!important;
+    backdrop-filter:blur(9px)!important;
+  }
+  html[data-theme] dialog:not(.orderLightbox)[open]::backdrop {
+    background:var(--ad-glass-backdrop)!important;
+    -webkit-backdrop-filter:blur(9px)!important;
+    backdrop-filter:blur(9px)!important;
+  }
+  html[data-theme] :is(#modal:not(.fuQrModal) > .dialog, dialog:not(.orderLightbox)[open], .hx-repo-card) {
+    background:var(--ad-glass-surface)!important;
+    border-color:var(--ad-glass-edge)!important;
+    /* No backdrop filter on the shell: sticky bars must see scrolling rows. */
+  }
+  html[data-theme] :is(
+    #modal:not(.fuQrModal) > .dialog > .modalTop,
+    dialog.pitDialog > .pitDialogHead,
+    dialog.ad31-profile-popup > .ad31-popup-header,
+    .hx-repo-head,
+    #modal:not(.fuQrModal) #modalBody > .formActions:last-child,
+    #modal:not(.fuQrModal) #modalBody > form > .formActions:last-child,
+    #modal:not(.fuQrModal) .ad-order-detail > .formActions:last-child,
+    dialog.pitDialog .pitDialogBody > .formActions:last-child,
+    dialog.pitDialog .pitDialogBody > form > .formActions:last-child,
+    dialog:not(.orderLightbox) > form[method="dialog"] > .formActions:last-child,
+    .ad-confirm .ad-confirm-actions
+  ) {
+    background:var(--ad-glass-bar)!important;
+    border-color:var(--ad-glass-edge)!important;
+    -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+    backdrop-filter:blur(18px) saturate(145%)!important;
+  }
+}

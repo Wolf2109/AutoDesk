@@ -1,0 +1,313 @@
+/* AutoDesk glass appearance for the app shell and ordinary content surfaces.
+   Reuses the modal palette without changing layout, navigation or data. */
+@media screen {
+  html[data-theme="dark"] {
+    --site-glass-ambient:radial-gradient(ellipse 70% 65% at 92% 0%,rgba(128,38,45,.28),transparent 72%),radial-gradient(ellipse 76% 70% at 8% 72%,rgba(56,75,99,.24),transparent 78%),#111214;
+    --site-glass-card:var(--ad-glass-surface,rgba(25,27,30,.72));
+    --site-glass-chrome:var(--ad-glass-bar,rgba(25,27,30,.48));
+    --site-glass-border:var(--ad-glass-edge,rgba(255,255,255,.14));
+    --site-glass-inset:rgba(37,40,44,.65);
+    --site-glass-nav:rgba(25,27,30,.72);
+    --site-glass-active:rgba(227,33,43,.15);
+    --site-glass-shadow:0 8px 28px rgba(0,0,0,.14);
+    --site-glass-highlight:rgba(255,255,255,.035);
+  }
+  html[data-theme="light"] {
+    --site-glass-ambient:radial-gradient(ellipse 70% 65% at 94% 0%,rgba(224,165,170,.38),transparent 72%),radial-gradient(ellipse 76% 70% at 8% 72%,rgba(173,197,224,.50),transparent 78%),#eef1f5;
+    --site-glass-card:var(--ad-glass-surface,rgba(247,248,250,.72));
+    --site-glass-chrome:var(--ad-glass-bar,rgba(255,255,255,.54));
+    --site-glass-border:var(--ad-glass-edge,rgba(30,40,55,.15));
+    --site-glass-inset:rgba(255,255,255,.65);
+    --site-glass-nav:rgba(247,248,250,.72);
+    --site-glass-active:rgba(185,30,44,.10);
+    --site-glass-shadow:0 8px 28px rgba(36,48,67,.07);
+    --site-glass-highlight:rgba(255,255,255,.40);
+  }
+
+  html[data-theme] body {
+    background:var(--site-glass-ambient)!important;
+    background-attachment:fixed!important;
+  }
+  html[data-theme] #app,
+  html[data-theme] #main,
+  html[data-theme] #content {background-color:transparent;}
+
+  /* Shared frosted navigation. Use a pseudo layer for the page header so
+     fixed notification popovers remain positioned relative to the viewport. */
+  html[data-theme] #main > header {
+    background:var(--card)!important;
+    border-bottom:1px solid var(--site-glass-border)!important;
+    box-shadow:var(--site-glass-shadow)!important;
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+  }
+  html[data-theme] #sidebar,
+  html[data-theme] #dailyNav {
+    background:var(--card)!important;
+    border-color:var(--site-glass-border)!important;
+    box-shadow:var(--site-glass-shadow)!important;
+  }
+  @supports ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))) {
+    html[data-theme]:not(.ad-lite) #main > header {
+      background:transparent!important;
+    }
+    html[data-theme]:not(.ad-lite) #main > header::before {
+      content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+      background:var(--site-glass-chrome);
+      -webkit-backdrop-filter:blur(18px) saturate(145%);
+      backdrop-filter:blur(18px) saturate(145%);
+    }
+    html[data-theme]:not(.ad-lite) #sidebar,
+    html[data-theme]:not(.ad-lite) #dailyNav {
+      background:var(--site-glass-nav)!important;
+      -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+      backdrop-filter:blur(18px) saturate(145%)!important;
+    }
+    html[data-theme] #menuBackdrop.visible{
+      background:var(--ad-glass-backdrop,rgba(8,10,16,.42));
+      -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+    }
+  }
+  html[data-theme] #sidebar nav button.active,
+  html[data-theme] #dailyNav button.active {
+    background:var(--site-glass-active)!important;
+    border-color:var(--site-glass-border)!important;
+    color:var(--text)!important;
+  }
+  html[data-theme] :is(#sidebar nav,#dailyNav) button.active svg {
+    color:var(--accent)!important;
+  }
+  html[data-theme] :is(#sidebarCompactToggle,#sidebar .sidefoot,#sidebar .sidebarPartner) {
+    background:var(--site-glass-inset)!important;
+    border-color:var(--site-glass-border)!important;
+  }
+  html[data-theme] #main > header .headerRight .secondary,
+  html[data-theme] #main > header #menuBtn {
+    background:var(--site-glass-inset)!important;
+    border-color:var(--site-glass-border)!important;
+  }
+  html[data-theme] #main > header #today {background:transparent!important;}
+
+  /* Translucent cards sit over an already soft ambient background. Avoid
+     layering hundreds of backdrop filters on data-heavy mobile pages. */
+  html[data-theme] #app #content :is(
+    .panel,.stat,.tlCard,.tlExp,.vs-card,.vs-module-entry,.pit5-record,
+    .pit5-subcard,.ad31-related-card,.ad-service-card,.dashShortcut,.syncBar,
+    .remRow,.gain-ecu,.gain-metric,.gain-bar-row,.ad-dl-card,.ad-dl-manual,.ad-dl-hero
+  ),
+  html[data-theme] body.ad-public-downloads :is(.ad-dl-card,.ad-dl-manual,.ad-dl-hero),
+  html[data-theme] .loginBox {
+    background:var(--site-glass-card)!important;
+    border-color:var(--site-glass-border)!important;
+    box-shadow:inset 0 1px 0 var(--site-glass-highlight),var(--site-glass-shadow)!important;
+    border-radius:var(--ui-card-radius,12px)!important;
+  }
+  /* Compact metrics nested in a parent panel remain a borderless row. */
+  html[data-theme] #app #content .stMetrics .stat {
+    background:transparent!important;box-shadow:none!important;border-radius:0!important;
+    border-color:var(--line)!important;
+  }
+  html[data-theme] #app #content :is(.summaryRow > div,.heroSplit > div,.credit-summary article,.fuMetricItem,.pit5-metrics > div) {
+    background:var(--site-glass-inset)!important;
+    border-color:var(--site-glass-border)!important;
+  }
+  /* Maintain the signature red dashboard call-to-action and other semantic colors. */
+  html[data-theme] #app #content .heroMain {
+    border-color:var(--site-glass-border)!important;
+    border-radius:var(--ui-card-radius,12px)!important;
+  }
+  html[data-theme] #app #content :is(#filtersPanel,.pit5-hero,.tableWrap:not(.cards)) {
+    background:var(--site-glass-card)!important;
+    border-color:var(--site-glass-border)!important;
+  }
+  html[data-theme].ad-cards #app #content :is(.ordersTbl,.ent-vehicles,.ent-clients) tbody tr {
+    background:var(--site-glass-card)!important;
+    border-color:var(--site-glass-border)!important;
+    box-shadow:inset 0 1px 0 var(--site-glass-highlight),var(--site-glass-shadow)!important;
+  }
+  html[data-theme] #app #content :is(.secondary,.ghost,.iconBtn):not(.active):not([aria-pressed="true"]):not(:is(.ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,.pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,.pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,.pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs) > button) {
+    background-color:var(--site-glass-inset)!important;
+    border-color:var(--site-glass-border)!important;
+  }
+  html[data-theme] #app #content :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea):not(.vs-input > input) {
+    background-color:var(--site-glass-inset)!important;
+    border-color:var(--site-glass-border)!important;
+  }
+  /* Menus and transient information get the same frosted palette. */
+  html[data-theme] :is(#pitNoticePanel,#toast,.vs-options,.shared-options,.pitChartTooltip) {
+    background:var(--site-glass-card)!important;
+    border-color:var(--site-glass-border)!important;
+    box-shadow:var(--site-glass-shadow)!important;
+  }
+  html[data-theme] #pitNoticePanel .pitNoticeHead {background:var(--site-glass-inset)!important;}
+  @supports ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))) {
+    html[data-theme]:not(.ad-lite) :is(#pitNoticePanel,#toast,.vs-options,.shared-options,.pitChartTooltip) {
+      -webkit-backdrop-filter:blur(18px) saturate(145%);
+      backdrop-filter:blur(18px) saturate(145%);
+    }
+  }
+  @media(max-width:760px) {
+    html[data-theme] body {background-attachment:fixed!important;}
+    html[data-theme].ad-lite body {background-attachment:scroll!important;}
+  }
+  html[data-theme].ad-lite body {background-attachment:scroll!important;}
+  html[data-theme].ad-lite :is(#pitNoticePanel,#toast,.vs-options,.shared-options,.pitChartTooltip,#sidebar,#dailyNav) {
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  }
+}
+
+/* Calendar status cells remain deliberately filled, not transparent glass.
+   Use solid tints so a generic background-image reset cannot erase the colors. */
+@media screen {
+  html[data-theme="dark"] {
+    --calendar-done-fill:#264e35; --calendar-done-text:#8ceaa3; --calendar-done-edge:#4cb76c;
+    --calendar-booked-fill:#28496d; --calendar-booked-text:#a7cfff; --calendar-booked-edge:#518fdb;
+    --calendar-off-fill:#502d34; --calendar-off-text:#ff9a9f; --calendar-off-edge:#d65d65;
+  }
+  html[data-theme="light"] {
+    --calendar-done-fill:#d4f2dc; --calendar-done-text:#176732; --calendar-done-edge:#4ca56a;
+    --calendar-booked-fill:#d7e9ff; --calendar-booked-text:#1959a8; --calendar-booked-edge:#669adb;
+    --calendar-off-fill:#fce0e2; --calendar-off-text:#a92935; --calendar-off-edge:#d97881;
+  }
+  html[data-theme] #app #content .pit5-days .pit5-day.has-done {
+    background:var(--calendar-done-fill)!important;
+    color:var(--calendar-done-text)!important;
+    border-color:var(--calendar-done-edge)!important;
+  }
+  html[data-theme] #app #content .pit5-days .pit5-day:is(.has-booked,.has-both) {
+    background:var(--calendar-booked-fill)!important;
+    color:var(--calendar-booked-text)!important;
+    border-color:var(--calendar-booked-edge)!important;
+  }
+  html[data-theme] #app #content .pit5-days .pit5-day.is-off {
+    background:var(--calendar-off-fill)!important;
+    color:var(--calendar-off-text)!important;
+    border-color:var(--calendar-off-edge)!important;
+  }
+  html[data-theme] #app #content .pit5-days .pit5-day.has-both::after,
+  html[data-theme] #app #content .pit5-days .pit5-day.is-off.has-done::after {
+    background:var(--calendar-done-edge)!important;
+  }
+}
+
+/* Unified segmented controls, including modal tabs, filters and editor modes.
+   Keep existing responsive layouts and state attributes; only skin the controls. */
+@media screen {
+  html[data-theme="dark"] {
+    --segment-fill:#a92535;
+    --segment-edge:#c4404d;
+    --segment-hover:rgba(255,255,255,.065);
+  }
+  html[data-theme="light"] {
+    --segment-fill:#b51f32;
+    --segment-edge:#9e1c2b;
+    --segment-hover:rgba(40,50,65,.075);
+  }
+  html[data-theme] :is(#app,#modal,dialog,body) :is(
+    .ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,
+    .pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,
+    .pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,
+    .pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs
+  ) {
+    padding:3px!important;
+    gap:3px!important;
+    border:1px solid var(--site-glass-border)!important;
+    border-radius:10px!important;
+    background:var(--site-glass-inset)!important;
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.08)!important;
+    box-sizing:border-box;
+  }
+  html[data-theme] :is(#app,#modal,dialog,body) :is(
+    .ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,
+    .pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,
+    .pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,
+    .pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs
+  ) > button {
+    margin:0!important;
+    border:1px solid transparent!important;
+    border-radius:7px!important;
+    background:transparent!important;
+    color:var(--text)!important;
+    box-shadow:none!important;
+    text-transform:none;
+    transform:none!important;
+    filter:none!important;
+  }
+  html[data-theme] :is(#app,#modal,dialog,body) :is(
+    .ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,
+    .pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,
+    .pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,
+    .pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs
+  ) > button:is([aria-pressed="true"],[aria-selected="true"],.active,.is-active) {
+    background:var(--segment-fill)!important;
+    border-color:var(--segment-edge)!important;
+    color:#fff!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 1px 3px rgba(0,0,0,.12)!important;
+  }
+  html[data-theme] :is(#app,#modal,dialog,body) :is(.ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric) > button {
+    min-height:34px!important;
+  }
+  html[data-theme] #app .ad31-view-toggle > button {
+    flex:1 1 0;
+    min-width:70px;
+  }
+  html[data-theme] :is(#app,#modal,dialog,body) :is(
+    .ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,
+    .pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,
+    .pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,
+    .pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs
+  ) > button:focus-visible {
+    outline:2px solid var(--accent)!important;
+    outline-offset:1px!important;
+  }
+  html[data-theme] .themeChoice:not(:focus-visible) {outline:none!important;}
+  html[data-theme] :is(.pvTabs button.active,.themeChoice[aria-pressed="true"]) :is(small,.themeCheck) {color:#fff!important;}
+  @media (hover:hover) and (pointer:fine) {
+    html[data-theme] :is(#app,#modal,dialog,body) :is(
+      .ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,
+      .pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,
+      .pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,
+      .pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs
+    ) > button:hover:not(:disabled):not(:is([aria-pressed="true"],[aria-selected="true"],.active,.is-active)) {
+      background:var(--segment-hover)!important;
+    }
+  }
+  @media(max-width:760px) {
+    html[data-theme] :is(#app,#modal,dialog,body) :is(.ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric) > button {
+      min-height:40px!important;
+    }
+  }
+
+  /* Shared select/combobox: one outer surface, flat children and a single seam.
+     The floating list is a portal, so clipping the trigger never clips the menu. */
+  html[data-theme] :is(#app,#modal,dialog,body) :is(#content,.vs-host,dialog) .vs-picker > .vs-input {
+    border-radius:8px!important;
+    background:var(--site-glass-inset)!important;
+    border:1px solid var(--site-glass-border)!important;
+    gap:0!important;
+    overflow:hidden;
+    box-sizing:border-box;
+  }
+  html[data-theme] :is(#app,#modal,dialog,body) :is(#content,.vs-host,dialog) .vs-picker > .vs-input:focus-within,
+  html[data-theme] :is(#app,#modal,dialog,body) :is(#content,.vs-host,dialog) .vs-picker.is-open > .vs-input {
+    border-color:var(--accent)!important;
+  }
+  html[data-theme] :is(#app,#modal,dialog,body) :is(#content,.vs-host,dialog) .vs-picker > .vs-input > :is(input,.vs-selected-text,.vs-toggle) {
+    border-radius:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+    clip-path:none!important;
+  }
+  html[data-theme] :is(#app,#modal,dialog,body) :is(#content,.vs-host,dialog) .vs-picker > .vs-input > .vs-toggle {
+    align-self:stretch!important;
+    border:0!important;
+    border-left:1px solid var(--site-glass-border)!important;
+    transform:none!important;
+    margin:0!important;
+  }
+  html[data-theme] :is(#app,#modal,dialog,body) :is(#content,.vs-host,dialog) .vs-picker > .vs-input > .vs-toggle:focus-visible {
+    outline:2px solid var(--accent)!important;
+    outline-offset:-2px!important;
+  }
+  html[data-theme] .vs-host .vs-options .vs-option {border-radius:0!important;}
+}

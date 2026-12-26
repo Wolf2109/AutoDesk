@@ -115,8 +115,8 @@ const PrivateCache = (() => {
 
     function bar(kind = barKind) {
         const t = load().syncedAt[kind], on = navigator.onLine;
-        return `<div class="syncBar"><div class="syncInfo"><i class="syncDot ${on ? 'on' : 'off'}"></i><span>${t ? 'Sinhronizovano: ' + when(t) : 'Još nije sinhronizovano'}${on ? '' : ' · bez interneta'}${pendingCount() ? ' · čeka: ' + pendingCount() : ''}</span></div>` +
-            `<button class="secondary" id="syncBtn" ${on ? '' : 'disabled'}>⟳ Sinhronizuj</button></div>`;
+        return `<section class="syncBar"><div class="syncInfo"><i class="syncDot ${on ? 'on' : 'off'}"></i><div class="syncCopy"><strong>Sinhronizacija <small>· ${on ? 'Na mreži' : 'Bez interneta'}</small></strong><span>${t ? 'Poslednja: ' + when(t) : 'Još nije sinhronizovano'}${pendingCount() ? ' · Na čekanju: ' + pendingCount() : ''}</span></div></div>` +
+            `<button class="secondary" id="syncBtn" ${on ? '' : 'disabled'}>⟳ Sinhronizuj</button></section>`;
     }
 
     function bind(fn, kind) {

@@ -57,15 +57,14 @@ const FuelTracker = (() => {
             <div class="toolbar fuToolbar">
                 <div class="subtle">Sva vozila zajedno</div>
                 <div class="fuTools">
-                    <button class="secondary" id="fuImport">Uvezi JSON</button>
-                    <button class="secondary" id="fuExport" ${st.all.length ? '' : 'disabled'}>Izvezi JSON</button>
-                    <button class="secondary" id="fuQR">Skeniraj QR kod</button>
                     <button class="primary" id="fuAdd">+ Unos goriva</button>
+                    <button class="secondary" id="fuQR">Skeniraj QR kod</button>
                 </div>
             </div>
             <input type="file" id="fuFile" accept="application/json,.json" class="hidden">
             ${tabs}
-            ${list.length ? body(list) : '<section class="panel"><div class="empty">Još nema unosa goriva.<br>Dodajte unos, uvezite JSON ili pritisnite „Sinhronizuj“.</div></section>'}`;
+            ${list.length ? body(list) : '<section class="panel"><div class="empty">Još nema unosa goriva.<br>Dodajte unos, uvezite JSON ili pritisnite „Sinhronizuj“.</div></section>'}
+            <section class="panel adDataPanel"><h3>Uvoz i izvoz</h3><p class="subtle">Prenos evidencije goriva u JSON formatu.</p><div class="adDataActions"><button class="secondary" id="fuImport">Uvezi JSON</button><button class="secondary" id="fuExport" ${st.all.length ? '' : 'disabled'}>Izvezi JSON</button></div></section>`;
 
         PrivateCache.bind(render, 'fuel');
         document.querySelectorAll('[data-fy]').forEach(b => b.onclick = () => { if (st.year === b.dataset.fy) return; st.year = b.dataset.fy; if (st.year) st.mYear = st.year; st.limit = 30; saveFilters(); render().catch(e => toast(e.message)); });

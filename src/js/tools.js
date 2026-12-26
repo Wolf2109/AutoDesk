@@ -51,7 +51,6 @@ const ToolsTracker = (() => {
             <div class="toolbar">
                 <div class="subtle" style="align-self:center">Uređaji i rokovi licenci</div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button class="secondary" id="tlExport" ${st.all.length ? '' : 'disabled'}>Izvezi JSON</button>
                     <button class="primary" id="tlAdd">+ Novi uređaj</button>
                 </div>
             </div>
@@ -66,7 +65,8 @@ const ToolsTracker = (() => {
             </div>
             ${st.all.length ? `<div class="toolbar" style="margin-bottom:14px"><input type="search" id="tlSearch" class="search" placeholder="Pretraga uređaja, modela, serijskog broja…" value="${esc(st.q)}"></div>` : ''}
             ${list.length ? `<div class="tlGrid">${list.map(card).join('')}</div>`
-                : `<section class="panel"><div class="empty">${st.all.length ? 'Nema uređaja za izabrani filter.' : 'Još nema unetih uređaja.<br>Dodajte uređaj i datum isteka licence ili pritisnite „Sinhronizuj“.'}</div></section>`}`;
+                : `<section class="panel"><div class="empty">${st.all.length ? 'Nema uređaja za izabrani filter.' : 'Još nema unetih uređaja.<br>Dodajte uređaj i datum isteka licence ili pritisnite „Sinhronizuj“.'}</div></section>`}
+            <section class="panel adDataPanel"><h3>Izvoz evidencije</h3><div class="adDataActions"><button class="secondary" id="tlExport" ${st.all.length ? '' : 'disabled'}>Izvezi JSON</button></div></section>`;
 
         PrivateCache.bind(render, 'tools');
         refreshBadge();

@@ -93,8 +93,8 @@ const PrivateVehicles = (() => {
                     <div class="pvActions">
                         <button class="secondary" id="pvEditVehicle">${glyph('edit')} Izmeni vozilo</button>
                         <button class="danger" id="pvDeleteVehicle">${glyph('trash')} Obriši vozilo</button>
-                        <button class="secondary" id="pvPdf">${glyph('file')} Izvezi PDF</button>
-                        <button class="secondary" id="pvExport">${glyph('code')} Izvezi JSON</button>
+                        
+                        
                     </div>
                 </div>
             </section>
@@ -107,14 +107,15 @@ const PrivateVehicles = (() => {
             <div class="toolbar pvToolbar">
                 <div class="search-wrapper"><input class="search" id="pvSearch" placeholder="Pretraži servise, delove ili napomene…" value="${esc(pv.q)}"></div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button class="secondary" id="pvImport">Uvezi JSON</button>
+                    
                     <button class="secondary" id="pvAddVehicle">+ Vozilo</button>
                     <button class="primary" id="pvAddEntry" ${v ? '' : 'disabled'}>+ Unos servisa</button>
                 </div>
             </div>
             <input type="file" id="pvFile" accept="application/json,.json" class="hidden">
             ${tabs ? `<div class="pvTabs">${tabs}</div>` : ''}
-            ${body}`;
+            ${body}
+            <section class="panel adDataPanel"><h3>Uvoz i izvoz</h3><div class="adDataActions"><button class="secondary" id="pvImport">Uvezi JSON</button>${v ? `<button class="secondary" id="pvPdf">${glyph('file')} Izvezi PDF</button><button class="secondary" id="pvExport">${glyph('code')} Izvezi JSON</button>` : ''}</div></section>`;
 
         PrivateCache.bind(render, 'service');
         document.querySelectorAll('[data-pvtab]').forEach(b => b.onclick = () => { pv.selected = b.dataset.pvtab; pv.q = ''; render().catch(e => toast(e.message)); });

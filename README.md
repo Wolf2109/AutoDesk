@@ -360,6 +360,9 @@ Pregled promena, ograničenja i testovi: [docs/AUTODESK-3.1.md](docs/AUTODESK-3.
 ### 4.2.1
 - Prilagođeno zaglavlje kalendara za računar i telefon, sa punim prikazom godine.
 
+### 4.3.1
+- Ažurirana oznaka verzije aplikacije.
+
 ### 4.3.0
 - Partner BV-Files, unapređen finansijski pregled i sinhronizovani grafikon.
 - Logotipi alata na nalozima sa lokalnim keširanjem, kontekstne akcije i direktno generisanje PDF-a.
