@@ -58,7 +58,8 @@
         #boot .bootMark { width: 104px; height: 104px; margin-bottom: 24px; border: 1px solid #ffffff19; border-radius: 28px; background: linear-gradient(145deg,#2c252a,#1b1c21); box-shadow: 0 16px 48px #0005; }
         #boot .bootLogo { width: 78px; }
         #boot .bootBrand { font: 800 clamp(25px, 6.5vw, 54px)/.95 var(--f-display, Arial, sans-serif); letter-spacing: .025em; color: #f5f5f7; }
-        #boot .bootBrand span { color: #ef3948; }
+        #boot .bootBrand .mc-brand-word { color: inherit; }
+        #boot .bootBrand .mc-brand-core { color: #ef3948; }
         #boot .bootCaption { margin-top: 15px; font: 600 12px/1.5 var(--f-body, Arial, sans-serif); letter-spacing: .12em; color: #d5d5da; }
         #boot .bootSubtitle { margin-top: 5px; font: 500 10px/1.5 var(--f-body, Arial, sans-serif); letter-spacing: .18em; text-transform: uppercase; color: #a6a8b0; }
         #boot .bootProgress { width: min(220px, 80%); height: 3px; margin: 34px 0 12px; background: #ffffff20; }
@@ -91,8 +92,107 @@
         html[data-theme=light] #boot .bootDeveloper { color:#565b66; }
         @media(max-height:480px) { #boot .bootInner { padding:12px; } #boot .bootMark { height:30px; margin-bottom:5px; } #boot .bootLogo { width:48px; } #boot .bootDivider { margin:8px 0; } #boot .bootProgress { margin:8px 0 4px; } }
 
+    
+        /* Splash glass: same ambient palette as glass-theme.css, available at first paint. */
+        html #boot {
+            --boot-glass: rgba(25,27,30,.72);
+            --boot-edge: rgba(255,255,255,.14);
+            --boot-shine: rgba(255,255,255,.055);
+            --boot-shadow: rgba(0,0,0,.24);
+            background: radial-gradient(ellipse 70% 65% at 92% 0%,rgba(128,38,45,.28),transparent 72%),radial-gradient(ellipse 76% 70% at 8% 72%,rgba(56,75,99,.24),transparent 78%),#111214;
+            box-sizing: border-box;
+        }
+        html[data-theme=light] #boot {
+            --boot-glass: rgba(247,248,250,.72);
+            --boot-edge: rgba(30,40,55,.15);
+            --boot-shine: rgba(255,255,255,.55);
+            --boot-shadow: rgba(36,48,67,.12);
+            background: radial-gradient(ellipse 70% 65% at 94% 0%,rgba(224,165,170,.38),transparent 72%),radial-gradient(ellipse 76% 70% at 8% 72%,rgba(173,197,224,.50),transparent 78%),#eef1f5;
+        }
+        html #boot::before {
+            display:block; background:radial-gradient(ellipse at 65% 25%,rgba(227,33,43,.12),transparent 52%),radial-gradient(ellipse at 25% 75%,rgba(100,130,170,.13),transparent 55%);
+        }
+        html #boot .bootInner {
+            background:var(--boot-glass); border:1px solid var(--boot-edge);
+            box-shadow:inset 0 1px 0 var(--boot-shine),0 18px 64px var(--boot-shadow);
+            border-radius:18px; max-height:100%; overflow:auto;
+        }
+        @supports ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))) {
+            html:not(.ad-lite) #boot .bootInner {
+                -webkit-backdrop-filter:blur(18px) saturate(145%);
+                backdrop-filter:blur(18px) saturate(145%);
+            }
+        }
+        html #boot .bootDivider { background:var(--boot-edge); }
+        html #boot .bootProgress { border:1px solid var(--boot-edge); height:5px; border-radius:8px; }
+        html #boot .bootMark { filter:drop-shadow(0 5px 12px var(--boot-shadow)); }
+
+    
+        /* Layered glass surface: visible ambient light inside the splash card. */
+        html #boot .bootInner {
+            background:
+                radial-gradient(ellipse at 100% 0%, rgba(227,33,43,.24), transparent 58%),
+                radial-gradient(ellipse at 0% 100%, rgba(90,130,190,.25), transparent 62%),
+                linear-gradient(135deg, rgba(255,255,255,.105), transparent 48%, rgba(255,255,255,.035)),
+                rgba(25,27,30,.46);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.23), inset 0 -1px 0 rgba(255,255,255,.07), 0 20px 65px var(--boot-shadow);
+        }
+        html[data-theme=light] #boot .bootInner {
+            background:
+                radial-gradient(ellipse at 100% 0%, rgba(230,133,145,.24), transparent 58%),
+                radial-gradient(ellipse at 0% 100%, rgba(130,173,225,.32), transparent 62%),
+                linear-gradient(135deg, rgba(255,255,255,.72), transparent 52%, rgba(255,255,255,.24)),
+                rgba(247,248,250,.48);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35), 0 20px 65px var(--boot-shadow);
+        }
+
+    .mc-brand-core { color: #ef3948 !important; }
+.mc-brand-word, .mc-brand-core { text-transform: none !important; }
     </style>
-    <title>MotorCore OS | Radionica</title>
+    <title>MotorCoreOS | Radionica</title>
+
+<style id="mc-brand-polish">
+#boot .bootBrand .mc-brand-word { color: inherit !important; }
+#boot .bootBrand .mc-brand-core { color: #ef3948 !important; }
+</style>
+<style id="mc-notice-refinement">
+html[data-theme] #pitNoticePanel:not([hidden]){width:min(410px,calc(100vw - 24px));display:flex;flex-direction:column;max-height:calc(100dvh - 90px);border-radius:18px;}
+html[data-theme] #pitNoticePanel .pitNoticeHead{padding:14px 16px;background:transparent!important;}
+html[data-theme] #pitNoticePanel .pitNoticeSubtitle{letter-spacing:.02em;text-transform:none;font-weight:500;}
+html[data-theme] #pitNoticePanel .pitNoticeFilters{margin:8px 12px 0;padding:3px;gap:4px;border:0!important;background:transparent!important;box-shadow:none!important;align-items:center;}
+html[data-theme] #pitNoticePanel .pitNoticeFilters button{min-height:34px;padding:6px 9px;border-radius:8px;font-size:11px;}
+html[data-theme] #pitNoticePanel [data-read-all]:disabled{opacity:.45;cursor:default;}
+html[data-theme] #pitNoticePanel .pitNoticeBody{padding:10px 12px 12px;min-height:0;overflow:auto;}
+html[data-theme] #pitNoticePanel .empty{min-height:0;padding:18px 8px!important;gap:8px;background:transparent!important;border:0!important;box-shadow:none!important;}
+html[data-theme] #pitNoticePanel .empty::before{width:34px;height:34px;background-color:transparent;border:0;}
+html[data-theme] #pitNoticePanel .pitNoticeAll{margin-top:10px;min-height:38px;border-radius:10px;}
+html[data-theme] dialog.pit5-workspace-dialog.mc-alerts-dialog[open]{height:fit-content!important;min-height:0!important;max-height:calc(100dvh - 32px)!important;width:min(640px,calc(100vw - 24px))!important;inset:0!important;margin:auto!important;overflow-y:auto!important;}
+html[data-theme] dialog.mc-alerts-dialog > .pitDialogBody,html[data-theme] dialog.mc-alerts-dialog > .pitDialogBody > .pit5-workspace,html[data-theme] dialog.mc-alerts-dialog .pit5-page-alerts{height:auto!important;min-height:0!important;max-height:none!important;}
+html[data-theme] dialog.mc-alerts-dialog .pit5-page-alerts{gap:12px;align-content:start;}
+html[data-theme] dialog.mc-alerts-dialog .pit5-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 4px;}
+html[data-theme] dialog.mc-alerts-dialog .pit5-metrics>div{min-height:0!important;padding:12px!important;border-radius:12px;}
+html[data-theme] dialog.mc-alerts-dialog .pit5-page-alerts>p.subtle{padding:8px 0 12px;border-bottom:1px solid var(--line);}
+html[data-theme] dialog.mc-alerts-dialog [data-tools]{min-height:40px;border-radius:10px;}
+@media(max-width:420px){html[data-theme] dialog.mc-alerts-dialog .pit5-metrics>div{padding:8px!important;}html[data-theme] dialog.mc-alerts-dialog .pit5-metrics small{font-size:10px;}}
+</style>
+
+<style id="mc-splash-glass">
+html #boot { background:var(--site-glass-ambient,radial-gradient(ellipse 70% 65% at 92% 0%,rgba(128,38,45,.28),transparent 72%),radial-gradient(ellipse 76% 70% at 8% 72%,rgba(56,75,99,.24),transparent 78%),#111214)!important; }
+html[data-theme=light] #boot { background:var(--site-glass-ambient,radial-gradient(ellipse 70% 65% at 94% 0%,rgba(224,165,170,.38),transparent 72%),radial-gradient(ellipse 76% 70% at 8% 72%,rgba(173,197,224,.50),transparent 78%),#eef1f5)!important; }
+html #boot::before,html #boot::after {display:none!important;}
+html #boot .bootInner {width:min(100%,560px);max-width:560px;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important;border-radius:14px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:32px 24px 26px;}
+html[data-theme=light] #boot .bootInner {background:rgba(255,255,255,.18)!important;border-color:rgba(30,40,55,.12)!important;}
+html #boot .bootDivider {display:none!important;}
+html #boot .bootDeveloper {margin-top:24px;}
+html #boot .bootProgress {height:3px!important;border:0!important;box-shadow:none!important;background:rgba(255,255,255,.12)!important;}
+html[data-theme=light] #boot .bootProgress {background:rgba(30,40,55,.12)!important;}
+@media(max-height:480px){html #boot .bootInner{padding:12px;}html #boot .bootDeveloper{margin-top:10px;}}
+html #boot .bootInner,html[data-theme=light] #boot .bootInner {background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html #boot .bootInner::before,html #boot .bootInner::after {display:none!important;}
+html #boot .bootBrand,html #boot .bootBrand .mc-brand-word,html #boot .bootBrand .mc-brand-core {font-weight:900!important;}
+html #boot .bootCaption {font-weight:800!important;}
+html #boot .bootSubtitle,html #boot .bootDeveloper,html #boot .bootVersion,html #boot #bootText {font-weight:600!important;}
+</style>
 </head>
 <body>
     <div id="boot" role="status" aria-live="polite">
@@ -100,12 +200,12 @@
             <div class="bootMark" aria-hidden="true">
                 <img class="bootLogo" src="./assets/images/logo-mark.png" alt="">
             </div>
-            <strong class="bootBrand" translate="no">MOTOR<span>CORE</span> OS</strong>
+            <strong class="bootBrand" translate="no"><span class="mc-brand-word">Motor<span class="mc-brand-core">Core</span>OS</span></strong>
             <span class="bootSubtitle">Workshop Management System</span>
             <div class="bootDivider" aria-hidden="true"></div>
             <span class="bootDeveloper">Developed by</span>
             <span class="bootCaption">Auto Dijagnostika Lazarević</span>
-            <span class="bootVersion">VERSION 4.4</span>
+            <span class="bootVersion">VERSION 4.4.1</span>
             <div class="bootProgress" aria-hidden="true"></div>
             <p id="bootText">Pokretanje aplikacije…</p>
             <p id="bootHint" class="bootHint"></p>
@@ -128,8 +228,8 @@
             <div class="brand">
                 <img class="brandLogo" src="./assets/images/logo-mark.png" alt="">
                 <div>
-                    <strong translate="no">Auto dijagnostika <em>Lazarević</em></strong>
-                    <small class="brand-meta">Evidencija <span id="appVersion" class="app-version" hidden></span></small>
+                    <strong class="mc-sidebar-word" translate="no">Motor<span class="mc-brand-core">Core</span>OS</strong>
+                    <small class="brand-meta">by Auto Dijagnostika Lazarević <span id="appVersion" class="app-version" hidden></span></small>
                 </div>
             </div>
             <nav id="nav" aria-label="Glavna navigacija"></nav>
@@ -137,6 +237,9 @@
 
                 <img src="./assets/images/tool-logos/bvfiles.webp" alt="BV-Files">
 
+            </a>
+            <a class="sidebarPartner" href="https://portal.stgfiles.com/home" target="_blank" rel="noopener noreferrer" aria-label="STG Files – otvori portal" title="STG Files – otvori portal">
+                <img src="./assets/images/tool-logos/stgfiles-logo.webp" alt="STG Files">
             </a>
             <div class="sidefoot">
                 <span id="serverDot">●</span> <span id="syncText">Sinhronizacija</span>
@@ -196,7 +299,7 @@
     <script src="./src/js/vehicle-search-config.js"></script>
     <script src="./src/js/ecu-brand-logos.js"></script>
     <script src="./src/js/vehicle-brand-logos.js"></script>
-    <script src="./src/js/vehicle-search.js?v=12"></script>
+    <script src="./src/js/vehicle-search.js?v=441"></script>
     <script src="./src/js/ecu-label.js"></script>
     <script src="./src/js/ecu-search.js?v=46"></script>
     <link rel="stylesheet" href="./src/css/performance.css">
@@ -209,8 +312,8 @@
     <link rel="stylesheet" href="./src/css/mobile-no-hover.css?v=2">
     <link rel="stylesheet" href="./src/css/cards.css?v=36">
     <link rel="stylesheet" href="./src/css/modal-scroll.css?v=7">
-    <link rel="stylesheet" href="./src/css/glass-theme.css?v=workspace49">
-    <script src="./src/js/downloads.js?v=440"></script>
+    <link rel="stylesheet" href="./src/css/glass-theme.css?v=navfix45">
+    <script src="./src/js/downloads.js?v=441"></script>
     <script src="./src/js/motion.js" defer></script>
     <script src="./src/js/dropdowns.js" defer></script>
     <script src="./src/js/hex-editor.js" defer></script>
@@ -218,8 +321,192 @@
     <script src="./src/js/polish.js" defer></script>
     <script src="./src/js/workspace31.js" defer></script>
     <script src="./src/js/drag-ui.js" defer></script>
-    <script src="./src/js/app.js?v=workspace49" defer></script>
+    <script src="./src/js/app.js?v=441" defer></script>
     <link rel="stylesheet" href="./src/css/date-picker.css?v=432">
     <script src="./src/js/date-picker.js" defer></script>
+<style id="sidebar-footer-transparent">
+#app #sidebar .sidefoot {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#app #sidebar .sidefoot::before,
+#app #sidebar .sidefoot::after { background: none !important; box-shadow: none !important; }
+#app #sidebar .sidefoot #logout { background: transparent !important; box-shadow: none !important; }
+</style>
+<style id="mc-refined-brand">
+#app #sidebar .brand strong.mc-sidebar-word { font: 750 20px/1.1 'Public Sans',system-ui,sans-serif !important; letter-spacing:-.055em !important; text-transform:none !important; color:var(--text) !important; white-space:nowrap; overflow-wrap:normal; }
+#app #sidebar .brand .brand-meta { font: 500 10px/1.35 'Public Sans',system-ui,sans-serif !important; letter-spacing:0 !important; text-transform:none !important; color:var(--muted) !important; margin-top:4px; }
+</style>
+
+<style id="mc-transparent-inputs">
+html[data-theme] { --mc-input-glass: rgba(255,255,255,.025); --mc-input-edge: rgba(255,255,255,.13); }
+html[data-theme=light] { --mc-input-glass: rgba(25,32,45,.025); --mc-input-edge: rgba(25,32,45,.17); }
+html[data-theme] body :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],textarea):not(.vs-input > input):not(.pitSearchField input):not(.pitNavFind input),
+html[data-theme] #app #content :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],textarea):not(.vs-input > input):not(.pitSearchField input):not(.pitNavFind input) {
+ background: var(--mc-input-glass) !important;
+ border-color: var(--mc-input-edge) !important;
+ box-shadow: none !important;
+}
+html[data-theme] body :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],textarea):not(.vs-input > input):not(.pitSearchField input):not(.pitNavFind input):focus,
+html[data-theme] #app #content :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],textarea):not(.vs-input > input):not(.pitSearchField input):not(.pitNavFind input):focus {
+ border-color: rgba(220,55,70,.65) !important;
+ box-shadow: 0 0 0 2px rgba(220,55,70,.12) !important;
+}
+</style>
+<style id="mc-header-divider-alignment">
+@media (min-width:761px) {
+ html[data-theme] #app #sidebar .brand,
+ html[data-theme] #app.sidebar-compact #sidebar .brand {
+  box-sizing:border-box; flex:none; height:var(--mc-header-height,84px); min-height:var(--mc-header-height,84px); margin-bottom:0;
+  border-bottom:1px solid var(--site-glass-border)!important;
+ }
+}
+</style>
+<script>
+(() => {
+ const app=document.getElementById('app');
+ const header=document.querySelector('#main > header');
+ if (!app || !header) return;
+ const sync=()=>{const h=header.getBoundingClientRect().height;if(h>0)app.style.setProperty('--mc-header-height',h+'px');};
+ if(typeof ResizeObserver==='function')new ResizeObserver(sync).observe(header);
+ window.addEventListener('resize',sync); sync();
+})();
+</script>
+<style id="mc-unified-header">
+@media (min-width:761px) {
+ html[data-theme] { --mc-header-surface:linear-gradient(105deg,rgba(28,32,40,.18) 0%,rgba(25,26,32,.18) 48%,rgba(64,28,36,.18) 100%); }
+ html[data-theme=light] { --mc-header-surface:linear-gradient(105deg,rgba(241,243,247,.18) 0%,rgba(247,247,249,.18) 48%,rgba(245,230,232,.18) 100%); }
+ html[data-theme] #app #sidebar .brand,
+ html[data-theme] #app.sidebar-compact #sidebar .brand,
+ html[data-theme] #app #main > header {
+   background:var(--mc-header-surface) fixed !important;
+   background-size:100vw 100vh !important;
+   border-bottom:1px solid var(--site-glass-border)!important;
+   box-shadow:none!important;
+ }
+ html[data-theme]:not(.ad-lite) #app #main > header::before {
+   background:transparent!important;box-shadow:none!important;
+   backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important;
+ }
+}
+@media (min-width:761px) {
+ html[data-theme=dark].ad-lite {--mc-header-surface:linear-gradient(105deg,#1c2028,#191a20 48%,#401c24);}
+ html[data-theme=light].ad-lite {--mc-header-surface:linear-gradient(105deg,#f1f3f7,#f7f7f9 48%,#f5e6e8);}
+ @media(prefers-reduced-transparency:reduce){
+ html[data-theme=dark] {--mc-header-surface:linear-gradient(105deg,#1c2028,#191a20 48%,#401c24);}
+ html[data-theme=light] {--mc-header-surface:linear-gradient(105deg,#f1f3f7,#f7f7f9 48%,#f5e6e8);}
+ }
+}
+@media (min-width:761px) {
+ html[data-theme]:not(.ad-lite) #app #sidebar .brand { backdrop-filter:blur(24px) saturate(145%); -webkit-backdrop-filter:blur(24px) saturate(145%); }
+ @media(prefers-reduced-transparency:reduce){html[data-theme]:not(.ad-lite) #app #main > header::before {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+}
+</style>
+
+<style id="mc-clear-navigation">
+@media (min-width:761px) and (prefers-reduced-transparency:no-preference) {
+ html[data-theme]:not(.ad-lite) #app #sidebar {
+  background:var(--mc-header-surface) fixed!important;
+  background-size:100vw 100vh!important;
+  backdrop-filter:blur(24px) saturate(145%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(145%)!important;
+  box-shadow:none!important;
+ }
+ html[data-theme]:not(.ad-lite) #app #sidebar::before {
+  content:none!important; background:none!important; backdrop-filter:none!important;
+ }
+ html[data-theme]:not(.ad-lite) #app #sidebar .brand,
+ html[data-theme]:not(.ad-lite) #app.sidebar-compact #sidebar .brand {
+  background:transparent!important; backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important; box-shadow:none!important;
+ }
+}
+</style>
+<style id="mc-navigation-no-dividers">
+html[data-theme] #app #sidebar,
+html[data-theme] #app.sidebar-compact #sidebar {
+ border-right-color:transparent!important;
+ border-left-color:transparent!important;
+ border-top-color:transparent!important;
+}
+html[data-theme] #app #sidebar .brand,
+html[data-theme] #app.sidebar-compact #sidebar .brand {
+ border-color:transparent!important;
+ box-shadow:none!important;
+}
+</style>
+<style id="mc-header-no-divider">
+html[data-theme] #app #main > header {
+ border-bottom-color:transparent!important;
+ border-top-color:transparent!important;
+ box-shadow:none!important;
+}
+html[data-theme] #app #main > header::before,
+html[data-theme] #app #main > header::after {
+ border-bottom-color:transparent!important;
+ border-top-color:transparent!important;
+ box-shadow:none!important;
+}
+</style>
+<style id="mc-seamless-shell">
+@media (min-width:761px) and (prefers-reduced-transparency:no-preference) {
+ html[data-theme]:not(.ad-lite) #app #sidebar,
+ html[data-theme]:not(.ad-lite) #app.sidebar-compact #sidebar,
+ html[data-theme]:not(.ad-lite) #app #sidebar .brand,
+ html[data-theme]:not(.ad-lite) #app.sidebar-compact #sidebar .brand,
+ html[data-theme]:not(.ad-lite) #app #main > header {
+  background:transparent!important; border-color:transparent!important; box-shadow:none!important;
+  backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+ }
+ html[data-theme]:not(.ad-lite) #app #sidebar::before,
+ html[data-theme]:not(.ad-lite) #app #sidebar::after,
+ html[data-theme]:not(.ad-lite) #app #sidebar .brand::before,
+ html[data-theme]:not(.ad-lite) #app #sidebar .brand::after,
+ html[data-theme]:not(.ad-lite) #app #main > header::after {content:none!important;}
+ html[data-theme]:not(.ad-lite) #app #main > header::before {
+  background:transparent!important; border:0!important; box-shadow:none!important;
+  backdrop-filter:blur(24px)!important; -webkit-backdrop-filter:blur(24px)!important;
+ }
+}
+</style>
+
+<style id="mc-hex-glass">
+html[data-theme] .hx { --hx-glass:rgba(255,255,255,.035); --hx-edge:rgba(255,255,255,.13); --hx-track:rgba(255,255,255,.18); --hx-overlay:rgba(20,23,30,.94); }
+html[data-theme="light"] .hx { --hx-glass:rgba(25,35,55,.035); --hx-edge:rgba(25,35,55,.15); --hx-track:rgba(25,35,55,.20); --hx-overlay:rgba(248,249,252,.96); }
+html[data-theme] #app .hx.hx-page:not(:fullscreen) { background:transparent!important; border-color:transparent!important; box-shadow:none!important; }
+html[data-theme] .hx:is(:fullscreen,:not(.hx-page)) { background:var(--bg)!important; }
+html[data-theme] .hx.hx-page > :is(.hx-bar,.hx-opts,.hx-tools,.hx-edit,.hx-navrow,.hx-tabs),
+html[data-theme] .hx > :is(.hx-bar,.hx-opts,.hx-tools,.hx-edit,.hx-navrow,.hx-tabs) { background:transparent!important; border-color:transparent!important; box-shadow:none!important; }
+html[data-theme] .hx .hx-wrap { background:transparent!important; box-shadow:none!important; }
+html[data-theme] .hx .hx-view { background:var(--hx-glass)!important; border-color:var(--hx-edge)!important; box-shadow:none!important; }
+html[data-theme] .hx :is(.hx-graph,.hx-map,.hx-compare) { background:var(--hx-overlay)!important; border-color:var(--hx-edge)!important; box-shadow:none!important; }
+html[data-theme] #app .hx :is(.hx-seg,.hx-modes),html[data-theme] .hx :is(.hx-seg,.hx-modes) { background:var(--hx-glass)!important; border-color:var(--hx-edge)!important; box-shadow:none!important; }
+html[data-theme] .hx :is(input:not([type=range]):not([type=checkbox]):not([type=file]),select,.vs-input) { background:var(--hx-glass)!important; border-color:var(--hx-edge)!important; box-shadow:none!important; }
+html[data-theme] .hx input.hx-nav { appearance:none; -webkit-appearance:none; background:transparent!important; border:0!important; box-shadow:none!important; padding:0!important; }
+.hx input.hx-nav::-webkit-slider-runnable-track { height:6px; border-radius:8px; background:var(--hx-track); }
+.hx input.hx-nav::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:16px; height:16px; margin-top:-5px; border-radius:50%; background:var(--accent,#e3212b); }
+.hx input.hx-nav::-moz-range-track { height:6px; border-radius:8px; background:var(--hx-track); }
+.hx input.hx-nav::-moz-range-thumb { width:16px; height:16px; border:0; border-radius:50%; background:var(--accent,#e3212b); }
+.hx input.hx-nav:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media(prefers-reduced-transparency:reduce){html[data-theme] .hx .hx-view {background:var(--card)!important;}}
+</style>
+
+<style id="mc-final-glass-audit">
+@media screen {
+ html[data-theme] {--mc-float-glass:rgba(24,27,34,.72);--mc-float-solid:#20232b;--mc-float-row:rgba(255,255,255,.045);}
+ html[data-theme="light"] {--mc-float-glass:rgba(248,250,253,.76);--mc-float-solid:#f5f7fa;--mc-float-row:rgba(25,35,55,.045);}
+ html[data-theme] body :is(#pitNoticePanel,#toast,.pitChartTooltip,.ad-date-picker,.shared-select-portal .vs-options,.ad-date-select-portal .vs-options,.vs-host .vs-options,.hx .hx-repo-card) {background:var(--mc-float-solid)!important;border-color:var(--site-glass-border)!important;}
+ html[data-theme] body :is(.pitNoticeHead,.pitNoticeBody), html[data-theme] body .hx .hx-repo-card :is(.hx-repo-head,.hx-repo-list,.hx-repo-picker) {background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ html[data-theme] body .hx .hx-repo-row {background:var(--mc-float-row)!important;border-color:var(--site-glass-border)!important;box-shadow:none!important;}
+ @media (hover:hover) and (pointer:fine) {html[data-theme] body .hx .hx-repo-row:hover {border-color:var(--accent)!important;background:var(--accent-soft)!important;}}
+ @supports (backdrop-filter:blur(24px)) {
+ html[data-theme]:not(.ad-lite) body :is(#pitNoticePanel,#toast,.pitChartTooltip,.ad-date-picker,.shared-select-portal .vs-options,.ad-date-select-portal .vs-options,.vs-host .vs-options,.hx .hx-repo-card) {background:var(--mc-float-glass)!important;backdrop-filter:blur(24px) saturate(125%)!important;-webkit-backdrop-filter:blur(24px) saturate(125%)!important;}
+ }
+ @media(prefers-reduced-transparency:reduce) {html[data-theme] body :is(#pitNoticePanel,#toast,.pitChartTooltip,.ad-date-picker,.shared-select-portal .vs-options,.ad-date-select-portal .vs-options,.vs-host .vs-options,.hx .hx-repo-card) {background:var(--mc-float-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+}
+</style>
 </body>
 </html>

@@ -297,7 +297,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
           write(h) { buf += h; },
           close() {
             if (buf.includes('Priprema dokumenta')) return;
-            const title = (buf.match(/<title>([^<]*)<\/title>/) || [])[1] || 'MotorCore OS';
+            const title = (buf.match(/<title>([^<]*)<\/title>/) || [])[1] || 'MotorCoreOS';
             NativeBridge.printHtml(buf, title).catch(e => toast(e.message));
           },
           get body() { return { set textContent(m) { toast(m); } }; }
@@ -321,7 +321,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Privatni dokument nije dostupan u režimu za klijente.');
     if(target===undefined && typeof pitDialog==='function') return chooseCurrency(c=>previewPrivate(vehicle,entries,c));
     const w = openTarget();
-    w.document.write('<!doctype html><meta charset="utf-8"><title>MotorCore OS</title><body style="font:14px Arial;padding:30px;color:#444">Priprema dokumenta…</body>');
+    w.document.write('<!doctype html><meta charset="utf-8"><title>MotorCoreOS</title><body style="font:14px Arial;padding:30px;color:#444">Priprema dokumenta…</body>');
     w.document.close();
     logoData()
       .then(async logo => {
@@ -336,7 +336,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     if(typeof pitClientModeOn==='function' && pitClientModeOn() && !/^\/orders\/\d+\/pdf(?:\?|$)|^\/vehicles\/\d+\/history\.pdf(?:\?|$)/.test(url)) throw Error('Interni dokument nije dostupan u režimu za klijente.');
     if(!new URLSearchParams(url.split('?')[1]||'').has('currency') && typeof pitDialog==='function') return chooseCurrency(c=>preview(url+(url.includes('?')?'&':'?')+'currency='+c));
     const w = openTarget();
-    w.document.write('<!doctype html><meta charset="utf-8"><title>MotorCore OS</title><body style="font:14px Arial;padding:30px;color:#444">Priprema dokumenta…</body>');
+    w.document.write('<!doctype html><meta charset="utf-8"><title>MotorCoreOS</title><body style="font:14px Arial;padding:30px;color:#444">Priprema dokumenta…</body>');
     w.document.close();
     render(url, w).catch(e => { w.document.body.textContent = 'Greška: ' + e.message; });
   }
@@ -347,7 +347,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     if(!['quote','intake'].includes(kind)) throw Error('Nepoznat dokument.');
     if(kind==='quote' && target===undefined && typeof pitDialog==='function') return chooseCurrency(c=>previewWorkshop(kind,data,c));
     const w=openTarget();
-    w.document.write('<!doctype html><meta charset="utf-8"><title>MotorCore OS</title><body style="font:14px Arial;padding:30px">Priprema dokumenta…</body>');w.document.close();
+    w.document.write('<!doctype html><meta charset="utf-8"><title>MotorCoreOS</title><body style="font:14px Arial;padding:30px">Priprema dokumenta…</body>');w.document.close();
     (async()=>{
       const settings=await LocalAPI.call('/settings');
       if(typeof pitClientModeOn==='function' && pitClientModeOn()) throw Error('Dodatna evidencija nije dostupna.');
@@ -391,7 +391,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
     if (!row || typeof row !== 'object') throw Error('Izaberite motor za izvoz procene.');
     const r = {...row};
     const w = openTarget();
-    w.document.write('<!doctype html><meta charset="utf-8"><title>MotorCore OS</title><body>Priprema dokumenta…</body>');
+    w.document.write('<!doctype html><meta charset="utf-8"><title>MotorCoreOS</title><body>Priprema dokumenta…</body>');
     w.document.close();
     (async()=>{
       let shop = {};

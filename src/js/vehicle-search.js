@@ -217,7 +217,7 @@ const VehicleSearch = (() => {
     function updateCategories(){categoryButtons.forEach((b,i)=>{const active=categories[i][0]===category;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});const scoped=rows.filter(r=>vehicleCategory(r)===category);info.textContent=`${unique(scoped,'Brand').length} ${srCount(unique(scoped,'Brand').length,'marka','marke','marki')} · ${scoped.length.toLocaleString('sr-Latn')} ${srCount(scoped.length,'zapis','zapisa','zapisa')} · ${categories.find(c=>c[0]===category)[1]}`;}
     updateCategories();
     const moduleTypes=['ECU','TCM','ACM','OTHER'];
-    const buttons=moduleTypes.map(t=>{const b=el('button','vs-module-tab',t);b.type='button';b.onclick=()=>{if(type!==t){type=t;updateModuleTabs();refresh();}};tabs.append(b);return b;});
+    const buttons=moduleTypes.map(t=>{const b=el('button','vs-module-tab',t==='OTHER'?'OSTALO':t);b.type='button';b.onclick=()=>{if(type!==t){type=t;updateModuleTabs();refresh();}};tabs.append(b);return b;});
     function updateModuleTabs(){buttons.forEach((b,i)=>{const active=moduleTypes[i]===type;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});}
     const fuelTabs=el('div','vs-fuel-tabs');fuelTabs.hidden=true;host.insertBefore(fuelTabs,results);
 

@@ -1,10 +1,10 @@
-## MotorCore OS 4.4.0
+## MotorCoreOS 4.4.1
 
 Novo izdanje: grafitne ikonice, novi centar za preuzimanje i rebrendirani priručnik. Interni identifikatori i nazivi instalacionih paketa ostaju kompatibilni.
 
-# MotorCore OS
+# MotorCoreOS
 
-**MotorCore OS** je aplikacija za upravljanje evidencijom auto radionice, radnim nalozima, klijentima, vozilima, dijagnostikom i servisnom istorijom. Obuhvata i zasebne evidencije ličnih vozila, goriva, dijagnostičkih alata i licenci.
+**MotorCoreOS** je aplikacija za upravljanje evidencijom auto radionice, radnim nalozima, klijentima, vozilima, dijagnostikom i servisnom istorijom. Obuhvata i zasebne evidencije ličnih vozila, goriva, dijagnostičkih alata i licenci.
 
 Dostupna je kao web aplikacija, instalabilna PWA i Android aplikacija zasnovana na Capacitor-u.
 

@@ -1,8 +1,8 @@
 {
   "name": "autodesk-android",
-  "version": "4.4.0",
+  "version": "4.4.1",
   "private": true,
-  "description": "MotorCore OS – Android aplikacija (Capacitor omotač oko postojeće web aplikacije)",
+  "description": "MotorCoreOS – Android aplikacija (Capacitor omotač oko postojeće web aplikacije)",
   "scripts": {
     "www": "node scripts/prepare-www.js"
   },

@@ -75,7 +75,7 @@ jobs:
             done
           }
           ensure_release() {
-            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --title "MotorCore OS Windows $tag" --notes "Windows update $tag" --draft
+            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --title "MotorCoreOS Windows $tag" --notes "Windows update $tag" --draft
           }
           retry ensure_release
           retry gh release upload "$tag" desktop/dist/AutoDesk-Setup.exe desktop/dist/AutoDesk-Portable.exe desktop/dist/AutoDesk-Setup.exe.blockmap desktop/dist/latest.yml --clobber

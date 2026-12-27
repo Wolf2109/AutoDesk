@@ -396,7 +396,7 @@ async function navigate(page, keep = false, fromPop = false, orderParams = null)
     $('#menuBtn')?.setAttribute('aria-label', 'Prikaži meni');
     renderNav();
     window.ToolsTracker?.refreshBadge();
-    $('#pageTitle').textContent = navItems.find(x => x[0] === page)?.[2] || ({payments:'Plaćanja',alerts:'Obaveštenja',templates:'Šabloni i omiljene usluge',activity:'Aktivnosti naloga',archive:'Arhiva naloga'})[page] || 'MotorCore OS';
+    $('#pageTitle').textContent = navItems.find(x => x[0] === page)?.[2] || ({payments:'Plaćanja',alerts:'Obaveštenja',templates:'Šabloni i omiljene usluge',activity:'Aktivnosti naloga',archive:'Arhiva naloga'})[page] || 'MotorCoreOS';
     const headSmall = document.querySelector('header small');
     if (headSmall) headSmall.textContent = pitClientModeOn() ? 'Režim za klijente' : (page === 'private' || page === 'fuel') ? 'Privatno' : 'Radionica';
     $('#pit5Privacy')?.classList.toggle('hidden',pitClientModeOn());
@@ -430,8 +430,6 @@ async function navigate(page, keep = false, fromPop = false, orderParams = null)
         let settings = await api('/settings');
         state.currency = currencies.includes(settings.currency) ? settings.currency : 'RSD';
         state.dateFormat = settings.date_format === 'YYYY-MM-DD' ? 'YYYY-MM-DD' : 'DD.MM.YYYY';
-        const brand = document.querySelector('#sidebar .brand strong');
-        if (brand && settings.workshop_name) brand.textContent = settings.workshop_name;
         await loadBase();
         if (seq !== navSeq) return;                 // u međuvremenu je otvorena druga stranica
         setBoot('Priprema prikaza…');
@@ -830,7 +828,7 @@ async function dashboard() {
     const stages = ['received','in_progress','waiting'];
     const stageCounts = stages.map(status => active.filter(o => o.status === status).length);
     $('#content').innerHTML =
-        `<div class="dashIntro"><div><p>MotorCore OS / Radionica</p><h2>Radionica danas</h2><p>${esc(fd(d))} · ${active.length} ${srCount(active.length,'otvoren nalog','otvorena naloga','otvorenih naloga')}</p></div></div>` +
+        `<div class="dashIntro"><div><p><span class="mc-brand-word">Motor<span class="mc-brand-core">Core</span>OS</span> / Radionica</p><h2>Radionica danas</h2><p>${esc(fd(d))} · ${active.length} ${srCount(active.length,'otvoren nalog','otvorena naloga','otvorenih naloga')}</p></div></div>` +
         `<section class="pitWorkflow" aria-label="Status radionice"><div class="pitWorkflowHead"><div><span class="pitEyebrow">RADIONICA / PREGLED</span><h3>Tok radnih naloga</h3></div><button class="secondary" data-workflow="active">Svi otvoreni · ${active.length} <span aria-hidden="true">›</span></button></div><div class="pitStageGrid">${stages.map((status,i)=>`<button class="pitStage pitStage${i}" data-workflow="${status}"><span class="pitStageDot" aria-hidden="true"></span><span class="pitStageLabel">${STATUS[status][0]}</span><strong>${stageCounts[i]}</strong><span class="pitStageArrow" aria-hidden="true">›</span></button>`).join('')}</div></section>` +
         `<section class="hero">` +
         `<div class="heroMain dashFinance">${dashFinanceMarkup(finance.totals,financeRange,dashFinancePeriod)}</div>` +
@@ -1009,6 +1007,12 @@ async function listPage(type, params = {}) {
     if (type === 'clients') {
         try { const [vehicles, orders] = await Promise.all([api('/vehicles'), api('/orders')]); counts = clientCounts(vehicles, orders); }
         catch (e) { console.warn('Broj vozila i naloga nije dostupan', e); }
+    }
+    if (type === 'clients' && counts) {
+        rows = rows.slice().sort((a, b) =>
+            (counts.get(String(b.id))?.vehicles || 0) - (counts.get(String(a.id))?.vehicles || 0) ||
+            String(a.name || '').localeCompare(String(b.name || ''), 'sr-Latn')
+        );
     }
     state[type] = rows;
     if (isOrder) state.ordersParams = params;
@@ -1938,11 +1942,11 @@ function organizeSettings(clientMode = false) {
     const root = $('#content');
     const panels = [...root.children];
     const groups = [
-        ['appearance','Izgled i navigacija','Tema, prečice i početni ekran','◐'],
-        ['workshop','Radionica','Podaci, valuta i radni nalozi','▤'],
-        ['privacy','Privatnost i nalog','Režim za klijente, lozinka i token','◇'],
-        ['data','Podaci i kopije','Sinhronizacija, uvoz i rezervne kopije','↻'],
-        ['system','Sistem','Ažuriranja i mrežni pristup','⚙']
+        ['appearance','Izgled i navigacija','Tema, prečice i početni ekran','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>'],
+        ['workshop','Radionica','Podaci, valuta i radni nalozi','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 20V9l6-5 6 5v11M9 20v-7h6v7"/></svg>'],
+        ['privacy','Privatnost i nalog','Režim za klijente, lozinka i token','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'],
+        ['data','Podaci i kopije','Sinhronizacija, uvoz i rezervne kopije','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5 9a8 8 0 0 1 13-4l2 3M19 15a8 8 0 0 1-13 4l-2-3"/></svg>'],
+        ['system','Sistem','Ažuriranja i mrežni pristup','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="7"/></svg>']
     ];
     const classify = panel => {
         if(panel.querySelector('#pitClientSwitch,#pwForm,#photoTokenForm')) return 'privacy';
@@ -1953,7 +1957,7 @@ function organizeSettings(clientMode = false) {
     };
     const shell=document.createElement('div'); shell.className='mc-settings';
     const activeGroups=groups.filter(([id])=>panels.some(p=>classify(p)===id));
-    shell.innerHTML=`<div class="mc-settings-intro"><span>MotorCore OS / Sistem</span><h2>Podešavanja</h2><p>Upravljajte aplikacijom, radionicom i podacima na jednom mestu.</p></div><div class="mc-settings-layout"><nav class="mc-settings-nav" aria-label="Kategorije podešavanja">${activeGroups.map(([id,title,desc,icon])=>`<button type="button" data-settings-category="${id}"><span class="mc-settings-icon" aria-hidden="true">${icon}</span><span><strong>${title}</strong><small>${desc}</small></span><span aria-hidden="true">›</span></button>`).join('')}</nav><div class="mc-settings-body">${activeGroups.map(([id,title,desc])=>`<section class="mc-settings-category" data-settings-panel="${id}"><div class="mc-settings-category-heading"><h3>${title}</h3><p>${desc}</p></div><div class="mc-settings-stack"></div></section>`).join('')}</div></div>`;
+    shell.innerHTML=`<div class="mc-settings-intro"><span><span class="mc-brand-word">Motor<span class="mc-brand-core">Core</span>OS</span> / Sistem</span><h2>Podešavanja</h2><p>Upravljajte aplikacijom, radionicom i podacima na jednom mestu.</p></div><div class="mc-settings-layout"><nav class="mc-settings-nav" aria-label="Kategorije podešavanja">${activeGroups.map(([id,title,desc,icon])=>`<button type="button" data-settings-category="${id}"><span class="mc-settings-icon" aria-hidden="true">${icon}</span><span><strong>${title}</strong><small>${desc}</small></span><span aria-hidden="true">›</span></button>`).join('')}</nav><div class="mc-settings-body">${activeGroups.map(([id,title,desc])=>`<section class="mc-settings-category" data-settings-panel="${id}"><div class="mc-settings-category-heading"><h3>${title}</h3><p>${desc}</p></div><div class="mc-settings-stack"></div></section>`).join('')}</div></div>`;
     root.append(shell);
     panels.forEach(panel=>shell.querySelector(`[data-settings-panel="${classify(panel)}"] .mc-settings-stack`).append(panel));
     function select(id){
@@ -2134,8 +2138,16 @@ async function init() {
         $('#todayDate').textContent = now.toLocaleDateString('sr-Latn-RS', { day: 'numeric', month: 'long' });
         $('#todayTime').textContent = now.toLocaleTimeString('sr-Latn-RS', { hour: '2-digit', minute: '2-digit', hour12: false });
     };
-    updateDateTime();
-    setInterval(updateDateTime, 30000);
+    let clockTimer;
+    const syncClock = () => {
+        clearTimeout(clockTimer);
+        updateDateTime();
+        clockTimer = setTimeout(syncClock, 1000 - (Date.now() % 1000));
+    };
+    syncClock();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncClock(); });
+    window.addEventListener('focus', syncClock);
+    window.addEventListener('pageshow', syncClock);
 
     $('#quickOrder').onclick = async () => {
         try {

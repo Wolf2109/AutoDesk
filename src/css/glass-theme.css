@@ -196,7 +196,7 @@
   html[data-theme="dark"] {
     --segment-fill:#a92535;
     --segment-edge:#c4404d;
-    --segment-hover:rgba(255,255,255,.065);
+    --segment-hover:rgba(255,255,255,.04);
   }
   html[data-theme="light"] {
     --segment-fill:#b51f32;
@@ -317,27 +317,27 @@
 @media screen {
   html[data-theme="dark"]:root {
     --site-glass-ambient:radial-gradient(ellipse 55% 50% at 90% 4%,rgba(196,40,56,.42),transparent 70%),radial-gradient(ellipse 50% 55% at 6% 80%,rgba(48,104,176,.34),transparent 72%),radial-gradient(ellipse 42% 40% at 45% 38%,rgba(122,62,140,.20),transparent 75%),radial-gradient(ellipse 45% 40% at 92% 92%,rgba(190,110,36,.16),transparent 75%),#0e0f13;
-    --ad-glass-surface:rgba(27,29,36,.80);
-    --ad-glass-bar:rgba(30,32,40,.46);
+    --ad-glass-surface:rgba(27,29,36,.65);
+    --ad-glass-bar:rgba(30,32,40,.30);
     --ad-glass-edge:rgba(255,255,255,.13);
-    --site-glass-card:rgba(30,32,40,.55);
-    --site-glass-nav:rgba(22,24,31,.58);
-    --site-glass-inset:rgba(255,255,255,.055);
+    --site-glass-card:rgba(30,32,40,.32);
+    --site-glass-nav:rgba(22,24,31,.32);
+    --site-glass-inset:rgba(255,255,255,.035);
     --site-glass-shadow:0 12px 32px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.18);
     --site-glass-highlight:rgba(255,255,255,.16);
     --glass-sheen:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.015) 38%,transparent 62%,rgba(255,255,255,.035));
   }
   html[data-theme="light"]:root {
     --site-glass-ambient:radial-gradient(ellipse 55% 50% at 90% 4%,rgba(232,128,138,.46),transparent 70%),radial-gradient(ellipse 50% 55% at 6% 80%,rgba(120,170,230,.52),transparent 72%),radial-gradient(ellipse 42% 40% at 45% 38%,rgba(188,160,224,.34),transparent 75%),radial-gradient(ellipse 45% 40% at 92% 92%,rgba(244,196,130,.34),transparent 75%),#edf0f6;
-    --ad-glass-surface:rgba(250,251,253,.82);
-    --ad-glass-bar:rgba(255,255,255,.48);
+    --ad-glass-surface:rgba(250,251,253,.68);
+    --ad-glass-bar:rgba(255,255,255,.32);
     --ad-glass-edge:rgba(40,52,75,.14);
-    --site-glass-card:rgba(255,255,255,.56);
-    --site-glass-nav:rgba(255,255,255,.56);
-    --site-glass-inset:rgba(255,255,255,.58);
+    --site-glass-card:rgba(255,255,255,.32);
+    --site-glass-nav:rgba(255,255,255,.32);
+    --site-glass-inset:rgba(255,255,255,.30);
     --site-glass-shadow:0 12px 32px rgba(36,48,80,.11),0 2px 6px rgba(36,48,80,.06);
     --site-glass-highlight:rgba(255,255,255,.95);
-    --glass-sheen:linear-gradient(145deg,rgba(255,255,255,.60),rgba(255,255,255,.14) 40%,transparent 65%,rgba(255,255,255,.28));
+    --glass-sheen:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.07) 40%,transparent 65%,rgba(255,255,255,.14));
   }
   /* Weak devices get no blur on navigation, so keep surfaces more solid. */
   html[data-theme="dark"].ad-lite:root {--site-glass-card:rgba(27,29,36,.86);}
@@ -779,8 +779,8 @@ html[data-theme] #app #content .ecu-search-host > .ecu-search-status {background
   background:transparent!important;border:0!important;box-shadow:none!important;
   padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
  }
- html[data-theme="dark"] {--mc-list-glass:rgba(29,31,40,.58);--mc-list-edge:rgba(255,255,255,.19);}
- html[data-theme="light"] {--mc-list-glass:rgba(255,255,255,.72);--mc-list-edge:rgba(45,55,75,.20);}
+ html[data-theme="dark"] {--mc-list-glass:rgba(29,31,40,.32);--mc-list-edge:rgba(255,255,255,.19);}
+ html[data-theme="light"] {--mc-list-glass:rgba(255,255,255,.42);--mc-list-edge:rgba(45,55,75,.20);}
  html[data-theme].ad-cards #app #content #tableContainer :is(.ordersTbl,.ent-vehicles,.ent-clients) tbody tr {
   background:var(--glass-sheen),var(--mc-list-glass)!important;
   border:1px solid var(--mc-list-edge)!important;
@@ -850,4 +850,167 @@ html[data-theme] #app #content .ecu-search-host > .ecu-search-status {background
  @media (prefers-reduced-transparency:no-preference) {
   html[data-theme]:not(.ad-lite) #app #content :is(.mc-service-page .pvStats > div,.pit5-dash-extra .pit5-metrics > div,.pit5-dash-extra #pit5-recent > button),html[data-theme]:not(.ad-lite).ad-cards #app #content .mc-dash-orders .ordersTbl tbody tr {backdrop-filter:blur(8px) saturate(125%);-webkit-backdrop-filter:blur(8px) saturate(125%);}
  }
+}
+
+/* Consistent synchronization controls only. */
+html[data-theme] body :is(button#syncBtn,button#pitSupplementSync,button.mc-catalog-sync,button[data-refresh],button[data-modal-sync]) {
+ display:inline-flex; align-items:center; justify-content:center; gap:7px;
+ min-height:40px; padding:8px 14px!important; border:1px solid var(--site-glass-border)!important;
+ border-radius:9px!important; background:var(--site-glass-inset)!important; color:var(--text)!important;
+ font-size:13px; font-weight:600; line-height:1.25; white-space:nowrap; box-shadow:none!important;
+}
+html[data-theme] #app #content .syncBar #syncBtn {background:var(--site-glass-inset)!important;border:1px solid var(--site-glass-border)!important;padding:8px 14px!important;}
+html[data-theme] body :is(button#syncBtn,button#pitSupplementSync,button.mc-catalog-sync,button[data-refresh],button[data-modal-sync]):hover:not(:disabled) {filter:brightness(1.12);text-decoration:none!important;}
+html[data-theme] body :is(button#syncBtn,button#pitSupplementSync,button.mc-catalog-sync,button[data-refresh],button[data-modal-sync]):focus-visible {outline:2px solid currentColor;outline-offset:2px;}
+html[data-theme] body :is(button#syncBtn,button#pitSupplementSync,button.mc-catalog-sync,button[data-refresh],button[data-modal-sync]):disabled {opacity:.55;cursor:not-allowed;}
+html[data-theme] body button[data-modal-sync] {width:40px;min-width:40px;padding:0!important;}
+
+/* Profile-only frosted glass: client and vehicle, including stacked dialogs. */
+html[data-theme] :is(#modal > .dialog:has(.ad31-profile),dialog.ad31-profile-popup) {
+ --profile-base:rgba(20,24,34,.30); --profile-card:rgba(255,255,255,.04); --profile-edge:rgba(255,255,255,.16); --profile-glow:rgba(232,107,80,.15); --profile-solid:#20242e;
+ background:radial-gradient(ellipse at 12% 0%,var(--profile-glow),transparent 48%),linear-gradient(145deg,rgba(255,255,255,.045),transparent 65%),var(--profile-base)!important;
+ border:1px solid var(--profile-edge)!important; box-shadow:inset 0 1px 0 var(--profile-edge),0 24px 70px rgba(0,0,0,.35)!important;
+ backdrop-filter:blur(24px) saturate(135%);-webkit-backdrop-filter:blur(24px) saturate(135%);
+}
+html[data-theme="light"] :is(#modal > .dialog:has(.ad31-profile),dialog.ad31-profile-popup) {
+ --profile-base:rgba(247,249,253,.34);--profile-card:rgba(255,255,255,.32);--profile-edge:rgba(55,65,85,.17);--profile-glow:rgba(232,107,80,.12);--profile-solid:#f5f7fa;
+}
+html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile :is(.ad31-profile-head,.ad31-profile-grid>div,.ad31-related,.ad31-related-card,.ad31-profile-files,.ad31-file-row,.ad31-notes,.ad31-timeline article,.ad31-service-card) {
+ background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 75%),var(--profile-card)!important;
+ border-color:var(--profile-edge)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile .ad31-profile-head {background:radial-gradient(ellipse at 0% 50%,var(--profile-glow),transparent 65%),var(--profile-card)!important;}
+html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile .ad31-avatar {box-shadow:0 6px 24px rgba(232,107,80,.25),inset 0 1px 0 rgba(255,255,255,.3);}
+html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile :is(.ad31-registration,button.secondary),html[data-theme] :is(#modal > .dialog:has(.ad31-profile),dialog.ad31-profile-popup) :is(#closeModal,.ad31-popup-close) {background:var(--profile-card)!important;border:1px solid var(--profile-edge)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)!important;}
+html[data-theme] #modal > .dialog:has(.ad31-profile) .modalTop {background:var(--profile-base)!important;border-color:var(--profile-edge)!important;}
+@media(hover:hover){html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile :is(button.secondary,.ad31-service-card):hover:not(:disabled){border-color:var(--accent)!important;filter:brightness(1.12);}}
+html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile button:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+html[data-theme].ad-lite :is(#modal > .dialog:has(.ad31-profile),dialog.ad31-profile-popup){background:var(--profile-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+@media(prefers-reduced-transparency:reduce){html[data-theme] :is(#modal > .dialog:has(.ad31-profile),dialog.ad31-profile-popup){background:var(--profile-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+
+/* Profiles: match standalone order cards; layout wrappers are not glass surfaces. */
+@media screen {
+ html[data-theme] #modal > .dialog:has(.ad31-profile),
+ html[data-theme] #modal.ad31-vehicle-modal > .dialog:has(.ad31-profile),
+ html[data-theme] dialog.ad31-profile-popup[aria-label] {
+  background:radial-gradient(ellipse at 12% 0%,var(--profile-glow),transparent 48%),var(--profile-base)!important;
+  backdrop-filter:blur(24px) saturate(125%);-webkit-backdrop-filter:blur(24px) saturate(125%);
+ }
+ html[data-theme] #modal > .dialog:has(.ad31-profile) :is(#modalBody,.modalTop),
+ html[data-theme] dialog.ad31-profile-popup .ad31-popup-header,
+ html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile,
+ html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile :is(.ad31-related,.ad31-client-fold,.ad31-profile-files,.ad31-files-body,.ad31-file-group,.ad31-related-list,.ad31-profile-grid,.ad31-timeline,.ad31-profile-head .ad-brand-mark) {
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile :is(.ad31-related,.ad31-client-fold,.ad31-profile-files) {border:0!important;padding:0!important;}
+ html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile :is(.ad31-client-fold,.ad31-profile-files)>summary {padding:12px 0;border-bottom:1px solid var(--profile-edge);}
+ html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile .ad31-client-fold>.ad31-related-list {margin:12px 0 0;}
+ html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile .ad31-client-fold>.ad31-timeline {margin:12px 0 0;}
+ html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile .ad31-files-body {padding:12px 0 0;}
+ html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile :is(.ad31-profile-head,.ad31-profile-grid>div,.ad31-related-card,.ad31-file-row,.ad31-notes,.ad31-timeline article) {
+  background:var(--glass-sheen),var(--mc-list-glass)!important;border:1px solid var(--mc-list-edge)!important;
+  box-shadow:inset 0 1px 0 var(--site-glass-highlight),0 5px 16px rgba(0,0,0,.12)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile .ad31-service-timeline article .ad31-service-card {background:transparent!important;border:0!important;box-shadow:none!important;}
+ @media(hover:hover){html[data-theme] :is(#modal,dialog.ad31-profile-popup) .ad31-profile .ad31-service-timeline article:hover {border-color:var(--accent)!important;}}
+ html[data-theme].ad-lite #modal > .dialog:has(.ad31-profile),html[data-theme].ad-lite #modal.ad31-vehicle-modal > .dialog:has(.ad31-profile),html[data-theme].ad-lite dialog.ad31-profile-popup[aria-label] {background:var(--profile-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ @media(prefers-reduced-transparency:reduce){html[data-theme] #modal > .dialog:has(.ad31-profile),html[data-theme] #modal.ad31-vehicle-modal > .dialog:has(.ad31-profile),html[data-theme] dialog.ad31-profile-popup[aria-label] {background:var(--profile-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+}
+
+/* Service history date: single-layer calendar label */
+.ad31-service-meta .ad31-date-label{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;white-space:nowrap;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.4;color:var(--muted);background:none;border:0;padding:0;}
+.ad31-date-label .ad31-date-icon{width:15px;height:15px;flex:0 0 15px;display:block;}
+
+/* Work order detail: same single-layer glass as client and vehicle profiles. */
+@media screen {
+ html[data-theme] #modal > .dialog:has(.ad-order-detail) {
+  --order-base:rgba(20,24,34,.30);--order-glow:rgba(232,107,80,.15);--order-solid:#20242e;
+  background:radial-gradient(ellipse at 12% 0%,var(--order-glow),transparent 48%),var(--order-base)!important;
+  border:1px solid var(--mc-list-edge)!important;
+  box-shadow:inset 0 1px 0 var(--site-glass-highlight),0 24px 70px rgba(0,0,0,.35)!important;
+  backdrop-filter:blur(24px) saturate(125%);-webkit-backdrop-filter:blur(24px) saturate(125%);
+ }
+ html[data-theme="light"] #modal > .dialog:has(.ad-order-detail) {--order-base:rgba(247,249,253,.34);--order-glow:rgba(232,107,80,.12);--order-solid:#f5f7fa;}
+ html[data-theme] #modal > .dialog:has(.ad-order-detail) :is(#modalBody,.modalTop),
+ html[data-theme] #modal .ad-order-detail,
+ html[data-theme] #modal .ad-order-detail :is(.ad-detail-panel,.ad-order-column,.ad-order-block-body,.ad-order-summary,.ad-order-summary>div,.ad-vehicle-history,.moneyFields,.moneyFields .summaryRow,.pit5-ecu-summary-body,.pit5-ecu-unified>details,#pit5-order-files,.pit5-file-group,.pit5-file-category,.ad-order-note,.ad-order-section-icon) {
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html[data-theme] #modal .ad-order-detail :is(.ad-order-block,.pit5-flow,.pit5-order-extra,.pit5-ecu-summary,.pit5-order-ecu-files) {
+  background:var(--glass-sheen),var(--mc-list-glass)!important;border-color:var(--mc-list-edge)!important;
+  box-shadow:inset 0 1px 0 var(--site-glass-highlight),0 5px 16px rgba(0,0,0,.12)!important;
+ }
+ html[data-theme] #modal .ad-order-detail :is(.ad-order-block>summary,.pit5-flow>summary,.pit5-order-extra>summary,.pit5-ecu-summary>details>summary,.pit5-order-ecu-files>details>summary,.pit5-ecu-static,.pit5-file-category>summary,.pit5-file-group>summary,.ad-order-upload-fold,.ad-order-upload-fold>summary,.moneyFields .summaryRow>div,.pit5-ecu-identifiers>div) {
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html[data-theme] #modal .ad-order-detail :is(.moneyFields .summaryRow>div,.pit5-ecu-identifiers>div,.pit5-file-group,.pit5-file-category) {border-color:var(--mc-list-edge)!important;}
+ html[data-theme] #modal .ad-order-detail > .formActions:last-child {background:var(--order-base)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-color:var(--mc-list-edge)!important;}
+ html[data-theme] #modal .ad-order-detail .formActions button.secondary {background:var(--mc-list-glass)!important;border-color:var(--mc-list-edge)!important;}
+ html[data-theme].ad-lite #modal > .dialog:has(.ad-order-detail),html[data-theme].ad-lite #modal .ad-order-detail > .formActions:last-child {background:var(--order-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ @media(prefers-reduced-transparency:reduce){html[data-theme] #modal > .dialog:has(.ad-order-detail),html[data-theme] #modal .ad-order-detail > .formActions:last-child {background:var(--order-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+}
+
+/* Settings: one glass surface per independent choice, no nested panel backgrounds. */
+@media screen {
+ html[data-theme] #app #content .mc-settings :is(.mc-settings-layout,.mc-settings-body,.mc-settings-category,.mc-settings-stack,.themeChoices,.pitDashGrid,.pit5-dash-option,.ad-settings-group,.mc-settings-nav,.mc-settings-icon) {
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html[data-theme] #app #content .mc-settings .mc-settings-stack > .panel {
+  background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:12px 0 18px!important;
+ }
+ html[data-theme] #app #content .mc-settings .mc-settings-stack > .panel + .panel {border-top:1px solid var(--line)!important;}
+ html[data-theme] #app #content .mc-settings .themeChoices {padding:3px!important;gap:12px!important;}
+ html[data-theme] #app #content .mc-settings :is(.themeChoices > .themeChoice,.mc-settings-nav > button,.pitDashChoice) {
+  background:var(--glass-sheen),var(--mc-list-glass)!important;border:1px solid var(--mc-list-edge)!important;color:var(--text)!important;
+  box-shadow:inset 0 1px 0 var(--site-glass-highlight)!important;
+ }
+ html[data-theme] #app #content .mc-settings :is(.themeChoices > .themeChoice[aria-pressed="true"],.mc-settings-nav > button[aria-current]) {
+  background:linear-gradient(135deg,var(--accent-soft),transparent 80%),var(--mc-list-glass)!important;border-color:var(--accent)!important;color:var(--text)!important;
+ }
+ html[data-theme] #app #content .mc-settings .themeChoice[aria-pressed="true"] .themeCheck {color:var(--accent)!important;}
+ html[data-theme] #app #content .mc-settings :is(.themeChoice,.mc-settings-nav button):focus-visible {outline:2px solid var(--accent)!important;outline-offset:2px!important;}
+ @media(hover:hover) and (pointer:fine){html[data-theme] #app #content .mc-settings :is(.themeChoice,.mc-settings-nav button):hover {border-color:var(--accent)!important;}}
+ @media(max-width:760px){html[data-theme] #app #content .mc-settings .themeChoices > .themeChoice {min-width:135px!important;}}
+}
+
+/* Compact rail: budget for both portal links and all 18 navigation entries. */
+@media (min-width:1025px) and (hover:hover) and (pointer:fine) {
+ html[data-theme] #app.sidebar-compact #sidebar {--nav-row:clamp(19px,calc((100dvh - 156px) / 18),42px); --compact-partner-width:clamp(48px,calc((100dvh - 430px) * 2),calc(var(--sidebar-width) - 5px));}
+ html[data-theme] #app.sidebar-compact #sidebar nav {padding-block:2px;min-height:0;overflow-y:auto;}
+ @supports (height:1cqh) {
+  html[data-theme] #app.sidebar-compact #sidebar nav {container-type:size;--nav-row:clamp(19px,calc((100cqh - 5px) / 18),42px);}
+ }
+ html[data-theme] #app.sidebar-compact #sidebar nav button[data-nav] > svg {height:clamp(15px,calc(var(--nav-row) - 2px),19px);width:clamp(15px,calc(var(--nav-row) - 2px),19px);}
+ html[data-theme] #app.sidebar-compact #sidebar .brand {flex:none;height:48px;min-height:48px;padding-block:4px;}
+ html[data-theme] #app.sidebar-compact #sidebar .sidebarPartner {margin:0 2px;padding:1px 0;}
+ html[data-theme] #app.sidebar-compact #sidebar .sidebarPartner img {width:var(--compact-partner-width);max-width:100%;height:auto;object-fit:contain;}
+ html[data-theme] #app.sidebar-compact #sidebar .sidefoot {flex:none;min-height:20px;margin-block:2px;padding-block:1px;}
+}
+/* Settings category cards: a single light glass layer and readable body type. */
+@media screen {
+ html[data-theme] #app #content .mc-settings .mc-settings-nav > button {padding:9px 10px;gap:9px;min-height:58px;border-radius:10px;grid-template-columns:26px minmax(0,1fr) 12px;background:var(--mc-list-glass)!important;box-shadow:none!important;font-family:var(--f-body)!important;font-style:normal!important;text-transform:none!important;letter-spacing:normal!important;}
+ html[data-theme] #app #content .mc-settings .mc-settings-nav > button strong {font:650 13px/1.3 var(--f-body)!important;text-transform:none!important;letter-spacing:normal!important;}
+ html[data-theme] #app #content .mc-settings .mc-settings-nav > button small {font:400 11px/1.4 var(--f-body)!important;text-transform:none!important;letter-spacing:normal!important;margin-top:3px;}
+ html[data-theme] #app #content .mc-settings .mc-settings-nav > button .mc-settings-icon {width:26px;height:26px;color:var(--muted);}
+ html[data-theme] #app #content .mc-settings .mc-settings-nav > button .mc-settings-icon svg {width:19px;height:19px;display:block;}
+ html[data-theme] #app #content .mc-settings .mc-settings-nav > button[aria-current] {background:linear-gradient(100deg,var(--accent-soft),transparent 85%)!important;border-color:var(--accent)!important;}
+ html[data-theme] #app #content .mc-settings .mc-settings-nav > button[aria-current] .mc-settings-icon {color:var(--accent);}
+ @media(max-width:760px){html[data-theme] #app #content .mc-settings .mc-settings-nav > button {min-height:44px;padding:7px 10px;}}
+}
+
+/* Reveal the desktop navigation expander only on hover or keyboard focus. */
+@media (min-width:1025px) and (hover:hover) and (pointer:fine) {
+  #app #sidebarCompactToggle { opacity:0; pointer-events:none; translate:-4px 0; transition:left 280ms cubic-bezier(.22,.75,.25,1), background-color 150ms, color 150ms, border-color 150ms, opacity 600ms ease-in-out 100ms, translate 600ms ease-in-out 100ms; }
+  #app #sidebar:hover + #sidebarCompactToggle,
+  #app #sidebarCompactToggle:hover,
+  #app #sidebarCompactToggle:focus-visible { opacity:1; pointer-events:auto; translate:0 0; transition-delay:0ms; }
+  body:has(.modal:not(.hidden)) #app #sidebarCompactToggle { opacity:0; pointer-events:none; }
+}
+@media (prefers-reduced-motion:reduce) { #app #sidebarCompactToggle { transition:none; } }
+
+/* Override global button transitions for the desktop rail handle only. */
+@media (min-width:1025px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ html[data-theme] #app #sidebarCompactToggle { transition: opacity 450ms ease-in-out, translate 450ms ease-in-out, left 280ms cubic-bezier(.22,.75,.25,1), background-color 150ms, color 150ms, border-color 150ms !important; transition-delay: 100ms,100ms,0ms,0ms,0ms,0ms !important; }
+ html[data-theme] #app #sidebar:hover + #sidebarCompactToggle, html[data-theme] #app #sidebarCompactToggle:hover, html[data-theme] #app #sidebarCompactToggle:focus-visible { transition-delay:0ms !important; }
 }

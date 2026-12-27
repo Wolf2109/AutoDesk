@@ -22,7 +22,7 @@
 `;
    const overlay=document.createElement('div'),panel=document.createElement('section');overlay.className='overlay';panel.className='panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',title);
    const add=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;panel.append(e);return e;};
-   add('div',progress?'↓':/spremno|najnoviju/.test(title)?'✓':/uspela|uspelo/.test(title)?'!':'↻','symbol'+(progress?' active':''));add('div','MOTORCORE OS / AŽURIRANJE','brand');add('h2',title);add('p',message);
+   add('div',progress?'↓':/spremno|najnoviju/.test(title)?'✓':/uspela|uspelo/.test(title)?'!':'↻','symbol'+(progress?' active':''));add('div','MotorCoreOS / AŽURIRANJE','brand').innerHTML='<span class="mc-brand-word">Motor<span class="mc-brand-core">Core</span>OS</span> / AŽURIRANJE';add('h2',title);add('p',message);
    if(progress){const stats=add('p','Priprema preuzimanja…');stats.id='stats';const bar=add('progress','');bar.max=100;bar.id='bar';bar.setAttribute('aria-label','Napredak preuzimanja');stats.setAttribute('aria-live','off');}
    const actions=add('div','','actions');for(const [i,[label,fn]] of buttons.entries()){const b=document.createElement('button');b.textContent=label;if(i===buttons.length-1)b.className='primary';b.onclick=fn;actions.append(b);}
    overlay.append(panel);shadow.append(style,overlay);

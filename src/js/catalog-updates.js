@@ -60,7 +60,7 @@
     const panel = document.createElement('section'); panel.className='panel';
     const h = document.createElement('h3'); h.textContent='Sinhronizacija baza';
     const p = document.createElement('p'); p.className='subtle'; p.textContent='Baze vozila, ECU, DTC i performansi vozila (Vehicle Gain) osvežavaju se samo na zahtev. Pretraga koristi lokalne podatke.';
-    const b = document.createElement('button'); b.type='button'; b.className='secondary'; b.textContent='Sinhronizuj baze';
+    const b = document.createElement('button'); b.type='button'; b.className='secondary mc-catalog-sync'; b.textContent='⟳ Sinhronizuj baze';
     const status = document.createElement('p'); status.className='subtle'; status.setAttribute('role','status');
     b.onclick = async () => {
       b.disabled=true; status.textContent='Preuzimanje baza…';

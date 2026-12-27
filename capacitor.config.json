@@ -1,6 +1,6 @@
 {
   "appId": "rs.autodijagnostikalazarevic.autodesk",
-  "appName": "MotorCore OS",
+  "appName": "MotorCoreOS",
   "webDir": "www",
   "backgroundColor": "#111214",
   "server": { "androidScheme": "https" },

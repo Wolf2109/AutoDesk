@@ -41,7 +41,7 @@ const NativeBridge = (() => {
     async function printHtml(html, title) {
         const p = plugin('HtmlPrint');
         if (!p) throw new Error('Štampa nije dostupna u ovoj verziji aplikacije.');
-        await p.print({ html, title: title || 'MotorCore OS' });
+        await p.print({ html, title: title || 'MotorCoreOS' });
     }
 
     return { isNative, saveFile, printHtml };
