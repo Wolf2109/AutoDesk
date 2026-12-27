@@ -251,7 +251,7 @@ const PitWorkshop = (() => {
               b.textContent='Preuzmi';
               b.onclick=async()=>{b.disabled=true;try{guard();const blob=await CloudSync.orderFileRequest(o,'GET',x);if(alive())await NativeBridge.saveFile(archiveDownloadName(o,x),blob,'application/octet-stream');}catch(e){if(alive())toast(e.message);}finally{b.disabled=false;}};
               const hb=document.createElement('button');
-              hb.className='secondary';
+              hb.className='secondary pit-archive-hex-action';
               hb.textContent='Hex';
               hb.onclick=()=>{try{guard();}catch(e){return toast(e.message);}openHex(o,x,filename(x),category(x));};
               line.append(info,size,hb,b);

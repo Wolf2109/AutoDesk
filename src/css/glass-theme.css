@@ -813,7 +813,7 @@ html[data-theme] #app #content .ecu-search-host > .ecu-search-status {background
  }
  html[data-theme] #app #content :is(#tableContainer:has(> .ad-service-grid),.vs-engine-card:has(.vs-module-entry),.gain-detail-card:has(.gain-metric)) {padding:0!important;}
  html[data-theme] #app #content :is(.vs-engine-card:has(.vs-module-entry),.gain-detail-card:has(.gain-metric)) > .vs-vehicle-header {background:transparent!important;box-shadow:none!important;}
- html[data-theme] #app #content :is(.ad-service-card,.tlGrid .tlCard,.pit5-quote-list .pit5-quote-card,.vs-module-entry,.vs-engine-card .vs-variant-line,.ecu-result-card,.gain-detail-card .gain-metric,.earningToolCard,.pit5-dash-option .pitDashChoice,.pit5-ecu-archive .pit5-archive-vehicle > .pit-archive-order-card) {
+ html[data-theme] #app #content :is(.ad-service-card,.tlGrid .tlCard,.pit5-quote-list .pit5-quote-card,.vs-module-entry,.vs-engine-card .vs-variant-line,.ecu-result-card,.gain-detail-card .gain-metric,.earningToolCard,.pit5-dash-option .pitDashChoice) {
   background:var(--glass-sheen),var(--mc-list-glass)!important;border:1px solid var(--mc-list-edge)!important;box-shadow:inset 0 1px 0 var(--site-glass-highlight),0 5px 16px rgba(0,0,0,.12)!important;
  }
  html[data-theme] #app #content .pit5-ecu-archive .pit5-archive-vehicle[open] > summary {background:transparent!important;box-shadow:none!important;}
@@ -823,9 +823,9 @@ html[data-theme] #app #content .ecu-search-host > .ecu-search-status {background
   html[data-theme] #app #content :is(.pvTbl,.fuTbl) tbody tr {background:var(--glass-sheen),var(--mc-list-glass)!important;border:1px solid var(--mc-list-edge)!important;box-shadow:inset 0 1px 0 var(--site-glass-highlight),0 5px 16px rgba(0,0,0,.12)!important;}
  }
  @supports (backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px)) {
-  html[data-theme]:not(.ad-lite) #app #content :is(.ad-service-card,.tlGrid .tlCard,.pit5-quote-list .pit5-quote-card,.vs-module-entry,.ecu-result-card,.gain-detail-card .gain-metric,.earningToolCard,.pit5-ecu-archive .pit5-archive-vehicle > .pit-archive-order-card) {backdrop-filter:blur(8px) saturate(125%);-webkit-backdrop-filter:blur(8px) saturate(125%);}
+  html[data-theme]:not(.ad-lite) #app #content :is(.ad-service-card,.tlGrid .tlCard,.pit5-quote-list .pit5-quote-card,.vs-module-entry,.ecu-result-card,.gain-detail-card .gain-metric,.earningToolCard) {backdrop-filter:blur(8px) saturate(125%);-webkit-backdrop-filter:blur(8px) saturate(125%);}
  }
- @media(prefers-reduced-transparency:reduce){html[data-theme] #app #content :is(.ad-service-card,.tlGrid .tlCard,.pit5-quote-list .pit5-quote-card,.vs-module-entry,.ecu-result-card,.gain-detail-card .gain-metric,.earningToolCard,.pit5-ecu-archive .pit5-archive-vehicle > .pit-archive-order-card){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+ @media(prefers-reduced-transparency:reduce){html[data-theme] #app #content :is(.ad-service-card,.tlGrid .tlCard,.pit5-quote-list .pit5-quote-card,.vs-module-entry,.ecu-result-card,.gain-detail-card .gain-metric,.earningToolCard){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
 }
 
 /* Workspace 49: remaining record groups use the same standalone surfaces. */
@@ -1013,4 +1013,57 @@ html[data-theme].ad-lite :is(#modal > .dialog:has(.ad31-profile),dialog.ad31-pro
 @media (min-width:1025px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
  html[data-theme] #app #sidebarCompactToggle { transition: opacity 450ms ease-in-out, translate 450ms ease-in-out, left 280ms cubic-bezier(.22,.75,.25,1), background-color 150ms, color 150ms, border-color 150ms !important; transition-delay: 100ms,100ms,0ms,0ms,0ms,0ms !important; }
  html[data-theme] #app #sidebar:hover + #sidebarCompactToggle, html[data-theme] #app #sidebarCompactToggle:hover, html[data-theme] #app #sidebarCompactToggle:focus-visible { transition-delay:0ms !important; }
+}
+
+/* Dashboard finance: single glass card, lightweight controls and red accents. */
+@media screen {
+ html[data-theme] #app #content .heroMain.dashFinance {
+  background:var(--site-glass-card)!important; border-color:var(--site-glass-border)!important; box-shadow:none!important;
+  --df-tile:transparent; --df-line:var(--site-glass-border); --df-text:var(--text); --df-muted:var(--muted);
+ }
+ html[data-theme] #app #content .heroMain.dashFinance::before,html[data-theme] #app #content .heroMain.dashFinance::after {display:none!important;}
+ html[data-theme] #app #content .dashFinance .dashFinancePeriods {background:transparent!important;box-shadow:none!important;border-color:transparent!important;}
+ html[data-theme] #app #content .dashFinance .dashFinancePeriods > button:not([aria-pressed="true"]) {background:transparent!important;box-shadow:none!important;border-color:transparent!important;}
+ html[data-theme] #app #content .dashFinance .dashFinancePeriods > button[aria-pressed="true"] {background:rgba(205,32,52,.24)!important;border:1px solid rgba(224,54,72,.65)!important;box-shadow:none!important;color:var(--text)!important;}
+ html[data-theme] #app #content .dashFinance .dashFinanceIncome {background:rgba(205,32,52,.19)!important;border:1px solid rgba(224,54,72,.38)!important;box-shadow:none!important;color:var(--text)!important;}
+ html[data-theme] #app #content .dashFinance .dashFinanceIncome span {color:var(--text)!important;opacity:.85;}
+ html[data-theme] #app #content .dashFinance .dashFinanceMetrics > button {background:transparent!important;border-color:var(--site-glass-border)!important;box-shadow:none!important;}
+ html[data-theme] #app #content .dashFinance .dashFinanceMetrics > button:hover {background:var(--site-glass-inset)!important;border-color:var(--accent)!important;}
+ html[data-theme] #app #content .dashFinance .heroNew {background:rgba(205,32,52,.28)!important;border:1px solid rgba(224,54,72,.65)!important;color:var(--text)!important;box-shadow:none!important;}
+ html[data-theme] #app #content .dashFinance .heroNew:hover {background:rgba(205,32,52,.43)!important;}
+ html[data-theme] #app #content .dashFinance #refreshDash {background:transparent!important;border-color:var(--site-glass-border)!important;box-shadow:none!important;}
+}
+
+/* ECU archive: flat summary labels, no badge surfaces. */
+html[data-theme] #app .pit5-ecu-archive .pit-archive-side > .pit-archive-job,
+html[data-theme] #app .pit5-ecu-archive .pit-archive-side > .pit-archive-badge {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Archive: outline-only job label and single glass layer. */
+@media screen {
+ html[data-theme] #app #content .pit5-ecu-archive :is(.pit-archive-side,.pit-archive-order-main) > .pit-archive-job {background:transparent!important;border:1px solid var(--accent)!important;box-shadow:none!important;}
+ html[data-theme] #app #content .pit5-ecu-archive .pit-archive-order-card :is(.pit-archive-file-group,.pit-archive-file-group>summary,.pit-archive-file-group-content,.pit-archive-chip) {background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ html[data-theme] #app #content .pit5-ecu-archive .pit-archive-order-card :is(.pit-archive-file-group,.pit-archive-chip,.pit-archive-file-row) {border-color:var(--site-glass-border)!important;}
+ html[data-theme] #app #content .pit5-ecu-archive .pit-archive-order-card .pit-archive-file-row {background:transparent!important;box-shadow:none!important;}
+ html[data-theme] #app #content .pit5-ecu-archive .pit-archive-order-card .pit-archive-file-group>summary:hover {background:var(--site-glass-inset)!important;}
+}
+
+/* Archive order: transparent shell, single frosted layer per file group. */
+@media screen {
+ html[data-theme] #app #content .pit5-ecu-archive .pit5-archive-vehicle > .pit5-subcard.pit-archive-order-card {background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ html[data-theme] #app #content .pit5-ecu-archive .pit-archive-order-card::before,html[data-theme] #app #content .pit5-ecu-archive .pit-archive-order-card::after {display:none!important;}
+ html[data-theme] #app #content .pit5-ecu-archive .pit-archive-order-card .pit-archive-file-group {background:rgba(255,255,255,.035)!important;backdrop-filter:blur(24px)!important;-webkit-backdrop-filter:blur(24px)!important;box-shadow:none!important;}
+ html[data-theme=light] #app #content .pit5-ecu-archive .pit-archive-order-card .pit-archive-file-group {background:rgba(25,35,55,.035)!important;}
+}
+
+/* Archive: bare ECU label and mobile download-only action. */
+html[data-theme] #app #content .pit5-ecu-archive .pit-archive-order-card .pit-archive-chip.pit-archive-chip-main {border:0!important;background:transparent!important;box-shadow:none!important;padding-inline:0!important;}
+@media (max-width: 767px) {
+ html[data-theme] #app #content .pit5-ecu-archive .pit-archive-file-row > .pit-archive-hex-action {display:none!important;}
+ html[data-theme] #app #content .pit5-ecu-archive .pit-archive-file-row {grid-template-columns:minmax(0,1fr) auto!important;}
+ html[data-theme] #app #content .pit5-ecu-archive .pit-archive-file-row > button:not(.pit-archive-hex-action) {grid-column:2;grid-row:1 / span 2;justify-self:end;}
+ html[data-theme] #app #content .pit5-ecu-archive .pit-archive-file-size {grid-column:1;grid-row:2;}
 }
