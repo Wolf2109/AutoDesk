@@ -322,8 +322,8 @@ html #boot .bootSubtitle,html #boot .bootDeveloper,html #boot .bootVersion,html 
     <script src="./src/js/workspace31.js?v=clientvehicles64" defer></script>
     <script src="./src/js/drag-ui.js" defer></script>
     <script src="./src/js/app.js?v=statsarchive61" defer></script>
-    <link rel="stylesheet" href="./src/css/date-picker.css?v=dateglass63">
-    <script src="./src/js/date-picker.js" defer></script>
+    <link rel="stylesheet" href="./src/css/date-picker.css?v=dateglass63time5">
+    <script src="./src/js/date-picker.js?v=time1" defer></script>
 <style id="sidebar-footer-transparent">
 #app #sidebar .sidefoot {
   background: transparent !important;
@@ -344,14 +344,14 @@ html #boot .bootSubtitle,html #boot .bootDeveloper,html #boot .bootVersion,html 
 <style id="mc-transparent-inputs">
 html[data-theme] { --mc-input-glass: rgba(255,255,255,.025); --mc-input-edge: rgba(255,255,255,.13); }
 html[data-theme=light] { --mc-input-glass: rgba(25,32,45,.025); --mc-input-edge: rgba(25,32,45,.17); }
-html[data-theme] body :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],textarea):not(.vs-input > input):not(.pitSearchField input):not(.pitNavFind input),
-html[data-theme] #app #content :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],textarea):not(.vs-input > input):not(.pitSearchField input):not(.pitNavFind input) {
+html[data-theme] body :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],input[type=time],textarea):not(.vs-input > input):not(.pitSearchField input):not(.pitNavFind input),
+html[data-theme] #app #content :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],input[type=time],textarea):not(.vs-input > input):not(.pitSearchField input):not(.pitNavFind input) {
  background: var(--mc-input-glass) !important;
  border-color: var(--mc-input-edge) !important;
  box-shadow: none !important;
 }
-html[data-theme] body :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],textarea):not(.vs-input > input):not(.pitSearchField input):not(.pitNavFind input):focus,
-html[data-theme] #app #content :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],textarea):not(.vs-input > input):not(.pitSearchField input):not(.pitNavFind input):focus {
+html[data-theme] body :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],input[type=time],textarea):not(.vs-input > input):not(.pitSearchField input):not(.pitNavFind input):focus,
+html[data-theme] #app #content :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],input[type=time],textarea):not(.vs-input > input):not(.pitSearchField input):not(.pitNavFind input):focus {
  border-color: rgba(220,55,70,.65) !important;
  box-shadow: 0 0 0 2px rgba(220,55,70,.12) !important;
 }
@@ -498,14 +498,14 @@ html[data-theme] .hx input.hx-nav { appearance:none; -webkit-appearance:none; ba
 @media screen {
  html[data-theme] {--mc-float-glass:rgba(24,27,34,.72);--mc-float-solid:#20232b;--mc-float-row:rgba(255,255,255,.045);}
  html[data-theme="light"] {--mc-float-glass:rgba(248,250,253,.76);--mc-float-solid:#f5f7fa;--mc-float-row:rgba(25,35,55,.045);}
- html[data-theme] body :is(#pitNoticePanel,#toast,.pitChartTooltip,.ad-date-picker,.shared-select-portal .vs-options,.ad-date-select-portal .vs-options,.vs-host .vs-options,.hx .hx-repo-card) {background:var(--mc-float-solid)!important;border-color:var(--site-glass-border)!important;}
+ html[data-theme] body :is(#pitNoticePanel,#toast,.pitChartTooltip,.ad-date-picker:not(.ad-time-picker),.shared-select-portal .vs-options,.ad-date-select-portal .vs-options,.vs-host .vs-options,.hx .hx-repo-card) {background:var(--mc-float-solid)!important;border-color:var(--site-glass-border)!important;}
  html[data-theme] body :is(.pitNoticeHead,.pitNoticeBody), html[data-theme] body .hx .hx-repo-card :is(.hx-repo-head,.hx-repo-list,.hx-repo-picker) {background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
  html[data-theme] body .hx .hx-repo-row {background:var(--mc-float-row)!important;border-color:var(--site-glass-border)!important;box-shadow:none!important;}
  @media (hover:hover) and (pointer:fine) {html[data-theme] body .hx .hx-repo-row:hover {border-color:var(--accent)!important;background:var(--accent-soft)!important;}}
  @supports (backdrop-filter:blur(24px)) {
- html[data-theme]:not(.ad-lite) body :is(#pitNoticePanel,#toast,.pitChartTooltip,.ad-date-picker,.shared-select-portal .vs-options,.ad-date-select-portal .vs-options,.vs-host .vs-options,.hx .hx-repo-card) {background:var(--mc-float-glass)!important;backdrop-filter:blur(24px) saturate(125%)!important;-webkit-backdrop-filter:blur(24px) saturate(125%)!important;}
+ html[data-theme]:not(.ad-lite) body :is(#pitNoticePanel,#toast,.pitChartTooltip,.ad-date-picker:not(.ad-time-picker),.shared-select-portal .vs-options,.ad-date-select-portal .vs-options,.vs-host .vs-options,.hx .hx-repo-card) {background:var(--mc-float-glass)!important;backdrop-filter:blur(24px) saturate(125%)!important;-webkit-backdrop-filter:blur(24px) saturate(125%)!important;}
  }
- @media(prefers-reduced-transparency:reduce) {html[data-theme] body :is(#pitNoticePanel,#toast,.pitChartTooltip,.ad-date-picker,.shared-select-portal .vs-options,.ad-date-select-portal .vs-options,.vs-host .vs-options,.hx .hx-repo-card) {background:var(--mc-float-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+ @media(prefers-reduced-transparency:reduce) {html[data-theme] body :is(#pitNoticePanel,#toast,.pitChartTooltip,.ad-date-picker:not(.ad-time-picker),.shared-select-portal .vs-options,.ad-date-select-portal .vs-options,.vs-host .vs-options,.hx .hx-repo-card) {background:var(--mc-float-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
 }
 </style>
 </body>

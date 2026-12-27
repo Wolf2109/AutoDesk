@@ -62,22 +62,60 @@ html body .ad-date-picker .shared-select .vs-toggle svg {display:block!important
  @media(max-width:360px){html[data-theme] body .ad-date-picker{padding:8px;}}
 }
 
-/* 4.5.0: translucent date fields throughout the application, including dialogs. */
+/* 4.5.0: translucent date and time fields throughout the application, including dialogs. */
 @media screen {
  html[data-theme="dark"] { --date-field-glass:rgba(255,255,255,.035); --date-field-edge:rgba(255,255,255,.13); }
  html[data-theme="light"] { --date-field-glass:rgba(255,255,255,.38); --date-field-edge:rgba(35,48,65,.16); }
- html[data-theme] body input[type="date"],
- html[data-theme] body #app #content input[type="date"],
- html[data-theme] body :is(dialog,#modal,.modal) input[type="date"] {
+ html[data-theme] body input:is([type="date"],[type="time"]),
+ html[data-theme] body #app #content input:is([type="date"],[type="time"]),
+ html[data-theme] body :is(dialog,#modal,.modal) input:is([type="date"],[type="time"]) {
    background:var(--date-field-glass)!important;
    border-color:var(--date-field-edge)!important;
    box-shadow:none!important;
    -webkit-backdrop-filter:none!important;
    backdrop-filter:none!important;
  }
- html[data-theme] body input[type="date"]:focus,
- html[data-theme] body #app #content input[type="date"]:focus,
- html[data-theme] body :is(dialog,#modal,.modal) input[type="date"]:focus {
+ html[data-theme] body input:is([type="date"],[type="time"]):focus,
+ html[data-theme] body #app #content input:is([type="date"],[type="time"]):focus,
+ html[data-theme] body :is(dialog,#modal,.modal) input:is([type="date"],[type="time"]):focus {
    border-color:var(--accent)!important;
+ }
+}
+
+/* Time chooser shares the calendar's theme, glass and floating surface. */
+html body .ad-date-picker.ad-time-picker{width:min(270px,calc(100vw - 16px));}
+.ad-time-preview{text-align:center;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;padding:4px 0 10px;}
+.ad-time-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ad-time-label{text-align:center;color:var(--muted);font-size:12px;margin-bottom:6px;}
+.ad-time-list{position:relative;max-height:min(220px,35dvh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:3px;padding:3px;background:var(--date-control,var(--card-hi));border:1px solid var(--date-edge,var(--line));border-radius:10px;}
+.ad-time-list button{flex:none;font-variant-numeric:tabular-nums;}
+.ad-time-picker .ad-date-foot button:last-child{background:var(--accent)!important;color:#fff!important;}
+input[type=time],input[type=time]::-webkit-calendar-picker-indicator{cursor:pointer;}
+
+/* Time chooser: clear glass, with one shared backdrop and translucent controls. */
+@media screen {
+ html[data-theme="dark"] {--time-surface:rgba(19,22,28,.07);--time-control:rgba(255,255,255,.025);--time-highlight:rgba(255,255,255,.035);}
+ html[data-theme="light"] {--time-surface:rgba(248,250,253,.09);--time-control:rgba(255,255,255,.14);--time-highlight:rgba(255,255,255,.12);}
+ html[data-theme] body .ad-date-picker.ad-time-picker {
+ background:linear-gradient(145deg,var(--time-highlight),transparent 65%),var(--time-surface)!important;
+ backdrop-filter:blur(7px) saturate(135%)!important;-webkit-backdrop-filter:blur(7px) saturate(135%)!important;
+ border:1px solid var(--site-glass-border,var(--date-edge))!important;
+ box-shadow:0 12px 36px var(--date-shadow),inset 0 1px 0 var(--time-highlight)!important;
+ }
+ html[data-theme] body .ad-date-picker.ad-time-picker :is(.ad-time-list,.ad-date-foot button) {
+ background:var(--time-control)!important;border:1px solid var(--site-glass-border,var(--date-edge))!important;
+ box-shadow:inset 0 1px 0 var(--time-highlight)!important;color:var(--text)!important;
+ }
+ html[data-theme] body .ad-date-picker.ad-time-picker .ad-time-list button {background:transparent!important;box-shadow:none!important;border:1px solid transparent!important;}
+ html[data-theme] body .ad-date-picker.ad-time-picker .ad-time-list button[aria-pressed=true],
+ html[data-theme] body .ad-date-picker.ad-time-picker .ad-date-foot button[data-confirm] {
+ background:color-mix(in srgb,var(--accent) 15%,transparent)!important;
+ color:var(--text)!important;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent)!important;
+ box-shadow:inset 0 1px 0 var(--time-highlight)!important;
+ }
+ html[data-theme] body .ad-date-picker.ad-time-picker .ad-time-list button:hover:not([aria-pressed=true]),
+ html[data-theme] body .ad-date-picker.ad-time-picker .ad-date-foot button[data-cancel]:hover {background:var(--time-highlight)!important;}
+ @media(prefers-reduced-transparency:reduce) {
+ html[data-theme] body .ad-date-picker.ad-time-picker {background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
  }
 }
