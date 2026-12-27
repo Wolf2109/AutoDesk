@@ -664,3 +664,190 @@ html[data-theme] #app #content .ad-service-card {padding:13px 14px;gap:10px;bord
 @media(max-width:340px){#content .ad-service-grid{grid-template-columns:1fr;}}
 
 html[data-theme] #sidebar .sidebarPartner,html[data-theme] #sidebar .sidebarPartner:hover{background:transparent!important;border-color:transparent!important;box-shadow:none!important;}
+
+/* Settings: persistent category navigation, scoped to this screen. */
+#content .mc-settings {width:100%;min-width:0;display:grid;gap:20px;}
+#content .mc-settings-intro {padding:4px 2px;}
+#content .mc-settings-intro>span {font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);}
+#content .mc-settings-intro h2 {font-size:28px;margin:7px 0 4px;}
+#content .mc-settings-intro p,#content .mc-settings-category-heading p {color:var(--muted);margin:0;line-height:1.5;}
+#content .mc-settings-layout {display:grid;grid-template-columns:minmax(220px,270px) minmax(0,1fr);gap:20px;align-items:start;}
+#content .mc-settings-nav {display:grid;gap:7px;min-width:0;}
+#content .mc-settings-nav button {display:grid;grid-template-columns:34px minmax(0,1fr) 12px;align-items:center;gap:10px;text-align:left;padding:12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--card);color:inherit;white-space:normal;min-height:64px;}
+#content .mc-settings-nav button[aria-current] {border-color:var(--accent);background:var(--accent-soft);}
+#content .mc-settings-nav button strong,#content .mc-settings-nav button small {display:block;line-height:1.35;}
+#content .mc-settings-nav button small {font-size:11px;color:var(--muted);margin-top:4px;font-weight:400;}
+#content .mc-settings-icon {display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--accent-soft);font-size:19px;}
+#content .mc-settings-body,#content .mc-settings-category {min-width:0;}
+#content .mc-settings-category[hidden] {display:none!important;}
+#content .mc-settings-category-heading {display:grid;gap:5px;margin:0 0 16px;padding:4px 2px 12px;border-bottom:1px solid var(--line);background:transparent;min-width:0;}
+#content .mc-settings-category-heading h3 {font-size:24px;line-height:1.2;margin:0;color:inherit;}
+#content .mc-settings-category-heading p {font-size:13px;overflow-wrap:anywhere;}
+@media(max-width:760px){#content .mc-settings-category-heading{margin-bottom:12px;padding-bottom:10px;}#content .mc-settings-category-heading h3{font-size:21px;}}
+#content .mc-settings-stack {display:grid;gap:14px;min-width:0;}
+#content .mc-settings-stack>.panel {margin:0;min-width:0;}
+#content .mc-settings-stack .ad-settings-group {display:grid;gap:12px;justify-items:start;}
+#content .mc-settings-stack #backupsList {width:100%;min-width:0;}
+#content .mc-settings-stack #backupsList .toolbar {flex-wrap:wrap;gap:10px;}
+@media(max-width:760px){#content .mc-settings-layout{grid-template-columns:minmax(0,1fr);gap:16px;}#content .mc-settings-nav{display:flex;overflow-x:auto;padding:2px 2px 8px;gap:8px;}#content .mc-settings-nav button{display:flex;flex:0 0 auto;min-height:44px;padding:8px 12px;gap:7px;}#content .mc-settings-nav button small,#content .mc-settings-nav button>span:last-child{display:none;}#content .mc-settings-icon{width:25px;height:25px;font-size:15px;}#content .mc-settings-intro h2{font-size:24px;}}
+
+/* Phone navigation preferences follow the bottom navigation breakpoint. */
+@media (min-width:1025px){#content .mc-phone-settings{display:none!important;}}
+#content .pitDashGrid .pit5-dash-option{cursor:default;gap:8px;}
+#content .pitDashGrid .pitDashGrip{flex:none;float:none;margin:0;min-width:36px!important;min-height:44px!important;touch-action:none;cursor:grab;}
+#content .pitDashGrid .pitDashGrip:active{cursor:grabbing;}
+#content .pitDashGrid .pitDashGrip:focus-visible{outline:2px solid var(--accent);}
+
+/* Workspace integration: use the order-list shell, not a second app inside it. */
+html[data-theme] #app #content > .mc-catalog-page {
+  display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;
+  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;min-width:0;
+}
+/* The application header already names the current page. */
+#app #content > .mc-catalog-page > h3 {display:none;}
+html[data-theme] #app #content > .mc-catalog-page > p.subtle {margin:0;padding:0 2px;font:400 13px/1.5 var(--f-body);}
+html[data-theme] #app #content > .mc-catalog-page > :is(.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs) {margin:0;gap:8px;}
+html[data-theme] #app #content > .mc-catalog-page :is(.vs-module-tab,.vs-fuel-tab) {
+  font:600 13px/1.4 var(--f-body);letter-spacing:normal;text-transform:none;
+  border:1px solid var(--site-glass-border);border-radius:8px!important;background:var(--site-glass-inset);box-shadow:none!important;min-height:40px;
+}
+html[data-theme] #app #content > .mc-catalog-page :is(.vs-module-tab,.vs-fuel-tab).is-active {
+  background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--text)!important;
+}
+html[data-theme] #app #content > .mc-catalog-page > .vs-filters {
+  margin:0;padding:16px;gap:12px;border:1px solid var(--site-glass-border);border-radius:var(--ui-card-radius,12px);
+  background:var(--site-glass-card);box-shadow:inset 0 1px 0 var(--site-glass-highlight),var(--site-glass-shadow);
+}
+html[data-theme] #app #content > .mc-catalog-page > .vs-search-label {margin:0;font:600 13px/1.4 var(--f-body);}
+html[data-theme] #app #content > .mc-catalog-page > :is(.vs-result-search,.ecu-query-wrap) {margin:0;min-width:0;}
+html[data-theme] #app #content > .mc-catalog-page :is(.vs-card,.vs-engine-card,.ecu-result-card,.gain-metric) {
+  border-radius:var(--ui-card-radius,12px)!important;background:var(--site-glass-card)!important;
+  border:1px solid var(--site-glass-border)!important;
+}
+html[data-theme] #app #content > .mc-catalog-page .vs-vehicle-header {background:var(--site-glass-inset);}
+html[data-theme] #app #content > .mc-catalog-page .vs-results {margin:0;min-width:0;}
+#app #content .mc-workshop-toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;}
+#app #content .mc-workshop-toolbar .pit5-actions {margin-left:auto;}
+html[data-theme] #app #content .mc-workshop-page > .pit5-calendar-grid {padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;gap:16px;}
+html[data-theme] #app #content .mc-workshop-page :is(.pit5-calendar,.pit5-agenda) {margin:0;padding:16px;min-width:0;}
+#app #content .mc-workshop-page :is(.pit5-calendar,.pit5-agenda,.pit5-quote-toolbar) h3 {font:700 16px/1.35 var(--f-body);letter-spacing:normal;text-transform:none;}
+html[data-theme] #app #content .mc-workshop-page .pit5-day {border-radius:8px;}
+html[data-theme] #app #content .mc-workshop-page .pit5-quote-card {background:var(--site-glass-inset)!important;box-shadow:none!important;}
+@media(max-width:760px){html[data-theme] #app #content > .mc-catalog-page{gap:10px;}html[data-theme] #app #content > .mc-catalog-page > .vs-filters{padding:12px;}html[data-theme] #app #content .mc-workshop-page :is(.pit5-calendar,.pit5-agenda){padding:12px;}#app #content .mc-workshop-toolbar .pit5-actions{margin-left:0;}}
+
+/* Personal records and archive: same workspace rhythm as orders and catalogs. */
+html[data-theme] #app #content > .mc-record-page {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;min-width:0;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;}
+#app #content .mc-record-page > :is(.toolbar,.syncBar,.pvTabs,.panel,.statsGrid,.tlGrid,.pit5-metrics,.pit-archive-tabs,.pit-archive-toolbar) {margin:0!important;min-width:0;}
+#app #content .mc-record-page > .toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+#app #content .mc-record-page > .toolbar p {margin:0;}
+html[data-theme] #app #content .mc-record-page > .syncBar {padding:10px 14px;border:1px solid var(--site-glass-border);border-radius:var(--ui-card-radius,12px);background:var(--site-glass-inset);box-shadow:none;}
+html[data-theme] #app #content .mc-record-page :is(.pvTabs button,.pit-archive-tabs button,.fuelMetric button) {font:600 13px/1.4 var(--f-body);text-transform:none;letter-spacing:normal;border:1px solid var(--site-glass-border);border-radius:8px!important;background:var(--site-glass-inset);box-shadow:none!important;min-height:40px;}
+html[data-theme] #app #content .mc-record-page :is(.pvTabs button.active,.pit-archive-tabs button[aria-pressed=true],.fuelMetric button[aria-pressed=true]) {background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--text)!important;}
+html[data-theme] #app #content .mc-record-page :is(.pvPanel,.fuPanel,.tlCard,.adDataPanel) {border:1px solid var(--site-glass-border);border-radius:var(--ui-card-radius,12px);background:var(--site-glass-card);box-shadow:inset 0 1px 0 var(--site-glass-highlight),var(--site-glass-shadow);}
+#app #content .mc-record-page :is(.pvHistoryHead h3,.fuPanel h3,.adDataPanel h3,.fuDetail>summary) {font:700 16px/1.35 var(--f-body);text-transform:none;letter-spacing:normal;}
+#app #content .mc-archive-page > :is([data-search],.ad-archive-filters) {margin:0;min-width:0;}
+#app #content .mc-archive-page > [data-status]:empty {display:none;}
+#app #content .mc-archive-page .pit-archive-toolbar {gap:10px;flex-wrap:wrap;}
+@media(max-width:760px){html[data-theme] #app #content > .mc-record-page{gap:10px;}#app #content .mc-record-page > .toolbar{gap:8px;}#app #content .mc-record-page > .toolbar .search-wrapper{flex:1 1 100%;min-width:0;}#app #content .mc-record-page > .syncBar{padding:10px;}#app #content .mc-record-page :is(.pvTabs button,.pit-archive-tabs button,.fuelMetric button){min-height:44px;}}
+
+/* Quiet sync status and useful ECU search starting state. */
+html[data-theme] #app #content .syncBar,
+html[data-theme] #app #content .mc-record-page > .syncBar {
+ background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:2px 0!important;
+}
+html[data-theme] #app #content .syncBar #syncBtn {background:none!important;border:0!important;box-shadow:none!important;color:var(--text);padding:6px 2px;}
+html[data-theme] #app #content .syncBar #syncBtn:hover:not(:disabled){text-decoration:underline;}
+html[data-theme] #app #content .ecu-search-host > .ecu-search-status {background:none!important;border:0!important;box-shadow:none!important;padding:0!important;}
+#content .ecu-start-overview[hidden],#content .ecu-search-status[hidden]{display:none!important;}
+#content .ecu-start-overview{display:grid;gap:18px;margin-top:8px;}
+#content .ecu-start-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+#content .ecu-start-metrics .stat{display:grid;gap:8px;padding:18px;min-width:0;}
+#content .ecu-start-metrics strong{font:700 clamp(20px,3vw,32px)/1.2 var(--f-body);font-variant-numeric:tabular-nums;}
+#content .ecu-start-guides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+#content .ecu-start-guide{padding:12px 0;min-width:0;border-top:1px solid var(--line);}
+#content .ecu-start-guide h4{margin:0 0 8px;font:700 15px/1.4 var(--f-body);}
+#content .ecu-start-guide p{margin:0 0 12px;line-height:1.5;}
+#content .ecu-start-examples{display:flex;flex-wrap:wrap;gap:8px;}
+@media(max-width:600px){#content .ecu-start-metrics{gap:6px;}#content .ecu-start-metrics .stat{padding:10px 7px;}#content .ecu-start-metrics .subtle{font-size:11px;}#content .ecu-start-guides{grid-template-columns:1fr;gap:8px;}#content .syncBar #syncBtn{min-height:44px;}}
+
+/* Standalone workshop list cards: no nested glass sheet behind the grid. */
+@media screen {
+ html[data-theme].ad-cards #app #content #tableContainer:has(> .tableWrap > :is(.ordersTbl,.ent-vehicles,.ent-clients)),
+ html[data-theme].ad-cards #app #content #tableContainer > .tableWrap:has(> :is(.ordersTbl,.ent-vehicles,.ent-clients)) {
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html[data-theme="dark"] {--mc-list-glass:rgba(29,31,40,.58);--mc-list-edge:rgba(255,255,255,.19);}
+ html[data-theme="light"] {--mc-list-glass:rgba(255,255,255,.72);--mc-list-edge:rgba(45,55,75,.20);}
+ html[data-theme].ad-cards #app #content #tableContainer :is(.ordersTbl,.ent-vehicles,.ent-clients) tbody tr {
+  background:var(--glass-sheen),var(--mc-list-glass)!important;
+  border:1px solid var(--mc-list-edge)!important;
+  box-shadow:inset 0 1px 0 var(--site-glass-highlight),0 5px 16px rgba(0,0,0,.12)!important;
+ }
+ html[data-theme].ad-cards #app #content #tableContainer .ordersTbl tbody tr.st-received {border-top:3px solid #6cb6ff!important;}
+ html[data-theme].ad-cards #app #content #tableContainer .ordersTbl tbody tr.st-in_progress {border-top:3px solid var(--gold,#ffba08)!important;}
+ html[data-theme].ad-cards #app #content #tableContainer .ordersTbl tbody tr.st-waiting {border-top:3px solid var(--orange,#f48c06)!important;}
+ html[data-theme].ad-cards #app #content #tableContainer .ordersTbl tbody tr.st-done {border-top:3px solid var(--green,#42e86b)!important;}
+ @media (hover:hover) and (pointer:fine) {
+  html[data-theme].ad-cards #app #content #tableContainer :is(.ordersTbl,.ent-vehicles,.ent-clients) tbody tr:hover {border-color:var(--accent)!important;}
+ }
+ html[data-theme].ad-cards #app #content #tableContainer :is(.ordersTbl,.ent-vehicles,.ent-clients) tbody tr:focus-within {outline:2px solid var(--accent);outline-offset:2px;}
+ @supports (backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px)) {
+  html[data-theme]:not(.ad-lite).ad-cards #app #content #tableContainer :is(.ordersTbl,.ent-vehicles,.ent-clients) tbody tr {backdrop-filter:blur(8px) saturate(125%);-webkit-backdrop-filter:blur(8px) saturate(125%);}
+ }
+ html[data-theme="dark"].ad-lite {--mc-list-glass:#22242c;}
+ html[data-theme="light"].ad-lite {--mc-list-glass:#fafbfd;}
+ @media (prefers-reduced-transparency:reduce) {
+  html[data-theme="dark"] {--mc-list-glass:#22242c;}
+  html[data-theme="light"] {--mc-list-glass:#fafbfd;}
+  html[data-theme].ad-cards #app #content #tableContainer :is(.ordersTbl,.ent-vehicles,.ent-clients) tbody tr {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ }
+}
+
+/* Workspace 48: one glass surface per independent record, not per layout wrapper. */
+@media screen {
+ html[data-theme] #app #content :is(#tableContainer:has(> .ad-service-grid),#tableContainer:has(> .ad-service-grid:not(:empty)),.stDetail[open]:has(#toolEarningsRows .earningToolCard),.pitDashSettings:has(.pit5-dash-option),.vs-engine-card:has(.vs-module-entry),.gain-detail-card:has(.gain-metric),.pit5-archive-vehicle[open]:has(> .pit-archive-order-card)) {
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html[data-theme] #app #content :is(#tableContainer:has(> .ad-service-grid),.vs-engine-card:has(.vs-module-entry),.gain-detail-card:has(.gain-metric)) {padding:0!important;}
+ html[data-theme] #app #content :is(.vs-engine-card:has(.vs-module-entry),.gain-detail-card:has(.gain-metric)) > .vs-vehicle-header {background:transparent!important;box-shadow:none!important;}
+ html[data-theme] #app #content :is(.ad-service-card,.tlGrid .tlCard,.pit5-quote-list .pit5-quote-card,.vs-module-entry,.vs-engine-card .vs-variant-line,.ecu-result-card,.gain-detail-card .gain-metric,.earningToolCard,.pit5-dash-option .pitDashChoice,.pit5-ecu-archive .pit5-archive-vehicle > .pit-archive-order-card) {
+  background:var(--glass-sheen),var(--mc-list-glass)!important;border:1px solid var(--mc-list-edge)!important;box-shadow:inset 0 1px 0 var(--site-glass-highlight),0 5px 16px rgba(0,0,0,.12)!important;
+ }
+ html[data-theme] #app #content .pit5-ecu-archive .pit5-archive-vehicle[open] > summary {background:transparent!important;box-shadow:none!important;}
+ html[data-theme] #app #content .pit5-ecu-archive .pit5-archive-vehicle[open] > .pit-archive-order-card {margin-inline:0;}
+ @media(max-width:760px){
+  html[data-theme] #app #content :is(.pvPanel:has(#pvTable .tableWrap.cards),.fuDetail[open]:has(#fuList .tableWrap.cards),#pvTable .tableWrap.cards,#fuList .tableWrap.cards) {background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;}
+  html[data-theme] #app #content :is(.pvTbl,.fuTbl) tbody tr {background:var(--glass-sheen),var(--mc-list-glass)!important;border:1px solid var(--mc-list-edge)!important;box-shadow:inset 0 1px 0 var(--site-glass-highlight),0 5px 16px rgba(0,0,0,.12)!important;}
+ }
+ @supports (backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px)) {
+  html[data-theme]:not(.ad-lite) #app #content :is(.ad-service-card,.tlGrid .tlCard,.pit5-quote-list .pit5-quote-card,.vs-module-entry,.ecu-result-card,.gain-detail-card .gain-metric,.earningToolCard,.pit5-ecu-archive .pit5-archive-vehicle > .pit-archive-order-card) {backdrop-filter:blur(8px) saturate(125%);-webkit-backdrop-filter:blur(8px) saturate(125%);}
+ }
+ @media(prefers-reduced-transparency:reduce){html[data-theme] #app #content :is(.ad-service-card,.tlGrid .tlCard,.pit5-quote-list .pit5-quote-card,.vs-module-entry,.ecu-result-card,.gain-detail-card .gain-metric,.earningToolCard,.pit5-ecu-archive .pit5-archive-vehicle > .pit-archive-order-card){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+}
+
+/* Workspace 49: remaining record groups use the same standalone surfaces. */
+@media screen {
+ html[data-theme] #app #content :is(.mc-service-page .pvPanel,.mc-service-page #pvTable .tableWrap,.mc-workshop-page .pit5-page-quotes,.mc-workshop-page .pit5-quote-list,.mc-dash-orders,.mc-dash-orders > .tableWrap,.pit5-dash-extra) {
+  background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;
+ }
+ html[data-theme] #app #content :is(.mc-service-page .pvPanel,.mc-workshop-page .pit5-page-quotes,.mc-dash-orders,.pit5-dash-extra)::before,
+ html[data-theme] #app #content :is(.mc-service-page .pvPanel,.mc-workshop-page .pit5-page-quotes,.mc-dash-orders,.pit5-dash-extra)::after {content:none!important;}
+ html[data-theme] #app #content .mc-dash-orders > h3 {margin:0 0 12px;}
+ html[data-theme] #app #content .mc-service-page .pvOverview .pvSummary {background:transparent!important;box-shadow:none!important;}
+ html[data-theme] #app #content :is(.mc-service-page .pvStats > div,.pit5-dash-extra .pit5-metrics > div,.pit5-dash-extra #pit5-recent > button),
+ html[data-theme].ad-cards #app #content .mc-dash-orders .ordersTbl tbody tr {
+  background:var(--glass-sheen),var(--mc-list-glass)!important;border:1px solid var(--mc-list-edge)!important;border-radius:12px;box-shadow:inset 0 1px 0 var(--site-glass-highlight),0 5px 16px rgba(0,0,0,.12)!important;
+ }
+ html[data-theme] #app #content .mc-service-page .pvStats {gap:8px;}
+ html[data-theme] #app #content .mc-service-page .pvStats > div {padding:10px 12px!important;}
+ html[data-theme].ad-cards #app #content .mc-dash-orders .ordersTbl tbody tr.st-received {border-top:3px solid #6cb6ff!important;}
+ html[data-theme].ad-cards #app #content .mc-dash-orders .ordersTbl tbody tr.st-in_progress {border-top:3px solid var(--gold,#ffba08)!important;}
+ html[data-theme].ad-cards #app #content .mc-dash-orders .ordersTbl tbody tr.st-waiting {border-top:3px solid var(--orange,#f48c06)!important;}
+ html[data-theme].ad-cards #app #content .mc-dash-orders .ordersTbl tbody tr.st-done {border-top:3px solid var(--green,#42e86b)!important;}
+ @media (prefers-reduced-transparency:no-preference) {
+  html[data-theme]:not(.ad-lite) #app #content :is(.mc-service-page .pvStats > div,.pit5-dash-extra .pit5-metrics > div,.pit5-dash-extra #pit5-recent > button),html[data-theme]:not(.ad-lite).ad-cards #app #content .mc-dash-orders .ordersTbl tbody tr {backdrop-filter:blur(8px) saturate(125%);-webkit-backdrop-filter:blur(8px) saturate(125%);}
+ }
+}

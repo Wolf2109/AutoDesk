@@ -64,16 +64,31 @@ const EcuSearch = (() => {
     item.append(list);return item;
   }
   async function render() {
-    const host=el('section','panel vs-host ecu-search-host'), info=el('p','subtle','Učitavanje baze računara…'), label=el('label','vs-search-label','Kataloški ili Bosch broj'), input=el('input','vs-result-search'), status=el('p','subtle ecu-search-status'), results=el('div','vs-results'), more=el('button','btn ecu-more','Prikaži još');
+    const host=el('section','vs-host ecu-search-host mc-catalog-page'), info=el('p','subtle','Učitavanje baze računara…'), label=el('label','vs-search-label','Kataloški ili Bosch broj'), input=el('input','vs-result-search'), status=el('p','subtle ecu-search-status'), results=el('div','vs-results'), more=el('button','btn ecu-more','Prikaži još');
     input.type='search';input.id='ecu-number-query';label.htmlFor=input.id;input.placeholder='Npr. 0281010001 ili 038 906 018 FB';input.autocomplete='off';input.spellcheck=false;input.disabled=true;status.setAttribute('role','status');more.type='button';more.hidden=true;
     host.append(el('h3','','Pretraga računara'),info,label,input,status,results,more);document.querySelector('#content').replaceChildren(host);prepareContentMotion('ecu-search');
     let rows;
     try {rows=await load();} catch(e){if(!host.isConnected)return;info.textContent='Baza računara nije dostupna. '+e.message;const retry=el('button','btn','Pokušaj ponovo');retry.onclick=()=>{if(host.isConnected)render();};host.append(retry);return;}
     if(!host.isConnected)return;
     info.textContent=rows.length.toLocaleString('sr-Latn')+' '+srCount(rows.length,'zapis','zapisa','zapisa')+' · baza računara';input.disabled=false;
+    const overview=el('section','ecu-start-overview');
+    const metrics=el('div','ecu-start-metrics');
+    const unique=key=>new Set(rows.map(r=>normalize(r.row[key])).filter(v=>v&&v!=='UNKNOWN'&&v!=='NA')).size;
+    for(const [name,count] of [['Zapisi u bazi',rows.length],['Bosch brojevi',unique('bosch_number')],['Kataloški brojevi',unique('catalog_number')]]){
+      const metric=el('div','stat');metric.append(el('span','subtle',name),el('strong','',count.toLocaleString('sr-Latn')));metrics.append(metric);
+    }
+    const guide=el('div','ecu-start-guide');guide.append(el('h4','','Brza pretraga'),el('p','subtle','Unesi ceo broj ili njegov deo. Razmaci i crtice nisu obavezni.'));
+    const examples=el('div','ecu-start-examples');
+    for(const key of ['bosch','catalog']){
+      const sample=rows.find(r=>r[key]);if(!sample)continue;
+      const value=sample.row[key==='bosch'?'bosch_number':'catalog_number'];
+      const b=el('button','secondary',value);b.type='button';b.onclick=()=>{input.value=value;refresh();input.focus();};examples.append(b);
+    }
+    guide.append(examples);const scanGuide=el('div','ecu-start-guide');scanGuide.append(el('h4','','Pretraga pomoću barkoda'),el('p','subtle','Klikni na ikonicu barkoda u polju za pretragu. Na računaru učitaj fotografiju, a na telefonu koristi kameru ili fotografiju oznake.'));
+    const guides=el('div','ecu-start-guides');guides.append(guide,scanGuide);overview.append(metrics,guides);status.after(overview);
     let found=[], shown=0, timer;
     function next(){const fragment=document.createDocumentFragment();found.slice(shown,shown+80).forEach((row,i)=>{const item=card(row);if(i<8){item.classList.add('vs-result-enter');item.style.setProperty('--vs-delay',`${i*24}ms`);}fragment.append(item);});results.append(fragment);shown=Math.min(shown+80,found.length);more.hidden=shown>=found.length;more.textContent=`Prikaži još (${found.length-shown})`;}
-    function refresh(){results.replaceChildren();shown=0;more.hidden=true;const q=normalize(input.value);if(!q){status.textContent='Unesi kataloški ili Bosch broj.';return;}found=groupResults(search(rows,q));status.textContent=found.length?`${found.length.toLocaleString('sr-Latn')} ${srCount(found.length,'pronađen računar','pronađena računara','pronađenih računara')}`:'Nema pronađenih računara.';next();}
+    function refresh(){results.replaceChildren();shown=0;more.hidden=true;const q=normalize(input.value);overview.hidden=!!q;status.hidden=!q;if(!q){status.textContent='';return;}found=groupResults(search(rows,q));status.textContent=found.length?`${found.length.toLocaleString('sr-Latn')} ${srCount(found.length,'pronađen računar','pronađena računara','pronađenih računara')}`:'Nema pronađenih računara.';next();}
     input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(host.isConnected)refresh();},120);});more.onclick=next;const tools=EcuLabel.controls(host,{rows,onResult:value=>{input.value=value;refresh();}});refresh();
   }
   return {render, index, search, groupResults, lookup:async q=>search(await load(),q).filter(r=>normalize(r.bosch_number)===normalize(q))};

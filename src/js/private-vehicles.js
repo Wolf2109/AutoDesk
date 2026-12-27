@@ -103,7 +103,7 @@ const PrivateVehicles = (() => {
 
         prepareContentMotion('private', true);
         $('#content').innerHTML = `
-            ${PrivateCache.bar('service')}
+            <div class="mc-record-page mc-service-page">
             <div class="toolbar pvToolbar">
                 <div class="search-wrapper"><input class="search" id="pvSearch" placeholder="Pretraži servise, delove ili napomene…" value="${esc(pv.q)}"></div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -112,10 +112,11 @@ const PrivateVehicles = (() => {
                     <button class="primary" id="pvAddEntry" ${v ? '' : 'disabled'}>+ Unos servisa</button>
                 </div>
             </div>
+            ${PrivateCache.bar('service')}
             <input type="file" id="pvFile" accept="application/json,.json" class="hidden">
             ${tabs ? `<div class="pvTabs">${tabs}</div>` : ''}
             ${body}
-            <section class="panel adDataPanel"><h3>Uvoz i izvoz</h3><div class="adDataActions"><button class="secondary" id="pvImport">Uvezi JSON</button>${v ? `<button class="secondary" id="pvPdf">${glyph('file')} Izvezi PDF</button><button class="secondary" id="pvExport">${glyph('code')} Izvezi JSON</button>` : ''}</div></section>`;
+            <section class="panel adDataPanel"><h3>Uvoz i izvoz</h3><div class="adDataActions"><button class="secondary" id="pvImport">Uvezi JSON</button>${v ? `<button class="secondary" id="pvPdf">${glyph('file')} Izvezi PDF</button><button class="secondary" id="pvExport">${glyph('code')} Izvezi JSON</button>` : ''}</div></section></div>`;
 
         PrivateCache.bind(render, 'service');
         document.querySelectorAll('[data-pvtab]').forEach(b => b.onclick = () => { pv.selected = b.dataset.pvtab; pv.q = ''; render().catch(e => toast(e.message)); });

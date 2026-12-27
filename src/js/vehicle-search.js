@@ -199,7 +199,7 @@ const VehicleSearch = (() => {
     return 'other';
   }
   async function render(){
-    const content=document.querySelector('#content'); const host=el('section','panel vs-host');const heading=el('h3','','Pretraga vozila');const info=el('p','subtle','Učitavanje baze vozila…');const filters=el('div','vs-filters');const results=el('div','vs-results');results.setAttribute('aria-label','Rezultati pretrage vozila');host.append(heading,info,filters,results);content.replaceChildren(host);prepareContentMotion('vehicle-search');
+    const content=document.querySelector('#content'); const host=el('section','vs-host mc-catalog-page mc-vehicle-catalog');const heading=el('h3','','Pretraga vozila');const info=el('p','subtle','Učitavanje baze vozila…');const filters=el('div','vs-filters');const results=el('div','vs-results');results.setAttribute('aria-label','Rezultati pretrage vozila');host.append(heading,info,filters,results);content.replaceChildren(host);prepareContentMotion('vehicle-search');
     let rows;
     try { rows=await load(); }
     catch(e) {

@@ -846,8 +846,8 @@ async function dashboard() {
         `<section class="dashShortcutSection"><div class="dashShortcutHead"><h3>Brze prečice</h3><button type="button" class="secondary" id="dashShortcutSettings">Podesi prečice</button></div><div class="dashShortcutGrid" id="dashShortcutGrid"></div></section>` +
         (pitClientModeOn()?'':ToolsTracker.dashboardCard()) +
         PitWorkshop.dashboardCard(active) + PitWorkshop.dashboardCalendar() +
-        (active.length ? `<section class="panel"><h3>Nalozi u toku (${active.length})</h3>${ordersTable(active.slice(0, 10))}</section>` : '') +
-        `<section class="panel"><h3>Poslednji radni nalozi</h3>${ordersTable(mon.recent)}</section>`;
+        (active.length ? `<section class="panel mc-dash-orders"><h3>Nalozi u toku (${active.length})</h3>${ordersTable(active.slice(0, 10))}</section>` : '') +
+        `<section class="panel mc-dash-orders"><h3>Poslednji radni nalozi</h3>${ordersTable(mon.recent)}</section>`;
 
     bindFinanceCharts($('#content'));
     renderDashShortcuts();
@@ -1923,7 +1923,7 @@ function dailyNavSettings(){
     let saved=DAILY_NAV_DEFAULTS;
     try {const v=JSON.parse(localStorage.getItem(DAILY_NAV_KEY));if(Array.isArray(v))saved=v;}catch{}
     const ids=[...new Set(saved.filter(id=>options.some(x=>x[0]===id)))].slice(0,4);
-    return `<section class="panel"><h3>Donja navigacija na telefonu</h3><p class="subtle">Izaberi do četiri prečice i njihov redosled. Dugme Više je uvek dostupno. Raspored se pamti na ovom uređaju.</p><form id="dailyNavForm" class="daily-nav-form">${Array.from({length:4},(_,i)=>`<label>Pozicija ${i+1}<select data-daily-slot><option value="">Bez prečice</option>${options.map(([id,,name])=>`<option value="${id}" ${ids[i]===id?'selected':''}>${esc(name)}</option>`).join('')}</select></label>`).join('')}<p data-daily-error role="alert" class="subtle"></p><div class="formActions"><button type="button" class="secondary" data-reset>Podrazumevano</button><button type="submit" class="primary">Sačuvaj prečice</button></div></form></section>`;
+    return `<section class="panel mc-phone-settings"><h3>Donja navigacija na telefonu</h3><p class="subtle">Izaberi do četiri prečice i njihov redosled. Dugme Više je uvek dostupno. Raspored se pamti na ovom uređaju.</p><form id="dailyNavForm" class="daily-nav-form">${Array.from({length:4},(_,i)=>`<label>Pozicija ${i+1}<select data-daily-slot><option value="">Bez prečice</option>${options.map(([id,,name])=>`<option value="${id}" ${ids[i]===id?'selected':''}>${esc(name)}</option>`).join('')}</select></label>`).join('')}<p data-daily-error role="alert" class="subtle"></p><div class="formActions"><button type="button" class="secondary" data-reset>Podrazumevano</button><button type="submit" class="primary">Sačuvaj prečice</button></div></form></section>`;
 }
 function bindDailyNavSettings(){
     const form=$('#dailyNavForm');if(!form)return;
@@ -1932,8 +1932,42 @@ function bindDailyNavSettings(){
     form.onsubmit=e=>{e.preventDefault();const next=slots.map(el=>el.value).filter(Boolean);const error=form.querySelector('[data-daily-error]');if(new Set(next).size!==next.length){error.textContent='Izaberi različite prečice.';return;}try{localStorage.setItem(DAILY_NAV_KEY,JSON.stringify(next));}catch{error.textContent='Podešavanje nije moglo da se sačuva.';return;}error.textContent='';PitPolish.saved(form);renderNav();toast('Donja traka je sačuvana.','success');};
 }
 
+// Keep existing forms mounted when switching categories, including unsaved values.
+let settingsCategory = 'appearance';
+function organizeSettings(clientMode = false) {
+    const root = $('#content');
+    const panels = [...root.children];
+    const groups = [
+        ['appearance','Izgled i navigacija','Tema, prečice i početni ekran','◐'],
+        ['workshop','Radionica','Podaci, valuta i radni nalozi','▤'],
+        ['privacy','Privatnost i nalog','Režim za klijente, lozinka i token','◇'],
+        ['data','Podaci i kopije','Sinhronizacija, uvoz i rezervne kopije','↻'],
+        ['system','Sistem','Ažuriranja i mrežni pristup','⚙']
+    ];
+    const classify = panel => {
+        if(panel.querySelector('#pitClientSwitch,#pwForm,#photoTokenForm')) return 'privacy';
+        if(panel.querySelector('#settingsForm')) return 'workshop';
+        if(panel.querySelector('#pitSupplementSync,#backupNow') || panel.querySelector('h3')?.textContent === 'Sinhronizacija baza') return 'data';
+        if(panel.querySelector('#dailyNavForm,#pitDashForm,[data-theme-choice]')) return 'appearance';
+        return 'system';
+    };
+    const shell=document.createElement('div'); shell.className='mc-settings';
+    const activeGroups=groups.filter(([id])=>panels.some(p=>classify(p)===id));
+    shell.innerHTML=`<div class="mc-settings-intro"><span>MotorCore OS / Sistem</span><h2>Podešavanja</h2><p>Upravljajte aplikacijom, radionicom i podacima na jednom mestu.</p></div><div class="mc-settings-layout"><nav class="mc-settings-nav" aria-label="Kategorije podešavanja">${activeGroups.map(([id,title,desc,icon])=>`<button type="button" data-settings-category="${id}"><span class="mc-settings-icon" aria-hidden="true">${icon}</span><span><strong>${title}</strong><small>${desc}</small></span><span aria-hidden="true">›</span></button>`).join('')}</nav><div class="mc-settings-body">${activeGroups.map(([id,title,desc])=>`<section class="mc-settings-category" data-settings-panel="${id}"><div class="mc-settings-category-heading"><h3>${title}</h3><p>${desc}</p></div><div class="mc-settings-stack"></div></section>`).join('')}</div></div>`;
+    root.append(shell);
+    panels.forEach(panel=>shell.querySelector(`[data-settings-panel="${classify(panel)}"] .mc-settings-stack`).append(panel));
+    function select(id){
+        if(!activeGroups.some(g=>g[0]===id)) id=activeGroups[0][0];
+        settingsCategory=id;
+        shell.querySelectorAll('[data-settings-category]').forEach(b=>{if(b.dataset.settingsCategory===id)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+        shell.querySelectorAll('[data-settings-panel]').forEach(p=>p.hidden=p.dataset.settingsPanel!==id);
+    }
+    shell.querySelectorAll('[data-settings-category]').forEach(b=>b.onclick=()=>select(b.dataset.settingsCategory));
+    select(settingsCategory);
+}
+
 async function settingsPage() {
-    if(pitClientModeOn()){ $('#content').innerHTML=pitClientSettings()+pitDashboardSettings()+dailyNavSettings();bindPitClientSettings();bindPitDashboardSettings();bindDailyNavSettings();return;}
+    if(pitClientModeOn()){ $('#content').innerHTML=pitClientSettings()+pitDashboardSettings()+dailyNavSettings();bindPitClientSettings();bindPitDashboardSettings();bindDailyNavSettings();organizeSettings(true);return;}
     let backupsError = '';
     let [s, backups] = await Promise.all([api('/settings'), api('/backups').catch(e => { backupsError = e.message; return []; })]);
     
@@ -1989,6 +2023,7 @@ async function settingsPage() {
     refreshPhotoToken();
     window.AutoDeskCatalogs?.mount(document.getElementById('content'));
     window.AutoDeskUpdates?.mount(document.getElementById('content'));
+    organizeSettings();
     $('#f_next_order_number').addEventListener('input', e => {
         const n = e.target.valueAsNumber;
         $('#orderNumberPreview').textContent = Number.isSafeInteger(n) && n > 0 ? `RN-${n}/${String(s.order_year).slice(-2)}` : '—';
@@ -2202,8 +2237,14 @@ function pitDashboardHidden(){try{const x=JSON.parse(localStorage.getItem('pitDa
 function pitDashboardOrder(){try{const x=JSON.parse(localStorage.getItem('pitDashOrder')||'[]');return Array.isArray(x)?x:[];}catch{return [];}}
 function orderedDashEntries(){const all=pitDashboardEntries(),ids=pitDashboardOrder();return [...ids.map(id=>all.find(x=>x[0]===id)).filter(Boolean),...all.filter(x=>!ids.includes(x[0]))];}
 function setupPitDashboard(){const hidden=pitDashboardHidden(),root=$('#content'),items=orderedDashEntries().map(([id,,selector])=>[id,root.querySelector(selector)]).filter(x=>x[1]);for(const [id,el] of items)el.classList.toggle('pitDashHidden',hidden.includes(id));const anchor=root.querySelector('.dashIntro');if(anchor){let pos=anchor;for(const [,el] of items){pos.after(el);pos=el;}}}
-function pitDashboardSettings(){const hidden=pitDashboardHidden();return `<section class="panel pitDashSettings"><div class="pitEyebrow">PERSONALIZACIJA</div><h3>Prikaz dashboarda</h3><p class="subtle">Izaberite i rasporedite celine početnog ekrana. Izbor se pamti na ovom uređaju.</p><form id="pitDashForm"><div class="pitDashGrid">${orderedDashEntries().map(([id,label,,desc])=>`<div class="pit5-dash-option" data-dash-id="${id}" draggable="true"><label class="pitDashChoice"><span><strong>${label}</strong><small>${desc}</small></span><input type="checkbox" role="switch" value="${id}" ${hidden.includes(id)?'':'checked'}><span class="pitSwitch" aria-hidden="true"></span></label><div class="pit5-reorder"><button type="button" class="ghost" data-move="-1" aria-label="Pomeri gore">↑</button><button type="button" class="ghost" data-move="1" aria-label="Pomeri dole">↓</button></div></div>`).join('')}</div><div class="formActions"><button type="button" class="secondary" id="pitDashReset">Vrati podrazumevano</button><button class="primary" type="submit">Sačuvaj prikaz</button></div></form></section>`;}
-function bindPitDashboardSettings(){const form=$('#pitDashForm');if(!form)return;const grid=form.querySelector('.pitDashGrid');let dragged=null;grid.querySelectorAll('[data-dash-id]').forEach(row=>{row.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const other=Number(b.dataset.move)<0?row.previousElementSibling:row.nextElementSibling;if(other)Number(b.dataset.move)<0?other.before(row):other.after(row);});row.ondragstart=e=>{if(e.target!==row){e.preventDefault();return;}dragged=row;e.dataTransfer.setData('text/plain',row.dataset.dashId);};row.ondragend=()=>dragged=null;row.ondragover=e=>{if(dragged)e.preventDefault();};row.ondrop=e=>{e.preventDefault();if(!dragged||dragged===row)return;const r=row.getBoundingClientRect();e.clientY<r.top+r.height/2?row.before(dragged):row.after(dragged);dragged=null;};});form.onsubmit=e=>{e.preventDefault();try{const ids=[...grid.children].map(x=>x.dataset.dashId);const hidden=pitDashboardHidden().filter(x=>!ids.includes(x));localStorage.setItem('pitDashHidden',JSON.stringify([...hidden,...[...form.querySelectorAll('input:not(:checked)')].map(x=>x.value)]));localStorage.setItem('pitDashOrder',JSON.stringify([...ids,...pitDashboardOrder().filter(x=>!ids.includes(x))]));PitPolish.saved(form);toast('Prikaz dashboarda je sačuvan.','success');}catch{toast('Podešavanje nije moglo da se sačuva.');}};$('#pitDashReset').onclick=()=>{form.querySelectorAll('input').forEach(x=>x.checked=true);for(const [id] of pitDashboardEntries()){const row=[...grid.children].find(x=>x.dataset.dashId===id);if(row)grid.append(row);}form.requestSubmit();};}
+function pitDashboardSettings(){const hidden=pitDashboardHidden();return `<section class="panel pitDashSettings"><div class="pitEyebrow">PERSONALIZACIJA</div><h3>Prikaz dashboarda</h3><p class="subtle">Uključite željene celine i prevucite ih za promenu redosleda. Izbor se pamti na ovom uređaju.</p><form id="pitDashForm"><div class="pitDashGrid">${orderedDashEntries().map(([id,label,,desc])=>`<div class="pit5-dash-option" data-dash-id="${id}"><button type="button" class="stGrip pitDashGrip" aria-label="Prevuci ${label}" title="Prevuci za promenu redosleda"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${[6,12,18].map(y=>`<circle cx="9" cy="${y}" r="1.6"/><circle cx="15" cy="${y}" r="1.6"/>`).join('')}</svg></button><label class="pitDashChoice"><span><strong>${label}</strong><small>${desc}</small></span><input type="checkbox" role="switch" value="${id}" ${hidden.includes(id)?'':'checked'}><span class="pitSwitch" aria-hidden="true"></span></label></div>`).join('')}</div><div class="formActions"><button type="button" class="secondary" id="pitDashReset">Vrati podrazumevano</button><button class="primary" type="submit">Sačuvaj prikaz</button></div></form></section>`;}
+function bindPitDashboardSettings(){const form=$('#pitDashForm');if(!form)return;const grid=form.querySelector('.pitDashGrid');let drag=null,frame=0;
+function finish(cancel=false){if(!drag)return;cancelAnimationFrame(frame);const d=drag;drag=null;if(cancel)d.order.forEach(row=>grid.append(row));d.row.classList.remove('stDragging');d.ghost.remove();if(grid.hasPointerCapture(d.pointer))grid.releasePointerCapture(d.pointer);}
+function move(){if(!drag)return;const d=drag;d.ghost.style.left=(d.x+12)+'px';d.ghost.style.top=(d.y+12)+'px';const target=document.elementFromPoint(d.x,d.y)?.closest('[data-dash-id]');if(!target||target===d.row||target.parentElement!==grid)return;const rows=[...grid.children];const from=rows.indexOf(d.row),to=rows.indexOf(target);if(d.lastTarget===target)return;d.lastTarget=target;from<to?target.after(d.row):target.before(d.row);}
+function tick(){if(!drag)return;if(!grid.isConnected){finish(true);return;}const delta=drag.y<75?-12:drag.y>innerHeight-75?12:0;if(delta){let el=grid.parentElement;while(el&&el!==document.body&&!(el.scrollHeight>el.clientHeight&&/auto|scroll/.test(getComputedStyle(el).overflowY)))el=el.parentElement;if(el&&el!==document.body)el.scrollTop+=delta;else window.scrollBy(0,delta);move();}frame=requestAnimationFrame(tick);}
+for(const row of grid.children){const h=row.querySelector('.pitDashGrip');h.onpointerdown=e=>{if(e.button!==0||drag)return;e.preventDefault();const ghost=document.createElement('div');ghost.className='stDragGhost';ghost.textContent=row.querySelector('strong').textContent;document.body.append(ghost);drag={row,ghost,pointer:e.pointerId,x:e.clientX,y:e.clientY,order:[...grid.children]};grid.setPointerCapture(e.pointerId);row.classList.add('stDragging');move();frame=requestAnimationFrame(tick);};h.onkeydown=e=>{if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const prev=['ArrowUp','ArrowLeft'].includes(e.key),other=prev?row.previousElementSibling:row.nextElementSibling;if(other){prev?other.before(row):other.after(row);h.focus();}};}
+grid.onpointermove=e=>{if(drag?.pointer!==e.pointerId)return;drag.x=e.clientX;drag.y=e.clientY;const target=document.elementFromPoint(drag.x,drag.y)?.closest('[data-dash-id]');if(target===drag.row||!target)drag.lastTarget=null;move();};grid.onpointerup=e=>{if(drag?.pointer===e.pointerId)finish();};grid.onpointercancel=()=>finish(true);grid.onlostpointercapture=()=>finish(true);
+form.onsubmit=e=>{e.preventDefault();try{const ids=[...grid.children].map(x=>x.dataset.dashId);const hidden=pitDashboardHidden().filter(x=>!ids.includes(x));localStorage.setItem('pitDashHidden',JSON.stringify([...hidden,...[...form.querySelectorAll('input:not(:checked)')].map(x=>x.value)]));localStorage.setItem('pitDashOrder',JSON.stringify([...ids,...pitDashboardOrder().filter(x=>!ids.includes(x))]));PitPolish.saved(form);toast('Prikaz dashboarda je sačuvan.','success');}catch{toast('Podešavanje nije moglo da se sačuva.');}};$('#pitDashReset').onclick=()=>{form.querySelectorAll('input').forEach(x=>x.checked=true);for(const [id] of pitDashboardEntries()){const row=[...grid.children].find(x=>x.dataset.dashId===id);if(row)grid.append(row);}form.requestSubmit();};}
 
 
 // Uživo označi neispravan VIN u formama (vozila i novo vozilo u radnom nalogu).

@@ -81,7 +81,7 @@ const PerformanceCatalog = (() => {
   }
 
   async function render() {
-    const host = el('section', 'panel vs-host gain-host');
+    const host = el('section', 'vs-host gain-host mc-catalog-page');
 
     const info = el(
       'p',
