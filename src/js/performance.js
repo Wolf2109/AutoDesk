@@ -89,10 +89,8 @@ const PerformanceCatalog = (() => {
       'Učitavanje lokalnog kataloga…'
     );
 
-    host.append(
-      el('h3', '', 'Povećanje performansi'),
-      info
-    );
+    host.classList.add('gain-idle');
+    host.append(info);
 
     document.querySelector('#content').replaceChildren(host);
     if (typeof prepareContentMotion === 'function') prepareContentMotion('performance');
@@ -139,10 +137,20 @@ const PerformanceCatalog = (() => {
       img.onerror = () => img.remove();
       return img;
     }
+    const desktopLayout = () => matchMedia("(min-width: 1001px) and (hover: hover) and (pointer: fine)").matches;
     function syncPickers() {
       fields.replaceChildren();
       selects.forEach((select, i) => {
-        if (select.disabled) return;
+        if (select.disabled) {
+          if (desktopLayout()) {
+            const placeholder = el('div','gain-picker-placeholder field');
+            placeholder.append(el('label','',labels[i]));
+            const disabled = el('input'); disabled.disabled = true;
+            disabled.placeholder = 'Prvo izaberi prethodno polje';
+            placeholder.append(disabled); fields.append(placeholder);
+          }
+          return;
+        }
         const items = Array.from(select.options).filter(o => o.value !== '');
         const names = new Map(items.map(o => [o.value, o.textContent]));
         VehicleSearch.picker(fields, labels[i], items.map(o => o.value),
@@ -150,7 +158,7 @@ const PerformanceCatalog = (() => {
             select.value = v;
             if (i === 3) show(); else update(i + 1);
             // Računar: posle marke i modela odmah se kuca u sledećem polju.
-            if (i < 2) fields.children[i + 1]?.vsType();
+            if (i < 2) fields.children[i + 1]?.vsOpen(false);
             if (i === 3) syncPickers();
           }, select.value || null, i === 0 ? logoFor : null);
       });
@@ -165,7 +173,26 @@ const PerformanceCatalog = (() => {
 
 
 
-    host.append(fields, result);
+    const intro = el('div','gain-start');
+    const stats = el('p','subtle gain-start-stats', `${fmt(rows.length)} ${motorLabel(rows.length)} · ${fmt(unique(rows,'brand').length)} proizvođača`);
+    const guide = el('p','subtle','Izaberi marku, model i generaciju za poređenje fabričke snage i obrtnog momenta sa Stage 1 procenom.');
+    const desktopGuide = el('div','gain-desktop-guides');
+    const metrics = el('div','gain-inline-metrics');
+    for (const [number,label] of [[rows.length,'varijanti motora'],[unique(rows,'brand').length,'proizvođača']]) {
+      const metric = el('span'); metric.append(el('strong','',fmt(number)),document.createTextNode(' '+label)); metrics.append(metric);
+    }
+    const guides = el('div','gain-guide-grid');
+    for (const [name,description,path] of [
+      ['Izbor vozila','Izaberi marku, model i generaciju vozila.','<path d="m5 17-1-5 2-5h12l2 5-1 5M4 12h16M7 17v2m10-2v2M7 15h2m6 0h2"/>'],
+      ['Poređenje performansi','Uporedi fabričku snagu i obrtni moment sa procenjenim Stage 1 vrednostima.','<path d="M4 19V5m0 14h16M8 15l4-4 3 2 5-7m-5 0h5v5"/>']]) {
+      const item=el('div','gain-guide-item'), icon=el('span','gain-guide-icon');
+      icon.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+      item.append(icon,el('h4','',name),el('p','subtle',description)); guides.append(item);
+    }
+    desktopGuide.append(metrics,guides);
+    intro.append(desktopGuide);
+    info.hidden=true;
+    host.append(fields, intro, result);
 
     const keys = ['brand', 'model', 'generation'];
 
@@ -257,7 +284,22 @@ const PerformanceCatalog = (() => {
     }
 
     function show() {
+      const idle = !candidates.length;
+      const changed = host.classList.contains('gain-idle') !== idle;
+      const before = fields.getBoundingClientRect();
+      fields.getAnimations?.().forEach(a=>a.cancel());
+      host.classList.toggle('gain-idle',idle);
+      intro.hidden=!idle;
+      result.hidden=idle;
+      const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if(changed&&!reduced&&fields.animate){
+        const after=fields.getBoundingClientRect();
+        if(!desktopLayout()&&before.width&&after.width) fields.animate([{transformOrigin:'top left',transform:`translate(${before.left-after.left}px,${before.top-after.top}px) scaleX(${before.width/after.width})`},{transformOrigin:'top left',transform:'none'}],{duration:400,easing:'cubic-bezier(.22,1,.36,1)'});
+        if(idle) intro.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:360,delay:100,fill:'backwards'});
+      }
       result.replaceChildren();
+      if(idle)return;
+      if(!reduced&&result.animate){result.getAnimations?.().forEach(a=>a.cancel());result.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});}
 
       const value = selects[3].value;
 

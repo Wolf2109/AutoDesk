@@ -1837,7 +1837,21 @@ function bindStatsLayout(page){
 }
 
 let statsPreferenceOwner;
+let statsRequestSequence = 0;
+let statsArchiveCache = null;
+function statsArchiveFor(order) {
+    const uid = CloudSync.currentUser()?.uid;
+    if (!uid) return CloudSync.orderFileRequest(order,'ARCHIVE');
+    if (statsArchiveCache?.uid === uid && (statsArchiveCache.pending || Date.now()-statsArchiveCache.at < 15000)) return statsArchiveCache.promise;
+    const entry = {uid, pending:true, at:0};
+    statsArchiveCache = entry;
+    entry.promise = Promise.resolve().then(()=>CloudSync.orderFileRequest(order,'ARCHIVE')).then(data=>{
+        entry.pending=false; entry.at=Date.now(); return data;
+    },error=>{if(statsArchiveCache===entry)statsArchiveCache=null;throw error;});
+    return entry.promise;
+}
 async function statsPage(range = null) {
+    const request = ++statsRequestSequence, navigation = navSeq;
     const prefKey='autodesk.stats.period.'+(CloudSync.currentUser()?.uid || 'local');
     if(statsPreferenceOwner!==prefKey){statsPreferenceOwner=prefKey;state.period='month';state.statsMonth='';state.statsCustomRange=null;try{const p=JSON.parse(localStorage.getItem(prefKey)||'{}');if(['today','yesterday','week','month','prevmonth','year','all','custom','monthSelect'].includes(p.period))state.period=p.period;if(/^\d{4}-\d{2}$/.test(p.month))state.statsMonth=p.month;if(/^\d{4}-\d{2}-\d{2}$/.test(p.range?.from)&&/^\d{4}-\d{2}-\d{2}$/.test(p.range?.to))state.statsCustomRange=p.range;}catch{}}
     if(!range && state.period==='custom' && state.statsCustomRange)range=state.statsCustomRange;
@@ -1856,9 +1870,13 @@ async function statsPage(range = null) {
 
     let q = '?from=' + range.from + '&to=' + range.to,
         s = await api('/stats' + q);
-    const earningRows=pitClientModeOn()?[]:await api('/orders'+q);
+    const earningRows=pitClientModeOn()?[]:(await api('/orders'+q)).filter(o=>o.status==='done'||o.status==='delivered');
+    if (request !== statsRequestSequence || navigation !== navSeq || state.page !== 'stats') return;
     state.firstDate = s.firstDate || '';
-    prepareContentMotion('stats', true);
+    // Statistics refreshes must not create animated glass compositing layers.
+    const statsContent = $('#content');
+    statsContent.dataset.motionPage = 'stats';
+    statsContent.classList.remove('page-enter', 'filter-update');
         
     const panel = (id, title, body, initial = false) => {
         let open = initial;
@@ -1874,7 +1892,7 @@ async function statsPage(range = null) {
         statCard('Broj naloga', s.totals.count) +
         statCard('Prosečno naplaćeno', fmt(s.totals.average)) +
         `</div></section>` +
-        (pitClientModeOn()?'':panel('earnings','Zarada po alatima',`<label>Valuta prikaza <select id="toolEarningsCurrency">${currencyOptions()}</select></label><p class="subtle">Završeni nalozi u izabranom periodu. Zarada = naplaćeno − potrošeno. Alat se automatski određuje iz ECU arhive, a ostala dijagnostika pripada OTOFIX-u.</p><div id="toolEarningsRows">Učitavanje ECU arhive…</div>`,true)) +
+        (pitClientModeOn()?'':panel('earnings','Zarada po alatima',`<label>Valuta prikaza <select id="toolEarningsCurrency">${currencyOptions()}</select></label><p class="subtle">Završeni nalozi u izabranom periodu. Zarada = naplaćeno − potrošeno. Alat se automatski određuje iz ECU arhive, a ostala dijagnostika pripada OTOFIX-u.</p><div id="toolEarningsRows" aria-busy="true"><p class="subtle stArchiveStatus" role="status">Učitavanje ECU arhive…</p></div>`,true)) +
         (pitClientModeOn()?'':panel('credits','Kupljeni krediti','<div id="creditPurchases">Učitavanje evidencije…</div>',true)) +
         panel('trend','Finansijsko kretanje',chart(s.trend,range),true) +
         `<div class="stColumns" data-st-layout="rankings">` + panel('makes','Najčešće servisirane marke',ranking(s.makes)) + panel('clients','Najaktivniji klijenti',ranking(s.active)) + `</div>` +
@@ -1887,10 +1905,11 @@ async function statsPage(range = null) {
     $('#content').querySelectorAll('[data-st-panel]').forEach(el => el.addEventListener('toggle', () => {try {localStorage.setItem('autodesk.stats.panel.' + el.dataset.stPanel, el.open?'1':'0');} catch {}}));
     if($('#toolEarningsCurrency')) {
         const out=$('#toolEarningsRows'), select=$('#toolEarningsCurrency');let archive=null;
-        const render=()=>{if(out.isConnected&&!pitClientModeOn()&&archive!==null)out.innerHTML=toolEarningsHtml(earningRows,archive);};
+        const active=()=>out.isConnected&&request===statsRequestSequence&&navigation===navSeq&&!pitClientModeOn();
+        const render=()=>{if(active()&&archive!==null){out.innerHTML=toolEarningsHtml(earningRows,archive);out.setAttribute("aria-busy","false");}};
         out.onclick=e=>{const b=e.target.closest('[data-earning-tool]');if(!b||archive===null||pitClientModeOn())return;const k=b.dataset.earningTool;const group=toolEarnings(earningRows,archive)[k];if(!group)return;const orders=[...group.orders].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));const d=pitDialog(earningTools[k]+' · '+orders.length+' naloga',`<div class="earningSummary"><span>${esc(fd(range.from))} – ${esc(fd(range.to))}</span><strong class="${group.charged>group.spent?'positiveText':'negativeText'}">${orderMoney(group.charged-group.spent)} <small>zarada</small></strong></div><div class="earningOrderList">${orders.map((o,i)=>`<section class="earningOrderCard"><div class="earningOrderTop"><span class="subtle">${esc(fd(o.date))}</span><button type="button" class="secondary" data-earning-order="${i}">${esc(o.order_number)} ›</button></div><h3>${esc(o.vehicle_name||'')}</h3><div class="subtle">${esc(o.client_name||'')}</div><p class="earningDescription">${esc(o.description||'')}</p>${earningMoney(o.charged_amount,o.spent_amount)}</section>`).join('')||'<p class="subtle">Nema naloga u ovom periodu.</p>'}</div>`);d.classList.add('earningDetailsDialog');d.querySelectorAll('[data-earning-order]').forEach(btn=>btn.onclick=()=>{if(pitClientModeOn()){d.close();return;}const o=orders[Number(btn.dataset.earningOrder)];d.close();viewOrder(o.id);});};
         select.onchange=e=>{setDisplayCurrency(e.target.value);render();};
-        (async()=>{try{let data=earningRows.length?await CloudSync.orderFileRequest(earningRows[0],'ARCHIVE'):[];if(data===null){data=[];for(const o of earningRows){if(!out.isConnected||pitClientModeOn())return;const files=await CloudSync.orderFileRequest(o,'LIST');const folder=String(o.id)+'_'+String(o.created_at||o.date||'').replace(/[^a-zA-Z0-9-]/g,'_');for(const f of files)data.push({...f,folder});}}if(!Array.isArray(data))throw Error('Arhiva nije dostupna.');archive=data;render();}catch(e){if(out.isConnected)out.textContent='Zarada po alatima nije dostupna: '+e.message;}})();
+        (async()=>{try{let data=earningRows.length?await statsArchiveFor(earningRows[0]):[];if(data===null){data=[];for(const o of earningRows){if(!active())return;const files=await CloudSync.orderFileRequest(o,'LIST');const folder=String(o.id)+'_'+String(o.created_at||o.date||'').replace(/[^a-zA-Z0-9-]/g,'_');for(const f of files)data.push({...f,folder});}}if(!Array.isArray(data))throw Error('Arhiva nije dostupna.');archive=data;render();}catch(e){if(active()){out.textContent='Zarada po alatima nije dostupna: '+e.message;out.setAttribute('aria-busy','false');}}})();
     }
     const tools=$('[data-st-panel="tools"]');tools.querySelector('button').onclick=async()=>{const b=tools.querySelector('button'),out=tools.querySelector('[data-tool-stats]');b.disabled=true;out.textContent='Učitavanje arhive…';try{const rows=await api('/orders'+q);const all=rows.length?await CloudSync.orderFileRequest(rows[0],'ARCHIVE'):[];if(!tools.isConnected||pitClientModeOn())return;if(!Array.isArray(all))throw Error('Zbirni pregled arhive nije dostupan.');const folders=new Set(rows.map(o=>String(o.id)+'_'+String(o.created_at||o.date||'').replace(/[^a-zA-Z0-9-]/g,'_')));const counts=new Map();for(const x of all){if(!folders.has(x.folder))continue;const label=/mmf2$/i.test(x.name)?'FLEX · BVFiles':'FoxFlash · STGFiles';counts.set(label,(counts.get(label)||0)+1);}out.innerHTML=ranking([...counts].map(([name,count])=>({name,count})))+'<p class="subtle">Broj fajlova prema ekstenziji; procena, ne potvrđena evidencija alata.</p>';}catch(e){out.textContent=e.message;}finally{b.disabled=false;}};
     wirePeriod(next => { if(state.period==='custom')state.statsCustomRange=next;try{localStorage.setItem(prefKey,JSON.stringify({period:state.period,month:state.statsMonth,range:state.statsCustomRange}));}catch{} return statsPage(next); });

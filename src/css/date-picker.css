@@ -61,3 +61,23 @@ html body .ad-date-picker .shared-select .vs-toggle svg {display:block!important
  }
  @media(max-width:360px){html[data-theme] body .ad-date-picker{padding:8px;}}
 }
+
+/* 4.5.0: translucent date fields throughout the application, including dialogs. */
+@media screen {
+ html[data-theme="dark"] { --date-field-glass:rgba(255,255,255,.035); --date-field-edge:rgba(255,255,255,.13); }
+ html[data-theme="light"] { --date-field-glass:rgba(255,255,255,.38); --date-field-edge:rgba(35,48,65,.16); }
+ html[data-theme] body input[type="date"],
+ html[data-theme] body #app #content input[type="date"],
+ html[data-theme] body :is(dialog,#modal,.modal) input[type="date"] {
+   background:var(--date-field-glass)!important;
+   border-color:var(--date-field-edge)!important;
+   box-shadow:none!important;
+   -webkit-backdrop-filter:none!important;
+   backdrop-filter:none!important;
+ }
+ html[data-theme] body input[type="date"]:focus,
+ html[data-theme] body #app #content input[type="date"]:focus,
+ html[data-theme] body :is(dialog,#modal,.modal) input[type="date"]:focus {
+   border-color:var(--accent)!important;
+ }
+}

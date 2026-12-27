@@ -808,7 +808,7 @@ html[data-theme] #app #content .ecu-search-host > .ecu-search-status {background
 
 /* Workspace 48: one glass surface per independent record, not per layout wrapper. */
 @media screen {
- html[data-theme] #app #content :is(#tableContainer:has(> .ad-service-grid),#tableContainer:has(> .ad-service-grid:not(:empty)),.stDetail[open]:has(#toolEarningsRows .earningToolCard),.pitDashSettings:has(.pit5-dash-option),.vs-engine-card:has(.vs-module-entry),.gain-detail-card:has(.gain-metric),.pit5-archive-vehicle[open]:has(> .pit-archive-order-card)) {
+ html[data-theme] #app #content :is(#tableContainer:has(> .ad-service-grid),#tableContainer:has(> .ad-service-grid:not(:empty)),.stDetail[data-st-panel="earnings"][open],.pitDashSettings:has(.pit5-dash-option),.vs-engine-card:has(.vs-module-entry),.gain-detail-card:has(.gain-metric),.pit5-archive-vehicle[open]:has(> .pit-archive-order-card)) {
   background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
  }
  html[data-theme] #app #content :is(#tableContainer:has(> .ad-service-grid),.vs-engine-card:has(.vs-module-entry),.gain-detail-card:has(.gain-metric)) {padding:0!important;}
@@ -1067,3 +1067,343 @@ html[data-theme] #app #content .pit5-ecu-archive .pit-archive-order-card .pit-ar
  html[data-theme] #app #content .pit5-ecu-archive .pit-archive-file-row > button:not(.pit-archive-hex-action) {grid-column:2;grid-row:1 / span 2;justify-self:end;}
  html[data-theme] #app #content .pit5-ecu-archive .pit-archive-file-size {grid-column:1;grid-row:2;}
 }
+
+/* Stable glass: opacity animations create temporary backdrop roots. Keep page
+   surfaces and their wrappers unanimated; chart and control feedback remains. */
+@media screen {
+  html[data-theme] #app #content.page-enter > *,
+  html[data-theme] #app #content.filter-update > *,
+  html[data-theme] #app #content > :is(.panel,.hero,.statsGrid,.kpis,.stPage),
+  html[data-theme] #app #content.page-enter :is(.statsGrid,.tlGrid,.kpis,.ordersTbl tbody) > *,
+  html[data-theme] #app #content .stPage :is(.stPanel,.stColumns,.credit-summary,.credit-summary > article) {
+    animation:none!important;
+  }
+}
+
+/* Engine specifications: clear glass, isolated from other catalog cards. */
+@media screen {
+ html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line {
+  --engine-divider:rgba(255,255,255,.13);
+  background:linear-gradient(115deg,rgba(255,255,255,.045),rgba(255,255,255,.012) 55%,rgba(255,255,255,.025))!important;
+  border:1px solid rgba(255,255,255,.15)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important;
+  backdrop-filter:blur(14px) saturate(115%);-webkit-backdrop-filter:blur(14px) saturate(115%);
+  grid-template-columns:minmax(145px,.8fr) minmax(0,2.2fr);gap:16px;padding:10px 16px;border-radius:14px;
+ }
+ html[data-theme=light] #app #content .vs-host .vs-engine-card .vs-variant-line {
+  --engine-divider:rgba(25,35,55,.13);
+  background:linear-gradient(115deg,rgba(255,255,255,.30),rgba(255,255,255,.08))!important;
+  border-color:rgba(25,35,55,.16)!important;
+ }
+ html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-card-head {flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;}
+ html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-title-wrap strong {font-size:23px;line-height:1.1;}
+ html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-power-pill {background:transparent!important;border:0!important;box-shadow:none!important;padding:0;color:var(--accent);font-weight:700;white-space:normal;}
+ html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta {grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:0;}
+ html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta .vs-detail-card {border-left:1px solid var(--engine-divider)!important;border-radius:0;padding:5px 10px 5px 38px;}
+ html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta .vs-detail-card::after {left:12px;}
+ @media(max-width:900px){
+  html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line {grid-template-columns:minmax(0,1fr);gap:10px;}
+  html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-card-head {flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+  html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta {border-top:1px solid var(--engine-divider);padding-top:8px;}
+  html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta .vs-detail-card:first-child {border-left:0!important;}
+ }
+ @media(max-width:480px){
+  html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line {padding:10px;}
+  html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+  html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta .vs-detail-card:nth-child(2) {grid-column:1/-1;grid-row:2;border-left:0!important;}
+ }
+ @media(prefers-reduced-transparency:reduce){html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line {background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+ html.ad-lite[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}
+
+/* Quotes and Bosch results: one clear glass surface, no stacked opaque panels. */
+@media screen {
+ html[data-theme] #app #content {--clear-record-glass:linear-gradient(115deg,rgba(255,255,255,.038),rgba(255,255,255,.009) 60%,rgba(255,255,255,.022));--clear-record-edge:rgba(255,255,255,.14);--clear-record-inner:rgba(255,255,255,.018);}
+ html[data-theme=light] #app #content {--clear-record-glass:linear-gradient(115deg,rgba(255,255,255,.30),rgba(255,255,255,.08));--clear-record-edge:rgba(25,35,55,.15);--clear-record-inner:rgba(255,255,255,.12);}
+ html[data-theme] #app #content .mc-workshop-page .pit5-quote-list .pit5-quote-card,
+ html[data-theme] #app #content .ecu-search-host .ecu-result-card {
+  background:var(--clear-record-glass)!important;border:1px solid var(--clear-record-edge)!important;border-radius:14px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055)!important;
+  backdrop-filter:blur(14px) saturate(115%)!important;-webkit-backdrop-filter:blur(14px) saturate(115%)!important;
+ }
+ html[data-theme] #app #content .ecu-search-host .ecu-result-card .vs-vehicle-header {background:transparent!important;box-shadow:none!important;border-bottom:1px solid var(--clear-record-edge)!important;}
+ html[data-theme] #app #content .ecu-search-host .ecu-result-card :is(.vs-bosch-number,.ecu-catalog-list .vs-details) {background:var(--clear-record-inner)!important;border:1px solid var(--clear-record-edge)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:10px;}
+ html[data-theme] #app #content .ecu-search-host .ecu-result-card .vs-details > div {background:transparent!important;box-shadow:none!important;}
+ html[data-theme] #app #content .mc-workshop-page .pit5-quote-card .pit5-actions button {background:transparent!important;box-shadow:none!important;}
+ html[data-theme] #app #content .mc-workshop-page .pit5-quote-card .pit5-actions button:hover {background:var(--site-glass-inset)!important;}
+ html.ad-lite[data-theme] #app #content :is(.mc-workshop-page .pit5-quote-list .pit5-quote-card,.ecu-search-host .ecu-result-card) {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ @media(prefers-reduced-transparency:reduce){html[data-theme] #app #content :is(.mc-workshop-page .pit5-quote-list .pit5-quote-card,.ecu-search-host .ecu-result-card) {background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+}
+
+/* Performance catalog: single clear glass surface, translucent table controls. */
+@media screen {
+ html[data-theme] #app #content .gain-host {
+  --gain-glass:linear-gradient(115deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 65%,rgba(255,255,255,.02));
+  --gain-edge:rgba(255,255,255,.13);--gain-inset:rgba(255,255,255,.025);--gain-hover:rgba(255,255,255,.055);
+ }
+ html[data-theme=light] #app #content .gain-host {
+  --gain-glass:linear-gradient(115deg,rgba(255,255,255,.32),rgba(255,255,255,.09));
+  --gain-edge:rgba(25,35,55,.15);--gain-inset:rgba(255,255,255,.16);--gain-hover:rgba(255,255,255,.38);
+ }
+ html[data-theme] #app #content .gain-host .gain-vehicle-card {
+  background:var(--gain-glass)!important;border:1px solid var(--gain-edge)!important;border-radius:14px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055)!important;
+  backdrop-filter:blur(14px) saturate(115%)!important;-webkit-backdrop-filter:blur(14px) saturate(115%)!important;
+ }
+ html[data-theme] #app #content .gain-host .gain-vehicle-card > .vs-vehicle-header {background:transparent!important;box-shadow:none!important;border-bottom:1px solid var(--gain-edge)!important;}
+ html[data-theme] #app #content .gain-host .gain-vehicle-card .gain-card-body {background:transparent!important;}
+ html[data-theme] #app #content .gain-host .gain-table-wrap {background:transparent!important;border-color:var(--gain-edge)!important;box-shadow:none!important;}
+ html[data-theme] #app #content .gain-host .gain-table :is(thead,tbody,tr,td) {background:transparent!important;box-shadow:none!important;}
+ html[data-theme] #app #content .gain-host .gain-table th {background:var(--gain-inset)!important;box-shadow:none!important;}
+ html[data-theme] #app #content .gain-host .gain-table :is(th,td) {border-color:var(--gain-edge)!important;}
+ html[data-theme] #app #content .gain-host .gain-table button.gain-engine-link {background:var(--gain-inset)!important;border:1px solid var(--gain-edge)!important;box-shadow:none!important;border-radius:9px;}
+ @media(hover:hover) and (pointer:fine){
+  html[data-theme] #app #content .gain-host .gain-table tbody tr:hover {background:var(--gain-hover)!important;}
+  html[data-theme] #app #content .gain-host .gain-table button.gain-engine-link:hover {background:var(--gain-hover)!important;border-color:var(--accent)!important;}
+ }
+ @media(max-width:760px){html[data-theme] #app #content .gain-host .gain-table tbody tr {background:var(--gain-inset)!important;border-color:var(--gain-edge)!important;}}
+ html.ad-lite[data-theme] #app #content .gain-host .gain-vehicle-card {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ @media(prefers-reduced-transparency:reduce){html[data-theme] #app #content .gain-host .gain-vehicle-card {background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+}
+
+/* Fuel dashboard: clear glass, compact ledger and readable metrics. */
+@media screen {
+ html[data-theme] #app #content .mc-fuel-page {
+  --fu-glass:linear-gradient(115deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 65%,rgba(255,255,255,.02));
+  --fu-edge:rgba(255,255,255,.13);--fu-rule:rgba(255,255,255,.075);--fu-inset:rgba(255,255,255,.025);--fu-hover:rgba(255,255,255,.055);
+ }
+ html[data-theme=light] #app #content .mc-fuel-page {--fu-glass:linear-gradient(115deg,rgba(255,255,255,.36),rgba(255,255,255,.12));--fu-edge:rgba(25,35,55,.16);--fu-rule:rgba(25,35,55,.10);--fu-inset:rgba(255,255,255,.20);--fu-hover:rgba(255,255,255,.42);}
+ html[data-theme] #app #content .mc-fuel-page > :is(.panel,.pvTabs) {
+  background:var(--fu-glass)!important;border:1px solid var(--fu-edge)!important;border-radius:14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.055)!important;backdrop-filter:blur(14px) saturate(115%)!important;-webkit-backdrop-filter:blur(14px) saturate(115%)!important;
+ }
+ html[data-theme] #app #content .mc-fuel-page .fuOverview .fuMetricItem {border-color:var(--fu-rule)!important;}
+ html[data-theme] #app #content .mc-fuel-page .fuOverview .fuMetricItem strong {font-size:clamp(17px,1.8vw,27px);font-weight:750;letter-spacing:-.035em;}
+ html[data-theme] #app #content .mc-fuel-page .fuOverview > .fuMetricGrid > .fuMetricItem:first-child strong {color:var(--accent);}
+ html[data-theme] #app #content .mc-fuel-page .fuExtra {border-color:var(--fu-rule)!important;}
+ html[data-theme] #app #content .mc-fuel-page :is(#fuList .tableWrap,.fuTbl,.fuTbl thead,.fuTbl tbody,.fuTbl td) {background:transparent!important;box-shadow:none!important;}
+ html[data-theme] #app #content .mc-fuel-page .fuTbl th {background:var(--fu-inset)!important;box-shadow:none!important;}
+ html[data-theme] #app #content .mc-fuel-page .fuTbl :is(th,td) {border-color:var(--fu-rule)!important;}
+ html[data-theme] #app #content .mc-fuel-page .fuTbl td.fAct button {background:transparent!important;box-shadow:none!important;}
+ html[data-theme] #app #content .mc-fuel-page .pvTabs button:not(.active) {background:transparent!important;border-color:transparent!important;}
+ @media(min-width:761px){
+  html[data-theme] #app #content .mc-fuel-page .fuTbl tbody tr {background:transparent!important;box-shadow:none!important;}
+  html[data-theme] #app #content .mc-fuel-page .fuTbl :is(th,td) {padding-block:8px!important;}
+  html[data-theme] #app #content .mc-fuel-page .fuTbl td.fAct button {min-height:32px;padding-block:5px;}
+ }
+ @media(hover:hover) and (pointer:fine){html[data-theme] #app #content .mc-fuel-page .fuTbl tbody tr:hover,html[data-theme] #app #content .mc-fuel-page .fuTbl td.fAct button:hover {background:var(--fu-hover)!important;}}
+ @media(max-width:760px){
+  html[data-theme] #app #content .mc-fuel-page .fuDetail[open]:has(#fuList) {background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;}
+  html[data-theme] #app #content .mc-fuel-page .fuTbl tbody tr {background:var(--fu-glass)!important;border:1px solid var(--fu-edge)!important;box-shadow:none!important;}
+  html[data-theme] #app #content .mc-fuel-page .fuOverview .fuMetricItem strong {font-size:18px;}
+ }
+ html.ad-lite[data-theme] #app #content .mc-fuel-page > :is(.panel,.pvTabs) {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ @media(prefers-reduced-transparency:reduce){html[data-theme] #app #content .mc-fuel-page > :is(.panel,.pvTabs),html[data-theme] #app #content .mc-fuel-page .fuTbl tbody tr {background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+}
+
+/* Private vehicles, tools and statistics: consistent clear glass surfaces. */
+@media screen {
+ html[data-theme] #app #content :is(.mc-service-page,.mc-tools-page,.stPage) {
+  --record-clear:linear-gradient(115deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 65%,rgba(255,255,255,.02));
+  --record-edge:rgba(255,255,255,.13);--record-rule:rgba(255,255,255,.075);--record-inset:rgba(255,255,255,.025);--record-hover:rgba(255,255,255,.055);
+ }
+ html[data-theme=light] #app #content :is(.mc-service-page,.mc-tools-page,.stPage) {
+  --record-clear:linear-gradient(115deg,rgba(255,255,255,.36),rgba(255,255,255,.12));--record-edge:rgba(25,35,55,.16);--record-rule:rgba(25,35,55,.10);--record-inset:rgba(255,255,255,.20);--record-hover:rgba(255,255,255,.42);
+ }
+ html[data-theme] #app #content :is(.mc-service-page,.mc-tools-page,.stPage) :is(.panel,.pvTabs,.tlCard,.tlStats .stat) {
+  background:var(--record-clear)!important;border:1px solid var(--record-edge)!important;border-radius:14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.055)!important;backdrop-filter:blur(14px) saturate(115%)!important;-webkit-backdrop-filter:blur(14px) saturate(115%)!important;
+ }
+ html[data-theme] #app #content .mc-service-page .pvStats > div,
+ html[data-theme] #app #content .stPage :is(.stMetrics .stat,.earningToolCard,.credit-summary > article),
+ html[data-theme] #app #content .mc-tools-page .tlExp {
+  background:var(--record-inset)!important;border:1px solid var(--record-rule)!important;box-shadow:none!important;border-radius:10px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html[data-theme] #app #content .mc-service-page .pvStats > div {padding:9px 11px!important;}
+ html[data-theme] #app #content :is(.mc-service-page,.mc-tools-page) .pvTabs button:not(.active) {background:transparent!important;border-color:transparent!important;}
+ html[data-theme] #app #content .mc-service-page :is(.pvTbl,.pvTbl thead,.pvTbl tbody,.pvTbl td,#pvTable,.tableWrap),
+ html[data-theme] #app #content .stPage :is(.stBody,.stColumns,.credit-summary,.tableWrap,table,thead,tbody,td),
+ html[data-theme] #app #content .mc-tools-page :is(.tlSummary,.tlDetail,.tlRows,.tlHead) {background:transparent!important;box-shadow:none!important;}
+ html[data-theme] #app #content :is(.mc-service-page,.stPage) th {background:var(--record-inset)!important;box-shadow:none!important;}
+ html[data-theme] #app #content :is(.mc-service-page,.stPage) :is(th,td),
+ html[data-theme] #app #content .mc-tools-page :is(.tlSummary,.tlRows > div),
+ html[data-theme] #app #content .stPage .stDetail > summary {border-color:var(--record-rule)!important;}
+ html[data-theme] #app #content :is(.mc-service-page,.mc-tools-page,.stPage) button.secondary {background:var(--record-inset)!important;box-shadow:none!important;}
+ @media(min-width:761px){
+  html[data-theme] #app #content :is(.mc-service-page,.stPage) tbody tr {background:transparent!important;box-shadow:none!important;}
+  html[data-theme] #app #content .mc-service-page .pvTbl :is(th,td) {padding-block:10px!important;}
+ }
+ @media(max-width:760px){html[data-theme] #app #content .mc-service-page .pvTbl tbody tr {background:var(--record-clear)!important;border:1px solid var(--record-edge)!important;box-shadow:none!important;}}
+ @media(hover:hover) and (pointer:fine){html[data-theme] #app #content :is(.mc-service-page,.mc-tools-page,.stPage) :is(button.secondary:hover,tbody tr:hover,.tlSummary:hover) {background:var(--record-hover)!important;}}
+ html.ad-lite[data-theme] #app #content :is(.mc-service-page,.mc-tools-page,.stPage) :is(.panel,.pvTabs,.tlCard,.tlStats .stat) {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ @media(prefers-reduced-transparency:reduce){html[data-theme] #app #content :is(.mc-service-page,.mc-tools-page,.stPage) :is(.panel,.pvTabs,.tlCard,.tlStats .stat,.pvTbl tbody tr) {background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+}
+
+/* Finance alignment and refined service price cards. */
+@media screen {
+ html[data-theme] #app #content .stPage .stMetrics {gap:10px!important;align-items:stretch;}
+ html[data-theme] #app #content .stPage .stMetrics .stat,
+ html[data-theme] #app #content .stPage .stMetrics .stat:first-child {padding:14px 16px 12px!important;display:grid!important;grid-template-rows:minmax(30px,auto) auto;align-content:start;gap:5px;min-width:0;}
+ html[data-theme] #app #content .stPage .stMetrics .stat label {margin:0!important;line-height:1.35;align-self:start;}
+ html[data-theme] #app #content .stPage .stMetrics .stat .bigNumber {margin:0!important;font-variant-numeric:tabular-nums;line-height:1.2;}
+ html[data-theme] #app #content .stPage .stMetrics .stat small:empty {display:none!important;}
+ html[data-theme] #app #content .stPage .ad-fin-metric {background:var(--record-inset)!important;border:1px solid var(--record-rule)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:12px 14px;}
+ html[data-theme] #app #content .stPage [data-st-panel="trend"] {backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important;}
+ html[data-theme] #app #content .ad-price-panel {--price-glass:linear-gradient(125deg,rgba(255,255,255,.035),rgba(255,255,255,.008));--price-edge:rgba(255,255,255,.13);--price-inset:rgba(255,255,255,.025);}
+ html[data-theme=light] #app #content .ad-price-panel {--price-glass:linear-gradient(125deg,rgba(255,255,255,.48),rgba(255,255,255,.16));--price-edge:rgba(25,35,55,.16);--price-inset:rgba(255,255,255,.25);}
+ html[data-theme] #app #content .ad-price-panel .ad-service-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:14px;}
+ html[data-theme] #app #content .ad-price-panel .ad-service-card {display:flex;flex-direction:column;gap:12px;padding:16px!important;background:var(--price-glass)!important;border:1px solid var(--price-edge)!important;border-radius:14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important;backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important;}
+ html[data-theme] #app #content .ad-price-panel .ad-service-heading {min-height:38px;gap:10px;}
+ html[data-theme] #app #content .ad-price-panel .ad-service-icon {flex:0 0 36px;height:36px;}
+ html[data-theme] #app #content .ad-price-panel .ad-service-price {margin-top:auto;padding:3px 0 0!important;gap:7px;background:transparent!important;border:0!important;box-shadow:none!important;}
+ html[data-theme] #app #content .ad-price-panel .ad-service-price strong {font-size:clamp(24px,2vw,32px);font-variant-numeric:tabular-nums;}
+ html[data-theme] #app #content .ad-price-panel .ad-service-actions {display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:8px;padding-top:10px;border-top:1px solid var(--price-edge);}
+ html[data-theme] #app #content .ad-price-panel .ad-service-actions button {min-height:36px;background:var(--price-inset)!important;box-shadow:none!important;}
+ @media(max-width:760px){html[data-theme] #app #content .stPage .stMetrics {grid-template-columns:repeat(2,minmax(0,1fr));}html[data-theme] #app #content .stPage .stMetrics .stat {padding:12px!important;}}
+ @media(max-width:540px){html[data-theme] #app #content .ad-price-panel .ad-service-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}html[data-theme] #app #content .ad-price-panel .ad-service-card {padding:10px!important;gap:9px;}html[data-theme] #app #content .ad-price-panel .ad-service-heading h4 {font-size:13px;}}
+ @media(max-width:350px){html[data-theme] #app #content .ad-price-panel .ad-service-grid {grid-template-columns:1fr;}}
+ html.ad-lite[data-theme] #app #content :is(.ad-price-panel .ad-service-card,.stPage [data-st-panel="trend"]) {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ @media(prefers-reduced-transparency:reduce){html[data-theme] #app #content :is(.ad-price-panel .ad-service-card,.stPage [data-st-panel="trend"],.stPage .ad-fin-metric) {background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+}
+
+/* Stable statistics glass: avoid transient rectangular compositor edges on refresh. */
+@media screen {
+ html[data-theme] #app #content .stPage,
+ html[data-theme] #app #content .stPage :is(.panel,.stColumns,.stBody,.stat,.ad-fin-metric,.earningToolCard,.credit-summary > article) {
+  animation:none!important;transition:none!important;will-change:auto!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html[data-theme] #app #content .stPage .panel {
+  background:var(--record-clear)!important;
+  box-shadow:none!important;
+ }
+ @media(prefers-reduced-transparency:reduce){
+  html[data-theme] #app #content .stPage .panel {background:var(--card)!important;}
+ }
+}
+
+/* Statistics: borderless outer surfaces, independent of selected date range. */
+@media screen {
+ html[data-theme] #app #content .stPage :is(.stPanel,.adDataPanel) {
+  border-color:transparent!important; box-shadow:none!important;
+  background:var(--record-clear)!important;
+ }
+ html[data-theme] #app #content .stPage :is(.stPanel,.adDataPanel,.stBody,.stColumns,.ad-fin,.ad-fin-plot,.ad-fin-metrics,.stMetrics),
+ html[data-theme] #app #content .stPage :is(.stPanel,.adDataPanel,.stBody,.stColumns) :is(div,article,details,section,table,thead,tbody,tr,td,th,summary,select,button) {
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  animation:none!important;transition:none!important;will-change:auto!important;
+ }
+ html[data-theme] #app #content .stPage .ad-fin-hit rect {fill:transparent!important;stroke:none!important;}
+ html[data-theme] #app #content .stPage .ad-fin-hit {outline:none!important;}
+ @media(prefers-reduced-transparency:reduce){html[data-theme] #app #content .stPage :is(.stPanel,.adDataPanel){background:var(--card)!important;}}
+}
+
+/* Keep archive loading and loaded surfaces identical; no conditional glass layer. */
+@media screen {
+ html[data-theme] #app #content .stPage .stDetail[data-st-panel="earnings"],
+ html[data-theme] #app #content .stPage .stDetail[data-st-panel="earnings"] > :is(summary,.stBody),
+ html[data-theme] #app #content .stPage #toolEarningsRows {background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ html[data-theme] #app #content .stPage #toolEarningsRows .earningToolCard {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;}
+ #toolEarningsRows .stArchiveStatus {grid-column:1/-1;margin:0;padding:12px 0;}
+}
+
+/* Calendar: clear glass surfaces, stable day grid and readable status tints. */
+@media screen {
+ html[data-theme="dark"] {--cal-neutral:rgba(255,255,255,.035);--cal-booked:rgba(57,132,229,.19);--cal-done:rgba(76,183,108,.17);--cal-off:rgba(214,93,101,.15);}
+ html[data-theme="light"] {--cal-neutral:rgba(255,255,255,.34);--cal-booked:rgba(57,132,229,.14);--cal-done:rgba(76,183,108,.15);--cal-off:rgba(214,93,101,.13);}
+ html[data-theme] #app #content :is(.pit5-calendar,.pit5-agenda,.pit5-dash-calendar) {background:var(--record-clear)!important;border:1px solid var(--record-edge)!important;border-radius:14px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ html[data-theme] #app #content .pit5-calendar-grid {background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ html[data-theme] #app #content .pit5-days .pit5-day {background:var(--cal-neutral)!important;border:1px solid var(--record-edge)!important;border-radius:9px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:none!important;transform:none!important;font-variant-numeric:tabular-nums;}
+ html[data-theme] #app #content .pit5-days .pit5-day.has-done {background:var(--cal-done)!important;border-color:var(--calendar-done-edge)!important;}
+ html[data-theme] #app #content .pit5-days .pit5-day:is(.has-booked,.has-both) {background:var(--cal-booked)!important;border-color:var(--calendar-booked-edge)!important;}
+ html[data-theme] #app #content .pit5-days .pit5-day.is-off {background:var(--cal-off)!important;border-color:var(--calendar-off-edge)!important;}
+ html[data-theme] #app #content .pit5-days .pit5-day.active {outline:2px solid var(--accent)!important;outline-offset:-2px!important;}
+ html[data-theme] #app #content .pit5-days .pit5-day:focus-visible {outline:2px solid var(--accent)!important;outline-offset:2px!important;}
+ html[data-theme] #app #content .pit5-days .pit5-day.is-today .pit5-day-number {text-decoration:underline;text-underline-offset:4px;}
+ html[data-theme] #app #content .pit5-days.ad-single-day .pit5-day {aspect-ratio:auto;min-height:76px;}
+ html[data-theme] #app #content :is(.pit5-agenda,.pit5-dash-calendar) .pit5-record {background:var(--cal-neutral)!important;border:1px solid var(--record-edge)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ html[data-theme] #app #content .pit5-agenda .empty {background:transparent!important;border-color:var(--record-edge)!important;box-shadow:none!important;}
+ html[data-theme] #app #content .pit5-calendar .ad-booked-count {color:var(--calendar-booked-text)!important;}
+ @media(prefers-reduced-transparency:reduce){html[data-theme] #app #content :is(.pit5-calendar,.pit5-agenda,.pit5-dash-calendar){background:var(--card)!important;}html[data-theme] #app #content .pit5-days .pit5-day.has-done{background:var(--calendar-done-fill)!important;}html[data-theme] #app #content .pit5-days .pit5-day:is(.has-booked,.has-both){background:var(--calendar-booked-fill)!important;}html[data-theme] #app #content .pit5-days .pit5-day.is-off{background:var(--calendar-off-fill)!important;}}
+}
+
+/* ECU search landing: compact, transparent and scoped to the empty query. */
+#app #content .ecu-search-host [hidden]{display:none!important;}
+html[data-theme] #app #content > .ecu-search-host.ecu-search-idle{max-width:850px;margin:clamp(24px,7vh,90px) auto 0!important;padding:clamp(18px,4vw,42px)!important;border:1px solid var(--site-glass-border)!important;border-radius:20px!important;background:color-mix(in srgb,var(--text) 3%,transparent)!important;box-shadow:none!important;gap:12px;}
+#content .ecu-search-hero{text-align:center;display:grid;justify-items:center;gap:9px;margin:0 0 15px;}
+#content .ecu-search-emblem{display:grid;place-items:center;width:68px;height:68px;border:1px solid var(--site-glass-border);border-radius:18px;color:var(--accent);background:color-mix(in srgb,var(--text) 4%,transparent);margin-bottom:8px;}
+
+#content .ecu-search-hero p{margin:0;}
+#content .ecu-search-host .ecu-start-overview{gap:22px;margin:4px 0 0;}
+#content .ecu-search-host .ecu-start-metrics{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:var(--muted);}
+#content .ecu-search-host .ecu-inline-metric strong{font:600 12px/1.5 var(--f-body);color:var(--text);}
+#content .ecu-search-host .ecu-start-guides{gap:24px;border-top:1px solid var(--site-glass-border);padding-top:20px;}
+#content .ecu-search-host .ecu-start-guide{border:0;padding:0;display:grid;grid-template-columns:26px 1fr;gap:5px 10px;align-content:start;}
+#content .ecu-search-host .ecu-start-guide h4{margin:0;align-self:center;}
+#content .ecu-search-host .ecu-start-guide p{grid-column:2;margin:0;}
+#content .ecu-guide-icon{color:var(--muted);}
+@media(max-width:600px){html[data-theme] #app #content > .ecu-search-host.ecu-search-idle{margin:12px auto 0!important;padding:18px!important;}#content .ecu-search-host .ecu-start-guides{grid-template-columns:1fr;gap:16px;}}
+
+/* ECU search: interruptible layout morph and staggered result entrance. */
+@media (prefers-reduced-motion:no-preference){
+ html[data-theme] #app #content > .ecu-search-host {transition:background-color 240ms ease,border-color 240ms ease!important;}
+ #app #content .ecu-search-host .ecu-result-motion {animation:ecuSearchReveal 360ms cubic-bezier(.22,1,.36,1) var(--vs-delay,0ms) backwards!important;}
+ @keyframes ecuSearchReveal {from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+}
+#app #content .ecu-search-host .ecu-motion-ghost {pointer-events:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+@media(prefers-reduced-motion:reduce){#app #content .ecu-search-host .ecu-result-motion{animation:none!important;}}
+
+/* Keep the glass surface separate from the landing content animation. */
+#content .ecu-search-hero{gap:12px;margin-bottom:12px;}
+#content .ecu-search-hero p{font-size:14px;line-height:1.5;}
+@media(prefers-reduced-motion:no-preference){
+ html[data-theme] #app #content > .ecu-search-host.ecu-search-idle{animation:ecuLandingSurface 480ms ease-out both!important;}
+ @keyframes ecuLandingSurface{from{border-color:transparent;background-color:transparent}to{border-color:var(--site-glass-border);background-color:color-mix(in srgb,var(--text) 3%,transparent)}}
+}
+
+/* ECU landing: open canvas, no outer card or decorative emblem. */
+html[data-theme] #app #content > .ecu-search-host.ecu-search-idle {background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;}
+#content .ecu-search-hero {margin:0 0 12px;}
+
+/* Minimal performance landing, matching ECU search. */
+#app #content .gain-host [hidden],#app #content .ecu-search-hero[hidden]{display:none!important;}
+html[data-theme] #app #content > .gain-host.gain-idle{max-width:850px;margin:clamp(24px,7vh,90px) auto 0!important;padding:clamp(18px,4vw,42px)!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;}
+#app #content .gain-host.gain-idle .gain-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin:0;}
+#app #content .gain-start{text-align:center;display:grid;gap:14px;padding-top:8px;}
+#app #content .gain-start p{margin:0;line-height:1.6;}
+#app #content .gain-start-stats{font-size:12px;}
+
+/* Desktop performance: stable filter slots and ECU-style guidance. */
+.gain-desktop-guides,.gain-picker-placeholder{display:none;}
+@media(min-width:1001px) and (hover:hover) and (pointer:fine){
+ html[data-theme] #app #content > .gain-host.gain-idle{max-width:1100px;}
+ #app #content .gain-host .gain-fields,#app #content .gain-host.gain-idle .gain-fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start;position:relative;z-index:40;}
+ #app #content .gain-host .gain-picker-placeholder{display:grid;gap:7px;min-width:0;}
+ #app #content .gain-host .gain-picker-placeholder input{width:100%;min-width:0;min-height:46px;opacity:.45;background:transparent;}
+ #app #content .gain-host .vs-picker,#app #content .gain-host .vs-picker .vs-input{animation:none!important;}
+ #app #content .gain-host .vs-options:not([hidden]){animation:gainMenuFade .22s ease-out both; border-radius:10px;}
+ #app #content .gain-host .gain-start > p{display:none;}
+ #app #content .gain-host .gain-desktop-guides{display:grid;gap:22px;}
+ .gain-inline-metrics{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12px;}
+ .gain-inline-metrics strong{color:var(--text);font-weight:600;}
+ .gain-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;border-top:1px solid var(--site-glass-border);padding-top:20px;text-align:left;}
+ .gain-guide-item{display:grid;grid-template-columns:26px 1fr;gap:5px 10px;align-content:start;}
+ .gain-guide-item h4{margin:0;align-self:center;font:700 15px/1.4 var(--f-body);}
+ .gain-guide-item p{grid-column:2;}
+ .gain-guide-icon{color:var(--muted);}
+ @keyframes gainMenuFade{from{opacity:0}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){#app #content .gain-host .vs-options:not([hidden]){animation:none!important;}}
+
+/* Shared responsive catalog landing guides. */
+#app #content .gain-desktop-guides{display:grid;gap:22px;}
+#app #content .gain-inline-metrics{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12px;}
+#app #content .gain-inline-metrics strong{color:var(--text);font-weight:600;}
+#app #content .gain-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;border-top:1px solid var(--site-glass-border);padding-top:20px;text-align:left;}
+#app #content .gain-guide-item{display:grid;grid-template-columns:26px minmax(0,1fr);gap:5px 10px;align-content:start;}
+#app #content .gain-guide-item h4{margin:0;align-self:center;font:700 15px/1.4 var(--f-body);}
+#app #content .gain-guide-item p{grid-column:2;margin:0;line-height:1.6;}
+#app #content .gain-guide-icon{color:var(--muted);}
+html[data-theme] #app #content > .mc-vehicle-catalog.vehicle-idle{max-width:1100px;margin:clamp(20px,5vh,65px) auto 0!important;padding:clamp(12px,3vw,32px)!important;}
+html[data-theme] #app #content > .mc-vehicle-catalog > .vs-filters{background:transparent!important;border:0!important;box-shadow:none!important;padding:0;}
+#app #content .mc-vehicle-catalog [hidden]{display:none!important;}
+#app #content .vehicle-start{display:grid;gap:22px;padding-top:8px;}
+@media(max-width:600px){#app #content .gain-guide-grid{grid-template-columns:1fr;gap:16px;}#app #content .gain-inline-metrics{gap:8px 14px;}}

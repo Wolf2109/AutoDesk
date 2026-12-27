@@ -112,7 +112,7 @@ const VehicleSearch = (() => {
     wrap.addEventListener('pointerdown',()=>{for(const other of parent.querySelectorAll('.vs-picker.is-open'))if(other!==wrap)other.vsClose?.();});
     wrap.vsClose=close;
     // Sledeći korak: na računaru se odmah može kucati, na telefonu se samo otvara lista.
-    wrap.vsOpen=()=>{show('');if(desktopTyping())input.focus({preventScroll:true});};
+    wrap.vsOpen=(focusInput=true)=>{show('');if(focusInput&&desktopTyping())input.focus({preventScroll:true});};
     wrap.vsType=()=>{if(desktopTyping())wrap.vsOpen();};
     input.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();close();return;}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!open)show('');if(!matches.length)return;active=active<0?(e.key==='ArrowDown'?0:matches.length-1):Math.max(0,Math.min(matches.length-1,active+(e.key==='ArrowDown'?1:-1)));[...list.children].forEach((b,i)=>b.classList.toggle('vs-active',i===active));input.setAttribute('aria-activedescendant',list.children[active].id);list.children[active]?.scrollIntoView({block:'nearest'});}if(e.key==='Enter'&&open){e.preventDefault();if(active>=0)select(matches[active]);else if(matches.length===1)select(matches[0]);}};
     const line=el('div','vs-input');line.append(selectedLogo,input,toggle);wrap.append(lab,line,list);parent.append(wrap);input.value=committed===null?'':display(committed);updateLogo();return wrap;
@@ -221,6 +221,21 @@ const VehicleSearch = (() => {
     function updateModuleTabs(){buttons.forEach((b,i)=>{const active=moduleTypes[i]===type;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});}
     const fuelTabs=el('div','vs-fuel-tabs');fuelTabs.hidden=true;host.insertBefore(fuelTabs,results);
 
+    const intro=el('div','gain-start vehicle-start'), metrics=el('div','gain-inline-metrics'), guides=el('div','gain-guide-grid');
+    for(const [title,description,path] of [
+      ['Izbor vozila','Izaberi kategoriju, marku, model i generaciju vozila.','<path d="m5 17-1-5 2-5h12l2 5-1 5M4 12h16M7 17v2m10-2v2M7 15h2m6 0h2"/>'],
+      ['Pretraga računara','Izaberi tip računara ili unesi oznaku motora, model ECU ili TCM računara.','<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/>']]){
+      const item=el('div','gain-guide-item'),icon=el('span','gain-guide-icon');
+      icon.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+      item.append(icon,el('h4','',title),el('p','subtle',description));guides.append(item);
+    }
+    intro.append(metrics,guides);host.insertBefore(intro,fuelTabs);info.hidden=true;
+    function updateLanding(idle){
+      const changed=host.classList.contains('vehicle-idle')!==idle;
+      host.classList.toggle('vehicle-idle',idle);intro.hidden=!idle;results.hidden=idle;
+      if(idle){const scoped=rows.filter(r=>vehicleCategory(r)===category);metrics.replaceChildren();for(const [n,label] of [[unique(scoped,'Brand').length,srCount(unique(scoped,'Brand').length,'marka','marke','marki')],[scoped.length,srCount(scoped.length,'zapis','zapisa','zapisa')]]){const metric=el('span');metric.append(el('strong','',n.toLocaleString('sr-Latn')),document.createTextNode(' '+label));metrics.append(metric);}}
+      if(changed&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){const target=idle?intro:results;target.animate?.([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});}
+    }
     function vehicleRows(){return rows.filter(r=>vehicleCategory(r)===category&&(brand===null||(r.Brand||'')===brand)&&(model===null||(r.Model||'')===model)&&(version===null||(r.Version||'')===version));}
     const MIN_QUERY=2, PAGE_SIZE=30, DEBOUNCE_MS=250;
     let timer=null, cache={key:null,found:null,groups:null};
@@ -233,7 +248,8 @@ const VehicleSearch = (() => {
     function refresh(){
       clearTimeout(timer);
       const q=search.value.trim(), complete=version!==null;
-      if(!complete&&!q){fuelTabs.hidden=true;results.replaceChildren(el('p','subtle','Izaberi vozilo ili unesi pojam za pretragu.'));return;}
+      updateLanding(!complete&&!q);
+      if(!complete&&!q){fuelTabs.hidden=true;results.replaceChildren();return;}
       if(!complete&&q.length<MIN_QUERY){fuelTabs.hidden=true;results.replaceChildren(el('p','subtle',`Unesi bar ${MIN_QUERY} znaka.`));return;}
       fuelTabs.hidden=false;
       const {groups}=computeGroups(q);
@@ -382,7 +398,7 @@ const VehicleSearch = (() => {
         return card;
       }
     }
-    function openNext(wrap){wrap.vsOpen();}
+    function openNext(wrap){wrap.vsOpen(false);}
     function setup(){
       updateModuleTabs();
       const brandIds=new Map(vehicleRows().map(r=>[r.Brand,r.brand_id]));

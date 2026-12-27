@@ -42,7 +42,7 @@ const Workspace31 = (() => {
       const client=state.clients.find(x=>String(x.id)===String(id)) || (await api('/clients')).find(x=>String(x.id)===String(id));
       if(!client){toast('Klijent nije pronađen.');return;}
       const allVehicles=state.vehicles?.length?state.vehicles:await api('/vehicles');
-      const vehicles=allVehicles.filter(v=>String(v.client_id)===String(id));
+      const vehicles=sortVehiclesByInsertion(allVehicles.filter(v=>String(v.client_id)===String(id))).reverse();
       const orders=await api('/orders?client_id='+encodeURIComponent(id));
       const totalCharged=orders.reduce((n,o)=>n+Number(o.charged_amount||0),0);
       const lastVisit=orders.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0]?.date;
