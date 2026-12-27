@@ -1,6 +1,10 @@
-# AutoDesk
+## MotorCore OS 4.4.0
 
-**AutoDesk** je aplikacija za upravljanje evidencijom auto radionice, radnim nalozima, klijentima, vozilima, dijagnostikom i servisnom istorijom. Obuhvata i zasebne evidencije ličnih vozila, goriva, dijagnostičkih alata i licenci.
+Novo izdanje: grafitne ikonice, novi centar za preuzimanje i rebrendirani priručnik. Interni identifikatori i nazivi instalacionih paketa ostaju kompatibilni.
+
+# MotorCore OS
+
+**MotorCore OS** je aplikacija za upravljanje evidencijom auto radionice, radnim nalozima, klijentima, vozilima, dijagnostikom i servisnom istorijom. Obuhvata i zasebne evidencije ličnih vozila, goriva, dijagnostičkih alata i licenci.
 
 Dostupna je kao web aplikacija, instalabilna PWA i Android aplikacija zasnovana na Capacitor-u.
 

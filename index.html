@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="./src/css/light-theme.css">
     <link rel="stylesheet" href="./src/css/motion.css?v=47">
     <link rel="stylesheet" href="./src/css/overhaul.css?v=18">
-    <link rel="stylesheet" href="./src/css/workshop.css?v=47">
+    <link rel="stylesheet" href="./src/css/workshop.css?v=50">
     <link rel="stylesheet" href="./src/css/workspace31.css?v=glass2">
     <link rel="stylesheet" href="./src/css/tidy.css?v=7">
     <script src="./src/js/theme.js"></script>
@@ -49,8 +49,50 @@
         }
         #boot.done .bootProgress::after { animation: none; }
         @media (prefers-reduced-motion: reduce) { #boot, #boot .bootInner { transition: none; } #boot.done .bootInner { transform: none; } }
+    
+        /* Splash dashboard — isolated from application cards. */
+        html #boot { background: #111216; color: #f5f5f7; }
+        html #boot::before { background: radial-gradient(ellipse at 50% 36%, #371b22 0%, transparent 48%), linear-gradient(145deg,#181a20,#101114 72%); }
+        #boot::after { content: ''; position: absolute; inset: 18px; border: 1px solid #ffffff0b; border-radius: 18px; pointer-events: none; z-index: -1; }
+        #boot .bootInner { width: min(100%, 390px); max-width: 390px; }
+        #boot .bootMark { width: 104px; height: 104px; margin-bottom: 24px; border: 1px solid #ffffff19; border-radius: 28px; background: linear-gradient(145deg,#2c252a,#1b1c21); box-shadow: 0 16px 48px #0005; }
+        #boot .bootLogo { width: 78px; }
+        #boot .bootBrand { font: 800 clamp(25px, 6.5vw, 54px)/.95 var(--f-display, Arial, sans-serif); letter-spacing: .025em; color: #f5f5f7; }
+        #boot .bootBrand span { color: #ef3948; }
+        #boot .bootCaption { margin-top: 15px; font: 600 12px/1.5 var(--f-body, Arial, sans-serif); letter-spacing: .12em; color: #d5d5da; }
+        #boot .bootSubtitle { margin-top: 5px; font: 500 10px/1.5 var(--f-body, Arial, sans-serif); letter-spacing: .18em; text-transform: uppercase; color: #a6a8b0; }
+        #boot .bootProgress { width: min(220px, 80%); height: 3px; margin: 34px 0 12px; background: #ffffff20; }
+        #boot .bootProgress::after { background: linear-gradient(90deg,#c51d32,#ff5260); }
+        html #boot #bootText { color: #b6b8c1; }
+        #boot .bootVersion { position: absolute; bottom: max(32px, env(safe-area-inset-bottom)); color: #a6a8b0; font: 600 10px/1.5 var(--f-body, Arial, sans-serif); letter-spacing: .2em; }
+        html[data-theme=light] #boot { background: #f3f4f7; color: #20232b; }
+        html[data-theme=light] #boot::before { background: radial-gradient(ellipse at 50% 36%, #f7dce0, transparent 48%), linear-gradient(145deg,#fff,#e9ebf0); }
+        html[data-theme=light] #boot .bootBrand { color: #20232b; }
+        html[data-theme=light] #boot .bootCaption, html[data-theme=light] #boot .bootSubtitle, html[data-theme=light] #boot #bootText, html[data-theme=light] #boot .bootVersion { color: #565b66; }
+        html[data-theme=light] #boot .bootProgress { background: #d8dbe2; }
+        html[data-theme=light] #boot::after { border-color: #20232b12; }
+        @media(max-height:480px) { #boot .bootMark { width: 72px; height: 72px; margin-bottom: 12px; } #boot .bootLogo { width: 54px; } #boot .bootProgress { margin-top: 16px; } #boot .bootVersion { bottom: 8px; } }
+    
+        html #boot { background:#101114; }
+        html #boot::before, #boot::after { display:none; }
+        #boot .bootInner { width:min(100%,760px); max-width:760px; box-sizing:border-box; background:#17181c; border-radius:18px; padding:28px 20px 20px; }
+        #boot .bootMark { width:76px; height:48px; margin-bottom:12px; border:0; border-radius:0; background:none; box-shadow:none; }
+        #boot .bootLogo { width:70px; }
+        #boot .bootBrand { font:800 clamp(24px,5vw,36px)/1.15 Arial,sans-serif; letter-spacing:0; }
+        #boot .bootSubtitle { margin-top:10px; letter-spacing:.04em; font:500 12px/1.4 Arial,sans-serif; }
+        #boot .bootDivider { width:100%; height:1px; background:#ffffff24; margin:18px 0; }
+        #boot .bootDeveloper { color:#a6a8b0; font:400 12px/1.4 Arial,sans-serif; }
+        #boot .bootCaption { margin-top:10px; font:700 15px/1.4 Arial,sans-serif; letter-spacing:0; }
+        #boot .bootVersion { position:static; margin-top:10px; font:400 9px/1.4 Arial,sans-serif; letter-spacing:.03em; }
+        #boot .bootProgress { margin:18px 0 8px; }
+        #boot #bootText { margin:0; font-size:10px; }
+        html[data-theme=light] #boot .bootInner { background:#fff; }
+        html[data-theme=light] #boot .bootDivider { background:#20232b22; }
+        html[data-theme=light] #boot .bootDeveloper { color:#565b66; }
+        @media(max-height:480px) { #boot .bootInner { padding:12px; } #boot .bootMark { height:30px; margin-bottom:5px; } #boot .bootLogo { width:48px; } #boot .bootDivider { margin:8px 0; } #boot .bootProgress { margin:8px 0 4px; } }
+
     </style>
-    <title>AutoDesk | Radionica</title>
+    <title>MotorCore OS | Radionica</title>
 </head>
 <body>
     <div id="boot" role="status" aria-live="polite">
@@ -58,12 +100,17 @@
             <div class="bootMark" aria-hidden="true">
                 <img class="bootLogo" src="./assets/images/logo-mark.png" alt="">
             </div>
-            <strong class="bootBrand" translate="no">Auto dijagnostika <em>Lazarević</em></strong>
-            <span class="bootCaption">AutoDesk · Evidencija radionice</span>
+            <strong class="bootBrand" translate="no">MOTOR<span>CORE</span> OS</strong>
+            <span class="bootSubtitle">Workshop Management System</span>
+            <div class="bootDivider" aria-hidden="true"></div>
+            <span class="bootDeveloper">Developed by</span>
+            <span class="bootCaption">Auto Dijagnostika Lazarević</span>
+            <span class="bootVersion">VERSION 4.4</span>
             <div class="bootProgress" aria-hidden="true"></div>
             <p id="bootText">Pokretanje aplikacije…</p>
             <p id="bootHint" class="bootHint"></p>
             <button id="bootRetry" class="secondary hidden" type="button">Osveži stranicu</button>
+
         </div>
     </div>
     <script>
@@ -153,17 +200,17 @@
     <script src="./src/js/ecu-label.js"></script>
     <script src="./src/js/ecu-search.js"></script>
     <link rel="stylesheet" href="./src/css/performance.css">
-    <script src="./src/js/performance.js"></script>
+    <script src="./src/js/performance.js?v=2"></script>
     <script src="./src/js/update-config.js"></script>
     <script src="./src/js/updates.js"></script>
-    <link rel="stylesheet" href="./src/css/downloads.css">
+    <link rel="stylesheet" href="./src/css/downloads.css?v=440">
     <link rel="stylesheet" href="./src/css/consistent-ui.css?v=21">
     <link rel="stylesheet" href="./src/css/daily-ux.css?v=4">
     <link rel="stylesheet" href="./src/css/mobile-no-hover.css?v=2">
     <link rel="stylesheet" href="./src/css/cards.css?v=36">
     <link rel="stylesheet" href="./src/css/modal-scroll.css?v=7">
-    <link rel="stylesheet" href="./src/css/glass-theme.css?v=10">
-    <script src="./src/js/downloads.js"></script>
+    <link rel="stylesheet" href="./src/css/glass-theme.css?v=440">
+    <script src="./src/js/downloads.js?v=440"></script>
     <script src="./src/js/motion.js" defer></script>
     <script src="./src/js/dropdowns.js" defer></script>
     <script src="./src/js/hex-editor.js" defer></script>
@@ -171,7 +218,7 @@
     <script src="./src/js/polish.js" defer></script>
     <script src="./src/js/workspace31.js" defer></script>
     <script src="./src/js/drag-ui.js" defer></script>
-    <script src="./src/js/app.js" defer></script>
+    <script src="./src/js/app.js?v=pricecards1" defer></script>
     <link rel="stylesheet" href="./src/css/date-picker.css?v=432">
     <script src="./src/js/date-picker.js" defer></script>
 </body>

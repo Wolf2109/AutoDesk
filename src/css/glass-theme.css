@@ -77,7 +77,7 @@
   html[data-theme] :is(#sidebar nav,#dailyNav) button.active svg {
     color:var(--accent)!important;
   }
-  html[data-theme] :is(#sidebarCompactToggle,#sidebar .sidefoot,#sidebar .sidebarPartner) {
+  html[data-theme] :is(#sidebarCompactToggle,#sidebar .sidefoot) {
     background:var(--site-glass-inset)!important;
     border-color:var(--site-glass-border)!important;
   }
@@ -560,3 +560,107 @@
     border-inline-start:0!important;
   }
 }
+
+/* Performance detail only — compact comparison layout. */
+html[data-theme] #app #content .gain-detail-card {border-color:var(--line-strong)!important;box-shadow:none!important;}
+html[data-theme] #app #content .gain-detail-card .vs-vehicle-header {padding:14px 18px;gap:16px;}
+html[data-theme] #app #content .gain-detail-card .vs-vehicle-identity h4 {font-size:clamp(24px,3vw,34px);line-height:1.05;}
+html[data-theme] #app #content .gain-detail-card .gain-card-body {padding:16px;gap:14px;}
+.gain-detail-card .gain-specs {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);}
+.gain-detail-card .gain-specs > div {display:grid;gap:5px;min-width:0;}
+html[data-theme] #app #content .gain-detail-card .gain-ecu {background:transparent!important;border:0!important;box-shadow:none!important;padding:0 0 0 14px;border-left:1px solid var(--line)!important;border-radius:0;gap:5px;}
+html[data-theme] #app #content .gain-detail-card .gain-metric {background:var(--card-hi)!important;box-shadow:none!important;border:1px solid var(--line-strong)!important;padding:18px;gap:12px;}
+.gain-detail-card .gain-metric h3 {font:700 13px/1.4 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+html body .gain-detail-card .gain-values {gap:0;}
+html body .gain-detail-card .gain-values > div {background:transparent!important;border:0!important;border-radius:0;padding:4px 12px 4px 0;gap:7px;}
+html body .gain-detail-card .gain-values > div:last-child {border-left:1px solid var(--line)!important;padding:4px 0 4px 16px;}
+html body .gain-detail-card .gain-values strong {font-size:clamp(24px,3vw,40px);line-height:1.1;}
+.gain-detail-card .gain-delta {justify-self:start;border-radius:6px;padding:6px 10px;background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums;}
+.gain-detail-card .gain-delta.negativeText {color:var(--text);}
+html[data-theme] #app #content .gain-detail-card .gain-bar-row {background:transparent!important;border:0!important;box-shadow:none!important;padding:0;margin:0;grid-template-columns:62px minmax(0,1fr) 44px;gap:10px;}
+.gain-detail-card .gain-bar-row small:last-child {text-align:right;font-variant-numeric:tabular-nums;}
+html[data-theme] #app #content .gain-detail-card .gain-track {height:7px;box-shadow:none!important;background:var(--line)!important;}
+html[data-theme] #app #content .gain-detail-card .gain-fill {box-shadow:none!important;}
+.gain-detail-card .gain-export-actions {padding-top:2px;}
+@media(max-width:760px){html[data-theme] #app #content .gain-detail-card .gain-card-body {padding:10px;gap:10px;}html[data-theme] #app #content .gain-detail-card .gain-metric {padding:14px;}.gain-detail-card .gain-metrics {grid-template-columns:minmax(0,1fr);}.gain-detail-card .gain-specs {padding:8px 4px;gap:8px;}.gain-detail-card .gain-specs h2 {font-size:1rem!important;}.gain-detail-card .gain-ecu strong {font-size:13px;}html body .gain-detail-card .gain-values strong {font-size:clamp(22px,6vw,34px);}}
+
+/* Performance dashboard v2: isolated to selected engine detail. */
+html[data-theme] #app #content .gain-detail-card {border:1px solid var(--line)!important;background:var(--card)!important;border-radius:18px;}
+html[data-theme] #app #content .gain-detail-card .vs-vehicle-header {background:transparent!important;border-bottom:1px solid var(--line);padding:22px 24px;}
+html[data-theme] #app #content .gain-detail-card .gain-card-body {padding:22px;gap:20px;}
+html[data-theme] #app #content .gain-detail-card .gain-specs {padding:0 0 18px;gap:20px;}
+html[data-theme] #app #content .gain-detail-card .gain-metrics {gap:16px;}
+html[data-theme] #app #content .gain-detail-card .gain-metric {display:grid;align-content:start;gap:20px;padding:22px;background:var(--card-hi)!important;border:1px solid var(--line)!important;border-radius:14px;box-shadow:none!important;min-width:0;}
+.gain-dashboard-head {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.gain-dashboard-head h3 {margin:0!important;font:700 13px/1.4 var(--f-body)!important;letter-spacing:.12em;color:var(--muted);}
+.gain-dashboard-percent {color:var(--accent);font-weight:800;font-size:14px;white-space:nowrap;}
+.gain-dashboard-values {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;}
+.gain-dashboard-value {min-width:0;display:grid;gap:6px;}
+.gain-dashboard-value.stage {text-align:right;}
+.gain-dashboard-number {display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;}
+.gain-dashboard-value.stage .gain-dashboard-number {justify-content:flex-end;color:var(--accent);}
+.gain-dashboard-number strong {font:800 clamp(30px,4vw,56px)/1 var(--f-display);letter-spacing:-.035em;font-variant-numeric:tabular-nums;}
+.gain-dashboard-number span {font-size:13px;font-weight:700;}
+.gain-dashboard-arrow {color:var(--muted);font-size:24px;}
+.gain-dashboard-graph {display:grid;gap:12px;}
+.gain-dashboard-bar {display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;align-items:center;}
+.gain-dashboard-track {height:12px;background:var(--line);border-radius:3px;overflow:hidden;}
+.gain-dashboard-fill {height:100%;border-radius:3px;background:var(--muted);}
+.gain-dashboard-fill.stage {background:var(--accent);}
+.gain-dashboard-footer {display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;}
+.gain-dashboard-footer strong {color:var(--text);font-size:18px;white-space:nowrap;}
+@media(max-width:760px){html[data-theme] #app #content .gain-detail-card .vs-vehicle-header {padding:14px;}html[data-theme] #app #content .gain-detail-card .gain-card-body {padding:12px;gap:12px;}html[data-theme] #app #content .gain-detail-card .gain-metric {padding:16px;gap:16px;} .gain-dashboard-number strong {font-size:clamp(28px,8vw,44px);} .gain-dashboard-values {gap:8px;} .gain-dashboard-footer strong {font-size:16px;}}
+
+/* Catalog refinement — scoped to vehicle search and the performance ECU label. */
+html[data-theme] #app #content .gain-detail-card .gain-ecu {border-left:0!important;padding-left:0!important;}
+html[data-theme] #app #content .vs-host .vs-engine-card :is(.vs-vehicle-identity,.vs-module-identity,.vs-engine-title-wrap,.vs-engine-heading) {border-left:0!important;padding-left:0!important;}
+html[data-theme] #app #content .vs-host .vs-engine-card :is(.vs-engine-title-wrap,.vs-engine-heading)::before {content:none!important;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-vehicle-header {padding:12px 16px;gap:14px;background:linear-gradient(110deg,var(--accent-soft),transparent 55%),var(--card);}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-grid {padding:10px 12px 0;gap:10px;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line {padding:12px;border:1px solid var(--line);background:var(--card);box-shadow:none;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-engine-meta {gap:8px;border:0;background:transparent;margin-top:10px;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-engine-meta .vs-detail-card {border:1px solid var(--line)!important;border-radius:10px;background:var(--card-hi);min-height:62px;padding-block:10px;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-section-heading {padding:14px 14px 6px;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-engine-heading {margin:0;font-size:16px;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-module-list {grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-module-summary {min-height:80px;padding:12px;gap:12px;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-module-summary .vs-ecu-brand-logos {flex:0 0 88px;width:88px;min-height:48px;padding:4px;border:0;box-shadow:none;background:transparent;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-module-summary .vs-ecu-brand-logos img {height:32px;object-fit:contain;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-module-summary .vs-ecu-brand-logos:has(img+img) img {height:19px;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-module-model {font-size:17px;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-module-actions {margin-left:auto;flex:none;}
+@media(max-width:560px){html[data-theme] #app #content .vs-host .vs-engine-card .vs-module-list {grid-template-columns:minmax(0,1fr);}html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-grid {padding-inline:8px;}html[data-theme] #app #content .vs-host .vs-engine-card .vs-module-summary .vs-ecu-brand-logos {flex-basis:68px;width:68px;}}
+
+/* Compact engine variants only; preserve all catalog values and module behavior. */
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-grid {padding:8px 12px 0;gap:6px;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line {display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,2.3fr);align-items:center;gap:12px;padding:8px 12px;border-radius:10px;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-card-head {display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px 10px;min-width:0;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-title-wrap strong {font-size:17px;line-height:1.25;overflow-wrap:anywhere;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-power-pill {font-size:12px;padding:3px 7px;line-height:1.3;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin:0;padding:0;border:0;background:transparent;min-width:0;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta .vs-detail-card {grid-column:auto;min-width:0;min-height:0;padding:4px 0 4px 27px;gap:2px;border:0!important;background:transparent;box-shadow:none;overflow:visible;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta .vs-detail-card::before {content:none;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta .vs-detail-card::after {left:2px;width:17px;height:17px;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta dt {font-size:11px;line-height:1.3;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta dd {font-size:13px;line-height:1.35;overflow-wrap:anywhere;white-space:normal;}
+html[data-theme] #app #content .vs-host .vs-engine-card .vs-section-heading {padding:10px 14px 5px;}
+@media(max-width:900px){html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line {grid-template-columns:minmax(0,1fr);gap:5px;}html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-card-head {justify-content:space-between;}}
+@media(max-width:480px){html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-grid {padding-inline:8px;}html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line {padding:8px;}html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;}html[data-theme] #app #content .vs-host .vs-engine-card .vs-variant-line .vs-engine-meta .vs-detail-card:nth-child(2) {grid-column:1/-1;grid-row:2;}}
+
+/* Compact service price cards; scoped to the price list. */
+#content .ad-service-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;}
+html[data-theme] #app #content .ad-service-card {padding:13px 14px;gap:10px;border-top-width:1px;box-shadow:inset 0 1px 0 var(--site-glass-highlight)!important;background-image:none!important;}
+#content .ad-service-heading {min-height:34px;gap:9px;}
+#content .ad-service-heading h4 {font-size:15px;line-height:1.25;}
+#content .ad-service-icon {flex-basis:34px;height:34px;border-radius:9px;}
+#content .ad-service-icon svg {width:19px;height:19px;}
+#content .ad-service-price {display:flex;flex-direction:row;align-items:baseline;gap:6px;padding:2px 0 0;border:0;background:none;}
+#content .ad-service-price strong {font-size:30px;line-height:1.1;}
+#content .ad-service-price span {font-size:12px;letter-spacing:.04em;}
+#content .ad-service-actions {border:0;padding-top:0;gap:6px;}
+#content .ad-service-actions button {min-height:34px;padding:5px 9px;font-size:12px;}
+#content .ad-service-actions .danger {flex-basis:36px;padding:0;}
+@media(max-width:480px){#content .ad-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}#content .ad-service-card{padding:10px;gap:9px;}#content .ad-service-heading h4{font-size:13px;}#content .ad-service-price strong{font-size:24px;}#content .ad-service-actions button{min-height:44px;}#content .ad-service-actions .danger{flex-basis:40px;}}
+@media(max-width:340px){#content .ad-service-grid{grid-template-columns:1fr;}}
+
+html[data-theme] #sidebar .sidebarPartner,html[data-theme] #sidebar .sidebarPartner:hover{background:transparent!important;border-color:transparent!important;box-shadow:none!important;}

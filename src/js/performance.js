@@ -45,67 +45,36 @@ const PerformanceCatalog = (() => {
 
   function metric(title, stock, stage, unit) {
     const box = el('section', 'gain-metric');
-    box.append(el('h3', '', title));
-
-    const values = el('div', 'gain-values');
-
-    for (const [label, value] of [
-      ['Fabrički', stock],
-      ['Stage 1 (procena)', stage]
-    ]) {
-      const col = el('div');
-
-      col.append(
-        el('small', 'subtle', label),
-        el('strong', '', Number.isFinite(value)
-          ? `${fmt(value)} ${unit}`
-          : '—')
-      );
-
-      values.append(col);
+    const head = el('div', 'gain-dashboard-head');
+    head.append(el('h3', '', title));
+    const valid = Number.isFinite(stock) && Number.isFinite(stage) && stock > 0 && stage >= 0;
+    const signed = n => (n > 0 ? '+' : '') + fmt(n);
+    if (valid) head.append(el('span', 'gain-dashboard-percent', signed((stage-stock)/stock*100)+'%'));
+    box.append(head);
+    const values = el('div', 'gain-dashboard-values');
+    for (const [label, value, cls] of [['Fabrički',stock,'stock'],['Stage 1 (procena)',stage,'stage']]) {
+      const col = el('div', 'gain-dashboard-value '+cls);
+      col.append(el('small','subtle',label));
+      const number = el('div','gain-dashboard-number');
+      number.append(el('strong','',fmt(value)),el('span','',unit));
+      col.append(number); values.append(col);
+      if (cls === 'stock') values.append(el('span','gain-dashboard-arrow','→'));
     }
-
     box.append(values);
-
-    if (
-      Number.isFinite(stock) &&
-      Number.isFinite(stage) &&
-      stock > 0 &&
-      stage >= 0
-    ) {
-      const diff = stage - stock;
-      const signed = n => (n > 0 ? '+' : '') + fmt(n);
-
-      box.append(
-        el(
-          'p',
-          diff >= 0 ? 'gain-delta' : 'gain-delta negativeText',
-          `${signed(diff)} ${unit} · ${signed(diff / stock * 100)}%`
-        )
-      );
-
-      const max = Math.max(stock, stage, 1);
-
-      for (const [label, value, cls] of [
-        ['Fabrički', stock, 'stock'],
-        ['Stage 1', stage, 'stage']
-      ]) {
-        const row = el('div', 'gain-bar-row');
-        const bar = el('div', 'gain-track');
-        const fill = el('div', 'gain-fill ' + cls);
-
-        fill.style.width = `${Math.max(0, value / max * 100)}%`;
-
-        bar.append(fill);
-
-        row.append(
-          el('small', 'subtle', label),
-          bar,
-          el('small', '', fmt(value))
-        );
-
-        box.append(row);
+    if (valid) {
+      const graph = el('div','gain-dashboard-graph');
+      const max = Math.max(stock,stage,1);
+      for (const [label,value,cls] of [['Fabrički',stock,'stock'],['Stage 1',stage,'stage']]) {
+        const row = el('div','gain-dashboard-bar');
+        const track = el('div','gain-dashboard-track');
+        const fill = el('div','gain-dashboard-fill '+cls);
+        fill.style.width = `${Math.max(0,value/max*100)}%`;
+        track.append(fill); row.append(el('small','subtle',label),track); graph.append(row);
       }
+      box.append(graph);
+      const footer = el('div','gain-dashboard-footer');
+      footer.append(el('span','subtle','Razlika u odnosu na fabrički'),el('strong','',signed(stage-stock)+' '+unit));
+      box.append(footer);
     }
 
     return box;
@@ -333,7 +302,11 @@ const PerformanceCatalog = (() => {
       result.append(back);
 
       const body = vehicleCard(r, 'Stage 1 · procena');
-      body.append(el('h2', '', r.engine));
+      body.parentElement.classList.add('gain-detail-card');
+      const specs = el('div', 'gain-specs');
+      const engine = el('div');
+      engine.append(el('small', 'subtle', 'Motor'), el('h2', '', r.engine));
+      specs.append(engine);
 
       const ecu = el('div', 'gain-ecu');
 
@@ -348,7 +321,8 @@ const PerformanceCatalog = (() => {
         )
       );
 
-      body.append(ecu);
+      specs.append(ecu);
+      body.append(specs);
 
       const metrics = el('div', 'gain-metrics');
 

@@ -6,6 +6,7 @@ const {start}=require('./server.cjs');
 let server,win;
 const origin='http://127.0.0.1:18743';
 const prefs={nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true};
+app.setPath('userData', path.join(app.getPath('appData'), 'AutoDesk'));
 if(!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus();}});
@@ -51,7 +52,7 @@ else {
     });
     await win.loadURL(origin+'/');
     setupUpdates(win);
-  }).catch(e=>{dialog.showErrorBox('AutoDesk',`Pokretanje nije uspelo: ${e.message}`);app.quit();});
+  }).catch(e=>{dialog.showErrorBox('MotorCore OS',`Pokretanje nije uspelo: ${e.message}`);app.quit();});
   app.on('window-all-closed',()=>app.quit());
   app.on('before-quit',()=>{if(server)server.close();});
 }

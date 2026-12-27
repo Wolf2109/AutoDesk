@@ -396,7 +396,7 @@ async function navigate(page, keep = false, fromPop = false, orderParams = null)
     $('#menuBtn')?.setAttribute('aria-label', 'Prikaži meni');
     renderNav();
     window.ToolsTracker?.refreshBadge();
-    $('#pageTitle').textContent = navItems.find(x => x[0] === page)?.[2] || ({payments:'Plaćanja',alerts:'Obaveštenja',templates:'Šabloni i omiljene usluge',activity:'Aktivnosti naloga',archive:'Arhiva naloga'})[page] || 'AutoDesk';
+    $('#pageTitle').textContent = navItems.find(x => x[0] === page)?.[2] || ({payments:'Plaćanja',alerts:'Obaveštenja',templates:'Šabloni i omiljene usluge',activity:'Aktivnosti naloga',archive:'Arhiva naloga'})[page] || 'MotorCore OS';
     const headSmall = document.querySelector('header small');
     if (headSmall) headSmall.textContent = pitClientModeOn() ? 'Režim za klijente' : (page === 'private' || page === 'fuel') ? 'Privatno' : 'Radionica';
     $('#pit5Privacy')?.classList.toggle('hidden',pitClientModeOn());
@@ -830,7 +830,7 @@ async function dashboard() {
     const stages = ['received','in_progress','waiting'];
     const stageCounts = stages.map(status => active.filter(o => o.status === status).length);
     $('#content').innerHTML =
-        `<div class="dashIntro"><div><p>AutoDesk / Radionica</p><h2>Radionica danas</h2><p>${esc(fd(d))} · ${active.length} ${srCount(active.length,'otvoren nalog','otvorena naloga','otvorenih naloga')}</p></div></div>` +
+        `<div class="dashIntro"><div><p>MotorCore OS / Radionica</p><h2>Radionica danas</h2><p>${esc(fd(d))} · ${active.length} ${srCount(active.length,'otvoren nalog','otvorena naloga','otvorenih naloga')}</p></div></div>` +
         `<section class="pitWorkflow" aria-label="Status radionice"><div class="pitWorkflowHead"><div><span class="pitEyebrow">RADIONICA / PREGLED</span><h3>Tok radnih naloga</h3></div><button class="secondary" data-workflow="active">Svi otvoreni · ${active.length} <span aria-hidden="true">›</span></button></div><div class="pitStageGrid">${stages.map((status,i)=>`<button class="pitStage pitStage${i}" data-workflow="${status}"><span class="pitStageDot" aria-hidden="true"></span><span class="pitStageLabel">${STATUS[status][0]}</span><strong>${stageCounts[i]}</strong><span class="pitStageArrow" aria-hidden="true">›</span></button>`).join('')}</div></section>` +
         `<section class="hero">` +
         `<div class="heroMain dashFinance">${dashFinanceMarkup(finance.totals,financeRange,dashFinancePeriod)}</div>` +
@@ -1087,7 +1087,17 @@ async function listPage(type, params = {}) {
         }
         return h;
     };
-    const serviceCards = items => `<div class="ad-service-grid">${items.map(x => `<article class="ad-service-card"><div class="ad-service-heading"><span class="ad-service-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3z"/></svg></span><h4>${esc(x.name)}</h4></div><div class="ad-service-price"><span>Cena usluge</span><strong>${esc(fmt(x.price_amount))}</strong></div>${pitClientModeOn()?'':`<div class="ad-service-actions"><button type="button" class="secondary" data-edit="${esc(x.id)}"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4M4 20l4-1 12-12-4-4L4 15z"/></svg> Izmeni</button><button type="button" class="danger" data-delete="${esc(x.id)}" aria-label="Obriši uslugu" title="Obriši uslugu">${clientCardIcon('trash')}</button></div>`}</article>`).join('')}</div>${items.length?'':'<div class="empty">Nema unetih podataka.</div>'}`;
+    const serviceGlyph = name => {
+        const n = String(name || '').toLowerCase();
+        if (/dijagn|diagn/.test(n)) return '<rect x="3" y="4" width="18" height="14" rx="3"/><path d="M6 11h3l2-4 3 8 2-4h2M9 21h6"/>';
+        if (/stage/.test(n)) return '<path d="M4 18a9 9 0 1 1 16 0M12 13l5-5M7 18h10"/><circle cx="12" cy="13" r="1"/>';
+        if (/unlock/.test(n)) return '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8-1M12 14v3"/>';
+        if (/md1|glitch/.test(n)) return '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4M13 9l-3 4h4l-3 3"/>';
+        if (/adblue/.test(n) && !/dpf|egr/.test(n)) return '<path d="M12 3C9 8 5 12 5 16a7 7 0 0 0 14 0c0-4-4-8-7-13zM9 17a3 3 0 0 0 3 3"/>';
+        if (/dpf|egr/.test(n)) return '<rect x="5" y="7" width="14" height="10" rx="2"/><path d="M2 12h3m14 0h3M9 10v4m3-4v4m3-4v4"/>';
+        return '<path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3z"/>';
+    };
+    const serviceCards = items => `<div class="ad-service-grid">${items.map(x => `<article class="ad-service-card"><div class="ad-service-heading"><span class="ad-service-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${serviceGlyph(x.name)}</svg></span><h4>${esc(x.name)}</h4></div><div class="ad-service-price"><strong>${esc(fmt(x.price_amount).replace(/\s+\S+$/, ""))}</strong><span>${esc(state.currency)}</span></div>${pitClientModeOn()?'':`<div class="ad-service-actions"><button type="button" class="secondary" data-edit="${esc(x.id)}"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4M4 20l4-1 12-12-4-4L4 15z"/></svg> Izmeni</button><button type="button" class="danger" data-delete="${esc(x.id)}" aria-label="Obriši uslugu" title="Obriši uslugu">${clientCardIcon('trash')}</button></div>`}</article>`).join('')}</div>${items.length?'':'<div class="empty">Nema unetih podataka.</div>'}`;
     const renderTable = (searchQuery, reset = true) => {
         if (reset) shown = 100;
         currentQ = searchQuery;
@@ -1098,6 +1108,7 @@ async function listPage(type, params = {}) {
 
         if(isOrder&&params.status) filtered=filtered.filter(o=>params.status==='active'?o.status!=='done':o.status===params.status);
         if(isOrder&&!pitClientModeOn()&&!includeArchived) filtered=filtered.filter(o=>!PitWorkshop.isArchived(o.id));
+        if (type === 'services') filtered = [...filtered].sort((a,b) => (Number(a.price_amount)||0) - (Number(b.price_amount)||0) || String(a.name||'').localeCompare(String(b.name||''), 'sr'));
         const visible = filtered.slice(0, shown);
         const columns = isOrder ? [] : entityColumns(type, filtered);
         $('#tableContainer').innerHTML = (type==='services' ? `<div class="ad-price-head"><h3>Cenovnik usluga</h3><span class="subtle">${filtered.length} / ${rows.length}</span></div>` : '') + (isOrder ?

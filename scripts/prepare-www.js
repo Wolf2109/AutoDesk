@@ -22,7 +22,7 @@ for (const d of ['src', 'config', 'assets/images', 'assets/icons', 'brands', 'ec
   fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true });
 }
 fs.mkdirSync(path.join(out,'docs'),{recursive:true});
-fs.copyFileSync(path.join(root,'docs','AutoDesk_Prirucnik.pdf'),path.join(out,'docs','AutoDesk_Prirucnik.pdf'));
+fs.copyFileSync(path.join(root,'docs','MotorCore_OS_Prirucnik.pdf'),path.join(out,'docs','MotorCore_OS_Prirucnik.pdf'));
 // Bundle all catalogs for offline fallback.
 fs.writeFileSync(path.join(out,'src/js/update-config.js'), 'globalThis.AUTODESK_REPOSITORY = '+JSON.stringify(process.env.GITHUB_REPOSITORY || '')+';\n');
 fs.mkdirSync(path.join(out, 'data'), { recursive: true });

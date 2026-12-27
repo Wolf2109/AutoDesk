@@ -6,7 +6,7 @@ on:
     paths:
       - 'index.html'
       - 'downloads.html'
-      - 'docs/AutoDesk_Prirucnik.pdf'
+      - 'docs/MotorCore_OS_Prirucnik.pdf'
       - 'manifest.json'
       - 'src/**'
       - 'data/**'
@@ -106,9 +106,9 @@ jobs:
       - name: Publish signed Android update
         if: github.ref == 'refs/heads/main' && env.SIGNED == 'true'
         run: |
-          gh release view apk-latest >/dev/null 2>&1 || gh release create apk-latest --title "AutoDesk Android" --notes "Signed Android updates" --latest=false
+          gh release view apk-latest >/dev/null 2>&1 || gh release create apk-latest --title "MotorCore OS Android" --notes "Signed Android updates" --latest=false
           gh release upload apk-latest AutoDesk.apk --clobber
           VERSION="$(node -p "require('./package.json').version")"
           printf '{"versionCode":%s,"versionName":"%s"}\n' "$GITHUB_RUN_NUMBER" "$VERSION" > android-update.json
           gh release upload apk-latest android-update.json --clobber
-          gh release edit apk-latest --title "AutoDesk Android $VERSION" --latest=false
+          gh release edit apk-latest --title "MotorCore OS Android $VERSION" --latest=false

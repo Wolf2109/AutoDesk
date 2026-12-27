@@ -1,7 +1,7 @@
 {
   "name": "autodesk-desktop",
-  "productName": "AutoDesk",
-  "version": "4.3.2",
+  "productName": "MotorCore OS",
+  "version": "4.4.0",
   "private": true,
   "main": "main.cjs",
   "scripts": {
