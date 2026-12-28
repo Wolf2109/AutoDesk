@@ -1,0 +1,47 @@
+name: Build Smart Detector and Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: cargo test --manifest-path smart-detector/Cargo.toml
+      - run: cargo install wasm-pack --locked
+      - run: wasm-pack build smart-detector --target web --release --out-dir ../src/js/smart-wasm
+      - run: node tests/smart-map-adapter-smoke.cjs && node tests/hex-formats-smoke.cjs && node tests/map-finder-smoke.cjs
+      - run: node tests/wasm-smoke.mjs
+      - run: rm -f src/js/smart-wasm/.gitignore
+      - run: mkdir -p _site && tar --exclude=.git --exclude=.github --exclude=_site --exclude=smart-detector/target -cf - . | tar -xf - -C _site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MotorCoreOS-web-ready
+          path: _site
+          include-hidden-files: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
