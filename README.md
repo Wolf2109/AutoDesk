@@ -1,4 +1,4 @@
-## MotorCoreOS 4.5.0
+## MotorCoreOS 4.5.1
 
 Novo izdanje: grafitne ikonice, novi centar za preuzimanje i rebrendirani priručnik. Interni identifikatori i nazivi instalacionih paketa ostaju kompatibilni.
 

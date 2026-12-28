@@ -4,7 +4,7 @@
   html[data-theme="dark"] {
     --site-glass-ambient:radial-gradient(ellipse 70% 65% at 92% 0%,rgba(128,38,45,.28),transparent 72%),radial-gradient(ellipse 76% 70% at 8% 72%,rgba(56,75,99,.24),transparent 78%),#111214;
     --site-glass-card:var(--ad-glass-surface,rgba(25,27,30,.72));
-    --site-glass-chrome:var(--ad-glass-bar,rgba(25,27,30,.48));
+    --site-glass-chrome:var(--ad-glass-bar,rgba(255,255,255,.10));
     --site-glass-border:var(--ad-glass-edge,rgba(255,255,255,.14));
     --site-glass-inset:rgba(37,40,44,.65);
     --site-glass-nav:rgba(25,27,30,.72);
@@ -870,7 +870,7 @@ html[data-theme] :is(#modal > .dialog:has(.ad31-profile),dialog.ad31-profile-pop
  --profile-base:rgba(20,24,34,.30); --profile-card:rgba(255,255,255,.04); --profile-edge:rgba(255,255,255,.16); --profile-glow:rgba(232,107,80,.15); --profile-solid:#20242e;
  background:radial-gradient(ellipse at 12% 0%,var(--profile-glow),transparent 48%),linear-gradient(145deg,rgba(255,255,255,.045),transparent 65%),var(--profile-base)!important;
  border:1px solid var(--profile-edge)!important; box-shadow:inset 0 1px 0 var(--profile-edge),0 24px 70px rgba(0,0,0,.35)!important;
- backdrop-filter:blur(24px) saturate(135%);-webkit-backdrop-filter:blur(24px) saturate(135%);
+ backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);
 }
 html[data-theme="light"] :is(#modal > .dialog:has(.ad31-profile),dialog.ad31-profile-popup) {
  --profile-base:rgba(247,249,253,.34);--profile-card:rgba(255,255,255,.32);--profile-edge:rgba(55,65,85,.17);--profile-glow:rgba(232,107,80,.12);--profile-solid:#f5f7fa;
@@ -1407,3 +1407,42 @@ html[data-theme] #app #content > .mc-vehicle-catalog > .vs-filters{background:tr
 #app #content .mc-vehicle-catalog [hidden]{display:none!important;}
 #app #content .vehicle-start{display:grid;gap:22px;padding-top:8px;}
 @media(max-width:600px){#app #content .gain-guide-grid{grid-template-columns:1fr;gap:16px;}#app #content .gain-inline-metrics{gap:8px 14px;}}
+
+/* Unified dropdown glass: native folds, nested ECU uploads and floating menus.
+   Keep nested surfaces light so the modal/page backdrop remains visible. */
+@media screen {
+ html[data-theme="dark"] {--fold-glass:rgba(255,255,255,.035);--fold-inner:rgba(255,255,255,.018);--fold-hover:rgba(255,255,255,.065);--menu-glass:rgba(25,27,30,.78);}
+ html[data-theme="light"] {--fold-glass:rgba(255,255,255,.12);--fold-inner:rgba(255,255,255,.06);--fold-hover:rgba(35,48,65,.06);--menu-glass:rgba(248,250,253,.82);}
+ html[data-theme] body :is(#app,#modal,dialog,.hx,.hx-repo) details:not(#glass-specificity):not(#glass-specificity-2) {
+  background:var(--fold-glass)!important;border-color:var(--site-glass-border)!important;box-shadow:none!important;
+ }
+ html[data-theme] body :is(#app,#modal,dialog,.hx,.hx-repo) details details:not(#glass-specificity):not(#glass-specificity-2) {background:var(--fold-inner)!important;}
+ html[data-theme] body :is(#app,#modal,dialog,.hx,.hx-repo) details:not(#glass-specificity):not(#glass-specificity-2)>summary {background:transparent!important;box-shadow:none!important;border-color:var(--site-glass-border)!important;}
+ html[data-theme] body :is(#app,#modal,dialog,.hx,.hx-repo) details:not(#glass-specificity):not(#glass-specificity-2)>:is(.formGrid,.pit5-file-content,.ad-order-block-body,.vs-details,.stBody,.fuBody) {background:transparent!important;box-shadow:none!important;}
+ html[data-theme] body :is(#app,#modal,dialog) .pit5-ecu :is(.pit5-file-drop,.pit5-file-row,[data-count]):not(#glass-specificity):not(#glass-specificity-2) {background:var(--fold-inner)!important;border-color:var(--site-glass-border)!important;box-shadow:none!important;}
+ html[data-theme] body :is(#app,#modal,dialog) .pit5-ecu .pit5-file-drop.is-dragging:not(#glass-specificity):not(#glass-specificity-2) {background:var(--site-glass-active)!important;border-color:var(--accent)!important;}
+ html[data-theme] body :is(#app,#modal,dialog) .pit5-file-group[data-group]>summary:not(#glass-specificity):not(#glass-specificity-2) {background:transparent!important;}
+ html[data-theme] body :is(.vs-options,.shared-options,.ad-order-context,[role="menu"],#pitNoticePanel,.ad-date-picker):not(#glass-specificity):not(#glass-specificity-2) {background:var(--menu-glass)!important;border-color:var(--site-glass-border)!important;}
+ html[data-theme] body :is(.vs-options,.shared-options,.ad-order-context,[role="menu"]) :is(.vs-option,[role="option"],[role="menuitem"]):not(#glass-specificity):not(#glass-specificity-2) {background:transparent!important;}
+ html[data-theme] body :is(.vs-options,.shared-options) :is(.vs-active,[aria-selected="true"]):not(#glass-specificity):not(#glass-specificity-2) {background:var(--site-glass-active)!important;}
+ @media(hover:hover) and (pointer:fine) {
+  html[data-theme] body :is(#app,#modal,dialog,.hx,.hx-repo) details:not(#glass-specificity):not(#glass-specificity-2)>summary:hover,
+  html[data-theme] body :is(.vs-options,.shared-options,.ad-order-context,[role="menu"]) :is(.vs-option,[role="option"],[role="menuitem"]):hover:not(#glass-specificity):not(#glass-specificity-2) {background:var(--fold-hover)!important;}
+ }
+ @supports ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))) {
+  html[data-theme]:not(.ad-lite) body :is(.vs-options,.shared-options,.ad-order-context,[role="menu"],#pitNoticePanel,.ad-date-picker):not(#glass-specificity):not(#glass-specificity-2) {backdrop-filter:blur(20px) saturate(135%)!important;-webkit-backdrop-filter:blur(20px) saturate(135%)!important;}
+ }
+ html[data-theme].ad-lite {--menu-glass:var(--card);}
+ @media(prefers-reduced-transparency:reduce) {html[data-theme] {--fold-glass:var(--card);--fold-inner:var(--card-hi);--menu-glass:var(--card);}}
+}
+
+/* Floating select menus: translucent even in lightweight rendering mode. */
+@media screen {
+ html[data-theme="dark"] {--select-popup-glass:rgba(255,255,255,.10);}
+ html[data-theme="light"] {--select-popup-glass:rgba(248,250,253,.28);}
+ html[data-theme] body :is(.vs-options,.shared-options,.ad-order-context,[role="menu"],#pitNoticePanel,.ad-date-picker):not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3) {background:var(--select-popup-glass)!important;backdrop-filter:blur(18px) saturate(135%)!important;-webkit-backdrop-filter:blur(18px) saturate(135%)!important;}
+ html[data-theme] body .shared-select-portal {background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ html[data-theme="dark"] body :is(.vs-options,.shared-options):not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3) {background:rgba(0,0,0,.22)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;}
+ @media(prefers-reduced-transparency:reduce) {html[data-theme="dark"] body :is(.vs-options,.shared-options):not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3) {background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+ @media(prefers-reduced-transparency:reduce) {html[data-theme] {--select-popup-glass:var(--card);}}
+}

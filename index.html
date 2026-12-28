@@ -205,7 +205,7 @@ html #boot .bootSubtitle,html #boot .bootDeveloper,html #boot .bootVersion,html 
             <div class="bootDivider" aria-hidden="true"></div>
             <span class="bootDeveloper">Developed by</span>
             <span class="bootCaption">Auto Dijagnostika Lazarević</span>
-            <span class="bootVersion">VERSION 4.5.0</span>
+            <span class="bootVersion">VERSION 4.5.1</span>
             <div class="bootProgress" aria-hidden="true"></div>
             <p id="bootText">Pokretanje aplikacije…</p>
             <p id="bootHint" class="bootHint"></p>
@@ -312,18 +312,18 @@ html #boot .bootSubtitle,html #boot .bootDeveloper,html #boot .bootVersion,html 
     <link rel="stylesheet" href="./src/css/mobile-no-hover.css?v=2">
     <link rel="stylesheet" href="./src/css/cards.css?v=36">
     <link rel="stylesheet" href="./src/css/modal-scroll.css?v=7">
-    <link rel="stylesheet" href="./src/css/glass-theme.css?v=catalogflow71">
-    <script src="./src/js/downloads.js?v=450"></script>
+    <script src="./src/js/downloads.js?v=451"></script>
     <script src="./src/js/motion.js" defer></script>
-    <script src="./src/js/dropdowns.js" defer></script>
+    <script src="./src/js/dropdowns.js?v=glass100" defer></script>
     <script src="./src/js/hex-editor.js" defer></script>
     <script src="./src/js/workshop.js?v=archivemobile51" defer></script>
     <script src="./src/js/polish.js" defer></script>
     <script src="./src/js/workspace31.js?v=clientvehicles64" defer></script>
     <script src="./src/js/drag-ui.js" defer></script>
     <script src="./src/js/app.js?v=statsarchive61" defer></script>
-    <link rel="stylesheet" href="./src/css/date-picker.css?v=dateglass63time5">
-    <script src="./src/js/date-picker.js?v=time1" defer></script>
+    <link rel="stylesheet" href="./src/css/date-picker.css?v=dateglass100">
+    <link rel="stylesheet" href="./src/css/glass-theme.css?v=unifiedGlass100">
+    <script src="./src/js/date-picker.js?v=datetime100" defer></script>
 <style id="sidebar-footer-transparent">
 #app #sidebar .sidefoot {
   background: transparent !important;
@@ -508,5 +508,95 @@ html[data-theme] .hx input.hx-nav { appearance:none; -webkit-appearance:none; ba
  @media(prefers-reduced-transparency:reduce) {html[data-theme] body :is(#pitNoticePanel,#toast,.pitChartTooltip,.ad-date-picker:not(.ad-time-picker),.shared-select-portal .vs-options,.ad-date-select-portal .vs-options,.vs-host .vs-options,.hx .hx-repo-card) {background:var(--mc-float-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
 }
 </style>
-</body>
+<style id="mc-unified-glass">
+@media screen {
+html[data-theme="dark"] {--mc-popup-surface:rgba(19,22,28,.07);--mc-popup-shine:rgba(255,255,255,.035);--mc-popup-edge:rgba(255,255,255,.14);--mc-popup-shadow:rgba(0,0,0,.42);--mc-popup-solid:#20232b;}
+html[data-theme="light"] {--mc-popup-surface:rgba(248,250,253,.09);--mc-popup-shine:rgba(255,255,255,.12);--mc-popup-edge:rgba(25,35,55,.16);--mc-popup-shadow:rgba(25,35,55,.18);--mc-popup-solid:#f5f7fa;}
+html[data-theme] body :is(.vs-options,.shared-options,.ad-date-picker,.ad-order-context,[role="menu"],#pitNoticePanel,#toast,.pitChartTooltip,.hx-repo-card,.modal:not(.hidden) .dialog,dialog:is(.pitDialog,.ad31-profile-popup,.ad-confirm)[open]):not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3):not(#glass-specificity-4):not(#glass-specificity-5):not(#glass-specificity-6) {
+ background:linear-gradient(145deg,var(--mc-popup-shine),transparent 65%),var(--mc-popup-surface)!important;
+ backdrop-filter:blur(7px) saturate(135%)!important;-webkit-backdrop-filter:blur(7px) saturate(135%)!important;
+ border-color:var(--mc-popup-edge)!important;border-radius:14px!important;box-shadow:0 12px 36px var(--mc-popup-shadow),inset 0 1px 0 var(--mc-popup-shine)!important;
+}
+html[data-theme] body :is(.vs-options,.shared-options) :is(.vs-option,[role="option"])[aria-selected="true"]:not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3) {background:color-mix(in srgb,var(--accent) 15%,transparent)!important;border-radius:7px!important;}
+html[data-theme] body :is(#app,#modal,dialog) .pit5-file-group[data-group]>summary:not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3) {background:transparent!important;box-shadow:none!important;}
+.ad-datetime-time{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.ad-datetime-time label{display:grid;gap:4px;color:var(--text)}.ad-date-picker [data-confirm]{color:var(--accent-hi)!important;border-color:var(--accent)!important;}
+html[data-theme] body input[type=datetime-local]{background:var(--date-field-glass)!important;border-color:var(--date-field-edge)!important;cursor:pointer;}
+@media(prefers-reduced-transparency:reduce){html[data-theme] body :is(.vs-options,.shared-options,.ad-date-picker,.ad-order-context,[role="menu"],#pitNoticePanel,#toast,.pitChartTooltip,.hx-repo-card,.modal:not(.hidden) .dialog,dialog:is(.pitDialog,.ad31-profile-popup,.ad-confirm)[open]):not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3):not(#glass-specificity-4):not(#glass-specificity-5):not(#glass-specificity-6){background:var(--mc-popup-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+}
+</style>
+<style id="mc-floating-position-v7">
+@media screen {
+html body :is(.ad-date-picker,.shared-select-portal)[popover] {position:fixed!important;inset:auto;margin:0!important;overflow:visible;}
+html body .ad-date-picker[popover] {overflow:auto;}
+html body .shared-select-portal[popover] {padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;}
+html[data-theme] body :is(.ad-date-picker,.vs-options,.shared-options) :is(button[aria-pressed=true],button[data-confirm],.vs-option[aria-selected=true]):not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3):not(#glass-specificity-4):not(#glass-specificity-5):not(#glass-specificity-6) {background:color-mix(in srgb,var(--accent) 15%,transparent)!important;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent)!important;color:var(--text)!important;border-radius:8px!important;}
+}
+</style><style id="mc-quote-glass-v8">
+@media screen {
+html[data-theme] body dialog.pitDialog:has(.ad-quote-section)[open] {display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;width:min(740px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px)!important;}
+html[data-theme] body dialog.pitDialog:has(.ad-quote-section) > .pitDialogHead {position:relative!important;flex:none;margin:0!important;padding:12px 18px!important;background:transparent!important;backdrop-filter:none!important;}
+html[data-theme] body dialog.pitDialog:has(.ad-quote-section) > .pitDialogBody {display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0!important;height:auto!important;overflow:hidden!important;padding:0!important;}
+html[data-theme] body dialog.pitDialog:has(.ad-quote-section) .pit5-form {display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden;margin:0!important;}
+html[data-theme] body dialog.pitDialog:has(.ad-quote-section) .pit5-form > .formGrid {flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;display:block!important;padding:16px 18px;margin:0!important;}
+html[data-theme] body dialog.pitDialog:has(.ad-quote-section) .pit5-form > .formGrid > details {margin:0 0 12px!important;}
+html[data-theme] body dialog.pitDialog:has(.ad-quote-section) .pit5-form > .pit5-error {flex:none;margin:0 18px;min-height:0;}
+html[data-theme] body dialog.pitDialog:has(.ad-quote-section) .pit5-form > .formActions:last-child {position:relative!important;flex:none;margin:0!important;padding:12px 18px!important;background:transparent!important;backdrop-filter:none!important;}
+html[data-theme] body .ad-quote-section:not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3) {background:linear-gradient(145deg,var(--mc-popup-shine),transparent 65%),var(--mc-popup-surface)!important;border:1px solid var(--mc-popup-edge)!important;border-radius:14px!important;}
+html[data-theme] body .ad-quote-section > summary:not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3) {background:transparent!important;border-left:0!important;}
+html[data-theme] body :is(button.ecu-scan-icon,button.ecu-photo-icon,button.iconBtn,button.pitClose,button.ad31-popup-close,button#closeModal,dialog.pitDialog:has(.ad-quote-section) button.secondary):not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3):not(#glass-specificity-4):not(#glass-specificity-5):not(#glass-specificity-6) {background:linear-gradient(145deg,var(--mc-popup-shine),transparent 65%),var(--mc-popup-surface)!important;border:1px solid var(--mc-popup-edge)!important;border-radius:10px!important;box-shadow:inset 0 1px 0 var(--mc-popup-shine)!important;backdrop-filter:blur(7px) saturate(135%)!important;}
+html[data-theme] body :is(button.ecu-scan-icon,button.ecu-photo-icon,button.iconBtn,button.pitClose,button.ad31-popup-close,button#closeModal):is(:hover,:focus-visible,[aria-pressed=true]):not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3):not(#glass-specificity-4):not(#glass-specificity-5):not(#glass-specificity-6) {border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 15%,transparent)!important;}
+@media(max-width:600px){html[data-theme] body dialog.pitDialog:has(.ad-quote-section) .pit5-form > .formGrid{padding:12px!important;}}
+}
+</style><style id="mc-mobile-glass-v9">
+@media screen {
+ html[data-theme] body :is(.vs-options,.shared-options,.ad-date-picker,.ad-order-context,[role="menu"],#pitNoticePanel,#toast,.pitChartTooltip,.hx-repo-card,.modal:not(.hidden) .dialog,dialog:is(.pitDialog,.ad31-profile-popup,.ad-confirm)[open]):not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8) {
+ background:linear-gradient(145deg,var(--mc-popup-shine),transparent 65%),var(--mc-popup-surface)!important;
+ -webkit-backdrop-filter:blur(7px) saturate(135%)!important;backdrop-filter:blur(7px) saturate(135%)!important;
+ border-color:var(--mc-popup-edge)!important;border-radius:14px!important;
+ }
+ @media(max-width:760px),(hover:none) and (pointer:coarse) {
+ html[data-theme] body .ad-date-picker {max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;overflow:auto!important;}
+ html[data-theme] body .shared-select-portal {max-width:calc(100vw - 24px)!important;}
+ }
+ @media(prefers-reduced-transparency:reduce) {
+ html[data-theme] body :is(.vs-options,.shared-options,.ad-date-picker,.ad-order-context,[role="menu"],#pitNoticePanel,#toast,.pitChartTooltip,.hx-repo-card,.modal:not(.hidden) .dialog,dialog:is(.pitDialog,.ad31-profile-popup,.ad-confirm)[open]):not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8) {background:var(--mc-popup-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ }
+}
+</style><style id="mc-form-glass-v10">
+@media screen {
+html[data-theme="dark"] {--mc-form-glass:rgba(19,22,28,.07);--mc-form-shine:rgba(255,255,255,.035);--mc-form-edge:rgba(255,255,255,.14);}
+html[data-theme="dark"] body :is(.dialog,.pitDialog,.ad31-profile-popup,.ad-confirm) :is(.ad-wizard-panel.ad-wizard-active,.moneyFields,.ad-quote-section,.ad-wizard-tabs,.field input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden],[type=file]),.field textarea,.field select:not(.shared-native-select),.vs-input,button.secondary,button.ghost,button.iconBtn,.ad-wizard-prev,.ad-wizard-tabs button:not([aria-pressed=true])):not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9) {
+ background:linear-gradient(145deg,var(--mc-form-shine),transparent 65%),var(--mc-form-glass)!important;
+ border-color:var(--mc-form-edge)!important;box-shadow:inset 0 1px 0 var(--mc-form-shine)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html[data-theme="dark"] body :is(.dialog,.pitDialog,.ad31-profile-popup,.ad-confirm) .vs-input > :is(input,.vs-selected-text,.vs-toggle):not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9) {background:transparent!important;box-shadow:none!important;}
+html[data-theme="dark"] body :is(.dialog,.pitDialog,.ad31-profile-popup,.ad-confirm) :is(.field input,.field textarea,.vs-input):is(:focus,:focus-within):not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9){border-color:var(--accent)!important;}
+html[data-theme="dark"] body :is(.dialog,.pitDialog) :is(.ad-wizard-tabs button[aria-pressed=true],button.secondary[aria-pressed=true]):not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9){background:color-mix(in srgb,var(--accent) 15%,transparent)!important;border-color:var(--accent)!important;}
+@media(prefers-reduced-transparency:reduce){html[data-theme="dark"] body :is(.dialog,.pitDialog,.ad31-profile-popup,.ad-confirm) :is(.ad-wizard-panel.ad-wizard-active,.moneyFields,.ad-quote-section,.ad-wizard-tabs,.field input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden],[type=file]),.field textarea,.field select:not(.shared-native-select),.vs-input,button.secondary,button.ghost,button.iconBtn,.ad-wizard-prev):not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9){background:var(--mc-popup-solid)!important;}}
+}
+</style><style id="mc-wizard-glass-v12">
+@media screen {
+html[data-theme="dark"] body .ad-order-wizard .pit5-draft:not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10){background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 65%),rgba(19,22,28,.07)!important;border-color:rgba(255,255,255,.14)!important;}
+html[data-theme] body .ad-order-wizard .ad-wizard-tabs:not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10){display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;min-width:0!important;max-width:100%!important;gap:3px!important;padding:3px!important;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;}
+.ad-order-wizard .ad-wizard-tabs::-webkit-scrollbar{display:none;}
+html[data-theme] body .ad-order-wizard .ad-wizard-tabs>button:not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10){flex:0 0 auto!important;width:auto!important;min-width:0!important;white-space:nowrap!important;padding:8px 10px!important;min-height:38px!important;border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;color:var(--text)!important;border-radius:7px!important;}
+html[data-theme="dark"] body .ad-order-wizard .ad-wizard-tabs>button[aria-pressed="true"]:not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10){background:rgba(190,25,42,.12)!important;border-color:var(--accent)!important;}
+html[data-theme="light"] body .ad-order-wizard .ad-wizard-tabs>button[aria-pressed="true"]:not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10){background:var(--segment-fill)!important;border-color:var(--segment-edge)!important;color:#fff!important;}
+html[data-theme="dark"] body .ad-order-wizard .ad-wizard-panel[data-step="3"]:not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important;}
+html[data-theme="dark"] body .ad-order-wizard .ad-wizard-panel[data-step="3"] .moneyFields:not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10){background:rgba(190,25,42,.12)!important;border:1px solid rgba(220,60,75,.25)!important;box-shadow:none!important;}
+}
+</style><style id="mc-segments-v13">
+@media screen {
+html[data-theme] body :is(.ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,.pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,.pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,.pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs) > button:not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10#mc11) {border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;border-radius:7px!important;color:var(--text)!important;}
+html[data-theme] body :is(.ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,.pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,.pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,.pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs) > button:not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10#mc11):is([aria-pressed="true"],[aria-selected="true"],.active,.is-active) {background:var(--segment-fill)!important;border-color:var(--segment-edge)!important;color:#fff!important;}
+html[data-theme="dark"] body :is(.ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,.pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,.pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,.pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs) > button:is([aria-pressed="true"],[aria-selected="true"],.active,.is-active):not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10#mc11) {background:rgba(190,25,42,.12)!important;border-color:var(--accent)!important;box-shadow:none!important;}
+html[data-theme] body :is(.ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,.pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,.pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,.pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs) > button:not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10#mc11):focus-visible {outline:2px solid var(--accent)!important;outline-offset:-2px!important;}
+}
+@media screen and (max-width:760px), screen and (hover:none) and (pointer:coarse) and (max-width:950px) {
+html[data-theme] body :is(.ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,.pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,.pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,.pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs):not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10#mc11) {flex-wrap:nowrap!important;flex-direction:row!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;min-width:0!important;max-width:100%!important;gap:3px!important;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;}
+html[data-theme] body :is(.ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,.pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,.pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,.pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs)::-webkit-scrollbar {display:none;}
+html[data-theme] body :is(.ad31-view-toggle,.ad-calendar-modes,.dashFinancePeriods,.fuelMetric,.pit-archive-tabs,.ad-detail-tabs,.ad-wizard-tabs,.hx-seg,.hx-modes,.pvTabs,#periodChips,.vs-category-tabs,.vs-module-tabs,.vs-fuel-tabs,.pitSearchFilters,.pitNoticeFilters,.themeChoices,.pit5-tabs) > button:not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10#mc11) {flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;white-space:nowrap!important;padding:8px 10px!important;min-height:38px!important;}
+}
+</style></body>
 </html>

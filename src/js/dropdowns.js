@@ -1,3 +1,14 @@
+// Keep floating controls in viewport coordinates, including inside native modal dialogs.
+window.mcFloatLayer = function(node) {
+  if (typeof node.showPopover !== 'function') return;
+  node.setAttribute('popover','manual');
+  try { if (!node.matches(':popover-open')) node.showPopover(); } catch (_) { node.removeAttribute('popover'); }
+};
+window.mcAlignFloat = function(node) {
+  if (node.hasAttribute('popover') && typeof node.showPopover === 'function') return;
+  const x=parseFloat(node.style.left), y=parseFloat(node.style.top), r=node.getBoundingClientRect();
+  if(Number.isFinite(x)&&Number.isFinite(y)){node.style.left=(2*x-r.left)+'px';node.style.top=(2*y-r.top)+'px';}
+};
 /* Native selects retain their values, validation and existing event handlers. */
 (() => {
   const CHUNK = 60;        // koliko stavki se iscrtava odjednom (ostale se dodaju pri skrolu)
@@ -53,7 +64,7 @@
       const height = Math.max(40, Math.min(280, up ? above : below));
       const mobile = innerWidth <= 760, width = mobile ? Math.min(innerWidth - 24, Math.max(r.width, 300)) : r.width;
       portal.style.left = Math.max(12, Math.min(r.left, innerWidth - width - 12)) + 'px'; portal.style.width = width + 'px'; list.style.maxHeight = height + 'px';
-      portal.style.top = (up ? r.top - 6 : r.bottom + 6) + 'px'; portal.classList.toggle('above', up);
+      portal.style.top = (up ? r.top - 6 : r.bottom + 6) + 'px'; portal.classList.toggle('above', up);window.mcAlignFloat(portal);
     }
     function choose(option) {
       if (!option || option.disabled || select.disabled) return;
@@ -90,7 +101,7 @@
       const layer = select.closest('.hx-repo, .hx');
       portal.classList.toggle('hx-select-portal', !!layer);
       portal.classList.toggle('ad-date-select-portal', !!select.closest('.ad-date-picker'));
-      (select.closest('dialog') || document.body).append(portal); list.hidden = false; list.scrollTop = 0; position();
+      (select.closest('dialog') || document.body).append(portal); window.mcFloatLayer(portal); list.hidden = false; list.scrollTop = 0; position();
       if (sel > 0) { const b = list.children[sel]; if (b) list.scrollTop = Math.max(0, b.offsetTop - (list.clientHeight - b.offsetHeight) / 2); }
     }
     function setActive(i) {
@@ -145,9 +156,9 @@
     list.id=id; list.setAttribute('role','listbox'); portal.append(list);
     let matches=[], active=-1;
     function close(){if(current===api)current=null; picker.classList.remove('is-open'); input.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-expanded','false'); input.removeAttribute('aria-activedescendant'); portal.remove();}
-    function position(){const r=line.getBoundingClientRect(), v=window.visualViewport, top=v?.offsetTop||0, bottom=top+(v?.height||innerHeight), below=bottom-r.bottom-8, above=r.top-top-8, up=below<210&&above>below; const width=innerWidth<=760?Math.min(innerWidth-24,Math.max(r.width,300)):r.width;portal.style.left=Math.max(12,Math.min(r.left,innerWidth-width-12))+'px';portal.style.width=width+'px';portal.style.top=(up?r.top-6:r.bottom+6)+'px';list.style.maxHeight=Math.max(40,Math.min(280,up?above:below))+'px';portal.classList.toggle('above',up);}
+    function position(){const r=line.getBoundingClientRect(), v=window.visualViewport, top=v?.offsetTop||0, bottom=top+(v?.height||innerHeight), below=bottom-r.bottom-8, above=r.top-top-8, up=below<210&&above>below; const width=innerWidth<=760?Math.min(innerWidth-24,Math.max(r.width,300)):r.width;portal.style.left=Math.max(12,Math.min(r.left,innerWidth-width-12))+'px';portal.style.width=width+'px';portal.style.top=(up?r.top-6:r.bottom+6)+'px';list.style.maxHeight=Math.max(40,Math.min(280,up?above:below))+'px';portal.classList.toggle('above',up);window.mcAlignFloat(portal);}
     function choose(value){input.value=value;close();input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));close();}
-    function show(q=''){if(input.disabled||input.readOnly)return;if(current&&current!==api)current.close();current=api;picker.classList.add('is-open');input.setAttribute('aria-expanded','true');toggle.setAttribute('aria-expanded','true');matches=[...source.options].map(o=>o.value).filter(v=>v&&norm(v).includes(norm(q)));active=-1;input.removeAttribute('aria-activedescendant');list.replaceChildren();matches.forEach((v,i)=>{const b=el('button','vs-option');b.type='button';b.tabIndex=-1;b.id=id+'-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',String(v===input.value));b.textContent=v;b.onpointerdown=e=>e.preventDefault();b.onclick=()=>choose(v);list.append(b);});if(!matches.length){const p=el('p','subtle');p.textContent='Možete upisati novu vrednost.';list.append(p);}(input.closest('dialog')||document.body).append(portal);position();}
+    function show(q=''){if(input.disabled||input.readOnly)return;if(current&&current!==api)current.close();current=api;picker.classList.add('is-open');input.setAttribute('aria-expanded','true');toggle.setAttribute('aria-expanded','true');matches=[...source.options].map(o=>o.value).filter(v=>v&&norm(v).includes(norm(q)));active=-1;input.removeAttribute('aria-activedescendant');list.replaceChildren();matches.forEach((v,i)=>{const b=el('button','vs-option');b.type='button';b.tabIndex=-1;b.id=id+'-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',String(v===input.value));b.textContent=v;b.onpointerdown=e=>e.preventDefault();b.onclick=()=>choose(v);list.append(b);});if(!matches.length){const p=el('p','subtle');p.textContent='Možete upisati novu vrednost.';list.append(p);}(input.closest('dialog')||document.body).append(portal);window.mcFloatLayer(portal);position();}
     const api={close,wrap,portal,select:input,line,position};controls.set(input,api);
     input.addEventListener('focus',()=>show());input.addEventListener('click',()=>{if(current!==api)show();});input.addEventListener('input',()=>{if(document.activeElement===input)show(input.value);});
     toggle.onpointerdown=e=>e.preventDefault();toggle.onclick=()=>current===api?close():show();
