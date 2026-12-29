@@ -491,14 +491,7 @@ html.ad-lite #sidebar.open nav button { animation: none !important; }
   border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent);
   position:relative;
 }
-.vs-host .vs-vehicle-header::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:linear-gradient(135deg, transparent 64%, color-mix(in srgb, var(--accent-soft) 50%, transparent) 64%, transparent 82%);
-  pointer-events:none;
-  opacity:.75;
-}
+.vs-host .vs-vehicle-header::before{content:none!important;display:none!important;}
 .gain-host .vs-vehicle-header::before{content:none!important;display:none!important;}
 .vs-vehicle-header > *{position:relative;z-index:1}
 .vs-vehicle-header .vs-brand-logo{

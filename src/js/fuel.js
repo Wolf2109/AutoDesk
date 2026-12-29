@@ -86,6 +86,7 @@ const FuelTracker = (() => {
     function body(list) {
         const liters = sum(list, e => e.liters), price = sum(list, e => e.price), last = list[0];
         const months = monthly(list);
+        const chartPeriods = st.year ? months : monthly(list, 4);
         const metric = (label, value, sub = '') => `<div class="fuMetricItem"><span>${label}</span><strong>${value}</strong>${sub ? `<small>${sub}</small>` : ''}</div>`;
         const cards = [metric('Ukupno potrošeno', rsd(price)), metric('Ukupno litara', n2(liters) + ' L'), metric('Prosečna cena', n2(price / liters) + ' RSD/L'), metric('Broj točenja', list.length)].join('');
         const extra = [metric('Prosek po točenju', rsd(price / list.length), n2(liters / list.length) + ' L'), metric('Poslednja cena', n2(ppl(last)) + ' RSD/L', `${esc(last.product)} · ${fdate(last.date)}`), metric('Prosek po mesecu', rsd(price / Math.max(1, months.length)), `${months.length} meseci sa točenjem`)].join('');
@@ -94,7 +95,7 @@ const FuelTracker = (() => {
         const legend = prods.map(p => `<span><i class="dot" style="background:${colorOf(p)}"></i>${esc(p)}</span>`).join('');
         return `<section class="panel fuPanel fuOverview"><h3>Pregled goriva</h3><div class="fuMetricGrid">${cards}</div><details class="fuDetail fuExtra" data-fdetail="extra" ${st.expanded.has("extra") ? "open" : ""}><summary>Dodatna statistika</summary><div class="fuMetricGrid">${extra}</div></details></section>
             ${detail('history', `Istorija točenja (${list.length})`, '<div id="fuList"></div>')}
-            <section class="panel fuPanel"><div class="fuelChartHead"><div><h3>Potrošnja po mesecima</h3><p class="subtle">${st.metric === 'price' ? 'Troškovi u RSD' : 'Količina u litrima'}</p></div><div class="fuelMetric" role="group" aria-label="Jedinica grafikona"><button class="secondary" data-fmetric="price" aria-pressed="${st.metric === 'price'}">RSD</button><button class="secondary" data-fmetric="liters" aria-pressed="${st.metric === 'liters'}">Litri</button></div></div>${barChart(months, prods)}<div class="legend">${legend}</div></section>
+            <section class="panel fuPanel"><div class="fuelChartHead"><div><h3>${st.year ? 'Potrošnja po mesecima' : 'Potrošnja po godinama'}</h3><p class="subtle">${st.metric === 'price' ? 'Troškovi u RSD' : 'Količina u litrima'}</p></div><div class="fuelMetric" role="group" aria-label="Jedinica grafikona"><button class="secondary" data-fmetric="price" aria-pressed="${st.metric === 'price'}">RSD</button><button class="secondary" data-fmetric="liters" aria-pressed="${st.metric === 'liters'}">Litri</button></div></div>${barChart(chartPeriods, prods)}<div class="legend">${legend}</div></section>
             ${detail('monthly', 'Mesečni prikaz', '<div id="fuMonthly"></div>')}
             ${detail('products', 'Po vrsti goriva', summary(list, prods, e => e.product))}
             ${st.year ? '' : detail('years', 'Po godinama', summary(list, [...new Set(list.map(e => e.date.slice(0, 4)))].sort().reverse(), e => e.date.slice(0, 4)))}`;
@@ -123,10 +124,10 @@ const FuelTracker = (() => {
         $('#fuMYear').onchange = e => { st.mYear = e.target.value; saveFilters(); renderMonthly(); };
     }
 
-    function monthly(list) {
+    function monthly(list, periodLength = 7) {
         const m = new Map();
         list.forEach(e => {
-            const k = e.date.slice(0, 7), r = m.get(k) || { k, price: 0, liters: 0, p: {} };
+            const k = e.date.slice(0, periodLength), r = m.get(k) || { k, price: 0, liters: 0, p: {} };
             r.price += e.price; r.liters += e.liters;
             const q = r.p[e.product] || (r.p[e.product] = { price: 0, liters: 0 });
             q.price += e.price; q.liters += e.liters;
@@ -135,7 +136,7 @@ const FuelTracker = (() => {
         return [...m.values()].sort((a, b) => a.k.localeCompare(b.k));
     }
 
-    const mlabel = k => k.slice(5) + '/' + k.slice(2, 4);
+    const mlabel = k => k.length === 4 ? k : k.slice(5) + '/' + k.slice(2, 4);
 
     function barChart(months, prods) {
         const key = st.metric, peak = Math.max(1, ...months.map(m => m[key]));
@@ -144,7 +145,7 @@ const FuelTracker = (() => {
         const format = v => new Intl.NumberFormat('sr-Latn-RS', {maximumFractionDigits: 2}).format(v);
         const unit = key === 'price' ? 'RSD' : 'L';
         return `<div class="fuelPlot"><div class="fuelAxis">${[4,3,2,1,0].map(n => `<span>${format(step*n)}</span>`).join('')}</div><div class="fuelScroll"><div class="fuBars" style="--months:${months.length}">${months.map((m,i) => {
-            const label = `${MONTHS[+m.k.slice(5)-1]} ${m.k.slice(0,4)}: ${rsd(m.price)} · ${n2(m.liters)} L`;
+            const label = `${m.k.length === 4 ? m.k : MONTHS[+m.k.slice(5)-1] + ' ' + m.k.slice(0,4)}: ${rsd(m.price)} · ${n2(m.liters)} L`;
             return `<div class="fb" tabindex="0" aria-label="${esc(label)}" data-tooltip="${esc(label+'\n'+prods.filter(p=>m.p[p]&&m.p[p][key]>0).map(p=>p+': '+format(m.p[p][key])+' '+unit).join('\n'))}"><div class="fuelTrack"><div class="fuelFill" style="height:${m[key]/max*100}%;--delay:${Math.min(i,12)*35}ms"><span class="fv">${format(m[key])}</span><div class="fstack">${prods.filter(p => m.p[p] && m.p[p][key]>0).map(p => `<i title="${esc(p)}: ${format(m.p[p][key])} ${unit}" style="flex:${m.p[p][key]};background:${colorOf(p)}"></i>`).join('')}</div></div></div><span class="fl">${mlabel(m.k)}</span></div>`;
         }).join('')}</div></div></div>`;
     }

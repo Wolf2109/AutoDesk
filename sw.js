@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'autodesk-ui-v452-release10';
+const CACHE = 'autodesk-ui-v452-release12';
 const NET_TIMEOUT = 4000; // ms: na slaboj vezi posle toga se odmah koristi keširana kopija
 const FILES = [
   "./src/css/glass-theme.css?v=unifiedGlass100",
@@ -34,7 +34,7 @@ const FILES = [
   "./src/css/light-theme.css",
   "./src/js/theme.js",
   "./src/css/site-theme.css",
-  "./src/css/motion.css?v=47",
+  "./src/css/motion.css?v=48",
   "./config/firebase-config.js",
   "./src/js/app.js?v=premium135",
   "./src/js/hex-editor.js",
