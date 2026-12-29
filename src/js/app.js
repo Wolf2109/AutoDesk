@@ -897,7 +897,7 @@ const tableColumns = {
 // Način prikaza lista (nalozi, vozila, klijenti): kartice (podrazumevano) ili tabela. Pamti se na uređaju.
 const LIST_VIEW_KEY = 'adListView';
 function currentListView() {
-    try { return localStorage.getItem(LIST_VIEW_KEY) === 'table' ? 'table' : 'cards'; } catch { return 'cards'; }
+    return 'cards';
 }
 function setListView(mode) {
     try { localStorage.setItem(LIST_VIEW_KEY, mode); } catch {}
@@ -1038,7 +1038,7 @@ async function listPage(type, params = {}) {
         </div>` : '';
 
     let searchValue = params.search || '';
-    const viewToggleAllowed = type !== 'services';
+    const viewToggleAllowed = false;
     const listView = currentListView();
     if(isOrder)syncOrderMobileView();
 
@@ -1369,6 +1369,13 @@ function optionData(x) {
     return x.make === undefined ? '' : ` data-make="${esc(x.make)}" data-title="${esc(x.title)}" data-sub="${esc(x.sub)}"`;
 }
 
+function orderPartsHtml(o, moneyFormat = fmt) {
+    const rows = Array.isArray(o.order_parts) ? o.order_parts : [];
+    if (!rows.length && !o.order_labor) return '';
+    return `<div class="order-parts-list">${rows.map(r=>`<div><b>${esc(r.name)}</b> ${esc(r.catalog||'')} · ${esc(r.qty)} × ${moneyFormat(r.price)} <strong>${moneyFormat(Math.round(r.qty*r.price))}</strong></div>`).join('')}<div>Cena rada <strong>${moneyFormat(o.order_labor||0)}</strong></div></div>`;
+}
+
+function orderPartsCost(rows) { return (rows || []).reduce((n,r)=>n+Math.round(Number(r.qty)*Number(r.price)),0); }
 function orderForm(item = {}) {
     if (pitClientModeOn()) return toast('Režim za klijente je samo za pregled.');
     modal(item.id ? 'Izmeni radni nalog' : 'Novi radni nalog', '');
@@ -1407,6 +1414,7 @@ function orderForm(item = {}) {
         `<div class="field full" id="pitOrderTemplates" hidden><label for="pitOrderTemplate">Šablon posla</label><select id="pitOrderTemplate"><option value="">— izaberite šablon —</option></select></div>` +
         textArea('Opis izvršenog posla (obavezan za završen nalog)', 'description', item.description) +
         (pitClientModeOn()?'':textArea('Napomena', 'notes', item.notes)) +
+        `<div class="full moneyFields" id="orderParts"><h3>Delovi i cena</h3><div id="orderPartRows"></div><button type="button" class="secondary" id="addOrderPart">+ Dodaj deo</button><input type="hidden" name="order_parts_spent_included" value="1"><input type="hidden" name="order_parts" value="${esc(JSON.stringify(item.order_parts||[]))}"><div class="formGrid">${field('Cena rada', 'order_labor', dec(item.order_labor ?? item.charged_amount ?? 0), 'number', false, '', 'min="0" step="0.01"')}</div><div class="difference" id="orderPartsTotal"></div><p class="subtle">Cena delova automatski ulazi u Potrošeno; delovi i rad ulaze u Naplaćeno pri izmeni.</p></div>` +
         `<div class="full moneyFields"><h3>Finansijska evidencija</h3><div class="formGrid">` +
         (pitClientModeOn()?'':field(moneyLabel('POTROŠENO'), 'spent_amount', item.pitQuoteId && item.spent_amount==null ? '' : dec(item.spent_amount), 'number', false)) +
         field(moneyLabel('NAPLAĆENO'), 'charged_amount', item.pitQuoteId && item.charged_amount==null ? '' : dec(item.charged_amount), 'number', false) +
@@ -1427,6 +1435,10 @@ function orderForm(item = {}) {
         if (['done','delivered'].includes(b.status) && !String(b.description || '').trim()) throw Error('Unesite opis izvršenog posla pre završavanja naloga.');
         if(pitClientModeOn()){b.spent_amount=item.id?(item.spent_amount||0):0;b.notes=item.id?(item.notes||''):'';}else b.spent_amount = Math.round(Number(b.spent_amount || 0) * 100);
         b.charged_amount = Math.round(Number(b.charged_amount || 0) * 100);
+        b.order_labor = Math.round(Number(b.order_labor || 0)*100);
+        b.order_parts = JSON.parse(b.order_parts || '[]');
+        if(pitClientModeOn()) b.spent_amount += orderPartsCost(b.order_parts) - (item.order_parts_spent_included ? orderPartsCost(item.order_parts) : 0);
+        b.order_parts_spent_included = true;
 
         const newClient = b.client_id === NEW;
         if (newClient) {
@@ -1545,13 +1557,37 @@ function orderForm(item = {}) {
     if($('#f_spent_amount')) $('#f_spent_amount').oninput = update;
     $('#f_charged_amount').oninput = update;
 
+    const partRows = $('#orderPartRows'), partStore = dtcForm.elements.order_parts, labor = dtcForm.elements.order_labor;
+    const partTotal = () => orderPartsCost(JSON.parse(partStore.value||'[]'));
+    const spentField = $('#f_spent_amount');
+    let accountedParts = item.order_parts_spent_included ? partTotal() : 0;
+    const syncSpent = () => {
+        const next = partTotal();
+        if(spentField && next !== accountedParts) spentField.value = ((Math.round(Number(spentField.value||0)*100) + next - accountedParts)/100).toFixed(2);
+        accountedParts = next;
+    };
+    const showPartsTotal = () => { $('#orderPartsTotal').textContent = 'Delovi: '+fmt(partTotal())+' · Ukupno: '+fmt(partTotal()+Math.round(Number(labor.value||0)*100)); };
+    const syncParts = () => {
+        const rows = [...partRows.children].map(r=>({name:r.querySelector('[data-name]').value.trim(),catalog:r.querySelector('[data-catalog]').value.trim(),qty:Number(r.querySelector('[data-qty]').value),price:Math.round(Number(r.querySelector('[data-price]').value)*100)}));
+        partStore.value=JSON.stringify(rows);
+        for(const [i,r] of rows.entries()) partRows.children[i].querySelector('[data-total]').textContent=fmt(Math.round(r.qty*r.price));
+        syncSpent(); $('#f_charged_amount').value=((partTotal()+Math.round(Number(labor.value||0)*100))/100).toFixed(2); update(); showPartsTotal();
+        partStore.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    const addPart = (r={name:'',catalog:'',qty:1,price:0}) => {
+        const row=document.createElement('div'); row.className='order-part-row';
+        row.innerHTML=`<label>Naziv dela<input data-name required value="${esc(r.name)}"></label><label>Kataloški broj<input data-catalog value="${esc(r.catalog||'')}"></label><label>Količina<input data-qty type="number" min="0.01" step="0.01" required value="${esc(r.qty)}"></label><label>Jed. cena<input data-price type="number" min="0" step="0.01" required value="${esc(r.price/100)}"></label><strong data-total>${fmt(Math.round(r.qty*r.price))}</strong><button type="button" class="secondary" aria-label="Obriši deo">×</button>`;
+        row.addEventListener('input',syncParts);row.querySelector('button').onclick=()=>{row.remove();syncParts();};partRows.append(row);
+    };
+    const restoreParts=()=>{partRows.replaceChildren();JSON.parse(partStore.value||'[]').forEach(addPart);showPartsTotal();};
+    restoreParts(); syncSpent(); update(); $('#addOrderPart').onclick=()=>{addPart();syncParts();};labor.addEventListener('input',syncParts);
     $('#svcPick').onchange = e => {
         const svc = state.services.find(x => x.id === +e.target.value);
         if (!svc) return;
         const desc = document.querySelector('textarea[name=description]');
         desc.value = (desc.value.trim() ? desc.value.replace(/\s+$/, '') + '\n' : '') + '• ' + svc.name;
-        $('#f_charged_amount').value = (Number($('#f_charged_amount').value || 0) + (Number(svc.price_amount) || 0) / 100).toFixed(2);
-        update();
+        labor.value = (Number(labor.value || 0) + (Number(svc.price_amount) || 0) / 100).toFixed(2);
+        syncParts();
         e.target.value = '';
         desc.dispatchEvent(new Event('input',{bubbles:true}));
     };
@@ -1561,7 +1597,7 @@ function orderForm(item = {}) {
         if(fields.client_id!=null)client.value=fields.client_id;
         fillVehicles();if(fields.vehicle_id!=null)vehicle.value=fields.vehicle_id;toggleNew();
         for(const [name,value] of Object.entries(fields)){const el=dtcForm.elements[name];if(el&&name!=='client_id'&&name!=='vehicle_id'){if(el.type==='checkbox')el.checked=value==='1';else el.value=value;}}
-        update();showDtc();
+        restoreParts(); accountedParts = fields.order_parts_spent_included === '1' ? partTotal() : 0; syncSpent(); update();showDtc();
     });
     setupMobileOrderWizard(dtcForm);
 }
@@ -1577,7 +1613,7 @@ function setupMobileOrderWizard(form) {
         let i=4;
         if(el.matches('#newClientBox,#newVehicleBox')||el.querySelector('#f_date,#f_status,#f_client_id,#vehFilter,#f_vehicle_id,#f_mileage'))i=0;
         else if(el.matches('#dtcPanel')||el.querySelector('#f_dtc_codes,#f_dtc_details'))i=2;
-        else if(el.querySelector('#f_spent_amount,#f_charged_amount'))i=3;
+        else if(el.matches('#orderParts')||el.querySelector('#f_spent_amount,#f_charged_amount'))i=3;
         else if(el.matches('#pitOrderTemplates')||el.querySelector('#f_complaint,#svcPick,#f_description,#f_notes'))i=1;
         panels[i].append(el);
     }
@@ -1680,7 +1716,7 @@ async function viewOrder(id, returnClient = null, returnVehicle = null) {
             (pitClientModeOn()?'':`<div>Potrošeno<h3>${orderMoney(o.spent_amount)}</h3></div>`) +
             `<div>Naplaćeno<h3>${orderMoney(o.charged_amount)}</h3></div>` +
             (pitClientModeOn()?'':`<div>Razlika<h3 class="${o.difference < 0 ? 'negativeText' : 'positiveText'}">${orderMoney(o.difference)}</h3></div>`) +
-            `</div></div>`) +
+            `</div></div>` + orderPartsHtml(o,orderMoney)) +
             section('photos','Slike i PDF',`<div class="photoGrid" id="photoGrid"></div>` +
             (pitClientModeOn()?'':`<details class="ad-order-upload-fold"><summary>Dodavanje slika i PDF dokumenata</summary><div class="ad-order-photo-upload"><input type="file" id="photoInput" accept="image/*,application/pdf,.pdf" multiple><button class="secondary" id="uploadPhotos">Dodaj priloge</button><p class="subtle">PDF do 750 KB; ukupno 12 priloga po nalogu.</p></div></details>`)) +
             `<div class="formActions">` +
@@ -1918,10 +1954,10 @@ async function statsPage(range = null) {
 }
 
 function orderPdfOptions(o,id) {
-    const d=pitDialog('Podešavanja PDF dokumenta',`<div class="ad-pdf-options"><fieldset><legend>Sadržaj dokumenta</legend><label class="ad-pdf-currency-row">Valuta PDF-a <select data-compact-select data-pdf-currency>${currencyOptions()}</select></label><small>1 EUR = 120 RSD</small><label><input type="checkbox" data-pdf-descriptions checked> Uključi opise kodova grešaka</label><label><input type="checkbox" data-pdf-photos ${o.photos?.length?'checked':'disabled'}> Uključi fotografije</label><label><input type="checkbox" data-pdf-intake> Potvrda o preuzimanju vozila</label></fieldset><div class="formActions"><button type="button" class="secondary" data-pdf-cancel>Otkaži</button><button type="button" class="primary" data-pdf-generate>Generiši PDF</button></div></div>`);
+    const d=pitDialog('Podešavanja PDF dokumenta',`<div class="ad-pdf-options"><fieldset><legend>Sadržaj dokumenta</legend><label class="ad-pdf-currency-row">Valuta PDF-a <select data-compact-select data-pdf-currency>${currencyOptions()}</select></label><small>1 EUR = 120 RSD</small><label><input type="checkbox" data-pdf-descriptions checked> Uključi opise kodova grešaka</label><label><input type="checkbox" data-pdf-photos ${o.photos?.length?'checked':'disabled'}> Uključi fotografije</label><label><input type="checkbox" data-pdf-intake> Potvrda o preuzimanju vozila</label>${pitClientModeOn()?'':'<label><input type="checkbox" data-pdf-signature> Prikaži potpis servisera</label>'}</fieldset><div class="formActions"><button type="button" class="secondary" data-pdf-cancel>Otkaži</button><button type="button" class="primary" data-pdf-generate>Generiši PDF</button></div></div>`);
     d.querySelector('[data-pdf-cancel]').onclick=()=>d.close();
     d.querySelector('[data-pdf-generate]').onclick=()=>{
-        const params=new URLSearchParams({currency:d.querySelector('[data-pdf-currency]').value,descriptions:d.querySelector('[data-pdf-descriptions]').checked?'1':'0',photos:d.querySelector('[data-pdf-photos]').checked?'1':'0',intake:d.querySelector('[data-pdf-intake]').checked?'1':'0'});
+        const params=new URLSearchParams({currency:d.querySelector('[data-pdf-currency]').value,descriptions:d.querySelector('[data-pdf-descriptions]').checked?'1':'0',photos:d.querySelector('[data-pdf-photos]').checked?'1':'0',intake:d.querySelector('[data-pdf-intake]').checked?'1':'0',signature:d.querySelector('[data-pdf-signature]')?.checked?'1':'0'});
         d.close();download('/orders/'+id+'/pdf?'+params.toString(),o.order_number.replace(/\//g,'-')+'.pdf');
     };
 }

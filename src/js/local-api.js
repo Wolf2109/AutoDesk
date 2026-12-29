@@ -303,6 +303,9 @@ const LocalAPI = (() => {
       complaint: text(b.complaint, 3000), description, dtc_codes: text(b.dtc_codes, 500), dtc_details: text(b.dtc_details, 12000), notes: text(b.notes, 5000),
       mileage: intOrNull(b.mileage, 'kilometraža'), next_service_date: dateOrNull(b.next_service_date), next_service_km: intOrNull(b.next_service_km, 'sledeći servis (km)'),
       spent_amount: money(b.spent_amount), charged_amount: money(b.charged_amount),
+      ...(Object.prototype.hasOwnProperty.call(b,'order_parts')?{order_parts:(Array.isArray(b.order_parts)?b.order_parts:[]).map(r=>{const name=text(r.name,250),qty=Number(r.qty),price=Number(r.price);if(!name||!Number.isFinite(qty)||qty<=0||!Number.isSafeInteger(price)||price<0)err('Proverite naziv, količinu i cenu dela.');return {name,catalog:text(r.catalog,160),qty,price};})}:{}),
+      ...(Object.prototype.hasOwnProperty.call(b,'order_parts_spent_included')?{order_parts_spent_included:b.order_parts_spent_included===true||b.order_parts_spent_included==='1'}:{}),
+      ...(Object.prototype.hasOwnProperty.call(b,'order_labor')?{order_labor:money(b.order_labor)}:{}),
       ...(Object.prototype.hasOwnProperty.call(b,'earning_tool')?{earning_tool:['foxflash','flex','otofix','other','mixed','unknown'].includes(b.earning_tool)?b.earning_tool:'unknown'}:{}),
       ...Object.fromEntries(['ecu_make','ecu_model','ecu_hw','ecu_sw','ecu_notes'].filter(k=>Object.prototype.hasOwnProperty.call(b,k)).map(k=>[k,text(b[k],k==='ecu_notes'?2000:160)]))
     };
@@ -482,7 +485,7 @@ const LocalAPI = (() => {
       if (currency !== old) {
         if (body.confirm_conversion !== true) err('Potvrdite konverziju.');
         const f = old === 'RSD' ? 1 / EUR_RATE : EUR_RATE;
-        for (const o of s.orders) { o.spent_amount = Math.round(num(o.spent_amount) * f); o.charged_amount = Math.round(num(o.charged_amount) * f); }
+        for (const o of s.orders) { o.spent_amount = Math.round(num(o.spent_amount) * f); o.charged_amount = Math.round(num(o.charged_amount) * f); if(o.order_labor!=null)o.order_labor=Math.round(o.order_labor*f); if(Array.isArray(o.order_parts))o.order_parts.forEach(r=>r.price=Math.round(r.price*f)); }
         for (const x of s.services) x.price_amount = Math.round(num(x.price_amount) * f);
       }
       s.settings.currency = currency;

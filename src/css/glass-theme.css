@@ -791,7 +791,7 @@ html[data-theme] #app #content .ecu-search-host > .ecu-search-status {background
  html[data-theme].ad-cards #app #content #tableContainer .ordersTbl tbody tr.st-waiting {border-top:3px solid var(--orange,#f48c06)!important;}
  html[data-theme].ad-cards #app #content #tableContainer .ordersTbl tbody tr.st-done {border-top:3px solid var(--green,#42e86b)!important;}
  @media (hover:hover) and (pointer:fine) {
-  html[data-theme].ad-cards #app #content #tableContainer :is(.ordersTbl,.ent-vehicles,.ent-clients) tbody tr:hover {border-color:var(--accent)!important;}
+  
  }
  html[data-theme].ad-cards #app #content #tableContainer :is(.ordersTbl,.ent-vehicles,.ent-clients) tbody tr:focus-within {outline:2px solid var(--accent);outline-offset:2px;}
  @supports (backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px)) {
@@ -1445,4 +1445,18 @@ html[data-theme] #app #content > .mc-vehicle-catalog > .vs-filters{background:tr
  html[data-theme="dark"] body :is(.vs-options,.shared-options):not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3) {background:rgba(0,0,0,.22)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;}
  @media(prefers-reduced-transparency:reduce) {html[data-theme="dark"] body :is(.vs-options,.shared-options):not(#glass-specificity):not(#glass-specificity-2):not(#glass-specificity-3) {background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
  @media(prefers-reduced-transparency:reduce) {html[data-theme] {--select-popup-glass:var(--card);}}
+}
+
+/* Shared frosted result badges: vehicle, ECU and performance cards. */
+@media screen {
+  html[data-theme] #app #content .vs-host .vs-card-chip {
+    background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 85%),rgba(255,255,255,.015)!important;
+    border:1px solid var(--site-glass-border)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important;
+    color:var(--text)!important;
+  }
+  html[data-theme]:not(.ad-lite) #app #content .vs-host .vs-card-chip {
+    -webkit-backdrop-filter:blur(5px) saturate(115%)!important;
+    backdrop-filter:blur(5px) saturate(115%)!important;
+  }
 }

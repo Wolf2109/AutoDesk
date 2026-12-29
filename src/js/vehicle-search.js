@@ -51,14 +51,14 @@ const VehicleSearch = (() => {
     const head=el('div','pitDialogHead'), title=el('div');
     const h=el('h2','','Statistika korišćenja');h.id='vs-usage-title';
     title.append(el('span','vs-card-kicker','MAGICMOTORSPORT FLEX'),h);
-    const close=el('button','pitClose','×');close.type='button';close.setAttribute('aria-label','Zatvori statistiku');close.onclick=()=>dialog.close();
+    const close=el('button','pitClose');close.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg>';close.type='button';close.setAttribute('aria-label','Zatvori statistiku');close.onclick=()=>dialog.close();
     head.append(title,close);
     const body=el('div','pitDialogBody vs-usage-body');
-    body.append(el('strong','vs-usage-ecu',[row['Ecu maker'],row['Ecu model']].filter(Boolean).join(' ')));
+    const identity=el('div','vs-usage-identity'); identity.append(el('span','vs-card-kicker','ECU / RAČUNAR'),el('strong','vs-usage-ecu',[row['Ecu maker'],row['Ecu model']].filter(Boolean).join(' '))); body.append(identity); body.append(el('span','vs-usage-section-label','Načini povezivanja')); 
     const format=n=>n.toLocaleString('sr-Latn',{maximumFractionDigits:2})+'%';
     for(const [mode,value] of [...entries].sort((a,b)=>b[1]-a[1])){
       const item=el('div','vs-usage-item'), label=el('div','vs-usage-label');
-      label.append(el('strong','',mode),el('strong','',format(value)));
+      label.append(el('strong','vs-usage-mode',mode),el('strong','vs-usage-percent',format(value)));
       const track=el('div','vs-usage-track'), fill=el('span','vs-usage-fill');fill.style.width=value+'%';track.setAttribute('aria-hidden','true');track.append(fill);item.append(label,track);body.append(item);
     }
     dialog.append(head,body);host.append(dialog);
@@ -283,7 +283,7 @@ const VehicleSearch = (() => {
       renderMore();
     }
     function groupCard(g){
-      const detail=(grid,label,value,icon='')=>{const d=el('div',icon?`vs-detail-card ${icon}`:'vs-detail-card');d.append(el('dt','',label),el('dd','',value||'—'));grid.append(d);};
+      const detail=(grid,label,value,icon='')=>{const d=el('div',icon?`vs-detail-card ${icon}`:'vs-detail-card');if(icon.includes('vs-icon-connection')){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','mc-connection-glyph');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.innerHTML='<path d="M4 8h15l-4-4m4 4-4 4M20 16H5l4-4m-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';d.append(svg);}d.append(el('dt','',label),el('dd','',value||'—'));grid.append(d);};
       const moduleState=module=>/\blocked\b/i.test(String(module.rows[0]['Ecu model']||''))?'locked':'normal';
       {
         const a=g.row,card=el('article','vs-card vs-engine-card');

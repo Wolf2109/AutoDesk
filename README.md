@@ -1,6 +1,6 @@
-## MotorCoreOS 4.5.1
+## MotorCoreOS 4.5.2
 
-Novo izdanje: grafitne ikonice, novi centar za preuzimanje i rebrendirani priručnik. Interni identifikatori i nazivi instalacionih paketa ostaju kompatibilni.
+Izdanje 4.5.2: usklađen izgled kontrola, izdvojeni završni UI stilovi i objedinjena komanda `npm test` za smoke testove. Interni identifikatori i nazivi instalacionih paketa ostaju kompatibilni.
 
 # MotorCoreOS
 
