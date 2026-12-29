@@ -618,3 +618,30 @@ html[data-theme] body dialog.earningDetailsDialog .earningOrderCard :is(.earning
 html[data-theme] body dialog.earningDetailsDialog .earningOrderCard :is(.earningMoney,.earningMoney .summaryRow,.earningMoney .summaryRow > div):not(#mcFinanceClear0#mcFinanceClear1#mcFinanceClear2#mcFinanceClear3#mcFinanceClear4#mcFinanceClear5#mcFinanceClear6#mcFinanceClear7#mcFinanceClear8#mcFinanceClear9#mcFinanceClear10#mcFinanceClear11#mcFinanceClear12#mcFinanceClear13#mcFinanceClear14#mcFinanceClear15#mcFinanceClear16#mcFinanceClear17#mcFinanceClear18#mcFinanceClear19)::before,
 html[data-theme] body dialog.earningDetailsDialog .earningOrderCard :is(.earningMoney,.earningMoney .summaryRow,.earningMoney .summaryRow > div):not(#mcFinanceClear0#mcFinanceClear1#mcFinanceClear2#mcFinanceClear3#mcFinanceClear4#mcFinanceClear5#mcFinanceClear6#mcFinanceClear7#mcFinanceClear8#mcFinanceClear9#mcFinanceClear10#mcFinanceClear11#mcFinanceClear12#mcFinanceClear13#mcFinanceClear14#mcFinanceClear15#mcFinanceClear16#mcFinanceClear17#mcFinanceClear18#mcFinanceClear19)::after {content:none!important;background:none!important;box-shadow:none!important;}
 }
+
+/* Additional evidence: clean surfaces consistent with the order detail. */
+@media screen {
+html[data-theme] body #modal .pit5-extra-evidence #pit5-order-extra .pit5-subcard:not(#mc1#mc2#mc3#mc4#mc5#mc6#mc7#mc8#mc9#mc10#mc11#mc12#mc13#mc14#mc15#mc16#mc17#mc18#mc19#mc20#mc21#mc22#mc23#mc24#mc25#mc26#mc27#mc28#mc29#mc30#mc31) {
+ background:transparent!important; box-shadow:none!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; border:1px solid var(--line)!important; border-radius:12px; padding:14px; gap:8px; height:100%;
+}
+html[data-theme] #modal .pit5-extra-evidence .pit5-order-grid {align-items:stretch; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
+html[data-theme] #modal .pit5-extra-evidence .pit5-order-column {display:contents;}
+html[data-theme] #modal .pit5-extra-evidence .pit5-order-column:first-child > :first-child {grid-area:1/1;}
+html[data-theme] #modal .pit5-extra-evidence .pit5-order-column:last-child > :first-child {grid-area:1/2;}
+html[data-theme] #modal .pit5-extra-evidence .pit5-order-column:first-child > :last-child {grid-area:2/1;}
+html[data-theme] #modal .pit5-extra-evidence .pit5-order-column:last-child > :last-child {grid-area:2/2;}
+html[data-theme] #modal .pit5-extra-evidence .pit5-subcard > .pit5-actions,
+html[data-theme] #modal .pit5-extra-evidence .pit5-subcard > button {margin-top:auto;}
+html[data-theme] #modal .pit5-extra-evidence .pit5-payment span {min-width:0;overflow-wrap:anywhere;}
+html[data-theme] #modal .pit5-extra-evidence .pit5-payment button {flex-shrink:0;}
+}
+@media screen and (max-width:600px) {
+html[data-theme] #modal .pit5-extra-evidence .pit5-order-grid {grid-template-columns:minmax(0,1fr);}
+html[data-theme] #modal .pit5-extra-evidence .pit5-order-grid .pit5-order-column > .pit5-subcard {grid-area:auto;}
+}
+@media screen and (max-width:600px) {
+html[data-theme] #modal .pit5-extra-evidence .pit5-order-column:first-child > :first-child {grid-area:1/1;}
+html[data-theme] #modal .pit5-extra-evidence .pit5-order-column:last-child > :first-child {grid-area:2/1;}
+html[data-theme] #modal .pit5-extra-evidence .pit5-order-column:first-child > :last-child {grid-area:3/1;}
+html[data-theme] #modal .pit5-extra-evidence .pit5-order-column:last-child > :last-child {grid-area:4/1;}
+}

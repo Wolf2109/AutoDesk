@@ -73,7 +73,7 @@ const PerformanceCatalog = (() => {
       }
       box.append(graph);
       const footer = el('div','gain-dashboard-footer');
-      footer.append(el('span','subtle','Razlika u odnosu na fabrički'),el('strong','',signed(stage-stock)+' '+unit));
+      footer.append(el('span','subtle',unit === 'KS' ? 'Razlika u odnosu na fabričku snagu' : 'Razlika u odnosu na fabrički obrtni moment'),el('strong','',signed(stage-stock)+' '+unit));
       box.append(footer);
     }
 

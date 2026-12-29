@@ -499,6 +499,7 @@ html.ad-lite #sidebar.open nav button { animation: none !important; }
   pointer-events:none;
   opacity:.75;
 }
+.gain-host .vs-vehicle-header::before{content:none!important;display:none!important;}
 .vs-vehicle-header > *{position:relative;z-index:1}
 .vs-vehicle-header .vs-brand-logo{
   width:62px;height:62px;flex-basis:62px;padding:8px;border-radius:14px;
