@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'autodesk-ui-v452-release05';
+const CACHE = 'autodesk-ui-v452-release08';
 const NET_TIMEOUT = 4000; // ms: na slaboj vezi posle toga se odmah koristi keširana kopija
 const FILES = [
   "./src/css/glass-theme.css?v=unifiedGlass100",
@@ -36,10 +36,10 @@ const FILES = [
   "./src/css/site-theme.css",
   "./src/css/motion.css?v=47",
   "./config/firebase-config.js",
-  "./src/js/app.js?v=premium134",
+  "./src/js/app.js?v=premium135",
   "./src/js/hex-editor.js",
   "./src/js/map-finder-worker.js",
-  "./src/js/workshop.js?v=archivemobile51",
+  "./src/js/workshop.js?v=archivemobile52",
   "./src/js/polish.js",
   "./src/css/workshop.css?v=48",
   "./src/js/dropdowns.js?v=glass100",
@@ -104,7 +104,7 @@ const FILES = [
   "./src/js/performance.js?v=manualengine72",
   "./src/css/downloads.css?v=440",
   "./src/css/style.css?v=2",
-  "./src/css/release-ui.css?v=452e"
+  "./src/css/release-ui.css?v=452i"
 ];
 const SDK = 'https://www.gstatic.com/firebasejs/';
 

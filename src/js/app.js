@@ -950,7 +950,7 @@ function entityRows(type, rows, columns = entityColumns(type, rows), counts = nu
         let actions = '';
         if (!pitClientModeOn()) {
             if (type === 'vehicles') {
-                actions = `<div class="ad-entity-actions">${actionButton('Profil vozila', `type="button" data-history="${x.id}"`, 'secondary')}${actionButton('Obriši', `type="button" data-delete="${x.id}"`, 'danger')}</div>`;
+                actions = `<div class="ad-entity-actions">${actionButton('Profil vozila', `type="button" data-history="${x.id}"`, 'secondary')}${actionButton(clientCardIcon('trash'), `type="button" data-delete="${x.id}" aria-label="Obriši vozilo" title="Obriši vozilo"`, 'danger')}</div>`;
             } else if (type === 'clients') {
                 actions = `<div class="ad-entity-actions">${actionButton(`${clientCardIcon('user')}<span>Profil klijenta</span>`, `type="button" data-history="${x.id}"`, 'secondary')}${actionButton(`${clientCardIcon('trash')}<span>Obriši</span>`, `type="button" data-delete="${x.id}" aria-label="Obriši klijenta" title="Obriši klijenta"`, 'danger')}</div>`;
             } else {
