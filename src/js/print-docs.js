@@ -125,12 +125,16 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
 @media print{.page.supplemental{min-height:0;display:block}.supplemental main{display:block;padding:20px 36px}.supplemental header{min-height:120px}.supplemental .total,.supplemental th,.supplemental tr.sum td{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 `;
   const signatureData = globalThis.MC_PRINT_ASSET;
+  const orderCSS = `
+.order-page header{min-height:112px;padding:15px 32px}.order-page header img{width:65px;height:65px}.order-page header .doc .no{font-size:25px}.order-page main{padding:18px 32px 16px}.order-page .infoGrid{gap:10px}.order-page .info{padding:11px 13px;min-height:0}.order-page .info h3{margin-bottom:7px}.order-page .field{margin:3px 0}.order-page h2{margin:13px 0 6px;padding-bottom:5px}.order-page .paragraph{font-size:12px;line-height:1.42}.order-page .parts-spec td,.order-page .parts-spec th{padding:7px 9px}.order-page .parts-summary{margin-top:9px}.order-page .parts-summary .parts-grand{padding:8px 14px}.order-page .parts-grand strong{font-size:20px}.order-page .order-end{padding-top:14px}.order-page .signs{gap:40px}.order-page .signs .ink{height:38px}.order-page .thanks{border:0;padding:0;margin:0}.order-page .order-footer-row{border-top:1px solid #dce0e6;padding-top:8px;margin-top:10px}.order-page .portal-print{display:flex;align-items:center;gap:8px;margin-top:8px}.order-page .portal-print svg{width:90px;height:90px;display:block;flex:none}.order-page .portal-print a{color:#91394e;font-size:10px;font-weight:700;text-decoration:underline;text-underline-offset:2px}.order-page .portal-print small{display:block;color:#667085;font-size:9px}.order-page .order-overview{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:stretch}.order-page .order-overview .portal-print{margin:0;flex-direction:column;justify-content:center;text-align:center;border:1px solid #dce0e6;border-radius:12px;padding:7px 4px;background:#fff;break-inside:avoid}.order-page .order-overview .infoGrid{grid-template-columns:1fr 1fr}.order-page .vehicle-logo{width:34px;height:30px;right:9px;top:8px}.order-page .vehicle-info h3{padding-right:36px}.order-page .field span{min-width:59px}.order-page .field{gap:5px}.order-page .photos{gap:8px}.order-page .photos div{aspect-ratio:5/3}@media screen and (max-width:600px){.order-page .order-overview{grid-template-columns:1fr}.order-page .order-overview .infoGrid{grid-template-columns:1fr}.order-page .order-overview .portal-print{flex-direction:row}.order-page main{padding:16px}}@media print{.page.order-page{min-height:0;display:block}.page.order-page main{display:block;padding:18px 32px 16px}.order-page .order-end{margin-top:0}.order-page .order-overview{break-inside:avoid}.order-page .portal-print{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+`;
+
   function frame(ctx, { title, number, meta = [], body, landscape = false, premium = false }) {
     const brand = 'Auto Dijagnostika Lazarević';
     const info = String(ctx.shop.workshop_info || '').trim().split(/\r?\n/).filter(line => line.trim().toLocaleLowerCase('sr-Latn') !== brand.toLocaleLowerCase('sr-Latn')).join('\n');
-    return `<!doctype html><html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} ${esc(number)}</title><style>${css(landscape)}${premiumCSS}${premium ? "" : supplementalCSS}</style></head><body>
+    return `<!doctype html><html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} ${esc(number)}</title><style>${css(landscape)}${premiumCSS}${premium ? orderCSS : supplementalCSS}</style></head><body>
 <div class="toolbar"><button onclick="window.print()">Štampaj / Sačuvaj kao PDF</button></div>
-<div class="page${premium ? "" : " supplemental"}"><header>${ctx.logo ? `<img src="${ctx.logo}" alt="">` : ''}
+<div class="page${premium ? " order-page" : " supplemental"}"><header>${ctx.logo ? `<img src="${ctx.logo}" alt="">` : ''}
 <div class="shop"><b>${esc(ctx.name === 'Evidencija ličnih vozila' ? ctx.name : brand)}</b>${esc(info)}</div>
 <div class="doc"><h1>${esc(title)}</h1><div class="no">${esc(number)}</div>${meta.map(m => `<div class="meta">${esc(m)}</div>`).join('')}</div></header>
 <main>${body}${premium ? "" : `<footer>${esc(ctx.name)} · Generisano ${esc(now())}</footer>`}</main></div></body></html>`;
@@ -191,11 +195,12 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
       intakeHtml=section('Potvrda o preuzimanju vozila',paragraph('Potpisom potvrđujem da sam preuzeo/la vozilo.'));
     }
 
+    const portal = prices?.portalUrl ? `<aside class="portal-print"><a href="${esc(prices.portalUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Pratite status radnog naloga">${ClientPortal.svg(prices.portalUrl).replace('width="110" height="110"','width="90" height="90"')}</a><div><a href="${esc(prices.portalUrl)}" target="_blank" rel="noopener noreferrer">Pratite status radnog naloga</a><small>Skenirajte QR kod</small></div></aside>` : '';
     const body =
-      `<div class="order-content"><div class="infoGrid">` +
+      `<div class="order-content">${portal ? '<div class="order-overview">' : ''}<div class="infoGrid">` +
       card('Klijent', field('Ime', o.client_name) + ((typeof pitClientModeOn==='function' && pitClientModeOn()) ? '' : field('Telefon', o.client_phone) + field('Email', o.client_email))) +
       card('Vozilo', field('Vozilo', vehicle) + field('Registracija', o.vehicle_registration) + field('VIN', o.vehicle_vin) + field('Godište', o.vehicle_year) + field('Motor', engine) + field('Kilometraža', km != null ? thousands(km) + ' km' : ''), await vehicleLogo(o.vehicle_make)) +
-      `</div>` +
+      `</div>${portal ? portal + "</div>" : ""}` +
       section('Prijavljeni problem', paragraph(o.complaint)) +
       section('Dijagnostika – kodovi grešaka', pills(o.dtc_codes) + (descriptions ? paragraph(await dtcPrintDetails(o)) : '')) +
       section('Izvršeni radovi', paragraph(o.description)) +
@@ -204,7 +209,7 @@ footer{border-top:1px solid #E4E8F0;margin-top:28px;padding-top:10px;color:#6670
       (includePhotos ? section('Fotografije', await photosHtml(o.photos)) : '') +
       intakeHtml +
       `</div><div class="order-end"><div class="signs" ${prices?.hideSigns?'style="display:none"':''}><div><div class="ink">${signed && !(typeof pitClientModeOn==='function' && pitClientModeOn()) ? `<img alt="Potpis servisera" src="${signatureData}">` : ''}</div><span class="sign-label">Predao</span></div><div><div class="ink"></div><span class="sign-label">Preuzeo</span></div></div>` +
-      `<div class="order-footer-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;break-inside:avoid;margin-top:12px"><div style="flex:1;min-width:0"><p class="thanks" style="margin:0;text-align:left">Hvala na poverenju.</p><footer>${esc(ctx.name)} · Generisano ${esc(now())}</footer></div>${prices?.portalUrl?`<div style="display:flex;align-items:center;gap:6px;font-size:9px;color:#475467;text-align:right"><span>Pratite status<br>radnog naloga</span><div style="width:82px;height:82px;flex:none">${ClientPortal.svg(prices.portalUrl).replace('width="110" height="110"','width="82" height="82"')}</div></div>`:''}</div></div>`;
+      `<div class="order-footer-row"><p class="thanks">Hvala na poverenju.</p><footer>${esc(ctx.name)} · Generisano ${esc(now())}</footer></div></div>`;
     return frame(ctx, { title: 'RADNI NALOG', number: o.order_number, meta: ['Datum: ' + d(o.date), (STATUS[o.status] || '')], body, premium: true });
   }
 
