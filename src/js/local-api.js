@@ -428,7 +428,7 @@ const LocalAPI = (() => {
     const s = await read(method !== 'GET');
     if (method !== 'GET' && conflict) err(conflict + ' Pre novih izmena izvezite lokalnu kopiju.');
     const body = opt.body instanceof FormData ? opt.body : opt.body ? JSON.parse(opt.body) : {};
-    const save = async result => { await write(s); return result; };
+    const save = async result => { await write(s); if(typeof ClientPortal!== 'undefined' && table==='orders' && ['PUT','PATCH','DELETE','POST'].includes(method) && parts[2]!=='photos' && (key||parts[1]==='finish-all')) {try {if(method==='DELETE') await ClientPortal.revoke(key); else {for(const o of s.orders.filter(o=>o.id===key||parts[1]==='finish-all')) await ClientPortal.sync(rich(s,o));}}catch(e){if(typeof toast==='function')toast('Portal nije sinhronizovan: '+e.message);}} return result; };
     const next = t => { let id; do { const a = crypto.getRandomValues(new Uint32Array(2)); id = (a[0] & 0xffff) * 4294967296 + a[1]; } while (!id || s[t].some(x => x.id === id)); return id; };
     if (method !== 'GET' && (offline || pendingBase) && (table === 'photos' || table === 'backups' || parts[2] === 'photos' || (table === 'orders' && method === 'DELETE' && s.photos.some(p => p.work_order_id === key)))) err('Za ovu operaciju je potrebna veza i sinhronizovana evidencija.');
 

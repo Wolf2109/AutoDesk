@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == 'wPmjv92Ywbgs356jFCgLdCifFXx1' && uid == request.auth.uid;
+    }
+    match /autodesk_users/{uid}/sync/meta {
+      allow read, create: if owner(uid);
+      allow update: if owner(uid) && (resource.data.get('schema', 1) != 2 || request.resource.data.get('schema', 1) == 2);
+    }
+    match /autodesk_users/{uid}/sync/{chunk} {
+      allow read: if owner(uid);
+      allow write: if owner(uid) && chunk != 'meta' && (!exists(/databases/$(database)/documents/autodesk_users/$(uid)/sync/meta) || get(/databases/$(database)/documents/autodesk_users/$(uid)/sync/meta).data.get('schema', 1) != 2);
+    }
+    match /autodesk_users/{uid}/record_sets/{generation}/{document=**} {
+      allow read, write: if owner(uid);
+    }
+    match /autodesk_users/{uid}/photos/{document=**} {
+      allow read, write: if owner(uid);
+    }
+    match /autodesk_users/{uid}/backups/{document=**} {
+      allow read, write: if owner(uid);
+    }
+    match /autodesk_private/{uid}/{document=**} {
+      allow read, write: if owner(uid);
+    }
+    match /autodesk_users/{uid}/portal_links/{id} {
+      allow read, write: if owner(uid);
+    }
+    match /client_portal/{token} {
+      allow get: if token.matches('^([a-f0-9]{48}|rn-[0-9]+-[0-9]+-([a-z2-7]{26}|[a-z0-9]{6}))$');
+      allow list: if false;
+      allow delete: if owner('wPmjv92Ywbgs356jFCgLdCifFXx1');
+      allow create, update: if owner('wPmjv92Ywbgs356jFCgLdCifFXx1')
+        && token.matches('^([a-f0-9]{48}|rn-[0-9]+-[0-9]+-([a-z2-7]{26}|[a-z0-9]{6}))$')
+        && request.resource.data.keys().hasOnly(['number','vehicle','status','date','work','price','currency','updated']);
+    }
+    match /portal_short/{code} {
+      allow read, write: if owner('wPmjv92Ywbgs356jFCgLdCifFXx1');
+    }
+    match /portal_limits/{id} {
+      allow read, write: if false;
+    }
+  }
+}

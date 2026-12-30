@@ -1,0 +1,15 @@
+html #boot { background:var(--site-glass-ambient,radial-gradient(ellipse 70% 65% at 92% 0%,rgba(128,38,45,.28),transparent 72%),radial-gradient(ellipse 76% 70% at 8% 72%,rgba(56,75,99,.24),transparent 78%),#111214)!important; }
+html[data-theme=light] #boot { background:var(--site-glass-ambient,radial-gradient(ellipse 70% 65% at 94% 0%,rgba(224,165,170,.38),transparent 72%),radial-gradient(ellipse 76% 70% at 8% 72%,rgba(173,197,224,.50),transparent 78%),#eef1f5)!important; }
+html #boot::before,html #boot::after {display:none!important;}
+html #boot .bootInner {width:min(100%,560px);max-width:560px;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important;border-radius:14px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:32px 24px 26px;}
+html[data-theme=light] #boot .bootInner {background:rgba(255,255,255,.18)!important;border-color:rgba(30,40,55,.12)!important;}
+html #boot .bootDivider {display:none!important;}
+html #boot .bootDeveloper {margin-top:24px;}
+html #boot .bootProgress {height:3px!important;border:0!important;box-shadow:none!important;background:rgba(255,255,255,.12)!important;}
+html[data-theme=light] #boot .bootProgress {background:rgba(30,40,55,.12)!important;}
+@media(max-height:480px){html #boot .bootInner{padding:12px;}html #boot .bootDeveloper{margin-top:10px;}}
+html #boot .bootInner,html[data-theme=light] #boot .bootInner {background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html #boot .bootInner::before,html #boot .bootInner::after {display:none!important;}
+html #boot .bootBrand,html #boot .bootBrand .mc-brand-word,html #boot .bootBrand .mc-brand-core {font-weight:900!important;}
+html #boot .bootCaption {font-weight:800!important;}
+html #boot .bootSubtitle,html #boot .bootDeveloper,html #boot .bootVersion,html #boot #bootText {font-weight:600!important;}

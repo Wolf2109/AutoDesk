@@ -1,0 +1,18 @@
+html[data-theme] #pitNoticePanel:not([hidden]){width:min(410px,calc(100vw - 24px));display:flex;flex-direction:column;max-height:calc(100dvh - 90px);border-radius:18px;}
+html[data-theme] #pitNoticePanel .pitNoticeHead{padding:14px 16px;background:transparent!important;}
+html[data-theme] #pitNoticePanel .pitNoticeSubtitle{letter-spacing:.02em;text-transform:none;font-weight:500;}
+html[data-theme] #pitNoticePanel .pitNoticeFilters{margin:8px 12px 0;padding:3px;gap:4px;border:0!important;background:transparent!important;box-shadow:none!important;align-items:center;}
+html[data-theme] #pitNoticePanel .pitNoticeFilters button{min-height:34px;padding:6px 9px;border-radius:8px;font-size:11px;}
+html[data-theme] #pitNoticePanel [data-read-all]:disabled{opacity:.45;cursor:default;}
+html[data-theme] #pitNoticePanel .pitNoticeBody{padding:10px 12px 12px;min-height:0;overflow:auto;}
+html[data-theme] #pitNoticePanel .empty{min-height:0;padding:18px 8px!important;gap:8px;background:transparent!important;border:0!important;box-shadow:none!important;}
+html[data-theme] #pitNoticePanel .empty::before{width:34px;height:34px;background-color:transparent;border:0;}
+html[data-theme] #pitNoticePanel .pitNoticeAll{margin-top:10px;min-height:38px;border-radius:10px;}
+html[data-theme] dialog.pit5-workspace-dialog.mc-alerts-dialog[open]{height:fit-content!important;min-height:0!important;max-height:calc(100dvh - 32px)!important;width:min(640px,calc(100vw - 24px))!important;inset:0!important;margin:auto!important;overflow-y:auto!important;}
+html[data-theme] dialog.mc-alerts-dialog > .pitDialogBody,html[data-theme] dialog.mc-alerts-dialog > .pitDialogBody > .pit5-workspace,html[data-theme] dialog.mc-alerts-dialog .pit5-page-alerts{height:auto!important;min-height:0!important;max-height:none!important;}
+html[data-theme] dialog.mc-alerts-dialog .pit5-page-alerts{gap:12px;align-content:start;}
+html[data-theme] dialog.mc-alerts-dialog .pit5-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 4px;}
+html[data-theme] dialog.mc-alerts-dialog .pit5-metrics>div{min-height:0!important;padding:12px!important;border-radius:12px;}
+html[data-theme] dialog.mc-alerts-dialog .pit5-page-alerts>p.subtle{padding:8px 0 12px;border-bottom:1px solid var(--line);}
+html[data-theme] dialog.mc-alerts-dialog [data-tools]{min-height:40px;border-radius:10px;}
+@media(max-width:420px){html[data-theme] dialog.mc-alerts-dialog .pit5-metrics>div{padding:8px!important;}html[data-theme] dialog.mc-alerts-dialog .pit5-metrics small{font-size:10px;}}

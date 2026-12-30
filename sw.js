@@ -1,28 +1,23 @@
 'use strict';
-const CACHE = 'autodesk-ui-v452-release12';
+const CACHE = 'autodesk-ui-v460portalj';
 const NET_TIMEOUT = 4000; // ms: na slaboj vezi posle toga se odmah koristi keširana kopija
 const FILES = [
+  "./src/js/portal-qr.js",
+  "./src/js/client-portal.js?v=portal460j",
+  "./src/css/app.bundle.css?v=portal460j",
+  "./src/js/print-assets.js",
   "./src/css/glass-theme.css?v=unifiedGlass100",
-  "./src/css/date-picker.css?v=dateglass100",
   "./src/js/date-picker.js?v=datetime100",
-  "./src/css/modal-scroll.css?v=7",
   "./assets/images/tool-logos/DFB.webp",
   "./assets/images/tool-logos/MMS-Black_logo_690x209px.webp",
   "./assets/images/tool-logos/MMS-White_logo_690x209px.webp",
   "./assets/images/tool-logos/bvfiles.webp",
   "./assets/images/tool-logos/otofix.webp",
   "./assets/images/tool-logos/stgfiles-logo.webp",
-  "./src/css/daily-ux.css?v=4",
-  "./src/css/mobile-no-hover.css?v=2",
-  "./src/css/cards.css?v=37",
   "./data/vehicles_gain.json",
   "./src/js/performance.js",
-  "./src/css/performance.css",
   "./src/js/drag-ui.js",
-  "./src/css/consistent-ui.css?v=21",
   "./src/js/workspace31.js?v=clientvehicles64",
-  "./src/css/workspace31.css?v=glass2",
-  "./src/css/tidy.css?v=7",
   "./downloads.html",
   "./src/js/downloads.js?v=452",
   "./src/css/downloads.css",
@@ -30,18 +25,15 @@ const FILES = [
   "./",
   "./index.html",
   "./src/css/style.css?v=3",
-  "./src/css/overhaul.css?v=18",
   "./src/css/light-theme.css",
   "./src/js/theme.js",
   "./src/css/site-theme.css",
-  "./src/css/motion.css?v=48",
   "./config/firebase-config.js",
-  "./src/js/app.js?v=premium135",
+  "./src/js/app.js?v=portal460j",
   "./src/js/hex-editor.js",
   "./src/js/map-finder-worker.js",
-  "./src/js/workshop.js?v=archivemobile52",
+  "./src/js/workshop.js?v=workshop461f",
   "./src/js/polish.js",
-  "./src/css/workshop.css?v=48",
   "./src/js/dropdowns.js?v=glass100",
   "./src/js/motion.js",
   "./src/js/update-config.js",
@@ -56,7 +48,7 @@ const FILES = [
   "./src/js/vehicle-search-config.js",
   "./src/js/native-bridge.js",
   "./src/js/power.js",
-  "./src/js/print-docs.js?v=premium136",
+  "./src/js/print-docs.js?v=portal460j",
   "./src/js/local-api.js",
   "./src/js/cloud-sync.js",
   "./src/js/private-cache.js",
@@ -100,11 +92,9 @@ const FILES = [
   "./ecu-brands/72.png",
   "./ecu-brands/8.png",
   "./ecu-brands/9.png",
-  "./src/css/workshop.css?v=50",
   "./src/js/performance.js?v=manualengine72",
   "./src/css/downloads.css?v=440",
   "./src/css/style.css?v=2",
-  "./src/css/release-ui.css?v=452j"
 ];
 const SDK = 'https://www.gstatic.com/firebasejs/';
 
@@ -113,7 +103,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Pr
 
 self.addEventListener('fetch', e => {
   const req = e.request, u = new URL(req.url);
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || u.pathname.endsWith('/status.html')) return;
 
   // Firebase SDK: prvo keš, da se aplikacija pokrene i bez interneta (podaci tada ostaju samo za pregled).
   if (req.url.startsWith(SDK)) {

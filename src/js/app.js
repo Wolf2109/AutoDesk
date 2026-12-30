@@ -169,7 +169,7 @@ function handleNativeBack() {
 const navItems = [
     ['dashboard', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>', 'Dashboard'],
     ['appointments', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3"/></svg>', 'Kalendar termina'],
-    ['quotes', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h5"/></svg>', 'Ponude'],
+    ['quotes', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h5"/></svg>', 'Predračuni'],
     ['orders', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6v3H9z"/><path d="M8 5.5H6a2 2 0 00-2 2V19a2 2 0 002 2h12a2 2 0 002-2V7.5a2 2 0 00-2-2h-2"/><path d="M8 12h8M8 16h5"/></svg>', 'Radni nalozi'],
     ['ecu-archive', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v13h14V8M10 12h4"/></svg>', 'ECU arhiva'],
     ['clients', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg>', 'Klijenti'],
@@ -775,7 +775,7 @@ function renderDashShortcuts(){
     const grid=$('#dashShortcutGrid'); if(!grid)return;
     const options=dashShortcutOptions(), descriptions={orders:'Pregled evidencije','vehicle-search':'Katalog vozila','ecu-search':'ECU katalog',performance:'Katalog performansi',fuel:'Evidencija točenja'};
     const selected=dashShortcutSelection().map(id=>options.find(x=>x[0]===id)).filter(Boolean);
-    grid.innerHTML=selected.map(([id,icon,title])=>`<button type="button" class="dashShortcut" data-shortcut="${id}">${icon}<span><strong>${esc(title)}</strong><small>${esc(descriptions[id]||'Otvori karticu')}</small></span><span class="arrow" aria-hidden="true">›</span></button>`).join('') || '<p class="subtle">Nema izabranih prečica. Dodajte ih u podešavanjima.</p>';
+    grid.innerHTML=selected.map(([id,icon,title])=>`<button type="button" class="dashShortcut" data-shortcut="${id}">${icon}<span><strong>${esc(title)}</strong><small>${esc(descriptions[id]||'Otvori karticu')}</small></span></button>`).join('') || '<p class="subtle">Nema izabranih prečica. Dodajte ih u podešavanjima.</p>';
     grid.querySelectorAll('[data-shortcut]').forEach(button=>button.onclick=()=>navigate(button.dataset.shortcut));
 }
 function openDashShortcutSettings(){
@@ -1052,7 +1052,7 @@ async function listPage(type, params = {}) {
                 ${pitClientModeOn()?'':`<button class="primary" id="addEntity">+ Dodaj ${name}</button>`}
             </div>
         </div>
-        ${isOrder&&!pitClientModeOn()?`<div class="ad-order-more"><button type="button" class="secondary ad-order-more-toggle" id="orderMoreToggle" aria-expanded="false" aria-controls="orderMoreActions">Više opcija <span class="ad-more-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="toolbar pit5-actions ad-order-extra" id="orderMoreActions"><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button><button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Ponude</button></div></div>`:''}
+        ${isOrder&&!pitClientModeOn()?`<div class="ad-order-more"><button type="button" class="secondary ad-order-more-toggle" id="orderMoreToggle" aria-expanded="false" aria-controls="orderMoreActions">Više opcija <span class="ad-more-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="toolbar pit5-actions ad-order-extra" id="orderMoreActions"><button class="secondary" id="pit5ArchiveToggle" hidden>Prikaži arhivirane</button><button class="secondary" data-workspace="payments">Plaćanja i dugovanja</button><button class="secondary" data-workspace="activity">Aktivnosti</button><button class="secondary" data-workspace="archive">Arhiva</button><button class="secondary" data-workspace="quotes">Predračuni</button></div></div>`:''}
         ${!pitClientModeOn() && type==='services' ? `<div class="toolbar ad-price-tools"><button class="secondary" data-workspace="templates">Šabloni i omiljene usluge</button></div>`:''}
         ${filtersHtml}
         ${viewToggleAllowed?`<div class="ad31-view-toggle toolbar ${isOrder?'ad-order-view-toggle':''}" role="group" aria-label="Način prikaza"><button type="button" class="secondary" id="adViewTable" aria-pressed="${listView==='table'}">Tabela</button><button type="button" class="secondary" id="adViewCards" aria-pressed="${listView==='cards'}">Kartice</button></div>`:''}
@@ -1722,10 +1722,11 @@ async function viewOrder(id, returnClient = null, returnVehicle = null) {
             `<div class="formActions">` +
             (pitClientModeOn()?'':`<button class="danger" id="deleteOrder">Obriši nalog</button>`) +
             `<button class="secondary" id="orderPdf">PDF nalog</button>` +
-            (pitClientModeOn()?'':`<button class="secondary" id="copyOrder">Kopiraj nalog</button><button class="secondary" id="editOrder">Izmeni nalog</button>`) +
+            (pitClientModeOn()?'':`<button class="secondary" id="clientPortal">Portal za klijenta</button><button class="secondary" id="copyOrder">Kopiraj nalog</button><button class="secondary" id="editOrder">Izmeni nalog</button>`) +
             `<button class="primary" id="doneOrder">Zatvori</button></div></div>`
         );
 
+        if($('#clientPortal')) $('#clientPortal').onclick=()=>ClientPortal.manage(o).catch(e=>toast(e.message));
         if($('#copyOrder'))$('#copyOrder').onclick=()=>{const fields=['client_id','vehicle_id','complaint','description','notes','dtc_codes','dtc_details','ecu_make','ecu_model','ecu_hw','ecu_sw'];const copy=Object.fromEntries(fields.map(k=>[k,o[k]]));orderForm(copy);};
         let drawPhotos = () => {
             $('#photoGrid').innerHTML = o.photos.map(p =>
@@ -1954,12 +1955,7 @@ async function statsPage(range = null) {
 }
 
 function orderPdfOptions(o,id) {
-    const d=pitDialog('Podešavanja PDF dokumenta',`<div class="ad-pdf-options"><fieldset><legend>Sadržaj dokumenta</legend><label class="ad-pdf-currency-row">Valuta PDF-a <select data-compact-select data-pdf-currency>${currencyOptions()}</select></label><small>1 EUR = 120 RSD</small><label><input type="checkbox" data-pdf-descriptions checked> Uključi opise kodova grešaka</label><label><input type="checkbox" data-pdf-photos ${o.photos?.length?'checked':'disabled'}> Uključi fotografije</label><label><input type="checkbox" data-pdf-intake> Potvrda o preuzimanju vozila</label>${pitClientModeOn()?'':'<label><input type="checkbox" data-pdf-signature> Prikaži potpis servisera</label>'}</fieldset><div class="formActions"><button type="button" class="secondary" data-pdf-cancel>Otkaži</button><button type="button" class="primary" data-pdf-generate>Generiši PDF</button></div></div>`);
-    d.querySelector('[data-pdf-cancel]').onclick=()=>d.close();
-    d.querySelector('[data-pdf-generate]').onclick=()=>{
-        const params=new URLSearchParams({currency:d.querySelector('[data-pdf-currency]').value,descriptions:d.querySelector('[data-pdf-descriptions]').checked?'1':'0',photos:d.querySelector('[data-pdf-photos]').checked?'1':'0',intake:d.querySelector('[data-pdf-intake]').checked?'1':'0',signature:d.querySelector('[data-pdf-signature]')?.checked?'1':'0'});
-        d.close();download('/orders/'+id+'/pdf?'+params.toString(),o.order_number.replace(/\//g,'-')+'.pdf');
-    };
+    AutoDeskPrint.preview('/orders/'+id+'/pdf');
 }
 
 async function download(url, name) {
@@ -2032,7 +2028,7 @@ async function settingsPage() {
     
     $('#content').innerHTML = 
         `<section class="panel"><h3>Izgled aplikacije</h3><p class="subtle">Izaberite temu. Podešavanje se pamti na ovom uređaju.</p><div class="themeChoices" role="group" aria-label="Tema aplikacije">${[['dark','☾','Tamna'],['light','☀','Svetla'],['system','◐','Sistemska']].map(([v,i,l]) => `<button type="button" class="themeChoice" data-theme-choice="${v}" aria-pressed="${window.AutoDeskTheme?.get() === v}"><span class="themePreview ${v}" aria-hidden="true"><i></i><i></i><i></i></span><span class="themeLabel">${l}</span><span class="themeCheck" aria-hidden="true">✓</span></button>`).join('')}</div></section>` +
-        dailyNavSettings() + pitClientSettings() + pitDashboardSettings() + `<section class="panel"><h3>Dodatna evidencija</h3><p class="subtle">Termini, ponude i prijemi čuvaju se u privatnom GitHub repozitorijumu.</p><button class="secondary" id="pitSupplementSync">Osveži / sinhronizuj</button> <button class="secondary" id="pitSupplementExport">Izvezi JSON</button></section>` +
+        dailyNavSettings() + pitClientSettings() + pitDashboardSettings() + `<section class="panel"><h3>Dodatna evidencija</h3><p class="subtle">Termini, predračuni i prijemi čuvaju se u privatnom GitHub repozitorijumu.</p><button class="secondary" id="pitSupplementSync">Osveži / sinhronizuj</button> <button class="secondary" id="pitSupplementExport">Izvezi JSON</button></section>` +
         `<section class="panel"><h3>Podaci radionice</h3>` +
         `<p class="subtle">Promena između RSD i EUR preračunava sve radne naloge i cene usluga po fiksnom kursu 1 EUR = 120 RSD. Iznosi se zaokružuju na dve decimale. Ostale valute nisu dostupne za konverziju bez definisanog kursa.</p>` +
         `<form id="settingsForm"><div class="formGrid">` +

@@ -9,190 +9,13 @@
     <link rel="manifest" href="./manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="./src/css/style.css?v=3">
-    <link rel="stylesheet" href="./src/css/light-theme.css">
-    <link rel="stylesheet" href="./src/css/motion.css?v=48">
-    <link rel="stylesheet" href="./src/css/overhaul.css?v=18">
-    <link rel="stylesheet" href="./src/css/workshop.css?v=50">
-    <link rel="stylesheet" href="./src/css/workspace31.css?v=glass2">
-    <link rel="stylesheet" href="./src/css/tidy.css?v=7">
+    <link rel="stylesheet" href="./src/css/app.bundle.css?v=portal460j">
     <script src="./src/js/theme.js"></script>
     <!-- Originalni fontovi aplikacije: učitaj stilove pre prvog prikaza. -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&family=Public+Sans:wght@400..800&display=swap">
-    <style>
-        /* Kritični splash stilovi: nezavisni od spoljnog CSS-a i fontova. */
-        #boot { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; overflow: hidden; isolation: isolate; background: #111214; color: #f4f4f5; padding: 24px; transition: opacity .32s ease; }
-        #boot::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 42%, #292024 0%, transparent 57%), repeating-linear-gradient(125deg, transparent 0 47px, rgba(255,255,255,.025) 48px 49px); }
-        #boot.done { opacity: 0; pointer-events: none; }
-        #boot .bootInner { width: min(100%, 340px); max-width: 340px; gap: 0; text-align: center; display: flex; align-items: center; flex-direction: column; transition: transform .32s cubic-bezier(.2,.75,.2,1); }
-        #boot.done .bootInner { transform: translateY(-8px) scale(.98); }
-        .bootMark { position: relative; display: grid; place-items: center; width: 156px; height: 112px; margin-bottom: 20px; }
-        #boot .bootLogo { width: 112px; height: auto; border: 0; border-radius: 0; object-fit: contain; }
-        #boot .bootBrand { font: italic 800 clamp(25px, 7vw, 34px)/1.02 var(--f-display); text-transform: uppercase; letter-spacing: .025em; }
-        #boot .bootBrand em { display: block; color: #ffba08; font-style: normal; }
-        .bootCaption { margin-top: 10px; color: #b2b4b8; font: 600 10px/1.4 var(--f-body); letter-spacing: .24em; text-transform: uppercase; }
-        #boot .bootProgress { position: relative; width: 148px; height: 3px; margin: 30px 0 13px; overflow: hidden; border: 0; border-radius: 2px; background: #ffffff18; }
-        #boot .bootProgress::after { content: ''; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg,#e3212b,#ffba08); border-radius: inherit; }
-        #boot #bootText { color: #b2b4b8; font: 500 12px/1.5 var(--f-body); }
-        #boot .bootHint { min-height: 0; margin-top: 10px; color: #ffba08; font-size: 12px; }
-        #boot .bootHint:empty { display: none; }
-        #bootRetry { margin-top: 14px; }
-        #boot .hidden { display: none !important; }
-        @media (prefers-reduced-motion: no-preference) {
-            .bootMark { animation: bootEnter .55s cubic-bezier(.16,1,.3,1) both; }
-            .bootBrand, .bootCaption { animation: bootType .48s cubic-bezier(.16,1,.3,1) .09s both; }
-            .bootCaption { animation-delay: .15s; }
-            #boot .bootProgress::after { animation: bootSweep 1.45s cubic-bezier(.45,0,.55,1) infinite; }
-            @keyframes bootEnter { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: scale(1); } }
-            @keyframes bootType { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
-            @keyframes bootSweep { from { transform: translateX(-110%); } to { transform: translateX(230%); } }
-        }
-        #boot.done .bootProgress::after { animation: none; }
-        @media (prefers-reduced-motion: reduce) { #boot, #boot .bootInner { transition: none; } #boot.done .bootInner { transform: none; } }
-    
-        /* Splash dashboard — isolated from application cards. */
-        html #boot { background: #111216; color: #f5f5f7; }
-        html #boot::before { background: radial-gradient(ellipse at 50% 36%, #371b22 0%, transparent 48%), linear-gradient(145deg,#181a20,#101114 72%); }
-        #boot::after { content: ''; position: absolute; inset: 18px; border: 1px solid #ffffff0b; border-radius: 18px; pointer-events: none; z-index: -1; }
-        #boot .bootInner { width: min(100%, 390px); max-width: 390px; }
-        #boot .bootMark { width: 104px; height: 104px; margin-bottom: 24px; border: 1px solid #ffffff19; border-radius: 28px; background: linear-gradient(145deg,#2c252a,#1b1c21); box-shadow: 0 16px 48px #0005; }
-        #boot .bootLogo { width: 78px; }
-        #boot .bootBrand { font: 800 clamp(25px, 6.5vw, 54px)/.95 var(--f-display, Arial, sans-serif); letter-spacing: .025em; color: #f5f5f7; }
-        #boot .bootBrand .mc-brand-word { color: inherit; }
-        #boot .bootBrand .mc-brand-core { color: #ef3948; }
-        #boot .bootCaption { margin-top: 15px; font: 600 12px/1.5 var(--f-body, Arial, sans-serif); letter-spacing: .12em; color: #d5d5da; }
-        #boot .bootSubtitle { margin-top: 5px; font: 500 10px/1.5 var(--f-body, Arial, sans-serif); letter-spacing: .18em; text-transform: uppercase; color: #a6a8b0; }
-        #boot .bootProgress { width: min(220px, 80%); height: 3px; margin: 34px 0 12px; background: #ffffff20; }
-        #boot .bootProgress::after { background: linear-gradient(90deg,#c51d32,#ff5260); }
-        html #boot #bootText { color: #b6b8c1; }
-        #boot .bootVersion { position: absolute; bottom: max(32px, env(safe-area-inset-bottom)); color: #a6a8b0; font: 600 10px/1.5 var(--f-body, Arial, sans-serif); letter-spacing: .2em; }
-        html[data-theme=light] #boot { background: #f3f4f7; color: #20232b; }
-        html[data-theme=light] #boot::before { background: radial-gradient(ellipse at 50% 36%, #f7dce0, transparent 48%), linear-gradient(145deg,#fff,#e9ebf0); }
-        html[data-theme=light] #boot .bootBrand { color: #20232b; }
-        html[data-theme=light] #boot .bootCaption, html[data-theme=light] #boot .bootSubtitle, html[data-theme=light] #boot #bootText, html[data-theme=light] #boot .bootVersion { color: #565b66; }
-        html[data-theme=light] #boot .bootProgress { background: #d8dbe2; }
-        html[data-theme=light] #boot::after { border-color: #20232b12; }
-        @media(max-height:480px) { #boot .bootMark { width: 72px; height: 72px; margin-bottom: 12px; } #boot .bootLogo { width: 54px; } #boot .bootProgress { margin-top: 16px; } #boot .bootVersion { bottom: 8px; } }
-    
-        html #boot { background:#101114; }
-        html #boot::before, #boot::after { display:none; }
-        #boot .bootInner { width:min(100%,760px); max-width:760px; box-sizing:border-box; background:#17181c; border-radius:18px; padding:28px 20px 20px; }
-        #boot .bootMark { width:76px; height:48px; margin-bottom:12px; border:0; border-radius:0; background:none; box-shadow:none; }
-        #boot .bootLogo { width:70px; }
-        #boot .bootBrand { font:800 clamp(24px,5vw,36px)/1.15 Arial,sans-serif; letter-spacing:0; }
-        #boot .bootSubtitle { margin-top:10px; letter-spacing:.04em; font:500 12px/1.4 Arial,sans-serif; }
-        #boot .bootDivider { width:100%; height:1px; background:#ffffff24; margin:18px 0; }
-        #boot .bootDeveloper { color:#a6a8b0; font:400 12px/1.4 Arial,sans-serif; }
-        #boot .bootCaption { margin-top:10px; font:700 15px/1.4 Arial,sans-serif; letter-spacing:0; }
-        #boot .bootVersion { position:static; margin-top:10px; font:400 9px/1.4 Arial,sans-serif; letter-spacing:.03em; }
-        #boot .bootProgress { margin:18px 0 8px; }
-        #boot #bootText { margin:0; font-size:10px; }
-        html[data-theme=light] #boot .bootInner { background:#fff; }
-        html[data-theme=light] #boot .bootDivider { background:#20232b22; }
-        html[data-theme=light] #boot .bootDeveloper { color:#565b66; }
-        @media(max-height:480px) { #boot .bootInner { padding:12px; } #boot .bootMark { height:30px; margin-bottom:5px; } #boot .bootLogo { width:48px; } #boot .bootDivider { margin:8px 0; } #boot .bootProgress { margin:8px 0 4px; } }
-
-    
-        /* Splash glass: same ambient palette as glass-theme.css, available at first paint. */
-        html #boot {
-            --boot-glass: rgba(25,27,30,.72);
-            --boot-edge: rgba(255,255,255,.14);
-            --boot-shine: rgba(255,255,255,.055);
-            --boot-shadow: rgba(0,0,0,.24);
-            background: radial-gradient(ellipse 70% 65% at 92% 0%,rgba(128,38,45,.28),transparent 72%),radial-gradient(ellipse 76% 70% at 8% 72%,rgba(56,75,99,.24),transparent 78%),#111214;
-            box-sizing: border-box;
-        }
-        html[data-theme=light] #boot {
-            --boot-glass: rgba(247,248,250,.72);
-            --boot-edge: rgba(30,40,55,.15);
-            --boot-shine: rgba(255,255,255,.55);
-            --boot-shadow: rgba(36,48,67,.12);
-            background: radial-gradient(ellipse 70% 65% at 94% 0%,rgba(224,165,170,.38),transparent 72%),radial-gradient(ellipse 76% 70% at 8% 72%,rgba(173,197,224,.50),transparent 78%),#eef1f5;
-        }
-        html #boot::before {
-            display:block; background:radial-gradient(ellipse at 65% 25%,rgba(227,33,43,.12),transparent 52%),radial-gradient(ellipse at 25% 75%,rgba(100,130,170,.13),transparent 55%);
-        }
-        html #boot .bootInner {
-            background:var(--boot-glass); border:1px solid var(--boot-edge);
-            box-shadow:inset 0 1px 0 var(--boot-shine),0 18px 64px var(--boot-shadow);
-            border-radius:18px; max-height:100%; overflow:auto;
-        }
-        @supports ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))) {
-            html:not(.ad-lite) #boot .bootInner {
-                -webkit-backdrop-filter:blur(18px) saturate(145%);
-                backdrop-filter:blur(18px) saturate(145%);
-            }
-        }
-        html #boot .bootDivider { background:var(--boot-edge); }
-        html #boot .bootProgress { border:1px solid var(--boot-edge); height:5px; border-radius:8px; }
-        html #boot .bootMark { filter:drop-shadow(0 5px 12px var(--boot-shadow)); }
-
-    
-        /* Layered glass surface: visible ambient light inside the splash card. */
-        html #boot .bootInner {
-            background:
-                radial-gradient(ellipse at 100% 0%, rgba(227,33,43,.24), transparent 58%),
-                radial-gradient(ellipse at 0% 100%, rgba(90,130,190,.25), transparent 62%),
-                linear-gradient(135deg, rgba(255,255,255,.105), transparent 48%, rgba(255,255,255,.035)),
-                rgba(25,27,30,.46);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.23), inset 0 -1px 0 rgba(255,255,255,.07), 0 20px 65px var(--boot-shadow);
-        }
-        html[data-theme=light] #boot .bootInner {
-            background:
-                radial-gradient(ellipse at 100% 0%, rgba(230,133,145,.24), transparent 58%),
-                radial-gradient(ellipse at 0% 100%, rgba(130,173,225,.32), transparent 62%),
-                linear-gradient(135deg, rgba(255,255,255,.72), transparent 52%, rgba(255,255,255,.24)),
-                rgba(247,248,250,.48);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35), 0 20px 65px var(--boot-shadow);
-        }
-
-    .mc-brand-core { color: #ef3948 !important; }
-.mc-brand-word, .mc-brand-core { text-transform: none !important; }
-    </style>
     <title>MotorCoreOS | Radionica</title>
 
-<style id="mc-brand-polish">
-#boot .bootBrand .mc-brand-word { color: inherit !important; }
-#boot .bootBrand .mc-brand-core { color: #ef3948 !important; }
-</style>
-<style id="mc-notice-refinement">
-html[data-theme] #pitNoticePanel:not([hidden]){width:min(410px,calc(100vw - 24px));display:flex;flex-direction:column;max-height:calc(100dvh - 90px);border-radius:18px;}
-html[data-theme] #pitNoticePanel .pitNoticeHead{padding:14px 16px;background:transparent!important;}
-html[data-theme] #pitNoticePanel .pitNoticeSubtitle{letter-spacing:.02em;text-transform:none;font-weight:500;}
-html[data-theme] #pitNoticePanel .pitNoticeFilters{margin:8px 12px 0;padding:3px;gap:4px;border:0!important;background:transparent!important;box-shadow:none!important;align-items:center;}
-html[data-theme] #pitNoticePanel .pitNoticeFilters button{min-height:34px;padding:6px 9px;border-radius:8px;font-size:11px;}
-html[data-theme] #pitNoticePanel [data-read-all]:disabled{opacity:.45;cursor:default;}
-html[data-theme] #pitNoticePanel .pitNoticeBody{padding:10px 12px 12px;min-height:0;overflow:auto;}
-html[data-theme] #pitNoticePanel .empty{min-height:0;padding:18px 8px!important;gap:8px;background:transparent!important;border:0!important;box-shadow:none!important;}
-html[data-theme] #pitNoticePanel .empty::before{width:34px;height:34px;background-color:transparent;border:0;}
-html[data-theme] #pitNoticePanel .pitNoticeAll{margin-top:10px;min-height:38px;border-radius:10px;}
-html[data-theme] dialog.pit5-workspace-dialog.mc-alerts-dialog[open]{height:fit-content!important;min-height:0!important;max-height:calc(100dvh - 32px)!important;width:min(640px,calc(100vw - 24px))!important;inset:0!important;margin:auto!important;overflow-y:auto!important;}
-html[data-theme] dialog.mc-alerts-dialog > .pitDialogBody,html[data-theme] dialog.mc-alerts-dialog > .pitDialogBody > .pit5-workspace,html[data-theme] dialog.mc-alerts-dialog .pit5-page-alerts{height:auto!important;min-height:0!important;max-height:none!important;}
-html[data-theme] dialog.mc-alerts-dialog .pit5-page-alerts{gap:12px;align-content:start;}
-html[data-theme] dialog.mc-alerts-dialog .pit5-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 4px;}
-html[data-theme] dialog.mc-alerts-dialog .pit5-metrics>div{min-height:0!important;padding:12px!important;border-radius:12px;}
-html[data-theme] dialog.mc-alerts-dialog .pit5-page-alerts>p.subtle{padding:8px 0 12px;border-bottom:1px solid var(--line);}
-html[data-theme] dialog.mc-alerts-dialog [data-tools]{min-height:40px;border-radius:10px;}
-@media(max-width:420px){html[data-theme] dialog.mc-alerts-dialog .pit5-metrics>div{padding:8px!important;}html[data-theme] dialog.mc-alerts-dialog .pit5-metrics small{font-size:10px;}}
-</style>
 
-<style id="mc-splash-glass">
-html #boot { background:var(--site-glass-ambient,radial-gradient(ellipse 70% 65% at 92% 0%,rgba(128,38,45,.28),transparent 72%),radial-gradient(ellipse 76% 70% at 8% 72%,rgba(56,75,99,.24),transparent 78%),#111214)!important; }
-html[data-theme=light] #boot { background:var(--site-glass-ambient,radial-gradient(ellipse 70% 65% at 94% 0%,rgba(224,165,170,.38),transparent 72%),radial-gradient(ellipse 76% 70% at 8% 72%,rgba(173,197,224,.50),transparent 78%),#eef1f5)!important; }
-html #boot::before,html #boot::after {display:none!important;}
-html #boot .bootInner {width:min(100%,560px);max-width:560px;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important;border-radius:14px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:32px 24px 26px;}
-html[data-theme=light] #boot .bootInner {background:rgba(255,255,255,.18)!important;border-color:rgba(30,40,55,.12)!important;}
-html #boot .bootDivider {display:none!important;}
-html #boot .bootDeveloper {margin-top:24px;}
-html #boot .bootProgress {height:3px!important;border:0!important;box-shadow:none!important;background:rgba(255,255,255,.12)!important;}
-html[data-theme=light] #boot .bootProgress {background:rgba(30,40,55,.12)!important;}
-@media(max-height:480px){html #boot .bootInner{padding:12px;}html #boot .bootDeveloper{margin-top:10px;}}
-html #boot .bootInner,html[data-theme=light] #boot .bootInner {background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
-html #boot .bootInner::before,html #boot .bootInner::after {display:none!important;}
-html #boot .bootBrand,html #boot .bootBrand .mc-brand-word,html #boot .bootBrand .mc-brand-core {font-weight:900!important;}
-html #boot .bootCaption {font-weight:800!important;}
-html #boot .bootSubtitle,html #boot .bootDeveloper,html #boot .bootVersion,html #boot #bootText {font-weight:600!important;}
-</style>
 </head>
 <body>
     <div id="boot" role="status" aria-live="polite">
@@ -288,7 +111,10 @@ html #boot .bootSubtitle,html #boot .bootDeveloper,html #boot .bootVersion,html 
     <script src="./src/js/local-api.js"></script>
     <script src="./src/js/native-bridge.js"></script>
     <script src="./src/js/power.js"></script>
-    <script src="./src/js/print-docs.js?v=premium136"></script>
+    <script src="./src/js/print-assets.js"></script>
+    <script src="./src/js/portal-qr.js"></script>
+    <script src="./src/js/client-portal.js?v=portal460j"></script>
+    <script src="./src/js/print-docs.js?v=portal460j"></script>
     <script src="./src/js/private-cache.js"></script>
     <script src="./src/js/private-vehicles.js"></script>
     <script src="./src/js/fuel-qr.js"></script>
@@ -302,29 +128,19 @@ html #boot .bootSubtitle,html #boot .bootDeveloper,html #boot .bootVersion,html 
     <script src="./src/js/vehicle-search.js?v=catalogflow72"></script>
     <script src="./src/js/ecu-label.js"></script>
     <script src="./src/js/ecu-search.js?v=catalogflow72"></script>
-    <link rel="stylesheet" href="./src/css/performance.css">
     <script src="./src/js/performance.js?v=manualengine72"></script>
     <script src="./src/js/update-config.js"></script>
     <script src="./src/js/updates.js?v=updateglass"></script>
-    <link rel="stylesheet" href="./src/css/downloads.css?v=440">
-    <link rel="stylesheet" href="./src/css/consistent-ui.css?v=21">
-    <link rel="stylesheet" href="./src/css/daily-ux.css?v=4">
-    <link rel="stylesheet" href="./src/css/mobile-no-hover.css?v=2">
-    <link rel="stylesheet" href="./src/css/cards.css?v=37">
-    <link rel="stylesheet" href="./src/css/modal-scroll.css?v=7">
     <script src="./src/js/downloads.js?v=452"></script>
     <script src="./src/js/motion.js" defer></script>
     <script src="./src/js/dropdowns.js?v=glass100" defer></script>
     <script src="./src/js/hex-editor.js" defer></script>
-    <script src="./src/js/workshop.js?v=archivemobile52" defer></script>
+    <script src="./src/js/workshop.js?v=workshop461f" defer></script>
     <script src="./src/js/polish.js" defer></script>
     <script src="./src/js/workspace31.js?v=clientvehicles64" defer></script>
     <script src="./src/js/drag-ui.js" defer></script>
-    <script src="./src/js/app.js?v=premium135" defer></script>
-    <link rel="stylesheet" href="./src/css/date-picker.css?v=dateglass100">
-    <link rel="stylesheet" href="./src/css/glass-theme.css?v=unifiedGlass101">
+    <script src="./src/js/app.js?v=portal460j" defer></script>
     <script src="./src/js/date-picker.js?v=datetime100" defer></script>
-<link rel="stylesheet" href="./src/css/release-ui.css?v=452j">
 
 
 

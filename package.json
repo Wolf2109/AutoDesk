@@ -1,11 +1,12 @@
 {
   "name": "autodesk-android",
-  "version": "4.5.2",
+  "version": "4.6.0",
   "private": true,
   "description": "MotorCoreOS – Android aplikacija (Capacitor omotač oko postojeće web aplikacije)",
   "scripts": {
     "www": "node scripts/prepare-www.js",
-    "test": "node scripts/smoke-tests.cjs"
+    "test": "node scripts/smoke-tests.cjs",
+    "css": "node scripts/build-css.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
@@ -16,6 +17,8 @@
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^6.2.0"
+    "@capacitor/cli": "^6.2.0",
+    "esbuild": "^0.25.0",
+    "postcss": "^8.5.0"
   }
 }

@@ -1,3 +1,11 @@
+## MotorCoreOS 4.6.0
+
+- Naručeni delovi: detalji nabavke i status u dodatnoj evidenciji naloga.
+- Vremenska linija: ručni događaji i automatski događaji nabavke.
+- Predračuni: izbor valute i obračun uživo.
+- PDF: zaokruživanje, skrivanje napomena i potpisa, pregled pre štampe.
+- Kompaktni responsive modal. Dodatna evidencija koristi postojeći privatni GitHub i zahteva vezu za upis.
+
 ## MotorCoreOS 4.5.2
 
 Izdanje 4.5.2: usklađen izgled kontrola, izdvojeni završni UI stilovi i objedinjena komanda `npm test` za smoke testove. Interni identifikatori i nazivi instalacionih paketa ostaju kompatibilni.
@@ -378,3 +386,13 @@ Pregled promena, ograničenja i testovi: [docs/AUTODESK-3.1.md](docs/AUTODESK-3.
 - Evidencija kupovine BV-Files i STG-Files kredita sa trenutnom sinhronizacijom; samo kartice naloga na telefonu.
 - Prevlačenje kartica statistike mišem ili dodirom; raspored se pamti lokalno po korisniku.
 - Osveženi browser testovi za postojeći prikaz naloga i profila vozila (Kanban je ranije uklonjen), dodat test prevlačenja statistike.
+
+## CSS
+
+`index.html` učitava samo `src/css/app.bundle.css`. Menjajte izvorne CSS fajlove (redosled je u `src/css/bundle.json`), zatim pokrenite `npm run css`. Posle izmene povećajte `?v=` u index.html i sw.js, i verziju keša u sw.js.
+
+### 4.6.1 – bez modula naručivanja delova
+Modul naručivanja i automatski uvoz su uklonjeni. Ranije sačuvani podaci u Firebase i GitHub nisu obrisani. Evidencija utrošenih delova ostaje.
+
+### 4.6.0 – QR portal za klijente
+Objavite `status.html` i ostatak web aplikacije na postojećem HTTPS hostingu. U Firebase konzoli dopunite postojeća pravila prema `docs/portal-firestore-rules.txt` (ne prepisujte ih). U radnom nalogu otvorite Portal za klijenta, objavite i kopirajte link; u PDF pripremi opciono uključite QR. QR prvi put objavljuje samo status i osnovne podatke o vozilu. Portal nudi štampu svog pregleda, ne originalni PDF naloga. Opcionalno se objavljuju opis i naplaćeni iznos iz evidencije, ne ručno korigovana PDF cena. Promene naloga pokušavaju sinhronizaciju portala; ako ne uspe, ručno osvežite portal nakon povratka veze. Ukidanje pristupa briše javni zapis. Pravila i stvarni Firebase nalog nisu testirani uživo.
