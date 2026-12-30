@@ -752,3 +752,15 @@ html[data-theme] body dialog.clientPortalDialog > .pitDialogBody{height:auto!imp
 .clientPortalDialog .portal-price-footer button{margin:0!important;flex:none;min-height:36px;}
 .clientPortalDialog .portal-price-footer p{margin:0!important;flex:1 1 180px;font-size:12px!important;line-height:1.45;}
 @media(max-width:360px){.clientPortalDialog .portal-price-fields{grid-template-columns:1fr;}.clientPortalDialog .portal-price-footer button{width:100%;}}
+
+/* Review sharing: distinct compact expandable section */
+.clientPortalDialog .portal-review-tools[hidden]{display:none!important;}
+.clientPortalDialog .portal-review-tools:not([hidden]){display:grid;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;min-width:0;}
+.clientPortalDialog .portal-review-toggle{display:flex!important;align-items:center;justify-content:flex-start!important;gap:10px;width:100%;min-height:42px;margin:0!important;padding:8px 12px!important;text-align:left;background:transparent!important;}
+.clientPortalDialog .portal-review-star{color:#e5ad42;font-size:18px;line-height:1;}
+.clientPortalDialog .portal-review-chevron{margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.65;}
+.clientPortalDialog .portal-review-toggle[aria-expanded=true] .portal-review-chevron{transform:rotate(225deg);}
+.clientPortalDialog .portal-review-share:not([hidden]){padding-top:12px;border-top:1px solid var(--line);gap:8px;}
+.clientPortalDialog .portal-review-share button{min-height:42px;}
+.clientPortalDialog .portal-review-share [data-review-open]{border-color:var(--accent-hi,#d52b40)!important;}
+@media(max-width:480px){.clientPortalDialog .portal-review-tools:not([hidden]){padding:10px;}.clientPortalDialog .portal-review-share{grid-template-columns:repeat(2,minmax(0,1fr));}}

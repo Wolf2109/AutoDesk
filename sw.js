@@ -1,10 +1,10 @@
 'use strict';
-const CACHE = 'autodesk-ui-v460portalj';
+const CACHE = 'autodesk-ui-v460portalL';
 const NET_TIMEOUT = 4000; // ms: na slaboj vezi posle toga se odmah koristi keširana kopija
 const FILES = [
   "./src/js/portal-qr.js",
-  "./src/js/client-portal.js?v=portal460j",
-  "./src/css/app.bundle.css?v=portal460j",
+  "./src/js/client-portal.js?v=portal460l",
+  "./src/css/app.bundle.css?v=portal460l",
   "./src/js/print-assets.js",
   "./src/css/glass-theme.css?v=unifiedGlass100",
   "./src/js/date-picker.js?v=datetime100",
@@ -29,7 +29,7 @@ const FILES = [
   "./src/js/theme.js",
   "./src/css/site-theme.css",
   "./config/firebase-config.js",
-  "./src/js/app.js?v=portal460j",
+  "./src/js/app.js?v=portal460l",
   "./src/js/hex-editor.js",
   "./src/js/map-finder-worker.js",
   "./src/js/workshop.js?v=workshop461f",
@@ -48,7 +48,7 @@ const FILES = [
   "./src/js/vehicle-search-config.js",
   "./src/js/native-bridge.js",
   "./src/js/power.js",
-  "./src/js/print-docs.js?v=portal460j",
+  "./src/js/print-docs.js?v=portal460l",
   "./src/js/local-api.js",
   "./src/js/cloud-sync.js",
   "./src/js/private-cache.js",
