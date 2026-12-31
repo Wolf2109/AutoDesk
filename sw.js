@@ -1,10 +1,10 @@
 'use strict';
-const CACHE = 'autodesk-ui-v460portalPDF';
+const CACHE = 'autodesk-ui-v460portalPDF-vehicleTabs5';
 const NET_TIMEOUT = 4000; // ms: na slaboj vezi posle toga se odmah koristi keširana kopija
 const FILES = [
   "./src/js/portal-qr.js",
   "./src/js/client-portal.js?v=portal460l",
-  "./src/css/app.bundle.css?v=portal460l",
+  "./src/css/app.bundle.css?v=portal460vehicleTabs5",
   "./src/js/print-assets.js",
   "./src/css/glass-theme.css?v=unifiedGlass100",
   "./src/js/date-picker.js?v=datetime100",
