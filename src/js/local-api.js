@@ -1,4 +1,15 @@
 'use strict';
+function compareDocumentNumbers(a, b) {
+  const key = row => {
+    const match = /^(?:RN|PN|RA)-(\d+)(?:\/(\d{4}|\d{2})(?=$|-)|$)/i.exec(String(row.order_number || row.number || ''));
+    const date = String(row.date || '');
+    const year = match?.[2] ? Number(match[2]) + (match[2].length === 2 ? 2000 : 0) : Number(date.slice(0, 4)) || 0;
+    return {year, seq: match ? Number(match[1]) : -1, date};
+  };
+  const x = key(a), y = key(b);
+  return y.year - x.year || y.seq - x.seq || y.date.localeCompare(x.date) || String(b.id || '').localeCompare(String(a.id || ''), 'en', {numeric:true});
+}
+
 /*
  * "API" koji aplikacija koristi nad Firestore bazom (GitHub Pages izdanje nema server).
  *  - Evidencija se čuva lokalno kao JSON, a u Firestore-u kao pojedinačni zapisi sa revizijama.

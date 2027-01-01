@@ -1013,21 +1013,9 @@ async function listPage(type, params = {}) {
     const qs = query.toString();
     const allOrders = isOrder ? await api('/orders') : null;
     let rows = isOrder && !qs ? allOrders : await api(url + (qs ? '?' + qs : ''));
-    // Radne naloge sortiramo po numeričkom delu oznake (RN-000077/26),
-    // jer leksikografsko sortiranje / redosled API-ja može dati pogrešan raspored.
-    // Vozila: uvek od najnovijeg do najstarijeg (poslednje dodato prvo).
+    // Godina dokumenta ima prednost nad rednim brojem.
     if (type === 'vehicles') rows = sortVehiclesByInsertion(rows).reverse();
-    if (isOrder) {
-        const orderNumberValue = value => {
-            const match = String(value ?? '').match(/(\d+)/);
-            return match ? Number(match[1]) : -1;
-        };
-        rows = rows.slice().sort((a, b) =>
-            orderNumberValue(b.order_number) - orderNumberValue(a.order_number) ||
-            String(b.date || '').localeCompare(String(a.date || '')) ||
-            Number(b.id || 0) - Number(a.id || 0)
-        );
-    }
+    if (isOrder) rows = rows.slice().sort(compareDocumentNumbers);
     let counts = null;
     if (type === 'clients') {
         try { const [vehicles, orders] = await Promise.all([api('/vehicles'), api('/orders')]); counts = clientCounts(vehicles, orders); }
