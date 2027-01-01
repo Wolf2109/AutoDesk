@@ -80,7 +80,7 @@ const LocalAPI = (() => {
   // Brojač po punoj godini; stari brojevi se računaju prema datumu naloga.
   const orderYear = o => String(o.date || o.created_at || '').slice(0, 4);
   function orderSerial(o) {
-    const m = /^RN-(\d+)(?:\/\d{2})?(?:-[A-Z0-9]+)?$/i.exec(o.order_number || '');
+    const m = /^RN-(\d+)(?:\/\d{2,4})?(?:-[A-Z0-9]+)?$/i.exec(o.order_number || '');
     return m ? Number(m[1]) : 0;
   }
   const yearKey = year => 'order_seq_' + year;
@@ -432,27 +432,24 @@ const LocalAPI = (() => {
     const next = t => { let id; do { const a = crypto.getRandomValues(new Uint32Array(2)); id = (a[0] & 0xffff) * 4294967296 + a[1]; } while (!id || s[t].some(x => x.id === id)); return id; };
     if (method !== 'GET' && (offline || pendingBase) && (table === 'photos' || table === 'backups' || parts[2] === 'photos' || (table === 'orders' && method === 'DELETE' && s.photos.some(p => p.work_order_id === key)))) err('Za ovu operaciju je potrebna veza i sinhronizovana evidencija.');
 
-    if (table === 'orders' && parts[1] === 'renumber' && method === 'POST') {
-      if (offline || pendingBase || !navigator.onLine) err('Prvo sinhronizujte evidenciju.');
-      if (body.confirm !== true) err('Potvrdite promenu numeracije.');
-      if (s.settings.order_renumbered_v1) err('Numeracija je već sređena.');
+    if (table === 'orders' && parts[1] === 'renumber') {
+      if (offline || pendingBase || !navigator.onLine || conflict) err('Prvo sinhronizujte evidenciju.');
       const rows = [...s.orders];
-      if (rows.some(o => !o.date || !/^\d{4}-\d{2}-\d{2}$/.test(o.date) || !Number.isFinite(Date.parse(o.date)))) err('Svi nalozi moraju imati ispravan datum.');
-      rows.sort((a,b) => a.date.localeCompare(b.date) || orderSerial(a)-orderSerial(b) || String(a.created_at||'').localeCompare(String(b.created_at||'')) || a.id-b.id);
-      const backup = backupName('manual');
-      await CloudSync.putBackup(backup, await snapshotJson(s), 'manual');
-      const counts = {};
-      for (const k of Object.keys(s.ids)) if (/^order_seq_\d{4}$/.test(k)) delete s.ids[k];
-      for (const o of rows) {
-        const year = orderYear(o), n = counts[year] = (counts[year] || 0) + 1;
-        o.order_number = 'RN-' + n + '/' + year.slice(-2);
-        s.ids[yearKey(year)] = n;
-      }
-      s.settings.order_renumbered_v1 = true;
-      // Commit directly against the checked cloud revision; never queue this migration offline.
-      const v = await CloudSync.saveState(s, version);
-      await persist(s, null, v); snapshot = clone(s); version = v; pendingBase = null; lastCheck = lastSync = Date.now();
-      return { count: rows.length, backup };
+      if (rows.some(o => !/^\d{4}-\d{2}-\d{2}$/.test(o.date || '') || !Number.isFinite(Date.parse(o.date)))) err('Svi nalozi moraju imati ispravan datum.');
+      rows.sort((a,b) => a.date.localeCompare(b.date) || String(a.created_at||'').localeCompare(String(b.created_at||'')) || a.id-b.id);
+      const counts = {}, plan = rows.filter(o=>o.date >= '2026-01-01').map(o=>{const y=orderYear(o);return {id:o.id,date:o.date,old:o.order_number,new:'RN-'+(counts[y]=(counts[y]||0)+1)+'/'+y};});
+      if(method==='GET') return {done:!!s.settings.order_renumbered_v2,plan,revision:version};
+      if(method!=='POST'||body.confirm!==true||body.revision!==version||JSON.stringify(body.plan)!==JSON.stringify(plan)) err('Evidencija je promenjena. Ponovo otvorite pregled.');
+      if(s.settings.order_renumbered_v2) err('Numeracija je već sređena.');
+      const backup=backupName('manual');
+      await CloudSync.putBackup(backup,await snapshotJson(s),'manual');
+      const byId=new Map(plan.map(x=>[x.id,x]));
+      for(const o of s.orders){const x=byId.get(o.id);if(x&&x.old!==x.new){o.previous_order_numbers=[...new Set([...(o.previous_order_numbers||[]),x.old])];o.order_number=x.new;}}
+      for(const [y,n] of Object.entries(counts)) s.ids[yearKey(y)]=n;
+      s.settings.order_renumbered_v2=true;
+      const v=await CloudSync.saveState(s,version);
+      await persist(s,null,v);snapshot=clone(s);version=v;pendingBase=null;lastCheck=lastSync=Date.now();
+      return {count:plan.length,backup};
     }
 
     if (table === 'credit-purchases') {
@@ -601,7 +598,7 @@ const LocalAPI = (() => {
       if (method === 'POST') {
         const year = values.date.slice(0, 4), serial = nextOrderNumber(s, year), id = next('orders');
         s.ids[yearKey(year)] = serial;
-        const o = { ...values, id, order_number: 'RN-' + serial + '/' + year.slice(-2) + (offline ? '-' + id.toString(36).toUpperCase() : ''), created_at: stamp(), updated_at: stamp() };
+        const o = { ...values, id, order_number: 'RN-' + serial + '/' + year + (offline ? '-' + id.toString(36).toUpperCase() : ''), created_at: stamp(), updated_at: stamp() };
         s.orders.push(o);
         return save(rich(s, o));
       }

@@ -19,7 +19,7 @@ const AutoDeskDrag=(()=>{
   zone.addEventListener('drop',e=>{if(!isFile(e)&&!e.dataTransfer?.files?.length)return;e.preventDefault();zone.classList.remove('is-dragging');if(input.disabled)return;const files=Array.from(e.dataTransfer.files);if(!files.length)return;if((!input.multiple&&files.length!==1)||!files.every(f=>matches(f,input.accept))){status.textContent='Izaberite odgovarajući tip i broj fajlova.';return;}try{const transfer=new DataTransfer();files.forEach(f=>transfer.items.add(f));input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));}catch{status.textContent='Prevlačenje nije podržano. Koristite izbor fajla.';}});
  }
  function scan(){document.querySelectorAll('input[type=file]').forEach(enhance);}
- const observer=new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('input[type=file]')||n.querySelector?.('input[type=file]')))))scan();});
+ const observer=new MutationObserver(records=>{const inputs=new Set();for(const r of records)for(const n of r.addedNodes){if(n.nodeType!==1)continue;if(n.matches('input[type=file]'))inputs.add(n);n.querySelectorAll('input[type=file]').forEach(i=>inputs.add(i));}for(const input of inputs)if(input.isConnected)enhance(input);});
  document.addEventListener('DOMContentLoaded',()=>{scan();observer.observe(document.body,{childList:true,subtree:true});});
  // Prevent a stray file drop from navigating away from the app.
  for(const type of ['dragover','drop'])document.addEventListener(type,e=>{if(isFile(e))e.preventDefault();});

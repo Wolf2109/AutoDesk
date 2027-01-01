@@ -239,6 +239,11 @@ const toast = (m, kind = "info") => {
     const mark = document.createElement('span'); mark.className = 'toastMark'; mark.setAttribute('aria-hidden','true'); mark.textContent = kind === 'success' ? '✓' : 'i';
     const copy = document.createElement('div'); const heading = document.createElement('strong'); heading.textContent = kind === 'success' ? 'Uspešno završeno' : 'Obaveštenje';
     const detail = document.createElement('div'); detail.textContent = friendlyError(m); copy.append(heading, detail); el.append(mark, copy);
+    // A manual popover sits above native modal dialogs and their blur backdrops.
+    if (typeof el.showPopover === 'function') {
+        try { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); }
+        catch (_) { el.removeAttribute('popover'); }
+    }
     el.style.display = 'flex';
     el.classList.remove('ad-toast-out');
     el.getAnimations?.().forEach(a => a.cancel());
@@ -247,7 +252,7 @@ const toast = (m, kind = "info") => {
     clearTimeout(window.toastHideTimer);
     window.toastTimer = setTimeout(() => {
         el.classList.add('ad-toast-out');
-        window.toastHideTimer = setTimeout(() => { el.style.display = 'none'; el.classList.remove('ad-toast-out'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
+        window.toastHideTimer = setTimeout(() => { el.style.display = 'none'; if (typeof el.hidePopover === 'function' && el.hasAttribute('popover')) { try { el.hidePopover(); } catch (_) {} } el.classList.remove('ad-toast-out'); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
     }, 4200);
 };
 
@@ -302,7 +307,7 @@ function renderNav() {
         const collapsed = collapsedNavSections.has(key);
         return `<div class="navSection navSectionStatic">${title}</div><button type="button" class="navSectionToggle" data-section-toggle="${key}" aria-expanded="${!collapsed}" aria-controls="nav-group-${key}">${title}<span class="navSectionChevron" aria-hidden="true"></span></button><div id="nav-group-${key}" style="--nav-count:${ids.length}" class="navSectionItems${collapsed?' is-collapsed':''}">` + ids.map(id => {
             const [, icon, label] = navItems.find(item => item[0] === id);
-            return `<button class="${state.page === id ? 'active' : ''}" data-nav="${id}" aria-label="${esc(label)}" title="${esc(label)}"${state.page === id ? ' aria-current="page"' : ''}>${icon}<span>${label}</span></button>`;
+            return `<button class="${state.page === id ? 'active' : ''}" data-nav="${id}" aria-label="${esc(label)}" ${state.page === id ? ' aria-current="page"' : ''}>${icon}<span>${label}</span></button>`;
         }).join('') + '</div>';
     }).join('');
     const bottom = $('#dailyNav');
@@ -323,7 +328,27 @@ function renderNav() {
         bottom.querySelector('[data-daily-more]').onclick = () => $('#menuBtn').click();
 
     }
-    n.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => navigate(b.dataset.nav));
+    let tip = document.getElementById('mcNavTooltip');
+    if (!tip) {
+        tip = document.createElement('div'); tip.id = 'mcNavTooltip'; tip.hidden = true;
+        tip.setAttribute('aria-hidden', 'true'); document.body.append(tip);
+        window.addEventListener('resize', () => { tip.hidden = true; });
+        n.addEventListener('scroll', () => { tip.hidden = true; }, {passive:true});
+    }
+    tip.hidden = true;
+    n.querySelectorAll('[data-nav]').forEach(b => {
+        const hide = () => { tip.hidden = true; };
+        const show = () => {
+            if (!document.getElementById('app').classList.contains('sidebar-compact')) return;
+            const r = b.getBoundingClientRect(); tip.textContent = b.getAttribute('aria-label');
+            tip.hidden = false;
+            tip.style.left = Math.max(4, Math.min(r.right + 10, innerWidth - tip.offsetWidth - 8)) + 'px';
+            tip.style.top = Math.max(4, Math.min(r.top + (r.height-tip.offsetHeight)/2, innerHeight-tip.offsetHeight-4)) + 'px';
+        };
+        b.onpointerenter = e => { if(e.pointerType === 'mouse') show(); };
+        b.onpointerleave = hide; b.onfocus = () => { if(b.matches(':focus-visible')) show(); }; b.onblur = hide;
+        b.onclick = () => { hide(); navigate(b.dataset.nav); };
+    });
     n.querySelectorAll('[data-section-toggle]').forEach(b => b.onclick = () => {
         const key = b.dataset.sectionToggle;
         if (collapsedNavSections.has(key)) collapsedNavSections.delete(key);
@@ -501,7 +526,7 @@ function dateControls(handler, initial = 'month') {
     let current = new Date();
     let monthOptions = [];
     let monthFormatter = new Intl.DateTimeFormat('sr-Latn-RS', { month: 'long' });
-    const minYear = Math.min(current.getFullYear(), Number((state.firstDate || '').slice(0, 4)) || current.getFullYear());
+    const minYear = 2026;
     for (let y = current.getFullYear(); y >= minYear; y--) {
         let lastMonth = y === current.getFullYear() ? current.getMonth() : 11;
         for (let m = lastMonth; m >= 0; m--) {
@@ -2027,7 +2052,7 @@ async function settingsPage() {
     let [s, backups] = await Promise.all([api('/settings'), api('/backups').catch(e => { backupsError = e.message; return []; })]);
     
     $('#content').innerHTML = 
-        `<section class="panel"><h3>Izgled aplikacije</h3><p class="subtle">Izaberite temu. Podešavanje se pamti na ovom uređaju.</p><div class="themeChoices" role="group" aria-label="Tema aplikacije">${[['dark','☾','Tamna'],['light','☀','Svetla'],['system','◐','Sistemska']].map(([v,i,l]) => `<button type="button" class="themeChoice" data-theme-choice="${v}" aria-pressed="${window.AutoDeskTheme?.get() === v}"><span class="themePreview ${v}" aria-hidden="true"><i></i><i></i><i></i></span><span class="themeLabel">${l}</span><span class="themeCheck" aria-hidden="true">✓</span></button>`).join('')}</div></section>` +
+        `<section class="panel"><h3>Izgled aplikacije</h3><p class="subtle">Izaberite temu. Podešavanje se pamti na ovom uređaju.</p><div class="themeChoices" role="group" aria-label="Tema aplikacije">${[['dark','☾','Tamna'],['light','☀','Svetla'],['system','◐','Sistemska']].map(([v,i,l]) => `<button type="button" class="themeChoice" data-theme-choice="${v}" aria-pressed="${window.AutoDeskTheme?.get() === v}"><span class="themePreview ${v}" aria-hidden="true"><i></i><i></i><i></i></span><span class="themeLabel">${l}</span><span class="themeCheck" aria-hidden="true">✓</span></button>`).join('')}</div><div class="festiveSetting"><button type="button" id="festiveToggle" class="festiveCard" aria-label="Praznični efekti" aria-pressed="${window.MotorCoreFestive?.get() !== false}"><span class="festiveIcon" aria-hidden="true">❄</span><span class="festiveCopy"><strong>Praznični efekti</strong><small>Sneg i praznične lampice</small></span><span class="festiveState">${window.MotorCoreFestive?.get() !== false ? 'Uključeno' : 'Isključeno'}</span><span class="festiveSwitch" aria-hidden="true"><i></i></span></button><p class="subtle">Podešavanje se pamti na ovom uređaju.</p></div></section>` +
         dailyNavSettings() + pitClientSettings() + pitDashboardSettings() + `<section class="panel"><h3>Dodatna evidencija</h3><p class="subtle">Termini, predračuni i prijemi čuvaju se u privatnom GitHub repozitorijumu.</p><button class="secondary" id="pitSupplementSync">Osveži / sinhronizuj</button> <button class="secondary" id="pitSupplementExport">Izvezi JSON</button></section>` +
         `<section class="panel"><h3>Podaci radionice</h3>` +
         `<p class="subtle">Promena između RSD i EUR preračunava sve radne naloge i cene usluga po fiksnom kursu 1 EUR = 120 RSD. Iznosi se zaokružuju na dve decimale. Ostale valute nisu dostupne za konverziju bez definisanog kursa.</p>` +
@@ -2036,7 +2061,7 @@ async function settingsPage() {
         `<div class="field"><label for="f_currency">Valuta</label><select id="f_currency" name="currency">${['RSD', 'EUR'].map(c => `<option value="${c}" ${c === (s.currency || 'RSD') ? 'selected' : ''}>${c}</option>`).join('')}</select></div>` +
         `<div class="field"><label for="f_date_format">Format datuma</label><select id="f_date_format" name="date_format">${[['DD.MM.YYYY', '13.11.2026'], ['YYYY-MM-DD', '2026-11-13']].map(([v, l]) => `<option value="${v}" ${v === (s.date_format || 'DD.MM.YYYY') ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` +
         textArea('Podaci radionice (adresa, telefon, PIB… – svaki u novom redu, štampa se u zaglavlju PDF-a)', 'workshop_info', s.workshop_info) +
-        `<div class="field full orderNumberSettings"><h4>Numeracija radnih naloga</h4><div class="orderNumberGrid"><div class="field"><label for="f_next_order_number">Sledeći broj radnog naloga (${esc(s.order_year)})</label><input id="f_next_order_number" name="next_order_number" type="number" min="1" step="1" required value="${esc(s.next_order_number)}"><input type="hidden" name="order_year" value="${esc(s.order_year)}"></div><div class="field"><label>Primer broja naloga</label><output class="orderNumberPreview" id="orderNumberPreview" for="f_next_order_number">RN-${esc(s.next_order_number)}/${esc(String(s.order_year).slice(-2))}</output></div></div><p class="subtle">Brojač se vodi posebno za svaku godinu. Promena broja zahteva internet.</p>${s.order_renumbered_v1 ? `<p class="subtle">Numeracija je sređena.</p>` : `<button type="button" class="secondary" id="renumberOrders">Sredi numeraciju po datumu</button><p class="subtle">Jednokratno, od 1 za svaku godinu. Automatski se pravi rezervna kopija.</p>`}</div>` +
+        `<div class="field full orderNumberSettings"><h4>Numeracija radnih naloga</h4><div class="orderNumberGrid"><div class="field"><label for="f_next_order_number">Sledeći broj radnog naloga (${esc(s.order_year)})</label><input id="f_next_order_number" name="next_order_number" type="number" min="1" step="1" required value="${esc(s.next_order_number)}"><input type="hidden" name="order_year" value="${esc(s.order_year)}"></div><div class="field"><label>Primer broja naloga</label><output class="orderNumberPreview" id="orderNumberPreview" for="f_next_order_number">RN-${esc(s.next_order_number)}/${esc(String(s.order_year))}</output></div></div><p class="subtle">Brojač se vodi posebno za svaku godinu. Promena broja zahteva internet.</p><button type="button" class="secondary" id="renumberOrders">Migracija numeracije dokumenata</button><p class="subtle">Pregled i rezervna kopija pre promene brojeva.</p></div>` +
         `</div><div class="formActions"><button class="primary">Sačuvaj podešavanja</button></div></form></section>` +
         `<section class="panel"><h3>GitHub fotografije</h3><p class="subtle" id="photoTokenStatus">Provera tokena…</p><form id="photoTokenForm"><div class="field"><label for="photoTokenInput">Novi GitHub token</label><input id="photoTokenInput" type="password" autocomplete="off" maxlength="512" required></div><div class="formActions"><button class="secondary" type="button" id="photoTokenRemove">Obriši token sa uređaja</button><button class="primary">Sačuvaj token</button></div></form><p class="subtle">Token se ne sinhronizuje. U pregledaču se čuva lokalno bez sistemske enkripcije.</p></section>` +
         `<section class="panel"><h3>Promena lozinke</h3><form id="pwForm"><div class="formGrid">` +
@@ -2057,6 +2082,7 @@ async function settingsPage() {
         `<section class="panel"><h3>Mrežni pristup i čuvanje podataka</h3>` +
         `<p class="subtle">Aplikacija je objavljena na GitHub Pages, a podaci se sinhronizuju preko Firebase Firestore baze. Za sinhronizaciju je potreban internet.</p></section>`;
         
+    $('#festiveToggle')?.addEventListener('click', e => {const festive=window.MotorCoreFestive;if(!festive)return;festive.set(!festive.get());e.currentTarget.setAttribute('aria-pressed',String(festive.get()));e.currentTarget.querySelector('.festiveState').textContent=festive.get()?'Uključeno':'Isključeno';});
     bindPitClientSettings();
     bindPitDashboardSettings();
     bindDailyNavSettings();
@@ -2081,17 +2107,19 @@ async function settingsPage() {
     organizeSettings();
     $('#f_next_order_number').addEventListener('input', e => {
         const n = e.target.valueAsNumber;
-        $('#orderNumberPreview').textContent = Number.isSafeInteger(n) && n > 0 ? `RN-${n}/${String(s.order_year).slice(-2)}` : '—';
+        $('#orderNumberPreview').textContent = Number.isSafeInteger(n) && n > 0 ? `RN-${n}/${String(s.order_year)}` : '—';
     });
     const renumber = $('#renumberOrders');
     if (renumber) renumber.onclick = async () => {
-        if (!await confirmInApp('Promeniće se brojevi svih postojećih naloga, od najstarijeg do najnovijeg, posebno za svaku godinu. Ranije odštampani dokumenti zadržavaju stare brojeve. Biće napravljena rezervna kopija. Nastaviti?')) return;
-        renumber.disabled = true;
+        renumber.disabled=true;
         try {
-            const result = await send('/orders/renumber', 'POST', {confirm:true});
-            toast('Numeracija sređena: ' + result.count + ' naloga.');
-            await navigate('settings', true);
-        } catch (e) { toast(e.message); renumber.disabled = false; }
+            const [orders,quotes]=await Promise.all([api('/orders/renumber'),PitWorkshop.previewQuoteMigration()]);
+            const section=(label,p,k)=>`<section class="mcMigrationSection"><header><h3>${label}</h3><span class="subtle">${p.done?'Migracija je već izvršena.':p.plan.length+' '+(p.plan.length%100>=11&&p.plan.length%100<=14?'dokumenata':p.plan.length%10===1?'dokument':p.plan.length%10>=2&&p.plan.length%10<=4?'dokumenta':'dokumenata')}</span></header>${p.done?'':p.plan.length?`<div class="mcMigrationTable" tabindex="0" aria-label="Pregled: ${label}"><table><thead><tr><th>Datum</th><th>Stari broj</th><th>Novi broj</th></tr></thead><tbody>${p.plan.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.old||'—')}</td><td><strong>${esc(x.new)}</strong></td></tr>`).join('')}</tbody></table></div><div class="mcMigrationActions"><button type="button" class="secondary" data-migrate="${k}">Potvrdi migraciju</button></div>`:'<p class="subtle">Nema dokumenata za migraciju.</p>'}</section>`;
+            const d=pitDialog('Migracija numeracije', '<p class="subtle mcMigrationIntro">Brojevi se menjaju od 2026. godine. Ranije poslati PDF dokumenti ostaju nepromenjeni. Dve evidencije se migriraju zasebno.</p>'+section('Radni nalozi',orders,'orders')+section('Predračuni',quotes,'quotes'));
+            d.classList.add('mcMigrationDialog');
+            d.querySelectorAll('[data-migrate]').forEach(btn=>btn.onclick=async()=>{btn.disabled=true;try{if(!await confirmInApp('Potvrdite promenu brojeva i izradu rezervne kopije.')){btn.disabled=false;return;}if(btn.dataset.migrate==='orders')await send('/orders/renumber','POST',{...orders,confirm:true});else await PitWorkshop.migrateQuotes(quotes);btn.textContent='Migracija završena';toast('Migracija završena.');}catch(e){toast(e.message);btn.disabled=false;}});
+            d.addEventListener('close',()=>navigate('settings',true),{once:true});
+        }catch(e){toast(e.message);}finally{renumber.disabled=false;}
     };
     $('#settingsForm').onsubmit = async e => {
         e.preventDefault();
@@ -2186,7 +2214,7 @@ async function init() {
         const now = new Date();
         const weekday = now.toLocaleDateString('sr-Latn-RS', { weekday: 'long' });
         $('#todayWeekday').textContent = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-        $('#todayDate').textContent = now.toLocaleDateString('sr-Latn-RS', { day: 'numeric', month: 'long' });
+        $('#todayDate').textContent = now.toLocaleDateString('sr-Latn-RS', { day: 'numeric', month: 'long' }).replace(/(\p{L})/u, letter => letter.toLocaleUpperCase('sr-Latn-RS'));
         $('#todayTime').textContent = now.toLocaleTimeString('sr-Latn-RS', { hour: '2-digit', minute: '2-digit', hour12: false });
     };
     let clockTimer;
@@ -2249,7 +2277,8 @@ async function init() {
     LocalAPI.autoBackup().catch(e => console.warn('Automatska kopija nije napravljena:', e.message));
 
     // Povremena provera oblaka (jedno čitanje) i prikaz stanja veze.
-    setInterval(async () => { if (document.hidden || !navigator.onLine) return; try { if(LocalAPI.status().pending) await LocalAPI.refresh(); else await api('/settings'); } catch (e) { /* stanje se prikazuje ispod */ } syncStatus(); }, 60000);
+    let cloudCheckRunning = false;
+    setInterval(async () => { if (cloudCheckRunning || document.hidden || !navigator.onLine) return; cloudCheckRunning = true; try { if(LocalAPI.status().pending) await LocalAPI.refresh(); else await api('/settings'); } catch (e) { /* stanje se prikazuje ispod */ } finally { cloudCheckRunning = false; } syncStatus(); }, 60000);
     window.addEventListener('online', () => LocalAPI.refresh().then(syncStatus, syncStatus));
     window.addEventListener('offline', syncStatus);
     window.addEventListener('autodesk-private-sync', syncStatus);

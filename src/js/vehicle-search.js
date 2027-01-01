@@ -213,11 +213,12 @@ const VehicleSearch = (() => {
     host.insertBefore(tabs,filters);host.insertBefore(searchLabel,filters);host.insertBefore(search,filters);
     let category='cars', type='ECU', brand=null, model=null, version=null, fuel=null, modelWrap,versionWrap;
     const categoryTabs=el('div','vs-category-tabs');host.insertBefore(categoryTabs,tabs);
-    const categoryButtons=categories.map(([id,label])=>{const b=el('button','vs-module-tab',label);b.type='button';b.onclick=()=>{if(category===id)return;category=id;brand=model=version=fuel=null;modelWrap=versionWrap=null;filters.replaceChildren();updateCategories();setup();};categoryTabs.append(b);return b;});
+    const cleanTab=b=>{for(const [k,v] of Object.entries({'background':'transparent','background-image':'none','border-color':'transparent','box-shadow':'none','filter':'none'}))b.style.setProperty(k,v,'important');return b;};
+    const categoryButtons=categories.map(([id,label])=>{const b=el('button','vs-module-tab',label);b.type='button';b.onclick=()=>{if(category===id)return;category=id;brand=model=version=fuel=null;modelWrap=versionWrap=null;filters.replaceChildren();updateCategories();setup();};categoryTabs.append(cleanTab(b));return b;});
     function updateCategories(){categoryButtons.forEach((b,i)=>{const active=categories[i][0]===category;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});const scoped=rows.filter(r=>vehicleCategory(r)===category);info.textContent=`${unique(scoped,'Brand').length} ${srCount(unique(scoped,'Brand').length,'marka','marke','marki')} · ${scoped.length.toLocaleString('sr-Latn')} ${srCount(scoped.length,'zapis','zapisa','zapisa')} · ${categories.find(c=>c[0]===category)[1]}`;}
     updateCategories();
     const moduleTypes=['ECU','TCM','ACM','OTHER'];
-    const buttons=moduleTypes.map(t=>{const b=el('button','vs-module-tab',t==='OTHER'?'OSTALO':t);b.type='button';b.onclick=()=>{if(type!==t){type=t;updateModuleTabs();refresh();}};tabs.append(b);return b;});
+    const buttons=moduleTypes.map(t=>{const b=el('button','vs-module-tab',t==='OTHER'?'OSTALO':t);b.type='button';b.onclick=()=>{if(type!==t){type=t;updateModuleTabs();refresh();}};tabs.append(cleanTab(b));return b;});
     function updateModuleTabs(){buttons.forEach((b,i)=>{const active=moduleTypes[i]===type;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});}
     const fuelTabs=el('div','vs-fuel-tabs');fuelTabs.hidden=true;host.insertBefore(fuelTabs,results);
 
