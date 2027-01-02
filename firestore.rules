@@ -33,7 +33,9 @@ service cloud.firestore {
       allow delete: if owner('wPmjv92Ywbgs356jFCgLdCifFXx1');
       allow create, update: if owner('wPmjv92Ywbgs356jFCgLdCifFXx1')
         && token.matches('^([a-f0-9]{48}|rn-[0-9]+-[0-9]+-([a-z2-7]{26}|[a-z0-9]{6}))$')
-        && request.resource.data.keys().hasOnly(['number','vehicle','status','date','work','price','currency','updated']);
+        && request.resource.data.keys().hasOnly(['number','vehicle','status','date','work','price','currency','updated','report','statusHistory'])
+        && (!('statusHistory' in request.resource.data) || (request.resource.data.statusHistory is list && request.resource.data.statusHistory.size() <= 100))
+        && (!('report' in request.resource.data) || (request.resource.data.report is map && request.resource.data.report.keys().hasOnly(['year','engine','mileage','complaint','codes','diagnostics'])));
     }
     match /portal_short/{code} {
       allow read, write: if owner('wPmjv92Ywbgs356jFCgLdCifFXx1');

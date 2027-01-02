@@ -29,7 +29,7 @@ function setupUpdates(win){
     show('downloading',{percent:0});
     try{await autoUpdater.downloadUpdate();}catch(e){show('error',{detail:String(e.message)});}
   });
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'MotorCore OS',submenu:[{label:`Verzija ${app.getVersion().replace(/^(\d+\.\d+)\.\d+$/, '$1')}`,enabled:false},{label:'Proveri ažuriranja',click:()=>check(true)},{role:'quit'}]}]));win.setMenuBarVisibility(true);
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'MotorCore OS',submenu:[{label:`Verzija ${require('./package.json').displayVersion || app.getVersion()}`,enabled:false},{label:`Build ${app.getVersion()}`,enabled:false},{label:'Proveri ažuriranja',click:()=>check(true)},{role:'quit'}]}]));win.setMenuBarVisibility(true);
   check();const timer=setInterval(()=>check(),3600000);app.once('before-quit',()=>clearInterval(timer));
 }
 module.exports={setupUpdates};

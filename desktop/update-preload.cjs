@@ -16,9 +16,9 @@ if(process.isMainFrame){
    overlay.dataset.phase=state.phase;
    panel.append(el('div',({checking:'↻',available:'↓',downloading:'↓',ready:'✓',current:'✓',error:'!'})[state.phase]||'↻','symbol'+(['checking','downloading'].includes(state.phase)?' active':'')));
    panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Ažuriranje aplikacije');
-   const headings={checking:'Provera ažuriranja',available:'Nova verzija je dostupna',downloading:'Preuzimanje ažuriranja',ready:'Ažuriranje je spremno',current:'Imate najnoviju verziju',error:'Ažuriranje nije uspelo'};
+   const headings={checking:'Provera ažuriranja',available:'Novo ažuriranje je dostupno',downloading:'Preuzimanje ažuriranja',ready:'Ažuriranje je spremno',current:'Imate najnoviju verziju',error:'Ažuriranje nije uspelo'};
    panel.append(el('div','MOTORCOREOS / AŽURIRANJE','brand'),el('h2',headings[state.phase]||'Ažuriranje'));
-   const messages={checking:'Proveravamo dostupnost nove verzije…',available:'Dostupna je verzija '+shortVersion(state.version)+'.',downloading:'Verzija '+shortVersion(state.version)+' se preuzima.',ready:'Sačuvajte otvoreni rad pre ponovnog pokretanja aplikacije.',current:'Nema dostupnih novih ažuriranja.',error:state.detail||'Pokušajte ponovo kasnije.'};
+   const messages={checking:'Proveravamo dostupnost nove verzije…',available:'Dostupan je novi desktop build '+shortVersion(state.version)+'.',downloading:'Desktop build '+shortVersion(state.version)+' se preuzima.',ready:'Sačuvajte otvoreni rad pre ponovnog pokretanja aplikacije.',current:'Nema dostupnih novih ažuriranja.',error:state.detail||'Pokušajte ponovo kasnije.'};
    panel.append(el('p',messages[state.phase]));
    if(state.phase==='downloading'){
      const percent=Math.max(0,Math.min(100,Number(state.percent)||0));

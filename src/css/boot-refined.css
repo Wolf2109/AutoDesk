@@ -1,0 +1,32 @@
+/* MotorCoreOS splash: original ambient background and logo retained. */
+html #boot { padding:clamp(16px,4vw,48px); transition:opacity .66s cubic-bezier(.4,0,.2,1); }
+html #boot .bootInner { width:min(100%,680px);max-width:680px; padding:24px 8px; overflow:auto; transition:transform .62s cubic-bezier(.22,.61,.36,1),opacity .46s ease; }
+html #boot .bootMark { width:156px;height:94px;margin:0 0 20px;filter:drop-shadow(0 8px 24px #ffb00025); }
+html #boot .bootLogo { width:148px;height:auto;max-height:94px;object-fit:contain; }
+html #boot .bootBrand { font:900 clamp(34px,6.1vw,76px)/1.04 Arial,sans-serif;letter-spacing:-.045em;white-space:nowrap; }
+html #boot .bootSubtitle { margin-top:14px;font-size:clamp(8px,1.5vw,13px);letter-spacing:.23em; }
+html #boot .bootDeveloper { margin-top:36px;font-size:11px;letter-spacing:.09em; }
+html #boot .bootCaption { margin-top:8px;font-size:clamp(12px,2.5vw,19px);letter-spacing:.045em;text-transform:uppercase; }
+html #boot .bootVersion { margin-top:12px;font-size:10px;letter-spacing:.2em; }
+html #boot .bootLoading { width:min(100%,470px);margin-top:38px; }
+html #boot .bootStatus { display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left; }
+html #boot #bootText { font-size:12px;letter-spacing:.015em; }
+html #boot .bootLive { font:600 9px/1.4 Arial,sans-serif;letter-spacing:.12em;opacity:.65;white-space:nowrap;display:flex;align-items:center;gap:6px; }
+html #boot .bootLive i { width:6px;height:6px;border-radius:50%;background:#ef3948;box-shadow:0 0 9px #ef3948; }
+html #boot .bootProgress { width:100%;height:7px!important;margin:12px 0 19px;border-radius:20px;overflow:hidden; }
+html #boot .bootProgress::after { content:none; }
+html #boot .bootProgress span { display:block;height:100%;width:100%;position:relative;overflow:hidden; }
+html #boot .bootProgress span::after { content:'';position:absolute;inset:0;width:36%;border-radius:20px;background:linear-gradient(90deg,transparent,#d8243d 35%,#ff5260 75%,#ffd0d4);box-shadow:0 0 12px #ef3948;transform:translateX(-110%);animation:mcSweep 1.55s cubic-bezier(.45,0,.55,1) infinite; }
+html #boot .bootSteps { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:left; }
+html #boot .bootSteps span { display:flex;flex-direction:column;gap:7px;font:500 11px/1.35 Arial,sans-serif;opacity:.42; }
+html #boot .bootSteps i { font:600 10px/1 Arial,sans-serif;letter-spacing:.1em; border-top:1px solid currentColor;padding-top:9px; }
+html #boot[data-stage="1"] .bootSteps span:nth-child(1),html #boot[data-stage="2"] .bootSteps span:nth-child(2),html #boot[data-stage="3"] .bootSteps span:nth-child(3) { opacity:1;color:#ff5260; }
+html #boot[data-stage="2"] .bootSteps span:nth-child(1),html #boot[data-stage="3"] .bootSteps span:nth-child(-n+2),html #boot[data-stage="4"] .bootSteps span { opacity:.85; }
+html #boot.failed .bootSteps,html #boot.failed .bootLive { display:none; }
+html #boot.done .bootProgress span::after { animation:none;width:100%;transform:none;background:linear-gradient(90deg,#c51d32,#ff5260); }
+html #boot.done .bootInner { transform:translateY(-12px) scale(.975);opacity:0; }
+@keyframes mcSweep { to { transform:translateX(385%); } }
+@keyframes mcReveal { from {opacity:0;transform:translateY(10px)} to {opacity:1;transform:translateY(0)} }
+@media(prefers-reduced-motion:no-preference){html #boot .bootMark,html #boot .bootBrand,html #boot .bootSubtitle {animation:mcReveal .55s cubic-bezier(.16,1,.3,1) both;}html #boot .bootLoading {animation:mcReveal .55s cubic-bezier(.16,1,.3,1) .08s both;}}
+@media(max-height:540px){html #boot .bootInner{padding:8px;}html #boot .bootMark{height:48px;margin-bottom:8px;}html #boot .bootLogo{width:85px;max-height:48px;}html #boot .bootBrand{font-size:clamp(30px,5vw,48px);}html #boot .bootSubtitle{margin-top:7px;}html #boot .bootDeveloper{margin-top:14px;}html #boot .bootLoading{margin-top:15px;}html #boot .bootProgress{margin:8px 0 10px;}}
+@media(prefers-reduced-motion:reduce){html #boot,html #boot .bootInner{transition:none;}html #boot .bootProgress span::after{animation:none;transform:translateX(90%);}html #boot.done .bootInner{transform:none;}}

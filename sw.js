@@ -1,10 +1,11 @@
 'use strict';
-const CACHE = 'autodesk-ui-v460portalPDF-perf1cal4quote1num2migui2toast1sort1';
+const CACHE = 'autodesk-ui-v460portalPDF-perf1cal4quote1num2migui2toast1sort1owner1boot2history2';
 const NET_TIMEOUT = 4000; // ms: na slaboj vezi posle toga se odmah koristi keširana kopija
 const FILES = [
+  "./src/css/boot-refined.css?v=2",
   "./src/js/winter-snow.js?v=5",
   "./src/js/portal-qr.js",
-  "./src/js/client-portal.js?v=portal460l",
+  "./src/js/client-portal.js?v=portal460history2",
   "./src/css/app.bundle.css?v=portal460glass5cal4quote1migui2toast1",
   "./src/js/print-assets.js",
   "./src/css/glass-theme.css?v=unifiedGlass100",
@@ -30,10 +31,10 @@ const FILES = [
   "./src/js/theme.js",
   "./src/css/site-theme.css",
   "./config/firebase-config.js",
-  "./src/js/app.js?v=portal460perf1cal3num2migui2toast1sort1",
+  "./src/js/app.js?v=portal460perf1cal3num2migui2toast1sort1boot2",
   "./src/js/hex-editor.js",
   "./src/js/map-finder-worker.js",
-  "./src/js/workshop.js?v=workshop461fcal2quote1num2sort1",
+  "./src/js/workshop.js?v=workshop461fcal2quote1num2sort1owner1history2",
   "./src/js/polish.js",
   "./src/js/dropdowns.js?v=glass100",
   "./src/js/motion.js",
@@ -50,7 +51,7 @@ const FILES = [
   "./src/js/native-bridge.js",
   "./src/js/power.js",
   "./src/js/print-docs.js?v=portal460pdfnum2",
-  "./src/js/local-api.js?v=num2sort1",
+  "./src/js/local-api.js?v=num2sort1owner1history2",
   "./src/js/cloud-sync.js",
   "./src/js/private-cache.js",
   "./src/js/private-vehicles.js",

@@ -61,6 +61,12 @@ const LocalAPI = (() => {
   const err = m => { throw Error(m); };
   const num = x => Number(x) || 0;
   const stamp = () => new Date().toISOString();
+  function recordOrderStatus(o, status, at, initial=false) {
+    const previous = initial ? null : (o.status || 'done');
+    if (!initial && previous === status) return;
+    o.statusHistory = [...(Array.isArray(o.statusHistory) ? o.statusHistory : []), {status, at, previous}];
+    o.status = status;
+  }
   const clone = x => structuredClone(x);
   const text = (x, max) => String(x ?? '').trim().slice(0, max);
   const intOrNull = (x, label) => {
@@ -101,6 +107,18 @@ const LocalAPI = (() => {
     const m = /^RN-0*(\d+)(-[A-Z0-9]+)?$/i.exec(o.order_number || '');
     const year = orderYear(o);
     return m && /^\d{4}$/.test(year) ? 'RN-' + Number(m[1]) + '/' + year.slice(-2) + (m[2] || '') : o.order_number;
+  }
+
+  // Vehicle ownership is authoritative for all linked work orders.
+  function reconcileOwners(s) {
+    const clients = new Map(s.clients.map(c => [String(c.id), c.id]));
+    const owners = new Map(s.vehicles.map(v => [String(v.id), clients.get(String(v.client_id))]));
+    let changed = false;
+    for (const o of s.orders) {
+      const owner = owners.get(String(o.vehicle_id));
+      if (owner != null && o.client_id !== owner) { o.client_id = owner; changed = true; }
+    }
+    return changed;
   }
 
   function normalize(s) {
@@ -200,6 +218,7 @@ const LocalAPI = (() => {
       if (k.startsWith('order_seq_') && same(remote.ids[k], base.ids[k])) result.ids[k] = local.ids[k];
       else result.ids[k] = Math.max(local.ids[k] || 0,remote.ids[k] || 0);
     }
+    reconcileOwners(result);
     if (result.vehicles.some(v => !result.clients.some(c => c.id === v.client_id)) || result.orders.some(o => !result.vehicles.some(v => v.id === o.vehicle_id && v.client_id === o.client_id) || !result.clients.some(c => c.id === o.client_id)) || result.photos.some(p => !result.orders.some(o => o.id === p.work_order_id))) throw Error('Sukob povezanih zapisa. Lokalna izmena je zadržana.');
     if (new Set(result.orders.map(o => o.order_number)).size !== result.orders.length) throw Error('Sukob brojeva naloga. Lokalna izmena je zadržana.');
     return result;
@@ -218,13 +237,13 @@ const LocalAPI = (() => {
     } else if (!meta) {
       const local = snapshot || emptyState();
       if (local.clients.length || local.orders.length || local.vehicles.length || local.services.length) {
-        await migrate(local); version = await CloudSync.saveState(local,0); snapshot = local;
+        await migrate(local); reconcileOwners(local); version = await CloudSync.saveState(local,0); snapshot = local;
       } else { snapshot = emptyState(); version = 0; }
       await persist(snapshot,null,version);
     } else if (!snapshot || meta.version !== version || (CloudSync.cacheMeta?.()?.generation && CloudSync.cacheMeta().generation !== meta.generation)) {
       const {meta:m,state} = await CloudSync.loadState(meta), s = normalize(state);
       version = m.version || 0;
-      if (await migrate(s)) version = await CloudSync.saveState(s,version);
+      if ((await migrate(s)) | reconcileOwners(s)) version = await CloudSync.saveState(s,version);
       await persist(s,null,version); snapshot = s;
     }
     if (meta && meta.version === version && !pendingBase) {
@@ -232,6 +251,13 @@ const LocalAPI = (() => {
       CloudSync.primeCache(meta,snapshot);
       // Repair old local copies missing the generation pointer, even when versions match.
       if (!hadMeta || hadMeta.generation !== meta.generation) await persist(snapshot,null,version);
+    }
+    if (snapshot && !pendingBase) {
+      const repaired = clone(snapshot);
+      if (reconcileOwners(repaired)) {
+        const v = await CloudSync.saveState(repaired,version);
+        await persist(repaired,null,v); snapshot = repaired; version = v;
+      }
     }
     lastCheck = lastSync = Date.now(); offline = false;
   }
@@ -246,6 +272,7 @@ const LocalAPI = (() => {
   }
   async function read(fresh = false) { await ensure(fresh); return clone(snapshot); }
   async function write(s) {
+    reconcileOwners(s);
     const base = pendingBase || clone(snapshot);
     await persist(s,base,version); snapshot = clone(s); pendingBase = base;
     if (offline || !navigator.onLine) { offline = true; return; }
@@ -546,7 +573,7 @@ const LocalAPI = (() => {
       if (parts[1] === 'finish-all' && method === 'POST') {
         if (s.orders.some(o => ACTIVE.includes(o.status) && !String(o.description || '').trim())) err('Neki otvoreni nalozi nemaju opis izvršenog posla. Dopunite ih pre završavanja.');
         let updated = 0;
-        for (const o of s.orders) if (ACTIVE.includes(o.status)) { o.status = 'done'; o.updated_at = stamp(); updated++; }
+        for (const o of s.orders) if (ACTIVE.includes(o.status)) { o.updated_at = stamp(); recordOrderStatus(o, 'done', o.updated_at); updated++; }
         return updated ? save({ ok: true, updated }) : { ok: true, updated: 0 };
       }
       if (parts[2] === 'status' && method === 'PATCH') {
@@ -554,7 +581,7 @@ const LocalAPI = (() => {
         if (!o) err('Nalog nije pronađen.');
         if (!STATUSES.includes(body.status)) err('Neispravan status.');
         if (['done','delivered'].includes(body.status) && !String(o.description || '').trim()) err('Unesite opis izvršenog posla pre završavanja naloga.');
-        o.status = body.status === 'delivered' ? 'done' : body.status; o.updated_at = stamp();
+        o.updated_at = stamp(); recordOrderStatus(o, body.status === 'delivered' ? 'done' : body.status, o.updated_at);
         return save({ ok: true, status: o.status });
       }
       if (parts[2] === 'photos' && method === 'POST') {
@@ -610,6 +637,7 @@ const LocalAPI = (() => {
         const year = values.date.slice(0, 4), serial = nextOrderNumber(s, year), id = next('orders');
         s.ids[yearKey(year)] = serial;
         const o = { ...values, id, order_number: 'RN-' + serial + '/' + year + (offline ? '-' + id.toString(36).toUpperCase() : ''), created_at: stamp(), updated_at: stamp() };
+        recordOrderStatus(o, o.status, o.created_at, true);
         s.orders.push(o);
         return save(rich(s, o));
       }
@@ -617,7 +645,9 @@ const LocalAPI = (() => {
         const i = s.orders.findIndex(o => o.id === key);
         if (i < 0) err('Nalog nije pronađen.');
         if (orderYear(s.orders[i]) !== values.date.slice(0, 4)) err('Godina izdatog radnog naloga ne može se menjati.');
-        s.orders[i] = { ...s.orders[i], ...values, id: key, updated_at: stamp() };
+        const at = stamp();
+        recordOrderStatus(s.orders[i], values.status, at);
+        s.orders[i] = { ...s.orders[i], ...values, id: key, updated_at: at };
         return save(rich(s, s.orders[i]));
       }
     }

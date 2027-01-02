@@ -48,6 +48,12 @@ function boot(){const c=vm.createContext({window:{CloudSync},CloudSync,localStor
  assert.equal((await call('/orders/'+draft.id,'PUT',{...body,status:'done'})).status,'done');
  assert.equal((await call('/orders/'+draft.id+'/status','PATCH',{status:'delivered'})).status,'done');
  assert.equal((await api.call('/orders/'+draft.id)).status,'done');
+ const savedHistory=(await api.call('/orders/'+draft.id)).statusHistory;
+ assert.deepEqual(Array.from(savedHistory,e=>e.status),['received','in_progress','waiting','done']);
+ assert.equal(savedHistory[1].previous,'received');
+ assert.ok(savedHistory.every(e=>Number.isFinite(Date.parse(e.at))));
+ assert.equal((await boot().call('/orders/'+draft.id)).statusHistory.length,4);
+
  assert((await api.call('/orders?status=done')).some(o=>o.id===draft.id));
  // Vozila: novo vozilo dobija created_at, a lista nosi added_at/_pos za redosled dodavanja.
  clientMode=false; navigator.onLine=true;

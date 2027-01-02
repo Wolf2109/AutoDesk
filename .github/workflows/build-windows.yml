@@ -13,6 +13,7 @@ on:
       - 'assets/icons/**'
       - 'ecu-brands/mapping.json'
       - 'scripts/prepare-www.js'
+      - 'scripts/desktop-build-version.cjs'
       - 'desktop/**'
       - 'package.json'
       - 'sw.js'
@@ -37,7 +38,7 @@ jobs:
       - name: Set release version
         working-directory: desktop
         shell: bash
-        run: npm version "$(node -p "require('../package.json').version")" --no-git-tag-version --allow-same-version
+        run: node ../scripts/desktop-build-version.cjs
       - name: Install desktop dependencies
         working-directory: desktop
         run: npm install --no-audit --no-fund
@@ -63,7 +64,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="v$(node -p "require('./package.json').version")"
+          tag="v$(node -p "require('./desktop/package.json').version")"
           # GitHub API povremeno vrati HTTP 5xx; svaki korak se ponavlja do 5 puta.
           retry() {
             local n=0

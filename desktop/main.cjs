@@ -24,7 +24,7 @@ else {
     win=new BrowserWindow({width:1280,height:850,fullscreen:false,minWidth:360,minHeight:540,backgroundColor:'#111214',autoHideMenuBar:true,icon:path.join(__dirname,'www/assets/icons/icon-512.png'),webPreferences:{...prefs,preload:path.join(__dirname,'update-preload.cjs')}});
     ipcMain.handle('app:version', event=>{
       if(event.sender!==win.webContents || event.senderFrame!==win.webContents.mainFrame) return null;
-      return app.getVersion();
+      return require('./package.json').displayVersion || app.getVersion();
     });
     const fs = require('node:fs/promises');
     const crypto = require('node:crypto');

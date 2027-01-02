@@ -63,6 +63,11 @@ const loaderHtml = (text = 'Učitavam podatke…') =>
 function setBoot(text) {
     const t = $('#bootText');
     if (t) t.textContent = text;
+    const b = $('#boot');
+    if (b) {
+        const stage = {'Provera prijave…': 1, 'Učitavanje podataka…': 2, 'Priprema prikaza…': 3}[text];
+        if (stage) b.dataset.stage = stage;
+    }
 }
 
 function clearBootTimers() {
@@ -74,8 +79,15 @@ function hideBoot() {
     clearBootTimers();
     const b = $('#boot');
     if (!b) return;
+    if (b.classList.contains('done')) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { b.remove(); return; }
+    b.dataset.stage = '4';
+    setBoot('Sistem je spreman');
     b.classList.add('done');
-    setTimeout(() => b.remove(), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 350);
+    b.addEventListener('transitionend', event => {
+        if (event.target === b && event.propertyName === 'opacity') b.remove();
+    });
+    setTimeout(() => b.remove(), 740);
 }
 
 function bootFail(e) {
@@ -2173,7 +2185,9 @@ async function settingsPage() {
 }
 
 function loginScreen() {
+    const splash = $('#boot');
     document.body.innerHTML = `<div class="loginWrap"><div class="loginBox"><div class="brand"><img class="brandLogo" src="./assets/images/logo-mark.png" alt=""><div><strong translate="no">Auto dijagnostika <em>Lazarević</em></strong><small>Evidencija</small></div></div><h2>Prijava</h2><p>Prijavite se svojim nalogom.</p><form id="loginForm"><div class="field"><label>Email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>Lozinka</label><input id="password" type="password" required autocomplete="current-password"></div><button class="primary">Prijavi se</button></form><p><button type="button" class="secondary" id="resetPw">Zaboravljena lozinka?</button></p><p><a class="ad-download-login" href="./downloads.html">↓ Preuzimanje aplikacije i uputstva</a></p><p id="loginError" style="color:var(--red)"></p></div></div>`;
+    if (splash) { document.body.append(splash); hideBoot(); }
     if (!CloudSync.ready) $('#loginError').textContent = 'Firebase nije dostupan. Proverite internet vezu i osvežite stranicu.';
     $('#resetPw').onclick = async () => {
         try {

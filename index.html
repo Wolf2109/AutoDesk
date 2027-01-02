@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="./src/css/app.bundle.css?v=portal460glass5cal4quote1migui2toast1">
+    <link rel="stylesheet" href="./src/css/boot-refined.css?v=2">
     <script src="./src/js/theme.js"></script>
     <!-- Originalni fontovi aplikacije: učitaj stilove pre prvog prikaza. -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&family=Public+Sans:wght@400..800&display=swap">
@@ -18,7 +19,7 @@
 
 </head>
 <body>
-    <div id="boot" role="status" aria-live="polite">
+    <div id="boot" data-stage="0" role="status" aria-live="polite">
         <div class="bootInner">
             <div class="bootMark" aria-hidden="true">
                 <img class="bootLogo" src="./assets/images/logo-mark.png" alt="">
@@ -29,8 +30,13 @@
             <span class="bootDeveloper">Developed by</span>
             <span class="bootCaption">Auto Dijagnostika Lazarević</span>
             <span class="bootVersion">VERSION 4.6.0</span>
-            <div class="bootProgress" aria-hidden="true"></div>
-            <p id="bootText">Pokretanje aplikacije…</p>
+            <div class="bootLoading">
+                <div class="bootStatus"><p id="bootText">Pokretanje aplikacije…</p><span class="bootLive" aria-hidden="true"><i></i> MOTORCORE OS</span></div>
+                <div class="bootProgress" aria-hidden="true"><span></span></div>
+                <div class="bootSteps" aria-hidden="true">
+                    <span><i>01</i> Provera prijave</span><span><i>02</i> Učitavanje podataka</span><span><i>03</i> Priprema prikaza</span>
+                </div>
+            </div>
             <p id="bootHint" class="bootHint"></p>
             <button id="bootRetry" class="secondary hidden" type="button">Osveži stranicu</button>
 
@@ -108,12 +114,12 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script src="./config/firebase-config.js"></script>
     <script src="./src/js/cloud-sync.js"></script>
-    <script src="./src/js/local-api.js?v=num2sort1"></script>
+    <script src="./src/js/local-api.js?v=num2sort1owner1history2"></script>
     <script src="./src/js/native-bridge.js"></script>
     <script src="./src/js/power.js"></script>
     <script src="./src/js/print-assets.js"></script>
     <script src="./src/js/portal-qr.js"></script>
-    <script src="./src/js/client-portal.js?v=portal460k"></script>
+    <script src="./src/js/client-portal.js?v=portal460history2"></script>
     <script src="./src/js/print-docs.js?v=portal460pdfnum2"></script>
     <script src="./src/js/private-cache.js"></script>
     <script src="./src/js/private-vehicles.js"></script>
@@ -135,11 +141,11 @@
     <script src="./src/js/motion.js" defer></script>
     <script src="./src/js/dropdowns.js?v=glass100" defer></script>
     <script src="./src/js/hex-editor.js" defer></script>
-    <script src="./src/js/workshop.js?v=workshop461fcal2quote1num2sort1" defer></script>
+    <script src="./src/js/workshop.js?v=workshop461fcal2quote1num2sort1owner1history2" defer></script>
     <script src="./src/js/polish.js" defer></script>
     <script src="./src/js/workspace31.js?v=clientvehicles64" defer></script>
     <script src="./src/js/drag-ui.js?v=perf1" defer></script>
-    <script src="./src/js/app.js?v=portal460perf1cal3num2migui2toast1sort1" defer></script>
+    <script src="./src/js/app.js?v=portal460perf1cal3num2migui2toast1sort1boot2" defer></script>
     <script src="./src/js/date-picker.js?v=datetime100cal2" defer></script>
 
 
